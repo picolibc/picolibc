@@ -87,12 +87,55 @@ Interface Definition requires <<mktemp>> as of Issue 2.  POSIX 2001
 requires <<mkstemp>> while deprecating <<mktemp>>.  <<mkstemps>>, and
 <<mkostemps>> are not standardized.
 
-Supporting OS subroutines required: <<open>>
+Supporting OS subroutines required: <<getentropy>>, <<gettimeofday>>,
+<<open>>
 */
 
 #include "local-stdio.h"
+#include "../stdlib/rand48.h"
+#include <sys/time.h>
 
-/* Our names are six characters from [0-9a-z] */
+/*
+ * Names come from a rand48 generator of their own, so that mkstemp and
+ * the others don't change the sequences of rand(), random() or the
+ * rand48 family. It is seeded on first use from getentropy and the
+ * clock; the clock keeps processes apart where getentropy fails or is
+ * weak (semihosting's is the time in seconds). The seed is never an
+ * address, which would leak address layout through the file names. The
+ * generator steps under the libc lock so that threads don't race on it.
+ */
+static bool           __gettemp_seeded;
+static struct _rand48 __gettemp_rand48 = {
+    ._seed = { _RAND48_SEED_0, _RAND48_SEED_1, _RAND48_SEED_2 },
+    ._mult = { _RAND48_MULT_0, _RAND48_MULT_1, _RAND48_MULT_2 },
+    ._add = _RAND48_ADD,
+};
+
+static uint32_t
+__gettemp_random(void)
+{
+    uint32_t value;
+
+    __LIBC_LOCK();
+    if (!__gettemp_seeded) {
+        unsigned short entropy[3];
+        struct timeval tv;
+
+        if (getentropy(entropy, sizeof(entropy)) == 0)
+            memcpy(__gettemp_rand48._seed, entropy, sizeof(entropy));
+        if (gettimeofday(&tv, NULL) == 0) {
+            __gettemp_rand48._seed[0] ^= (unsigned short)tv.tv_usec;
+            __gettemp_rand48._seed[1] ^= (unsigned short)tv.tv_sec;
+            __gettemp_rand48._seed[2] ^= (unsigned short)((uint32_t)tv.tv_sec >> 16);
+        }
+        __gettemp_seeded = true;
+    }
+    value = (uint32_t)_mrand48_r(&__gettemp_rand48);
+    __LIBC_UNLOCK();
+    return value;
+}
+
+/* Number of unique file names */
 #define NUM_NAMES (36UL * 36UL * 36UL * 36UL * 36UL * 36UL)
 
 /* Attempts */
@@ -103,14 +146,20 @@ _gettemp(char *path, int suffixlen, int *doopen, int flags)
 {
     char    *start, *trv;
     char    *end;
+    size_t   len;
     uint32_t attempt;
 
-    end = path + strlen(path) - suffixlen;
+    len = strlen(path);
+    if (suffixlen < 0 || (size_t)suffixlen > len) {
+        errno = EINVAL;
+        return 0;
+    }
+    end = path + len - suffixlen;
     trv = end;
 
-    /* Replace 'X' with 'a' */
-    while (path < trv && *--trv == 'X')
-        *trv = 'a';
+    /* Find the Xs, leaving the template alone */
+    while (path < trv && trv[-1] == 'X')
+        trv--;
 
     /* Make sure we got six Xs */
     if (end - trv < 6) {
@@ -118,12 +167,12 @@ _gettemp(char *path, int suffixlen, int *doopen, int flags)
         return 0;
     }
 
-    start = trv + 1;
+    start = end - 6;
 
     for (attempt = 0; attempt < NUM_ATTEMPT; attempt++) {
         /* Generate a random filename index */
-        long   filename = random() % NUM_NAMES;
-        size_t i;
+        uint32_t filename = __gettemp_random() % NUM_NAMES;
+        size_t   i;
 
         /* Convert the random index into characters */
         for (i = 0; i < 6; i++) {
@@ -138,31 +187,33 @@ _gettemp(char *path, int suffixlen, int *doopen, int flags)
             start[i] = c;
         }
 
-        /*
-         * Use open to check if the file exists to avoid depending on
-         * stat or access. Don't rely on O_EXCL working, although if it
-         * doesn't, this introduces a race condition
-         */
-        int fd = open(path, O_RDONLY);
-        if (fd < 0) {
+        if (doopen) {
+            /* O_EXCL makes creation fail if the name exists */
+            int fd = open(path, flags | O_CREAT | O_EXCL | O_RDWR, 0600);
+            if (fd >= 0) {
+                *doopen = fd;
+                return 1;
+            }
+            if (errno != EEXIST)
+                return 0;
+        } else {
+            /*
+             * Use open to check if the file exists to avoid depending on
+             * stat or access. Don't wait for a FIFO or take a terminal.
+             */
+            int fd = open(path, O_RDONLY | O_NONBLOCK | O_NOCTTY);
+            if (fd >= 0) {
+                close(fd);
+                continue;
+            }
             if (errno != EACCES) {
                 if (errno != ENOENT)
                     return 0;
-                if (doopen) {
-                    fd = open(path, flags | O_CREAT | O_EXCL | O_RDWR, 0600);
-                    if (fd >= 0) {
-                        *doopen = fd;
-                        return 1;
-                    }
-                    if (errno != EEXIST)
-                        return 0;
-                } else {
-                    return 1;
-                }
+                return 1;
             }
-        } else
-            close(fd);
+        }
     }
+    errno = EEXIST;
     return 0;
 }
 

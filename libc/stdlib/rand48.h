@@ -14,7 +14,9 @@
 #ifndef _RAND48_H_
 #define _RAND48_H_
 
+#ifndef _DEFAULT_SOURCE
 #define _DEFAULT_SOURCE
+#endif
 #include <math.h>
 #include <stdlib.h>
 #include <stdint.h>
