@@ -184,9 +184,6 @@ extern __picolibc_export char **__argv;
 #if __GNU_VISIBLE || __POSIX_VISIBLE >= 202405
 char *secure_getenv(const char *__string) __picolibc_export;
 #endif
-#if __BSD_VISIBLE
-extern __picolibc_export char *suboptarg; /* getsubopt(3) external variable */
-#endif
 #if __POSIX_VISIBLE >= 200809
 int getsubopt(char ** __restrict, char * const * __restrict, char ** __restrict) __picolibc_export;
 #endif

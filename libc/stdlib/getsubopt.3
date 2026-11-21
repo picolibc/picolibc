@@ -38,7 +38,6 @@
 .Lb libc
 .Sh SYNOPSIS
 .In unistd.h
-.Vt extern char *suboptarg ;
 .Ft int
 .Fn getsubopt "char **optionp" "char * const *tokens" "char **valuep"
 .Sh DESCRIPTION
@@ -80,17 +79,14 @@ On return from
 .Fa optionp
 will be set to point to the start of the next token in the string,
 or the null at the end of the string if no more tokens are present.
-The external variable
-.Fa suboptarg
-will be set to point to the start of the current token, or
-.Dv NULL
-if no
-tokens were present.
 The argument
 .Fa valuep
 will be set to point to the ``value'' portion of the token, or
 .Dv NULL
 if no ``value'' portion was present.
+If no token matches,
+.Fa valuep
+is instead set to point to the whole suboption.
 .Sh EXAMPLES
 .Bd -literal -compact
 char *tokens[] = {
@@ -103,7 +99,7 @@ char *tokens[] = {
 
 \&...
 
-extern char *optarg, *suboptarg;
+extern char *optarg;
 char *options, *value;
 
 while ((ch = getopt(argc, argv, "ab:")) != \-1) {
@@ -125,11 +121,7 @@ while ((ch = getopt(argc, argv, "ab:")) != \-1) {
 				i = atoi(value);
 				break;
 			case \-1:
-				if (suboptarg)
-					error("illegal sub option %s",
-					  suboptarg);
-				else
-					error("missing sub option");
+				error("illegal sub option %s", value);
 				break;
 		}
 		break;

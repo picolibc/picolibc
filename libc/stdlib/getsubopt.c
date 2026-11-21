@@ -33,61 +33,52 @@
 #include <string.h>
 
 /*
- * The SVID interface to getsubopt provides no way of figuring out which
- * part of the suboptions list wasn't matched.  This makes error messages
- * tricky...  The extern variable suboptarg is a pointer to the token
- * which didn't match.
+ * POSIX: suboptions are separated by commas alone, and the first '='
+ * in one separates its token from its value; blanks are part of the
+ * token or value.
  */
-char *suboptarg;
-
 int
-getsubopt(char **optionp, char * const *tokens, char **valuep)
+getsubopt(char ** __restrict optionp, char * const * __restrict tokens, char ** __restrict valuep)
 {
-    int   cnt;
-    char *p;
+    int    cnt;
+    char  *p, *start;
+    size_t len;
 
-    suboptarg = *valuep = NULL;
+    *valuep = NULL;
 
     if (!optionp || !*optionp)
         return (-1);
 
-    /* skip leading white-space, commas */
-    for (p = *optionp; *p && (*p == ',' || *p == ' ' || *p == '\t'); ++p)
-        ;
-
-    if (!*p) {
-        *optionp = p;
+    p = *optionp;
+    if (!*p)
         return (-1);
+
+    /* save the start of the token, and find the end of the suboption. */
+    start = p;
+    while (*p && *p != ',' && *p != '=')
+        p++;
+
+    len = (size_t)(p - start);
+
+    /* If there's an equals sign, the value follows it */
+    if (*p == '=') {
+        *valuep = ++p;
+        while (*p && *p != ',')
+            p++;
     }
 
-    /* save the start of the token, and skip the rest of the token. */
-    for (suboptarg = p; *++p && *p != ',' && *p != '=' && *p != ' ' && *p != '\t';)
-        ;
-
-    if (*p) {
-        /*
-         * If there's an equals sign, set the value pointer, and
-         * skip over the value part of the token.  Terminate the
-         * token.
-         */
-        if (*p == '=') {
-            *p = '\0';
-            for (*valuep = ++p; *p && *p != ',' && *p != ' ' && *p != '\t'; ++p)
-                ;
-            if (*p)
-                *p++ = '\0';
-        } else
-            *p++ = '\0';
-        /* Skip any whitespace or commas after this token. */
-        for (; *p && (*p == ',' || *p == ' ' || *p == '\t'); ++p)
-            ;
-    }
+    /* Terminate the suboption and point past the comma, if any */
+    if (*p == ',')
+        *p++ = '\0';
 
     /* set optionp for next round. */
     *optionp = p;
 
     for (cnt = 0; *tokens; ++tokens, ++cnt)
-        if (!strcmp(suboptarg, *tokens))
+        if (!strncmp(start, *tokens, len) && (*tokens)[len] == '\0')
             return (cnt);
+
+    /* As glibc does, point the value at the whole unknown suboption */
+    *valuep = start;
     return (-1);
 }
