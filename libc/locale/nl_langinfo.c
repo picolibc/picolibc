@@ -42,7 +42,10 @@ nl_langinfo_l(nl_item item, locale_t locale)
 {
     switch (item) {
     case CODESET:
-        return (char *)__locale_name(locale);
+        /* The codeset, not the locale: "ISO-8859-1" for C, the part after "C." otherwise */
+        if (__locale_is_C(locale))
+            return "ISO-8859-1";
+        return (char *)__locale_name(locale) + 2;
     case D_T_FMT:
         return TIME_C_FMT;
     case D_FMT:
