@@ -47,13 +47,12 @@ plus sign `+' can introduce long options as well as `--'.
 
 Describe how to deal with options that follow non-option ARGV-elements.
 
-If the caller did not specify anything, the default is REQUIRE_ORDER if the
-environment variable POSIXLY_CORRECT is defined, PERMUTE otherwise.
+If the caller did not specify anything, getopt() uses REQUIRE_ORDER and
+getopt_long() and getopt_long_only() use PERMUTE.
 
 REQUIRE_ORDER means don't recognize them as options; stop option processing
 when the first non-option is seen.  This is what Unix does.  This mode of
-operation is selected by either setting the environment variable
-POSIXLY_CORRECT, or using `+' as the first character of the optstring
+operation is selected by using `+' as the first character of the optstring
 parameter.
 
 PERMUTE is the default.  We permute the contents of ARGV as we scan, so that

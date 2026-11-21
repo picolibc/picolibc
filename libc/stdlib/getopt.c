@@ -48,13 +48,12 @@ plus sign `+' can introduce long options as well as `--'.
 The following describes how to deal with options that follow non-option
 argv-elements.
 
-If the caller did not specify anything, the default is REQUIRE_ORDER if the
-environment variable POSIXLY_CORRECT is defined, PERMUTE otherwise.
+If the caller did not specify anything, getopt() uses REQUIRE_ORDER and
+getopt_long() and getopt_long_only() use PERMUTE.
 
 REQUIRE_ORDER means don't recognize them as options; stop option processing
 when the first non-option is seen.  This is what Unix does.  This mode of
-operation is selected by either setting the environment variable
-POSIXLY_CORRECT, or using `+' as the first character of the optstring
+operation is selected by using `+' as the first character of the optstring
 parameter.
 
 PERMUTE is the default.  We permute the contents of ARGV as we scan, so that
@@ -107,12 +106,14 @@ typedef enum GETOPT_ORDERING_T { PERMUTE, RETURN_IN_ORDER, REQUIRE_ORDER } GETOP
 
 /* globally-defined variables */
 char      *optarg = 0;
-int        optind = 0;
+int        optind = 1;
 int        opterr = 1;
 int        optopt = '?';
 
 /* static variables */
 static int optwhere = 1;
+/* optind as getopt left it; anything else means the caller reset it */
+static int optind_last = 1;
 static int permute_from = 0;
 static int num_nonopts = 0;
 
@@ -141,11 +142,15 @@ permute(char * const argv[], int len1, int len2)
     reverse_argv_elements((char **)argv, len2);
 }
 
-/* is_option: is this argv-element an option or the end of the option list? */
+/*
+ * is_option: is this argv-element an option or the end of the option
+ * list? A lone "-" is an operand
+ */
 static int
 is_option(char *argv_element, int only)
 {
-    return ((argv_element == 0) || (argv_element[0] == '-') || (only && argv_element[0] == '+'));
+    return ((argv_element == 0) || (argv_element[0] == '-' && argv_element[1] != '\0')
+            || (only && argv_element[0] == '+'));
 }
 
 /* read_globals: read the values from the globals into a getopt_data
@@ -153,6 +158,8 @@ is_option(char *argv_element, int only)
 static void
 read_globals(struct getopt_data *data)
 {
+    if (optind != optind_last)
+        optwhere = 1;
     data->optarg = optarg;
     data->optind = optind;
     data->opterr = opterr;
@@ -171,6 +178,7 @@ write_globals(struct getopt_data *data)
     optind = data->optind;
     opterr = data->opterr;
     optopt = data->optopt;
+    optind_last = optind;
     optwhere = data->optwhere;
     permute_from = data->permute_from;
     num_nonopts = data->num_nonopts;
@@ -178,10 +186,13 @@ write_globals(struct getopt_data *data)
 
 /* getopt_internal:  the function that does all the dirty work
    NOTE: to reduce the code and RAM footprint this function uses
-   fputs()/fputc() to do output to stderr instead of fprintf(). */
+   fputs()/fputc() to do output to stderr instead of fprintf().
+   With 'posix' set, as for getopt itself, options end at the first
+   operand and a missing option-argument leaves optind past argc, as
+   POSIX requires; the GNU extensions permute instead. */
 static int
 getopt_internal(int argc, char * const argv[], const char *shortopts, const struct option *longopts,
-                int *longind, int only, struct getopt_data *data)
+                int *longind, int only, int posix, struct getopt_data *data)
 {
     GETOPT_ORDERING_T ordering = PERMUTE;
     int               optindex = 0;
@@ -215,8 +226,8 @@ getopt_internal(int argc, char * const argv[], const char *shortopts, const stru
     if (shortopts != 0 && (*shortopts == '-' || *shortopts == '+')) {
         ordering = (*shortopts == '-') ? RETURN_IN_ORDER : REQUIRE_ORDER;
         shortopts++;
-    } else
-        ordering = (getenv("POSIXLY_CORRECT") != 0) ? REQUIRE_ORDER : PERMUTE;
+    } else if (posix)
+        ordering = REQUIRE_ORDER;
 
     /* check for initial colon in shortopts */
     if (shortopts != 0 && *shortopts == ':') {
@@ -326,10 +337,13 @@ getopt_internal(int argc, char * const argv[], const char *shortopts, const stru
 
     /* if we didn't find a long option, is it a short option? */
     if (longopt_match < 0 && shortopts != 0) {
-        cp = strchr(shortopts, argv[data->optind][data->optwhere]);
+        char c = argv[data->optind][data->optwhere];
+
+        /* ':' is never an option character, nor is the end of the string */
+        cp = (c == ':' || c == '\0') ? 0 : strchr(shortopts, c);
         if (cp == 0) {
             /* couldn't find option in shortopts */
-            if (data->opterr) {
+            if (data->opterr && !initial_colon) {
                 fputs(argv[0], stderr);
                 fputs(": invalid option -- `-", stderr);
                 fputc(argv[data->optind][data->optwhere], stderr);
@@ -340,7 +354,8 @@ getopt_internal(int argc, char * const argv[], const char *shortopts, const stru
                 data->optind++;
                 data->optwhere = 1;
             }
-            return (data->optopt = '?');
+            data->optopt = (unsigned char)c;
+            return '?';
         }
         has_arg = ((cp[1] == ':') ? ((cp[2] == ':') ? OPTIONAL_ARG : REQUIRED_ARG) : NO_ARG);
         possible_arg = argv[data->optind] + data->optwhere + 1;
@@ -351,32 +366,37 @@ getopt_internal(int argc, char * const argv[], const char *shortopts, const stru
     arg_next = 0;
     switch (has_arg) {
     case OPTIONAL_ARG:
-        if (*possible_arg == '=')
+        /* '=' separates a long option from its argument; for short options it is the argument */
+        if (longopt_match >= 0 && *possible_arg == '=')
             possible_arg++;
         data->optarg = (*possible_arg != '\0') ? possible_arg : 0;
         data->optwhere = 1;
         break;
     case REQUIRED_ARG:
-        if (*possible_arg == '=')
+        if (longopt_match >= 0 && *possible_arg == '=')
             possible_arg++;
         if (*possible_arg != '\0') {
             data->optarg = possible_arg;
             data->optwhere = 1;
         } else if (data->optind + 1 >= argc) {
-            if (data->opterr) {
+            if (longopt_match >= 0)
+                data->optopt = initial_colon ? ':' : '\?';
+            else
+                data->optopt = *cp;
+            if (data->opterr && !initial_colon) {
                 fputs(argv[0], stderr);
                 fputs(": argument required for option `-", stderr);
                 if (longopt_match >= 0) {
                     fputc('-', stderr);
                     fputs(longopts[longopt_match].name, stderr);
-                    data->optopt = initial_colon ? ':' : '\?';
                 } else {
                     fputc(*cp, stderr);
-                    data->optopt = *cp;
                 }
                 fputs("'\n", stderr);
             }
-            data->optind++;
+            /* POSIX moves past the option and the argument that isn't there */
+            data->optind += posix ? 2 : 1;
+            data->optwhere = 1;
             return initial_colon ? ':' : '\?';
         } else {
             data->optarg = argv[data->optind + 1];
@@ -423,7 +443,7 @@ getopt(int argc, char * const argv[], const char *optstring)
     int                r;
 
     read_globals(&data);
-    r = getopt_internal(argc, argv, optstring, 0, 0, 0, &data);
+    r = getopt_internal(argc, argv, optstring, 0, 0, 0, 1, &data);
     write_globals(&data);
     return r;
 }
@@ -436,7 +456,7 @@ getopt_long(int argc, char * const argv[], const char *shortopts, const struct o
     int                r;
 
     read_globals(&data);
-    r = getopt_internal(argc, argv, shortopts, longopts, longind, 0, &data);
+    r = getopt_internal(argc, argv, shortopts, longopts, longind, 0, 0, &data);
     write_globals(&data);
     return r;
 }
@@ -449,7 +469,7 @@ getopt_long_only(int argc, char * const argv[], const char *shortopts,
     int                r;
 
     read_globals(&data);
-    r = getopt_internal(argc, argv, shortopts, longopts, longind, 1, &data);
+    r = getopt_internal(argc, argv, shortopts, longopts, longind, 1, 0, &data);
     write_globals(&data);
     return r;
 }
@@ -457,21 +477,21 @@ getopt_long_only(int argc, char * const argv[], const char *shortopts,
 int
 __getopt_r(int argc, char * const argv[], const char *optstring, struct getopt_data *data)
 {
-    return getopt_internal(argc, argv, optstring, 0, 0, 0, data);
+    return getopt_internal(argc, argv, optstring, 0, 0, 0, 1, data);
 }
 
 int
 __getopt_long_r(int argc, char * const argv[], const char *shortopts, const struct option *longopts,
                 int *longind, struct getopt_data *data)
 {
-    return getopt_internal(argc, argv, shortopts, longopts, longind, 0, data);
+    return getopt_internal(argc, argv, shortopts, longopts, longind, 0, 0, data);
 }
 
 int
 __getopt_long_only_r(int argc, char * const argv[], const char *shortopts,
                      const struct option *longopts, int *longind, struct getopt_data *data)
 {
-    return getopt_internal(argc, argv, shortopts, longopts, longind, 1, data);
+    return getopt_internal(argc, argv, shortopts, longopts, longind, 1, 0, data);
 }
 
 #endif /* !HAVE_GETOPT */
