@@ -96,12 +96,16 @@ _wcsnrtombs_l(char *dst, const wchar_t **src, size_t nwc, size_t len, mbstate_t 
     pwcs = (wchar_t *)(*src);
 
     while (n < len && nwc-- > 0) {
+#ifdef __MB_CAPABLE
         int    count = ps->__count;
         wint_t wch = ps->__value.__wch;
-        int    bytes = __WCTOMB_L(loc)(buff, *pwcs, ps);
+#endif
+        int bytes = __WCTOMB_L(loc)(buff, *pwcs, ps);
         if (bytes == -1) {
             errno = EILSEQ;
+#ifdef __MB_CAPABLE
             ps->__count = 0;
+#endif
             return (size_t)-1;
         }
         if (n + bytes <= len) {
@@ -114,13 +118,17 @@ _wcsnrtombs_l(char *dst, const wchar_t **src, size_t nwc, size_t len, mbstate_t 
             if (*pwcs++ == 0x00) {
                 if (dst)
                     *src = NULL;
+#ifdef __MB_CAPABLE
                 ps->__count = 0;
+#endif
                 return n - 1;
             }
         } else {
+#ifdef __MB_CAPABLE
             /* not enough room, we must back up state to before __WCTOMB call */
             ps->__count = count;
             ps->__value.__wch = wch;
+#endif
             len = 0;
         }
     }

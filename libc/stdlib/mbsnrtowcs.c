@@ -101,7 +101,9 @@ mbsnrtowcs(wchar_t *dst, const char **src, size_t nms, size_t len, mbstate_t *ps
             *src = NULL;
             return count;
         } else {
+#ifdef __MB_CAPABLE
             ps->__count = 0;
+#endif
             errno = EILSEQ;
             return (size_t)-1;
         }
