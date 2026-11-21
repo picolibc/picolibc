@@ -44,8 +44,19 @@ vdprintf(int fd, const char *fmt, va_list ap)
     struct __file_bufio bf
         = FDEV_SETUP_BUFIO(fd, buf, sizeof(buf), NULL, write, NULL, NULL, __SWR, 0);
 
-    int printf_ret = vfprintf(&bf.xfile.cfile.file, fmt, ap);
-    int flush_ret = __bufio_flush(&bf.xfile.cfile.file);
+    FILE *f = &bf.xfile.cfile.file;
+
+    /* No other thread can see this FILE, so it needs neither lock */
+#ifdef __STDIO_LOCKING
+    f->lock = __STDIO_LOCK_NONE;
+#endif
+#ifdef __STDIO_BUFIO_LOCKING
+    bf.lock = __STDIO_LOCK_NONE;
+#endif
+
+    int printf_ret = vfprintf(f, fmt, ap);
+    int flush_ret = __bufio_flush(f);
+
     if (flush_ret != 0)
         return flush_ret;
     return printf_ret;
