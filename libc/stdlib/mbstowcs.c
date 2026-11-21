@@ -77,17 +77,18 @@ mbstowcs(wchar_t * __restrict pwcs, const char * __restrict s, size_t n)
     }
     return ret;
 #else  /* not __MB_CAPABLE */
+    size_t count = 0;
 
-    int count = 0;
+    while (!pwcs || count < n) {
+        unsigned char c = s[count];
 
-    if (n != 0) {
-        do {
-            if ((*pwcs++ = (wchar_t)*s++) == 0)
-                break;
-            count++;
-        } while (--n != 0);
+        /* Without pwcs, just count */
+        if (pwcs)
+            pwcs[count] = (wchar_t)c;
+        if (c == '\0')
+            break;
+        count++;
     }
-
     return count;
 #endif /* not __MB_CAPABLE */
 }

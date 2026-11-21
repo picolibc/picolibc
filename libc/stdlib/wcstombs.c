@@ -86,16 +86,22 @@ wcstombs(char * __restrict s, const wchar_t * __restrict pwcs, size_t n)
         return max;
     }
 #else  /* not __MB_CAPABLE */
-    int count = 0;
+    size_t count = 0;
 
-    if (n != 0) {
-        do {
-            if ((*s++ = (char)*pwcs++) == 0)
-                break;
-            count++;
-        } while (--n != 0);
+    while (!s || count < n) {
+        wchar_t wc = pwcs[count];
+
+        if ((uwchar_t)wc > 0xff) {
+            errno = EILSEQ;
+            return (size_t)-1;
+        }
+        /* Without s, just count */
+        if (s)
+            s[count] = (char)wc;
+        if (wc == 0)
+            break;
+        count++;
     }
-
     return count;
 #endif /* not __MB_CAPABLE */
 }
