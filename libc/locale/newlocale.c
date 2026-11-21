@@ -45,21 +45,29 @@ newlocale(int category_mask, const char *name, locale_t base)
 {
     enum locale_id locale;
 
-    locale = __find_locale(name);
-
     /*
-     * Make sure the mask doesn't contain invalid bits, that locale
-     * specifies a known locale value and that base is not
-     * LC_GLOBAL_LOCALE
+     * Make sure the mask doesn't contain invalid bits, that there is
+     * a name and that base is not LC_GLOBAL_LOCALE
      */
-    if ((category_mask & ~LC_ALL_MASK) != 0 || locale == locale_INVALID
-        || base == LC_GLOBAL_LOCALE) {
+    if ((category_mask & ~LC_ALL_MASK) != 0 || name == NULL || base == LC_GLOBAL_LOCALE) {
         errno = EINVAL;
         return 0;
     }
 
-    if ((category_mask & LC_CTYPE) == 0)
-        locale = locale_C;
+    /* A locale picolibc doesn't have is ENOENT */
+    locale = __find_locale(name);
+    if (locale == locale_INVALID) {
+        errno = ENOENT;
+        return 0;
+    }
+
+    /*
+     * If LC_CTYPE isn't being set, then we aren't actually
+     * changing anything relevant. Use the base locale if
+     * provided, otherwise use the C locale.
+     */
+    if ((category_mask & LC_CTYPE_MASK) == 0)
+        locale = base ? __locale_id(base) : locale_C;
 
     return __locale_from_id(locale);
 }
