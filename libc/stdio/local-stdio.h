@@ -280,8 +280,8 @@ void _bufio_exit_flush(void) __weak;
 
 #ifdef __STDIO_LOCKING
 void __flockfile_init(FILE *f);
-#define __LOCK_NONE                    ((_LOCK_RECURSIVE_T)(uintptr_t)1)
-#define __LOCK_INIT_NONE               .lock = __LOCK_NONE
+#define __STDIO_LOCK_NONE              ((_LOCK_RECURSIVE_T)(uintptr_t)1)
+#define __LOCK_INIT_NONE               .lock = __STDIO_LOCK_NONE
 #define __stdio_acquire_file(f)        __acquire_capability((f)->lock)
 #define __stdio_try_acquire_file(r, f) __try_acquire_capability(r, (f)->lock)
 #define __stdio_release_file(f)        __release_capability((f)->lock)
@@ -305,7 +305,7 @@ __flockfile(FILE *f) __stdio_acquire_file(f) __no_thread_safety_analysis
 #ifdef __STDIO_LOCKING
     if (!f->lock)
         __flockfile_init(f);
-    if (f->lock != __LOCK_NONE)
+    if (f->lock != __STDIO_LOCK_NONE)
         __lock_acquire_recursive(f->lock);
 #endif
 }
@@ -315,7 +315,7 @@ __funlockfile(FILE *f) __stdio_release_file(f) __no_thread_safety_analysis
 {
     (void)f;
 #ifdef __STDIO_LOCKING
-    if (f->lock != __LOCK_NONE)
+    if (f->lock != __STDIO_LOCK_NONE)
         __lock_release_recursive(f->lock);
 #endif
 }
@@ -326,7 +326,7 @@ __flockfile_close(FILE *f) __stdio_release_file(f) __no_thread_safety_analysis
     int ret = 0;
     (void)f;
 #ifdef __STDIO_LOCKING
-    if (f->lock && f->lock != __LOCK_NONE) {
+    if (f->lock && f->lock != __STDIO_LOCK_NONE) {
         ret = fflush(f);
         __lock_close(f->lock);
     }

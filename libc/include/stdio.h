@@ -107,6 +107,8 @@ struct __file {
 #endif
 };
 
+#define __STDIO_LOCK_NONE ((_LOCK_RECURSIVE_T)(uintptr_t)1)
+
 #ifdef __STDIO_LOCKING
 #define __STDIO_UNLOCKED(_fn) _fn##_unlocked
 #else

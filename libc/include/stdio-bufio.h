@@ -124,7 +124,7 @@ __bufio_lock_close(FILE *f)
 {
 #ifdef __STDIO_BUFIO_LOCKING
     struct __file_bufio *bf = (struct __file_bufio *)f;
-    if (bf->lock) {
+    if (bf->lock && bf->lock != __STDIO_LOCK_NONE) {
         __lock_release(bf->lock);
         __lock_close(bf->lock);
     }
@@ -139,7 +139,8 @@ __bufio_lock(FILE *f)
     struct __file_bufio *bf = (struct __file_bufio *)f;
     if (!bf->lock)
         __bufio_lock_init(f);
-    __lock_acquire(bf->lock);
+    if (bf->lock != __STDIO_LOCK_NONE)
+        __lock_acquire(bf->lock);
 #endif
     (void)f;
 }
@@ -150,7 +151,8 @@ __bufio_unlock(FILE *f)
     (void)f;
 #ifdef __STDIO_BUFIO_LOCKING
     struct __file_bufio *bf = (struct __file_bufio *)f;
-    __lock_release(bf->lock);
+    if (bf->lock != __STDIO_LOCK_NONE)
+        __lock_release(bf->lock);
 #endif
 }
 
