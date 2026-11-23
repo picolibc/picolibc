@@ -72,6 +72,7 @@ endif
 if has_os_posix
   tests += [
     'test-alarm',
+    'test-dprintf-leak',
     'test-mmap',
     'test-pclose',
     'test-popen',
