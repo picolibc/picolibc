@@ -15,6 +15,8 @@ char           *_gcvt(double, int, char *, char, int);
 extern char   **environ;
 
 char           *__findenv(const char *name, size_t *offset);
+char           *__findenv_n(const char *name, size_t name_len, size_t *offset);
+int             __setenv(char *entry, size_t l_name, int overwrite);
 
 extern uint32_t __environ_sequence;
 
