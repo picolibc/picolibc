@@ -127,6 +127,7 @@ __bufio_lock_close(FILE *f)
     if (bf->lock && bf->lock != __STDIO_LOCK_NONE) {
         __lock_release(bf->lock);
         __lock_close(bf->lock);
+        bf->lock = NULL;
     }
 #endif
     (void)f;
