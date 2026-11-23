@@ -45,6 +45,7 @@ tests = [
   'test-malloc',
   'test-malloc-stress',
   'test-many-malloc',
+  'test-mbsrtowcs-null-ps',
   'test-mbstowcs-null',
   'test-memalignment',
   'test-on_exit',
