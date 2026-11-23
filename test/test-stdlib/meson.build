@@ -60,6 +60,7 @@ tests = [
   'test-setenv',
   'test-stdckdint',
   'test-strtod',
+  'test-uchar-null',
   'test-wcrtomb-invalid',
   ]
 
