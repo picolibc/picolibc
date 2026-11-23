@@ -46,6 +46,7 @@ tests = [
   'test-ndbm',
   'test-ndbm_h',
   'test-dirent',
+  'test-locale',
   'test-posix-time',
   'test-pwd',
   'test-rename',
