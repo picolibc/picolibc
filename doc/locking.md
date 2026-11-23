@@ -103,6 +103,12 @@ is statically initialized.
 Acquire a recursive mutex. A thread may acquire a recursive
 mutex multiple times.
 
+### `int __retarget_lock_try_acquire_recursive(_LOCK_T lock)`
+
+If another thread does not hold the mutex, acquire the mutex and
+return zero. If another thread does hold the mutex, do not wait,
+rather return a non-zero value without acquiring the mutex.
+
 ### `void __retarget_lock_release_recursive(_LOCK_T lock)`
 
 Release a recursive mutex. A thread thread must release the mutex as
