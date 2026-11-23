@@ -27,6 +27,7 @@ extern uint32_t __environ_sequence;
 #endif
 
 extern __THREAD_LOCAL uint64_t _rand_next;
+extern __THREAD_LOCAL uint64_t _random_next;
 
 #ifdef __AVR__
 typedef unsigned int uwchar_t;
