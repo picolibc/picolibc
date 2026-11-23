@@ -46,13 +46,12 @@ char      **__argv;
 extern char __tls_base[];
 void        _set_tls(void *tls);
 
-int         main(int argc, char **argv);
+/* Unix programs expect the environment as a third argument */
+int         main(int argc, char **argv, char **envp);
 
-__noreturn __disable_sanitizer void __used
-_start(void)
+static __noreturn __disable_sanitizer void __used
+_cstart(void *sp)
 {
-    void *sp;
-    __asm__("mov %0, sp" : "=r"(sp));
     int    argc = (*(int *)sp);
     char **argv = ((char **)sp) + 1;
     __argv = argv;
@@ -70,8 +69,17 @@ _start(void)
 
     int ret;
 
-    ret = main(argc, argv);
+    ret = main(argc, argv, environ);
     exit(ret);
+}
+
+__noreturn __naked __disable_sanitizer void __used
+_start(void)
+{
+    __asm__("mov r0, sp");
+
+    /* Branch to C code */
+    __asm__("b _cstart");
 }
 
 extern char __arm32_tls_tcb_offset;
