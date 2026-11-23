@@ -45,12 +45,13 @@
 #define define_unicode
 #define define_unicode_ff
 #include "jis.h"
+#include "local.h"
 
 uint32_t
 __unicode_to_euc_jp(wchar_t unicode)
 {
 #if __SIZEOF_WCHAR_T__ > 2
-    if (unicode > 0xffff)
+    if ((uwchar_t)unicode > 0xffff)
         return INVALID_JIS;
 #endif
     uint8_t                   row = unicode >> 8;

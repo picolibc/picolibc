@@ -39,12 +39,13 @@
 #ifdef __MB_EXTENDED_CHARSETS_JIS
 
 #include "jis.h"
+#include "local.h"
 
 uint16_t
 __unicode_to_shift_jis(wchar_t unicode)
 {
     /* Deviations from EUC-JP */
-    switch (unicode) {
+    switch ((uwchar_t)unicode) {
     case 0xa5: /* ¥ */
         return 0x5c;
     case 0x203e: /* ‾ */
@@ -60,11 +61,11 @@ __unicode_to_shift_jis(wchar_t unicode)
     }
 
     /* ASCII */
-    if (unicode <= 0x7f)
+    if ((uwchar_t)unicode <= 0x7f)
         return unicode;
 
     /* Shift-JIS doesn't include these control chars */
-    if (unicode <= 0x9f)
+    if ((uwchar_t)unicode <= 0x9f)
         return INVALID_JIS;
 
     uint32_t euc_jp = __unicode_to_euc_jp(unicode);
