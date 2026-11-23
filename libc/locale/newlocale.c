@@ -61,7 +61,7 @@ newlocale(int category_mask, const char *name, locale_t base)
     if ((category_mask & LC_CTYPE) == 0)
         locale = locale_C;
 
-    return locale;
+    return __locale_from_id(locale);
 }
 
 #endif
