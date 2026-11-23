@@ -47,6 +47,7 @@ set(tests
   test-posix-time
   test-pwd
   test-search_h
+  test-sig2str
   test-signal
   test-stat
   )
