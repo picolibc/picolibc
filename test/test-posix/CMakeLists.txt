@@ -44,6 +44,7 @@ set(tests
   test-ndbm
   test-ndbm_h
   test-dirent
+  test-langinfo
   test-locale
   test-posix-time
   test-pwd
