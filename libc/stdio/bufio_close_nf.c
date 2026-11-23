@@ -39,12 +39,17 @@
 int
 __bufio_close_nf(FILE *f)
 {
-    int ret = 0;
+    struct __file_bufio *bf = (struct __file_bufio *)f;
+    int                  ret = 0;
 
     __bufio_lock(f);
     ret = __bufio_flush_locked(f);
 
     __bufio_lock_close(f);
+
+    int close_ret = bufio_close(bf);
+    if (close_ret)
+        ret = close_ret;
 
     return ret;
 }
