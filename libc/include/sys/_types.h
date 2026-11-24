@@ -47,17 +47,12 @@ SUCH DAMAGE.
 #ifndef _SYS__TYPES_H
 #define _SYS__TYPES_H
 
-#define __need_size_t
-#define __need_wint_t
-#include <stddef.h>
-
 #include <machine/_types.h>
 
-/* The Arm Compiler doesn't define wint_t as part of stddef.h so
- * define it here.
- */
-#if defined(__ARMCC_VERSION) && (__ARMCC_VERSION >= 6100100)
-typedef __WINT_TYPE__ wint_t;
+#ifdef __WINT_TYPE__
+typedef __WINT_TYPE__ __wint_t;
+#else
+typedef unsigned int __wint_t;
 #endif
 
 #ifndef __machine_blkcnt_t_defined
@@ -121,17 +116,13 @@ typedef __off_t __fpos_t;
 typedef __uint64_t __rlim_t;
 #endif
 
-/* Defined by GCC provided <stddef.h> */
-#undef __size_t
-
-#ifndef __machine_size_t_defined
+#ifndef __machine_picolibc_size_t_defined
 #ifdef __SIZE_TYPE__
-typedef __SIZE_TYPE__ __size_t;
+typedef __SIZE_TYPE__ __picolibc_size_t;
 #else
-#if defined(__INT_MAX__) && __INT_MAX__ == 2147483647
-typedef unsigned int __size_t;
-#else
-typedef unsigned long __size_t;
+typedef unsigned long __picolibc_size_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(__picolibc_size_t) == sizeof(void *));
 #endif
 #endif
 #endif
@@ -151,16 +142,14 @@ typedef __SIZE_TYPE__ __ssize_t;
 /* Guarded because this header is also parsed as C++ and as pre-C11 C, where
    _Static_assert is not accepted. */
 #if defined(__SIZE_MAX__) && defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert((__size_t)__SSIZE_MAX__ == (__SIZE_MAX__ >> 1),
-               "__SSIZE_MAX__ must be the top half of the __size_t range");
+_Static_assert((__picolibc_size_t)__SSIZE_MAX__ == (__SIZE_MAX__ >> 1),
+               "__SSIZE_MAX__ must be the top half of the __picolibc_size_t range");
 #endif
-#else
-#if defined(__INT_MAX__) && __INT_MAX__ == 2147483647
-typedef int __ssize_t;
-#define __SSIZE_MAX__ __INT_MAX__
 #else
 typedef long __ssize_t;
 #define __SSIZE_MAX__ __LONG_MAX__
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(__ssize_t) == sizeof(void *));
 #endif
 #endif
 #endif
@@ -170,7 +159,7 @@ typedef long __ssize_t;
 typedef struct {
     int __count;
     union {
-        wint_t        __wch;
+        __wint_t      __wch;
         unsigned char __wchb[4];
         __uint32_t    __ucs;
         __uint16_t    __ucs2;
@@ -225,9 +214,9 @@ typedef __uint32_t __useconds_t;  /* microseconds (unsigned) */
 #endif
 #endif
 
-typedef __size_t   __rsize_t;
-typedef int        __errno_t;
-typedef __uint16_t __wctype_t;
+typedef __picolibc_size_t __rsize_t;
+typedef int               __errno_t;
+typedef __uint16_t        __wctype_t;
 
 #define __NAME_MAX 255
 
