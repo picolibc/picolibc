@@ -176,7 +176,7 @@ _BEGIN_STD_C
 #endif
 
 #ifdef __sh__
-#if __SH5__
+#if defined(__SH5__) && __SH5__
 #define _JBLEN  50
 #define _JBTYPE long long
 #else
@@ -328,7 +328,7 @@ _BEGIN_STD_C
 #endif
 
 #ifdef __XTENSA__
-#if __XTENSA_WINDOWED_ABI__
+#if defined(__XTENSA_WINDOWED_ABI__) && __XTENSA_WINDOWED_ABI__
 
 /* The jmp_buf structure for Xtensa windowed ABI holds the following
    (where "proc" is the procedure that calls setjmp): 4-12 registers
