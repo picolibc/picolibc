@@ -59,6 +59,7 @@ tests = [
   'test-setjmp',
   'test-setjmp-iso',
   'test-siglongjmp',
+  'test-ssp-pedantic',
   'test-strftime',
   'test-strict-posix',
   'test-strict-xsi',
@@ -123,13 +124,22 @@ test_extra_src = {
   'test-ilp32': ['test-ilp32-sub.c']
 }
 
+# Strict C99 with -pedantic-errors. -Wno-keyword-macro is for clang
+# and the '#define unsigned signed' in <sys/_types.h>
+
+test_pedantic_c_args = cc.get_supported_arguments([
+  '-std=c99',
+  '-pedantic-errors',
+  '-Wno-keyword-macro'])
+
 test_extra_c_args = {
   'test-argv': ['-DEXPECT_PROG="test-argv"'],
   'test-argv-no-flash': ['-DEXPECT_PROG="test-argv-no-flash"'],
   'test-thread-safety': test_thread_safety_cflags,
   'test-ubsan': test_ubsan_cflags,
   'test-ubsan-no-flash': test_ubsan_cflags,
-  'test-math-generic': ['-std=c99', '-pedantic-errors'],
+  'test-math-generic': test_pedantic_c_args,
+  'test-ssp-pedantic': test_pedantic_c_args,
   # A <stddef.h> that ignores __need_wint_t
   'test-wint_t': ['-I' + meson.current_source_dir() / 'stddef-wrapper'],
 }
@@ -177,6 +187,7 @@ endif
 test_skip_native = [
   'test-libgen-basename',
   'test-math-generic',
+  'test-ssp-pedantic',
   'test-stack-smash',
   'test-strict-posix',
   'test-strict-xsi',

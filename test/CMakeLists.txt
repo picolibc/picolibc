@@ -51,6 +51,7 @@ set(tests
   test-setjmp
   test-setjmp-iso
   test-siglongjmp
+  test-ssp-pedantic
   test-strftime
   test-strict-posix
   test-strict-xsi
