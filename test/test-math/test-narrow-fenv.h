@@ -79,6 +79,7 @@ test_family(void)
     /* 1 + tiny and 1 + 3 * tiny are only exact when W_T is wide enough */
     const bool   wide = W_MANT_DIG >= N_MANT_DIG + 9;
     volatile W_T one_tiny = one + tiny, one_tiny3 = one + three * tiny;
+    volatile W_T one2 = 1, one3 = 1, w_max2 = (W_T)W_MAX;
 
     /*
      * Work around bug in QEMU 9.2.0: the m68k fcmp instruction raises
@@ -128,17 +129,17 @@ test_family(void)
     CHECK("add 1 + 2", ADD(one, two), ALL(3.0), 0);
     CHECK("div 1 / 4", DIV(one, four), ALL(0.25), 0);
     CHECK("sqrt 4", SQRT(four), ALL(2.0), 0);
-    CHECK("fma 1 * 2 + 1", FMA(one, two, one), ALL(3.0), 0);
+    CHECK("fma 1 * 2 + 1", FMA(one, two, one2), ALL(3.0), 0);
 
     /* An exact zero is -0 only when rounding downward */
-    CHECK("sub 1 - 1", SUB(one, one), MODES(0.0, 0.0, -0.0, 0.0), 0);
-    CHECK("fma 1 * 1 - 1", FMA(one, one, -one), MODES(0.0, 0.0, -0.0, 0.0), 0);
+    CHECK("sub 1 - 1", SUB(one, one2), MODES(0.0, 0.0, -0.0, 0.0), 0);
+    CHECK("fma 1 * 1 - 1", FMA(one, one2, -one3), MODES(0.0, 0.0, -0.0, 0.0), 0);
 
     /* Results between two narrow values round according to the mode */
     CHECK("add 1 + tiny", ADD(one, tiny), MODES(1.0, n_one_up, 1.0, 1.0), FE_INEXACT);
     CHECK("add -1 - tiny", ADD(-one, -tiny), MODES(-1.0, -1.0, n_one_down, -1.0), FE_INEXACT);
     CHECK("sub 1 - -tiny", SUB(one, -tiny), MODES(1.0, n_one_up, 1.0, 1.0), FE_INEXACT);
-    CHECK("fma 1 * 1 + tiny", FMA(one, one, tiny), MODES(1.0, n_one_up, 1.0, 1.0), FE_INEXACT);
+    CHECK("fma 1 * 1 + tiny", FMA(one, one2, tiny), MODES(1.0, n_one_up, 1.0, 1.0), FE_INEXACT);
     if (wide) {
         CHECK("mul (1 + tiny) * 1", MUL(one_tiny, one), MODES(1.0, n_one_up, 1.0, 1.0), FE_INEXACT);
         CHECK("div (1 + tiny) / 1", DIV(one_tiny, one), MODES(1.0, n_one_up, 1.0, 1.0), FE_INEXACT);
@@ -153,8 +154,8 @@ test_family(void)
               FE_OVERFLOW | FE_INEXACT);
         CHECK("mul wide max * 2", MUL(w_max, two), MODES(INFINITY, INFINITY, N_MAX, N_MAX),
               FE_OVERFLOW | FE_INEXACT);
-        CHECK("add wide max + wide max", ADD(w_max, w_max), MODES(INFINITY, INFINITY, N_MAX, N_MAX),
-              FE_OVERFLOW | FE_INEXACT);
+        CHECK("add wide max + wide max", ADD(w_max, w_max2),
+              MODES(INFINITY, INFINITY, N_MAX, N_MAX), FE_OVERFLOW | FE_INEXACT);
         CHECK("div max / 0.25", DIV(n_max, quarter), MODES(INFINITY, INFINITY, N_MAX, N_MAX),
               FE_OVERFLOW | FE_INEXACT);
         CHECK("fma max * 2 + 0", FMA(n_max, two, zero), MODES(INFINITY, INFINITY, N_MAX, N_MAX),

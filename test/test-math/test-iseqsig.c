@@ -106,8 +106,10 @@ check(const char *expr, int line, int got, int want, bool invalid, bool want_inv
 #define CHECK(kind, x, y, want, want_invalid)                                          \
     do {                                                                               \
         CLEAR_INVALID();                                                               \
-        int  _got = iseqsig(x, y);                                                     \
-        bool _invalid = TEST_INVALID();                                                \
+        __typeof__(x) _x = x;                                                          \
+        __typeof__(y) _y = y;                                                          \
+        int           _got = iseqsig(_x, _y);                                          \
+        bool          _invalid = TEST_INVALID();                                       \
         check("iseqsig(" #x ", " #y ")", __LINE__, _got, want, _invalid, want_invalid, \
               CHECK_INVALID_##kind);                                                   \
     } while (0)

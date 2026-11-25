@@ -270,7 +270,8 @@ culp32(cbinary32 a, cbinary32 b)
         return 0;
     volatile binary32 a_r = cabs32(a);
     volatile binary32 d_r = cabs32(a - b);
-    return ulp32(a_r + d_r, a_r);
+    binary32          a_v = a_r;
+    return ulp32(a_v + d_r, a_v);
 }
 
 #endif
@@ -402,7 +403,8 @@ culp64(cbinary64 a, cbinary64 b)
         return 0;
     volatile binary64 a_r = cabs64(a);
     volatile binary64 d_r = cabs64(a - b);
-    return ulp64(a_r + d_r, a_r);
+    binary64          a_v = a_r;
+    return ulp64(a_v + d_r, a_v);
 }
 
 #endif
