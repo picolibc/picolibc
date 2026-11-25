@@ -200,6 +200,7 @@ TEST_FN(void)
     copy_bytes(&s, &FN(snan_c), sizeof(T));
     copy_bytes(&snan_m, &FN(snan_c), sizeof(T));
     one = 1;
+    T one_c = one;
     one_m = 1;
     zero = 0;
     inf = (T)INFINITY;
@@ -347,9 +348,9 @@ TEST_FN(void)
     COMP("pow(1, snan)", FN(pow)(one, s));
     COMP("hypot(snan, inf)", FN(hypot)(s, inf));
     COMP("hypot(inf, snan)", FN(hypot)(inf, s));
-    COMP("fma(snan, 1, 1)", FN(fma)(s, one, one));
-    COMP("fma(1, snan, 1)", FN(fma)(one, s, one));
-    COMP("fma(1, 1, snan)", FN(fma)(one, one, s));
+    COMP("fma(snan, 1, 1)", FN(fma)(s, one_c, one_c));
+    COMP("fma(1, snan, 1)", FN(fma)(one_c, s, one_c));
+    COMP("fma(1, 1, snan)", FN(fma)(one_c, one_c, s));
     COMP("fma(0, inf, snan)", FN(fma)(zero, inf, s));
 
     /* mixed arguments */
@@ -409,20 +410,20 @@ TEST_FN(void)
     NARROW(float, "fsub", fsub(s, one));
     NARROW(float, "fmul", fmul(s, one));
     NARROW(float, "fdiv", fdiv(s, one));
-    NARROW(float, "ffma", ffma(s, one, one));
+    NARROW(float, "ffma", ffma(s, one_c, one_c));
     NARROW(float, "fsqrt", fsqrt(s));
 #elif NARROW_OPS == 2
     NARROW(float, "faddl", faddl(s, one));
     NARROW(float, "fsubl", fsubl(s, one));
     NARROW(float, "fmull", fmull(s, one));
     NARROW(float, "fdivl", fdivl(s, one));
-    NARROW(float, "ffmal", ffmal(s, one, one));
+    NARROW(float, "ffmal", ffmal(s, one_c, one_c));
     NARROW(float, "fsqrtl", fsqrtl(s));
     NARROW(double, "daddl", daddl(s, one));
     NARROW(double, "dsubl", dsubl(s, one));
     NARROW(double, "dmull", dmull(s, one));
     NARROW(double, "ddivl", ddivl(s, one));
-    NARROW(double, "dfmal", dfmal(s, one, one));
+    NARROW(double, "dfmal", dfmal(s, one_c, one_c));
     NARROW(double, "dsqrtl", dsqrtl(s));
 #endif
 }

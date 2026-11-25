@@ -128,7 +128,8 @@ static volatile int64_t  im2p40m1 = -((int64_t)1 << 40) - 1;
 int
 main(void)
 {
-    volatile float nan = vzero / vzero;
+    float          vzero_c = vzero, vone_c = vone, vodd_c = vodd, vthree_c = vthree;
+    volatile float nan = vzero_c / vzero_c;
     volatile float a, b;
 
     /* add/sub, round to nearest, ties to even */
@@ -137,13 +138,13 @@ main(void)
     SAME(vodd + vulp, 0x1.000004p0f);
     SAME(vone - vhalfulp, 1.0f);
     SAME(vone - vhalfulp15, 0x1.fffffep-1f);
-    SAME(vone - vone, 0.0f);
+    SAME(vone_c - vone_c, 0.0f);
     SAME(vtwo + vthree, 5.0f);
     SAME(vmax + vtie_max, INFINITY);
 
     /* mul */
-    SAME(vodd * vodd, 0x1.000004p0f);
-    SAME(vthree * (vone / vthree), 1.0f);
+    SAME(vodd_c * vodd_c, 0x1.000004p0f);
+    SAME(vthree_c * (vone_c / vthree_c), 1.0f);
     SAME(vbig * vtwo, INFINITY);
     if (float_has_denorm()) {
         SAME(vmin * vhalf, 0x1p-127f);
@@ -219,7 +220,8 @@ main(void)
     CHECK(!(a == b));
     CHECK(a != b);
     CHECK(isunordered(a, b));
-    CHECK(!isunordered(b, b));
+    float bc = b;
+    CHECK(!isunordered(bc, bc));
 #endif
 
     /* float to integer truncates */

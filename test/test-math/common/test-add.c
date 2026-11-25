@@ -49,27 +49,29 @@ main(void)
         printf("no float denorms, skipping\n");
         return 77;
     }
-    int ret = 0;
+    int   ret = 0;
+    float xv = x, x2v = x2, x3v = x3;
 
     /* Fix proposed in https://github.com/llvm/llvm-project/pull/185245 */
 
     /* subnormal + subnormal = normal */
-    if (x + x != x2) {
-        printf("x %a x2 %a x + x %a\n", (double)x, (double)x2, (double)(x + x));
+    if (xv + xv != x2v) {
+        printf("x %a x2 %a x + x %a\n", (double)xv, (double)x2v, (double)(xv + xv));
         ret = 1;
     }
 
     /* Extra checks which aren't known to fail */
 
     /* normal + subnormal */
-    if (x2 + x != x3) {
-        printf("x %a x2 %a x3 %a x2 + x %a\n", (double)x, (double)x2, (double)x3, (double)(x2 + x));
+    if (x2v + xv != x3v) {
+        printf("x %a x2 %a x3 %a x2 + x %a\n", (double)xv, (double)x2v, (double)x3v,
+               (double)(x2v + xv));
         ret = 1;
     }
 
     /* normal - subnormal = subnormal */
-    if (x2 - x != x) {
-        printf("x %a x2 %a x2 - x %a\n", (double)x, (double)x2, (double)(x2 - x));
+    if (x2v - xv != xv) {
+        printf("x %a x2 %a x2 - x %a\n", (double)xv, (double)x2v, (double)(x2v - xv));
         ret = 1;
     }
     return ret;
