@@ -96,6 +96,10 @@ static volatile float    vzero = 0.0f;
 static volatile float    vone = 1.0f;
 static volatile float    vtwo = 2.0f;
 static volatile float    vthree = 3.0f;
+static volatile float    vzero2 = 0.0f;
+static volatile float    vone2 = 1.0f;
+static volatile float    vodd2 = 0x1.000002p0f;
+static volatile float    vthree2 = 3.0f;
 static volatile float    vten = 10.0f;
 static volatile float    vulp = 0x1p-24f;
 static volatile float    vulp15 = 0x1.8p-24f;
@@ -128,7 +132,7 @@ static volatile int64_t  im2p40m1 = -((int64_t)1 << 40) - 1;
 int
 main(void)
 {
-    volatile float nan = vzero / vzero;
+    volatile float nan = vzero / vzero2;
     volatile float a, b;
 
     /* add/sub, round to nearest, ties to even */
@@ -137,13 +141,13 @@ main(void)
     SAME(vodd + vulp, 0x1.000004p0f);
     SAME(vone - vhalfulp, 1.0f);
     SAME(vone - vhalfulp15, 0x1.fffffep-1f);
-    SAME(vone - vone, 0.0f);
+    SAME(vone - vone2, 0.0f);
     SAME(vtwo + vthree, 5.0f);
     SAME(vmax + vtie_max, INFINITY);
 
     /* mul */
-    SAME(vodd * vodd, 0x1.000004p0f);
-    SAME(vthree * (vone / vthree), 1.0f);
+    SAME(vodd * vodd2, 0x1.000004p0f);
+    SAME(vthree * (vone / vthree2), 1.0f);
     SAME(vbig * vtwo, INFINITY);
     if (float_has_denorm()) {
         SAME(vmin * vhalf, 0x1p-127f);
@@ -219,7 +223,8 @@ main(void)
     CHECK(!(a == b));
     CHECK(a != b);
     CHECK(isunordered(a, b));
-    CHECK(!isunordered(b, b));
+    float bc = b;
+    CHECK(!isunordered(bc, bc));
 #endif
 
     /* float to integer truncates */
