@@ -74,16 +74,13 @@ case "$data" in
         ;;
 esac
 
-flags=$(readelf -h "$elf" | awk '/Flags/ { print $2 }')
+flags=$(readelf -h "$elf" | awk '/Flags/ { sub(",", "", $2); print $2 }')
 
-case "$flags" in
-    0xd*)
-        ;;
-    *)
-        echo "Skipping unsupported hardware $elf"
-        exit 77
-        ;;
-esac
+# qemu emulates RXv1; skip code for RXv2 (0x100) and RXv3 (0x200)
+if [ $((flags & 0x300)) -ne 0 ]; then
+    echo "Skipping unsupported hardware $elf"
+    exit 77
+fi
 
 qemu="qemu-system-rx"
 cpu=rx62n
