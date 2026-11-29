@@ -56,3 +56,14 @@ static FILE __stdio = FDEV_SETUP_STREAM(msp430_putc, NULL, NULL, _FDEV_SETUP_WRI
 
 FILE * const stdout = &__stdio;
 STDIO_ALIAS(stderr);
+
+static int
+msp430_getc(FILE *file)
+{
+    (void)file;
+    return EOF;
+}
+
+static FILE  __stdin = FDEV_SETUP_STREAM(NULL, msp430_getc, NULL, _FDEV_SETUP_READ);
+
+FILE * const stdin = &__stdin;
