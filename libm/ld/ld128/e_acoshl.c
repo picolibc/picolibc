@@ -24,7 +24,7 @@
  *	acoshl(NaN) is NaN without signal.
  */
 
-static const long double one = 1.0L, ln2 = 0.6931471805599453094172321214581766L;
+static const long double one = 1.0L, ln2 = 0.693147180559945309417232121458176568L;
 
 long double
 acoshl(long double x)

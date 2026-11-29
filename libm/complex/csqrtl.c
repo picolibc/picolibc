@@ -41,7 +41,7 @@
 // #pragma	STDC CX_LIMITED_RANGE	ON
 
 /* We risk spurious overflow for components >= LDBL_MAX / (1 + sqrt(2)). */
-#define THRESH (LDBL_MAX / 2.414213562373095048801688724209698L)
+#define THRESH (LDBL_MAX / 2.41421356237309504880168872420969808L)
 
 long double complex
 csqrtl(long double complex z)
