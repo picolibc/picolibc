@@ -47,4 +47,7 @@
 #define SKIP_RESULT(y) (MY_ABS(y) < FLT_MIN)
 #endif
 
+/* Without float subnormals, tiny results become zero */
+#define SKIP_WANT(y) (!float_has_denorm() && (y) != 0 && MY_ABS(y) < (double)FLT_MIN)
+
 #include "test-real-real-real.h"

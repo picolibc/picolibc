@@ -42,6 +42,7 @@
 #include <errno.h>
 #include <limits.h>
 #include <stdbool.h>
+#include "../test-denorm.h"
 
 #if __has_attribute(__always_inline__)
 #define ALWAYS_INLINE __inline __attribute__((__always_inline__))
@@ -256,6 +257,7 @@ e_to_str(int e)
 #endif
 #define SMALL         __LDBL_DENORM_MIN__
 #define FLOAT_T       long double
+#define HAS_DENORM()  long_double_has_denorm()
 #define MIN_VAL       __LDBL_DENORM_MIN__
 #define MAX_VAL       __LDBL_MAX__
 #define MANT_DIG      __LDBL_MANT_DIG__
@@ -283,6 +285,7 @@ e_to_str(int e)
 #undef makemathname
 #undef makemathname_r
 #undef FLOAT_T
+#undef HAS_DENORM
 #undef EXCEPTION_TEST
 #undef TEST_LONG_DOUBLE
 #undef NO_BESSEL_TESTS
@@ -310,6 +313,7 @@ e_to_str(int e)
 #define SMALL   5e-324
 #endif
 #define FLOAT_T       double
+#define HAS_DENORM()  double_has_denorm()
 #define MIN_VAL       __DBL_DENORM_MIN__
 #define MAX_VAL       __DBL_MAX__
 #define MANT_DIG      __DBL_MANT_DIG__
@@ -338,6 +342,7 @@ e_to_str(int e)
 #undef makemathname
 #undef makemathname_r
 #undef FLOAT_T
+#undef HAS_DENORM
 #undef EXCEPTION_TEST
 #undef TEST_DOUBLE
 #undef PI_VAL
@@ -355,6 +360,7 @@ e_to_str(int e)
 #define sNAN           __builtin_nansf("")
 #define force_eval(x)  clang_barrier_float(x)
 #define FLOAT_T        float
+#define HAS_DENORM()   float_has_denorm()
 #define TEST_FLOAT
 #define makemathname(s)   scat(s, f)
 #define makemathname_r(s) scat(s, f_r)

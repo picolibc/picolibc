@@ -40,6 +40,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <fenv.h>
+#include "../test-denorm.h"
 
 #ifdef __sh__
 #if !(defined(__SH4__) || defined(__SH4_SINGLE__) || defined(__SH4_SINGLE_ONLY__))
@@ -99,6 +100,10 @@ static const char * const rounding_names[] = {
 };
 
 #define NROUND (sizeof(roundings) / sizeof(roundings[0]))
+
+/* Skip vectors holding subnormal values when the type has none */
+#define SKIP_DENORM(x, y, z, s)                                            \
+    (skip_denorm(x) || skip_denorm(y) || skip_denorm(z) || skip_denorm(s))
 
 #ifdef __FLOAT_NOROUND
 #define NROUND_FLOAT 1
@@ -202,6 +207,8 @@ test_fmaf(void)
             float s = fmaf_vec[t].r[rounding_map[ro]].r;
             bool  s_exact = fmaf_vec[t].r[rounding_map[ro]].exact;
             bool  r_exact;
+            if (SKIP_DENORM(x, y, z, s))
+                continue;
             FLOAT_CLEAR_INEXACT;
             volatile float r = fmaf(x, y, z);
             r_exact = FLOAT_TEST_INEXACT;
@@ -270,6 +277,8 @@ test_fma(void)
             double s = fma_vec[t].r[rounding_map[ro]].r;
             bool   s_exact = fma_vec[t].r[rounding_map[ro]].exact;
             bool   r_exact;
+            if (SKIP_DENORM(x, y, z, s))
+                continue;
             DOUBLE_CLEAR_INEXACT;
             volatile double r = fma(x, y, z);
             r_exact = DOUBLE_TEST_INEXACT;
@@ -333,6 +342,8 @@ test_fmal(void)
             long double s = fmal_vec[t].r[rounding_map[ro]].r;
             bool        s_exact = fmal_vec[t].r[rounding_map[ro]].exact;
             bool        r_exact;
+            if (SKIP_DENORM(x, y, z, s))
+                continue;
             LONG_DOUBLE_CLEAR_INEXACT;
             volatile long double r = fmal(x, y, z);
             r_exact = LONG_DOUBLE_TEST_INEXACT;

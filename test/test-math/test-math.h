@@ -47,6 +47,7 @@
 #include <string.h>
 #include <assert.h>
 #include <fenv.h>
+#include "../test-denorm.h"
 
 #if ((__GNUC__ == 4 && __GNUC_MINOR__ >= 2) || __GNUC__ > 4)
 #pragma GCC diagnostic ignored "-Wpragmas"
@@ -68,10 +69,6 @@
 #ifndef _IEEE_754_2008_SNAN
 #define _IEEE_754_2008_SNAN 1
 #endif
-#endif
-
-#ifdef __RX__
-#define SKIP_DENORM
 #endif
 
 #ifdef _RX_PID
@@ -98,16 +95,14 @@
         __typeof(x) __tmp__ = (x);        \
         __tmp__ < 0 ? -__tmp__ : __tmp__; \
     })
-#ifdef SKIP_DENORM
-#define SKIP_DENORM32(x)  (MY_ABS(x) < MIN_BINARY32)
-#define SKIP_DENORM64(x)  (MY_ABS(x) < MIN_BINARY64)
-#define SKIP_DENORM80(x)  (MY_ABS(x) < MIN_BINARY80)
-#define SKIP_DENORM128(x) (MY_ABS(x) < MIN_BINARY128)
-#else
-#define SKIP_DENORM32(x)  0
-#define SKIP_DENORM64(x)  0
-#define SKIP_DENORM80(x)  0
-#define SKIP_DENORM128(x) 0
+#define SKIP_DENORM32(x)  skip_denorm(x)
+#define SKIP_DENORM64(x)  skip_denorm(x)
+#define SKIP_DENORM80(x)  skip_denorm(x)
+#define SKIP_DENORM128(x) skip_denorm(x)
+
+/* Skip vectors by their expected result (test-real-real.h and test-real-real-real.h only) */
+#ifndef SKIP_WANT
+#define SKIP_WANT(y) 0
 #endif
 
 #define SKIP_CDENORM32(z)  (SKIP_DENORM32(creal32(z)) || SKIP_DENORM32(cimag32(z)))

@@ -39,6 +39,7 @@
 #include <math.h>
 #include <float.h>
 #include <fenv.h>
+#include "../test-denorm.h"
 
 /* The mixed-type checks rely on implicit promotion to the wider type */
 #ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC
@@ -175,8 +176,7 @@ test_float(void)
     CHECK(FLOAT, f_two, f_one, 0, false);
     CHECK(FLOAT, f_zero, -f_zero, 1, false);
     CHECK(FLOAT, -f_zero, f_zero, 1, false);
-    /* Some targets (rx) flush subnormals to zero */
-    if (f_min != f_zero)
+    if (float_has_denorm())
         CHECK(FLOAT, f_min, f_zero, 0, false);
     CHECK(FLOAT, f_min, f_min, 1, false);
     CHECK(FLOAT, f_max, f_inf, 0, false);
@@ -198,8 +198,7 @@ test_double(void)
     CHECK(DOUBLE, d_two, d_one, 0, false);
     CHECK(DOUBLE, d_zero, -d_zero, 1, false);
     CHECK(DOUBLE, -d_zero, d_zero, 1, false);
-    /* Some targets (rx) flush subnormals to zero */
-    if (d_min != d_zero)
+    if (double_has_denorm())
         CHECK(DOUBLE, d_min, d_zero, 0, false);
     CHECK(DOUBLE, d_min, d_min, 1, false);
     CHECK(DOUBLE, d_max, d_inf, 0, false);
@@ -245,7 +244,8 @@ test_float_double(void)
     CHECK(DOUBLE, -f_inf, d_inf, 0, false);
     CHECK(DOUBLE, f_third, d_f_third, 1, false);
     CHECK(DOUBLE, d_f_third, f_third, 1, false);
-    CHECK(DOUBLE, f_min, d_f_min, 1, false);
+    if (float_has_denorm())
+        CHECK(DOUBLE, f_min, d_f_min, 1, false);
 #if DBL_MANT_DIG > FLT_MANT_DIG
     /*
      * Values which differ only when not rounded to float. Each
@@ -262,10 +262,14 @@ test_float_double(void)
     CHECK(DOUBLE, d_max, f_max, 0, false);
     CHECK(DOUBLE, f_inf, d_max, 0, false);
     CHECK(DOUBLE, d_max, f_inf, 0, false);
-    CHECK(DOUBLE, f_zero, d_min, 0, false);
-    CHECK(DOUBLE, d_min, f_zero, 0, false);
-    CHECK(DOUBLE, f_min, d_f_min_half, 0, false);
-    CHECK(DOUBLE, d_f_min_half, f_min, 0, false);
+    if (double_has_denorm()) {
+        CHECK(DOUBLE, f_zero, d_min, 0, false);
+        CHECK(DOUBLE, d_min, f_zero, 0, false);
+    }
+    if (float_has_denorm()) {
+        CHECK(DOUBLE, f_min, d_f_min_half, 0, false);
+        CHECK(DOUBLE, d_f_min_half, f_min, 0, false);
+    }
     CHECK(DOUBLE, f_zero, d_f_min_half, 0, false);
     CHECK(DOUBLE, d_f_min_half, f_zero, 0, false);
 #endif

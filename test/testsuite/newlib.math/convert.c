@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <string.h>
+#include "../../test-denorm.h"
 
 static char        buffer[500];
 
@@ -66,11 +67,20 @@ test_strtod(void)
     test_iok(tail - pd->string, pd->endscan & ENDSCAN_MASK);
 }
 
+/* Without float subnormals, skip values that would be */
+static int
+skip_float_denorm(void)
+{
+    return !float_has_denorm() && pd->value != 0 && fabs(pd->value) < (double)FLT_MIN;
+}
+
 static void
 test_strtof(void)
 {
     char *tail;
     float v;
+    if (skip_float_denorm())
+        return;
     /* On average we'll loose 1/2 a bit, so the test is for within 1 bit  */
     errno = 0;
     v = strtof(pd->string, &tail);
@@ -131,6 +141,8 @@ test_atof(void)
 static void
 test_atoff(void)
 {
+    if (skip_float_denorm())
+        return;
     float v = atoff(pd->string);
     test_mfok(v, (float)pd->value, CONVERT_BITS_FLOAT);
 }

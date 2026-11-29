@@ -64,6 +64,13 @@
 #define FLOAT double
 #endif
 
+/* Skip subnormal values on targets without them */
+#ifdef LOW_FLOAT
+#define HAS_DENORM float_has_denorm()
+#else
+#define HAS_DENORM double_has_denorm()
+#endif
+
 #if __SIZEOF_INT__ < 4
 #define I(a, b) (b)
 #else
@@ -614,12 +621,12 @@ result |= test(__LINE__, "bbcc", "%w16x", (int16_t)0xaabbcc);
 result |= test(__LINE__, "aacc", "%w32x", (int32_t)0xaacc);
 #endif
 #ifndef NO_FLOAT
-#ifndef NO_DENORM
-result |= test(__LINE__, "1.000e-38", "%.3e", printf_float(1e-38));
+if (HAS_DENORM) {
+    result |= test(__LINE__, "1.000e-38", "%.3e", printf_float(1e-38));
 #ifndef LOW_FLOAT
-result |= test(__LINE__, "1.000e-308", "%.3e", printf_float(1e-308));
+    result |= test(__LINE__, "1.000e-308", "%.3e", printf_float(1e-308));
 #endif
-#endif
+}
 #endif
 #ifndef __NANO_FORMATTED_IO
 #ifndef NO_LONGLONG
@@ -774,30 +781,31 @@ result |= test(__LINE__, "0.123000", "%.*f", -1, printf_float(0.123));
     result |= test(__LINE__, "INF", "%LA", (long double)INFINITY);
     result |= test(__LINE__, "-INF", "%LA", (long double)-INFINITY);
 #endif
-#ifndef NO_DENORM
+    if (HAS_DENORM) {
 #ifdef LOW_FLOAT
-    result |= test(__LINE__, "0x0.000002p-126", "%a", printf_float(0x1p-149));
-    result |= test(__LINE__, "0x0p-126", "%.a", printf_float(0x1p-127));
+        result |= test(__LINE__, "0x0.000002p-126", "%a", printf_float(0x1p-149));
+        result |= test(__LINE__, "0x0p-126", "%.a", printf_float(0x1p-127));
 #else
-    result |= test(__LINE__, "0x1.306efbp-98", "%a", printf_float(3752432815e-39));
-    /* glibc and picolibc show denorms like this */
-    result |= test(__LINE__, "0x0.0000000000001p-1022", "%a", printf_float(0x1p-1074));
-    result |= test(__LINE__, "0x0p-1022", "%.a", printf_float(0x1p-1023));
-    result
-        |= test(__LINE__, "0x1.fffffffffffffp+1022", "%a", printf_float(0x1.fffffffffffffp+1022));
-    result
-        |= test(__LINE__, "0x1.23456789abcdep-1022", "%a", printf_float(0x1.23456789abcdep-1022));
-    result
-        |= test(__LINE__, "0x1.23456789abcdfp-1022", "%a", printf_float(0x1.23456789abcdfp-1022));
-    result
-        |= test(__LINE__, "0X1.FFFFFFFFFFFFFP+1022", "%A", printf_float(0x1.fffffffffffffp+1022));
-    result
-        |= test(__LINE__, "0X1.23456789ABCDEP-1022", "%A", printf_float(0x1.23456789abcdep-1022));
-    result
-        |= test(__LINE__, "0X1.23456789ABCDFP-1022", "%A", printf_float(0x1.23456789abcdfp-1022));
-    result |= test(__LINE__, "0X1.D749096BB98C800P+8", "%.15A", printf_float(0x1.D749096BB98C8p+8));
+        result |= test(__LINE__, "0x1.306efbp-98", "%a", printf_float(3752432815e-39));
+        /* glibc and picolibc show denorms like this */
+        result |= test(__LINE__, "0x0.0000000000001p-1022", "%a", printf_float(0x1p-1074));
+        result |= test(__LINE__, "0x0p-1022", "%.a", printf_float(0x1p-1023));
+        result |= test(__LINE__, "0x1.fffffffffffffp+1022", "%a",
+                       printf_float(0x1.fffffffffffffp+1022));
+        result |= test(__LINE__, "0x1.23456789abcdep-1022", "%a",
+                       printf_float(0x1.23456789abcdep-1022));
+        result |= test(__LINE__, "0x1.23456789abcdfp-1022", "%a",
+                       printf_float(0x1.23456789abcdfp-1022));
+        result |= test(__LINE__, "0X1.FFFFFFFFFFFFFP+1022", "%A",
+                       printf_float(0x1.fffffffffffffp+1022));
+        result |= test(__LINE__, "0X1.23456789ABCDEP-1022", "%A",
+                       printf_float(0x1.23456789abcdep-1022));
+        result |= test(__LINE__, "0X1.23456789ABCDFP-1022", "%A",
+                       printf_float(0x1.23456789abcdfp-1022));
+        result |= test(__LINE__, "0X1.D749096BB98C800P+8", "%.15A",
+                       printf_float(0x1.D749096BB98C8p+8));
 #endif
-#endif
+    }
 #endif
     /* test %ls for wchar_t string */
     result |= testw(__LINE__, L"foo", L"%.3ls", L"foobar");

@@ -59,7 +59,8 @@ test_binary32(void)
 
     printf("test %s\n", MATH_STRING(TEST_FUNC_32));
     for (i = 0; i < count(test_32_vec); i++) {
-        if (SKIP_DENORM32(test_32_vec[i].x1) || SKIP_DENORM32(test_32_vec[i].x2)) {
+        if (SKIP_DENORM32(test_32_vec[i].x1) || SKIP_DENORM32(test_32_vec[i].x2)
+            || SKIP_WANT(test_32_vec[i].y)) {
             printf("Skipping denorm value\n");
             continue;
         }
@@ -108,7 +109,8 @@ test_binary64(void)
 
     printf("test %s\n", MATH_STRING(TEST_FUNC_64));
     for (i = 0; i < count(test_64_vec); i++) {
-        if (SKIP_DENORM64(test_64_vec[i].x1) || SKIP_DENORM64(test_64_vec[i].x2)) {
+        if (SKIP_DENORM64(test_64_vec[i].x1) || SKIP_DENORM64(test_64_vec[i].x2)
+            || SKIP_WANT(test_64_vec[i].y)) {
             printf("Skipping denorm value\n");
             continue;
         }
@@ -164,7 +166,8 @@ test_binary80(void)
         return ret;
     printf("test %s\n", MATH_STRING(TEST_FUNC_80));
     for (i = 0; i < count(test_80_vec); i++) {
-        if (SKIP_DENORM80(test_80_vec[i].x1) || SKIP_DENORM80(test_80_vec[i].x2)) {
+        if (SKIP_DENORM80(test_80_vec[i].x1) || SKIP_DENORM80(test_80_vec[i].x2)
+            || SKIP_WANT(test_80_vec[i].y)) {
             printf("Skipping denorm value\n");
             continue;
         }
@@ -214,7 +217,8 @@ test_binary128(void)
 
     printf("test %s\n", MATH_STRING(TEST_FUNC_128));
     for (i = 0; i < count(test_128_vec); i++) {
-        if (SKIP_DENORM128(test_128_vec[i].x1) || SKIP_DENORM128(test_128_vec[i].x2)) {
+        if (SKIP_DENORM128(test_128_vec[i].x1) || SKIP_DENORM128(test_128_vec[i].x2)
+            || SKIP_WANT(test_128_vec[i].y)) {
             printf("Skipping denorm value\n");
             continue;
         }

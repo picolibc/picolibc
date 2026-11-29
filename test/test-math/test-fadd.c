@@ -40,4 +40,7 @@
 #define TEST_VECTORS "test-fadd.h"
 #define TEST_FUNC    fadd
 
+/* Without float subnormals, tiny results become zero */
+#define SKIP_WANT(y) (!float_has_denorm() && (y) != 0 && MY_ABS(y) < (double)FLT_MIN)
+
 #include "test-real-real.h"
