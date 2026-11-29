@@ -57,3 +57,14 @@ static FILE __stdio = FDEV_SETUP_STREAM(powerpc_putc, NULL, NULL, _FDEV_SETUP_WR
 
 FILE * const stdout = &__stdio;
 STDIO_ALIAS(stderr);
+
+static int
+powerpc_getc(FILE *file)
+{
+    (void)file;
+    return EOF;
+}
+
+static FILE  __stdin = FDEV_SETUP_STREAM(NULL, powerpc_getc, NULL, _FDEV_SETUP_READ);
+
+FILE * const stdin = &__stdin;
