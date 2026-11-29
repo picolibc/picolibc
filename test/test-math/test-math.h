@@ -781,9 +781,12 @@ fix_quo(int q)
 }
 
 #ifdef __RX__
+/* RX makes no NaN: x infinite or y zero gives one, y infinite gives quo 0 */
 #define SKIP_NAN(x, y)        \
-    if (isinf(x) || isinf(y)) \
-        return QUO_MASK + 1;
+    if (isinf(x) || (y) == 0) \
+        return QUO_MASK + 1;  \
+    if (isinf(y))             \
+        return 0;
 #else
 #define SKIP_NAN(x, y)
 #endif
