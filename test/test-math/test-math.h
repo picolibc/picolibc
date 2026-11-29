@@ -75,7 +75,14 @@
 #endif
 
 #ifdef _RX_PID
-#define TEST_CONST
+/*
+ * Code built with -mpid loads read-only values, such as stdout, using
+ * a 16-bit offset from __pid_base. Gcc moves data that are never
+ * written to .rodata even without const. Big ones push things like
+ * stdout out of reach. Stop that with __used, which keeps the tables
+ * in .data.
+ */
+#define TEST_CONST __used
 #else
 #define TEST_CONST const
 #endif
