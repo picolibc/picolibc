@@ -34,6 +34,7 @@
  */
 
 #include <stdio.h>
+#include "../test-denorm.h"
 
 static volatile float x = 0x1.362b4p-127;
 static volatile float x2 = 0x1.362b4p-127 * 2;
@@ -44,10 +45,10 @@ static volatile float x3 = 0x1.362b4p-127 * 3;
 int
 main(void)
 {
-#ifdef __RX__
-    printf("no denorms on rx, skipping\n");
-    return 77;
-#endif
+    if (!float_has_denorm()) {
+        printf("no float denorms, skipping\n");
+        return 77;
+    }
     int ret = 0;
 
     /* Fix proposed in https://github.com/llvm/llvm-project/pull/185245 */

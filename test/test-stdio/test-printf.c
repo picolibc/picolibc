@@ -12,6 +12,7 @@
 #include <math.h>
 #include <wchar.h>
 #include <locale.h>
+#include "../test-denorm.h"
 
 #ifndef __PICOLIBC__
 #define printf_float(x) ((double)(x))

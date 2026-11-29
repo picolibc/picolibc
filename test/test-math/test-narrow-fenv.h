@@ -165,20 +165,23 @@ test_family(void)
     }
 
     /* Tiny results round to zero or the smallest denorm */
-    CHECK("mul min * 0.25", MUL(n_true_min, quarter), MODES(0.0, N_TRUE_MIN, 0.0, 0.0),
-          FE_UNDERFLOW | FE_INEXACT);
-    CHECK("mul -min * 0.25", MUL(-n_true_min, quarter), MODES(-0.0, -0.0, -N_TRUE_MIN, -0.0),
-          FE_UNDERFLOW | FE_INEXACT);
-    CHECK("div wide min / 4", DIV(w_true_min, four), MODES(0.0, N_TRUE_MIN, 0.0, 0.0),
-          FE_UNDERFLOW | FE_INEXACT);
-    CHECK("fma min * 0.25 + 0", FMA(n_true_min, quarter, zero), MODES(0.0, N_TRUE_MIN, 0.0, 0.0),
-          FE_UNDERFLOW | FE_INEXACT);
+    if (N_DENORM && W_DENORM) {
+        CHECK("mul min * 0.25", MUL(n_true_min, quarter), MODES(0.0, N_TRUE_MIN, 0.0, 0.0),
+              FE_UNDERFLOW | FE_INEXACT);
+        CHECK("mul -min * 0.25", MUL(-n_true_min, quarter), MODES(-0.0, -0.0, -N_TRUE_MIN, -0.0),
+              FE_UNDERFLOW | FE_INEXACT);
+        CHECK("div wide min / 4", DIV(w_true_min, four), MODES(0.0, N_TRUE_MIN, 0.0, 0.0),
+              FE_UNDERFLOW | FE_INEXACT);
+        CHECK("fma min * 0.25 + 0", FMA(n_true_min, quarter, zero),
+              MODES(0.0, N_TRUE_MIN, 0.0, 0.0), FE_UNDERFLOW | FE_INEXACT);
+    }
 
     /* Square roots of negative values raise only invalid; quiet NaNs raise nothing */
     if (!NONFINITE_SKIP) {
         CHECK("sqrt -1", SQRT(-one), ALL(NAN), FE_INVALID);
         CHECK("sqrt -wide max", SQRT(-w_max), ALL(NAN), FE_INVALID);
-        CHECK("sqrt -wide min", SQRT(-w_true_min), ALL(NAN), FE_INVALID);
+        if (W_DENORM)
+            CHECK("sqrt -wide min", SQRT(-w_true_min), ALL(NAN), FE_INVALID);
     }
     if (qnan_compare_ok && !NONFINITE_SKIP) {
         CHECK("sqrt qnan", SQRT(qnan), ALL(NAN), 0);
@@ -194,6 +197,8 @@ test_family(void)
 
 #undef N_T
 #undef W_T
+#undef N_DENORM
+#undef W_DENORM
 #undef FAMILY
 #undef ADD
 #undef SUB

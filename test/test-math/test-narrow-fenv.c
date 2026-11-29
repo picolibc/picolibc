@@ -46,6 +46,7 @@
 #include <math.h>
 #include <float.h>
 #include <fenv.h>
+#include "../test-denorm.h"
 
 #ifdef __sh__
 #if !(defined(__SH4__) || defined(__SH4_SINGLE__) || defined(__SH4_SINGLE_ONLY__))
@@ -154,6 +155,8 @@ skip_long_double(void)
 /* double -> float */
 #define N_T        float
 #define W_T        double
+#define N_DENORM   float_has_denorm()
+#define W_DENORM   double_has_denorm()
 #define FAMILY     "f*"
 #define ADD        fadd
 #define SUB        fsub
@@ -183,6 +186,8 @@ skip_long_double(void)
 /* long double -> float */
 #define N_T        float
 #define W_T        long double
+#define N_DENORM   float_has_denorm()
+#define W_DENORM   long_double_has_denorm()
 #define FAMILY     "f*l"
 #define ADD        faddl
 #define SUB        fsubl
@@ -211,6 +216,8 @@ skip_long_double(void)
 /* long double -> double */
 #define N_T        double
 #define W_T        long double
+#define N_DENORM   double_has_denorm()
+#define W_DENORM   long_double_has_denorm()
 #define FAMILY     "d*l"
 #define ADD        daddl
 #define SUB        dsubl
