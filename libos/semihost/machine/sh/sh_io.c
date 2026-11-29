@@ -60,3 +60,14 @@ static FILE __stdio = FDEV_SETUP_STREAM(sh_putc, NULL, NULL, _FDEV_SETUP_WRITE);
 
 FILE * const stdout = &__stdio;
 STDIO_ALIAS(stderr);
+
+static int
+sh_getc(FILE *file)
+{
+    (void)file;
+    return EOF;
+}
+
+static FILE  __stdin = FDEV_SETUP_STREAM(NULL, sh_getc, NULL, _FDEV_SETUP_READ);
+
+FILE * const stdin = &__stdin;
