@@ -39,7 +39,6 @@
 #include <fcntl.h>
 #include <string.h>
 #include <stdint.h>
-#include <stdio.h>
 
 int
 getentropy(void *buf, size_t len)
@@ -55,8 +54,11 @@ getentropy(void *buf, size_t len)
             return -1;
         }
     }
-    printf("read %zd from %d\n", len, urandom_fd);
-    return read(urandom_fd, buf, len);
+    if (read(urandom_fd, buf, len) != (ssize_t)len) {
+        errno = EIO;
+        return -1;
+    }
+    return 0;
 }
 
 #ifdef __strong_reference
