@@ -101,9 +101,19 @@ static const char * const rounding_names[] = {
 
 #define NROUND (sizeof(roundings) / sizeof(roundings[0]))
 
-/* Skip vectors holding subnormal values when the type has none */
-#define SKIP_DENORM(x, y, z, s)                                            \
-    (skip_denorm(x) || skip_denorm(y) || skip_denorm(z) || skip_denorm(s))
+/*
+ * Skip vectors holding subnormal values when the type has none. A
+ * result of the smallest normal number may be tiny before rounding,
+ * which such targets flush to zero.
+ */
+#define IS_MIN(s)                                         \
+    _Generic((s),                                         \
+        float: fabsf((float)(s)) == FLT_MIN,              \
+        double: fabs((double)(s)) == DBL_MIN,             \
+        long double: fabsl((long double)(s)) == LDBL_MIN)
+#define SKIP_DENORM(x, y, z, s)                                           \
+    (skip_denorm(x) || skip_denorm(y) || skip_denorm(z) || skip_denorm(s) \
+     || (!has_denorm(s) && IS_MIN(s)))
 
 #ifdef __FLOAT_NOROUND
 #define NROUND_FLOAT 1
