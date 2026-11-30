@@ -36,6 +36,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "fcntl.h"
 #include "hexagon_semihost.h"
 #include <string.h>
+#include <errno.h>
+#include <unistd.h>
 
 #define O_BINARY 0
 
@@ -77,10 +79,34 @@ static const int modemap[HEX_SEMIMODE_MODEMAP_LENGTH] = {
     [HEX_SEMIMODE_READWRITE_CREATE_EXCL_TEXT] = O_RDWR | O_CREAT | O_EXCL,
 };
 
+static int
+hexagon_open(const char *name, int semimode)
+{
+    size_t length = strlen(name);
+    int    args[] = { (int)name, semimode, length };
+    return hexagon_semihost(SYS_OPEN, args);
+}
+
 int
 open(const char *name, int mode, ...)
 {
     mode &= O_RDONLY | O_WRONLY | O_RDWR | O_CREAT | O_TRUNC | O_APPEND | O_EXCL | O_BINARY;
+
+    /*
+     * QEMU doesn't support the exclusive create mode. Emulate it by
+     * checking whether the file can be opened first, then creating it
+     * with truncation, which has nothing to destroy. This isn't atomic.
+     */
+    if ((mode & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL)) {
+        int fd = hexagon_open(name, HEX_SEMIMODE_READONLY_BINARY);
+        if (fd >= 0) {
+            (void)close(fd);
+            errno = EEXIST;
+            return -1;
+        }
+        mode = (mode & ~O_EXCL) | O_TRUNC;
+    }
+
     int semimode = 0;
     for (size_t i = 0; i < HEX_SEMIMODE_MODEMAP_LENGTH; ++i) {
         if (modemap[i] == mode) {
@@ -89,8 +115,5 @@ open(const char *name, int mode, ...)
         }
     }
 
-    size_t length = strlen(name);
-    int    args[] = { (int)name, semimode, length };
-    int    retval = hexagon_semihost(SYS_OPEN, args);
-    return retval;
+    return hexagon_open(name, semimode);
 }
