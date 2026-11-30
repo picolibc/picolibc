@@ -92,24 +92,20 @@ Supporting OS subroutines required: <<getentropy>>, <<gettimeofday>>,
 */
 
 #include "local-stdio.h"
-#include "../stdlib/rand48.h"
+#include "../stdlib/lcg64.h"
 #include <sys/time.h>
 
 /*
- * Names come from a rand48 generator of their own, so that mkstemp and
- * the others don't change the sequences of rand(), random() or the
- * rand48 family. It is seeded on first use from getentropy and the
- * clock; the clock keeps processes apart where getentropy fails or is
- * weak (semihosting's is the time in seconds). The seed is never an
+ * Names come from a generator of their own, so that mkstemp and the
+ * others don't change the sequences of rand(), random() or the rand48
+ * family. It is seeded on first use from getentropy and the clock; the
+ * clock keeps processes apart where getentropy fails or is weak
+ * (semihosting's is the time in seconds). The seed is never an
  * address, which would leak address layout through the file names. The
  * generator steps under the libc lock so that threads don't race on it.
  */
-static bool           __gettemp_seeded;
-static struct _rand48 __gettemp_rand48 = {
-    ._seed = { _RAND48_SEED_0, _RAND48_SEED_1, _RAND48_SEED_2 },
-    ._mult = { _RAND48_MULT_0, _RAND48_MULT_1, _RAND48_MULT_2 },
-    ._add = _RAND48_ADD,
-};
+static bool     __gettemp_seeded;
+static uint64_t __gettemp_state;
 
 static uint32_t
 __gettemp_random(void)
@@ -118,19 +114,15 @@ __gettemp_random(void)
 
     __LIBC_LOCK();
     if (!__gettemp_seeded) {
-        unsigned short entropy[3];
         struct timeval tv;
 
-        if (getentropy(entropy, sizeof(entropy)) == 0)
-            memcpy(__gettemp_rand48._seed, entropy, sizeof(entropy));
-        if (gettimeofday(&tv, NULL) == 0) {
-            __gettemp_rand48._seed[0] ^= (unsigned short)tv.tv_usec;
-            __gettemp_rand48._seed[1] ^= (unsigned short)tv.tv_sec;
-            __gettemp_rand48._seed[2] ^= (unsigned short)((uint32_t)tv.tv_sec >> 16);
-        }
+        if (getentropy(&__gettemp_state, sizeof(__gettemp_state)) != 0)
+            __gettemp_state = 0;
+        if (gettimeofday(&tv, NULL) == 0)
+            __gettemp_state ^= ((uint64_t)tv.tv_sec << 20) ^ (uint64_t)tv.tv_usec;
         __gettemp_seeded = true;
     }
-    value = (uint32_t)_mrand48_r(&__gettemp_rand48);
+    value = __lcg64_next(&__gettemp_state);
     __LIBC_UNLOCK();
     return value;
 }
