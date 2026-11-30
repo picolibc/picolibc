@@ -45,7 +45,7 @@
 #endif
 
 #if __BSD_VISIBLE
-__ssp_redirect0(void, explicit_bzero, (void *__buf, size_t __len), (__buf, __len));
+__ssp_redirect_void0(void, explicit_bzero, (void *__buf, size_t __len), (__buf, __len))
 #endif
 
 #endif /* __SSP_FORTIFY_LEVEL > 0 */

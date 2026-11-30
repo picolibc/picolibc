@@ -66,11 +66,22 @@
             __ssp_check(__buf, __len, bos);                   \
         return __ssp_real_(fun) call;                         \
     }
+#define __ssp_redirect_void_raw(rtype, fun, args, call, cond, bos) \
+    __ssp_decl(rtype, fun, args)                                   \
+    {                                                              \
+        if (cond)                                                  \
+            __ssp_check(__buf, __len, bos);                        \
+        __ssp_real_(fun) call;                                     \
+    }
 
 #define __ssp_redirect(rtype, fun, args, call)               \
     __ssp_redirect_raw(rtype, fun, args, call, 1, __ssp_bos)
+#define __ssp_redirect_void(rtype, fun, args, call)               \
+    __ssp_redirect_void_raw(rtype, fun, args, call, 1, __ssp_bos)
 #define __ssp_redirect0(rtype, fun, args, call)               \
     __ssp_redirect_raw(rtype, fun, args, call, 1, __ssp_bos0)
+#define __ssp_redirect_void0(rtype, fun, args, call)               \
+    __ssp_redirect_void_raw(rtype, fun, args, call, 1, __ssp_bos0)
 
 #define __ssp_overlap(a, b, l) (((a) <= (b) && (b) < (a) + (l)) || ((b) <= (a) && (a) < (b) + (l)))
 

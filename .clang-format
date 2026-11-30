@@ -61,9 +61,12 @@ SortIncludes:
 SpaceAroundPointerQualifiers: Before
 StatementMacros:
   - '__ssp_redirect'
+  - '__ssp_redirect_void'
   - '__ssp_redirect_raw'
+  - '__ssp_redirect_void_raw'
   - '__ssp_redirect_wc'
   - '__ssp_redirect0'
+  - '__ssp_redirect_void0'
   - '__ssp_bos_wicheck3'
   - '__ssp_bos_wicheck3_restrict'
   - '__ssp_bos_wicheck2_restrict'
