@@ -123,6 +123,7 @@ main(int argc, char **argv)
     FILE       *out = stdout;
     unsigned    i;
     const char *encode;
+    int         c_locale;
 
     if (argc > 1) {
         out = fopen(argv[1], "w");
@@ -139,6 +140,8 @@ main(int argc, char **argv)
             error = 1;
             continue;
         }
+        /* glibc's C locale is ASCII; picolibc's maps every byte, as POSIX requires */
+        c_locale = !strcmp(encode, "C");
         mb_cur_max = 1;
         byte2[0] = 0;
         nbyte2 = 1;
@@ -188,6 +191,8 @@ main(int argc, char **argv)
                 }
                 unsigned long this_c = (unsigned long)(unsigned)c
                     + (unsigned long)(unsigned char)byte2[i2] * 256UL * 256UL;
+                if (c_locale && this_c >= 0x80)
+                    continue;
                 wc = 0xfffff;
                 mb_ret = mbrtowc(&wc, mb, nc, &ps);
                 if (mb_ret == 1 && this_c >= 0x100)
@@ -209,6 +214,8 @@ main(int argc, char **argv)
             if (wc == LAST_CHAR)
                 break;
             if (mb_ret == (size_t)-1)
+                continue;
+            if (c_locale && wc >= 0x80)
                 continue;
             fprintf(out, "wc->%-12s %#07lx", encode, (unsigned long)wc);
             for (s = 0; s < mb_ret; s++)

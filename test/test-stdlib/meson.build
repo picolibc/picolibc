@@ -37,6 +37,7 @@ tests = [
   'test-a64l',
   'test-atexit',
   'test-bsearch',
+  'test-c-locale-bytes',
   'test-call-once',
   'test-double-free',
   'test-efcvt',

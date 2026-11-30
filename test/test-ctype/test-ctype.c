@@ -191,11 +191,17 @@ main(void)
             mb_ret = mbrtowc(&wc, ch, 1, &ps);
 
             if (c >= 0x80 && l == C_LOCALE) {
-                if (mb_ret != (size_t)-1) {
+#ifdef __GLIBC__
+                /* glibc's C locale is ASCII */
+                if (mb_ret == (size_t)-1)
+                    continue;
+#endif
+                /* The C locale maps each byte to the wide character with the same value */
+                if (mb_ret != 1 || wc != (wchar_t)c) {
                     printf("mbrtowc %#2x returned %#5lx in %s\n", c, (unsigned long)wc, locales[l]);
                     error = 1;
+                    continue;
                 }
-                continue;
             } else {
                 if (mb_ret == (size_t)-1) {
                     if (c == 0xa0 && !strncmp(locales[l], "C.ISO", 5)) {

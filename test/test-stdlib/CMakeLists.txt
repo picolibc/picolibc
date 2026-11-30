@@ -47,6 +47,7 @@ set(tests
   test-strtod
   test-memalignment
   test-call-once
+  test-c-locale-bytes
   test-stdckdint
   test-setenv
   test-rand-sequence
