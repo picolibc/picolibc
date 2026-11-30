@@ -73,9 +73,5 @@ No supporting OS subroutines are required.
 int
 isdigit(int c)
 {
-#if _PICOLIBC_CTYPE_SMALL
     return '0' <= c && c <= '9';
-#else
-    return __CTYPE_PTR[c + 1] & __CTYPE_DIGIT;
-#endif
 }

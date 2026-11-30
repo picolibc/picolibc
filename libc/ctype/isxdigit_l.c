@@ -11,9 +11,5 @@ int
 isxdigit_l(int c, locale_t locale)
 {
     (void)locale;
-#if _PICOLIBC_CTYPE_SMALL
     return isxdigit(c);
-#else
-    return __CTYPE_PTR_L(locale)[c + 1] & ((__CTYPE_HEX) | (__CTYPE_DIGIT));
-#endif
 }

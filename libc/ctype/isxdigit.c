@@ -72,9 +72,5 @@ No supporting OS subroutines are required.
 int
 isxdigit(int c)
 {
-#if _PICOLIBC_CTYPE_SMALL
     return (isdigit(c) || ('A' <= c && c <= 'F') || ('a' <= c && c <= 'f'));
-#else
-    return __CTYPE_PTR[c + 1] & ((__CTYPE_HEX) | (__CTYPE_DIGIT));
-#endif
 }

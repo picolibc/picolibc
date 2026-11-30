@@ -113,6 +113,39 @@ int toascii_l(int __c, locale_t __l) __picolibc_export;
 #define toascii_l(__c, __l) ((void)(__l), (__c) & 0177)
 #endif
 
+#ifdef __declare_extern_inline
+
+/* isdigit and isxdigit are locale-independent */
+__declare_extern_inline(int)
+isdigit(int __c)
+{
+    return '0' <= __c && __c <= '9';
+}
+
+__declare_extern_inline(int)
+isxdigit(int __c)
+{
+    return (isdigit(__c) || ('A' <= __c && __c <= 'F') || ('a' <= __c && __c <= 'f'));
+}
+
+#if __POSIX_VISIBLE >= 200809
+__declare_extern_inline(int)
+isdigit_l(int __c, locale_t __l)
+{
+    (void)__l;
+    return isdigit(__c);
+}
+
+__declare_extern_inline(int)
+isxdigit_l(int __c, locale_t __l)
+{
+    (void)__l;
+    return isxdigit(__c);
+}
+#endif
+
+#endif /* __declare_extern_inline */
+
 #if _PICOLIBC_CTYPE_SMALL
 
 #ifdef __declare_extern_inline
@@ -127,12 +160,6 @@ __declare_extern_inline(int)
 iscntrl(int __c)
 {
     return (0x00 <= __c && __c <= 0x1f) || __c == 0x7f;
-}
-
-__declare_extern_inline(int)
-isdigit(int __c)
-{
-    return '0' <= __c && __c <= '9';
 }
 
 __declare_extern_inline(int)
@@ -170,12 +197,6 @@ __declare_extern_inline(int)
 isupper(int __c)
 {
     return 'A' <= __c && __c <= 'Z';
-}
-
-__declare_extern_inline(int)
-isxdigit(int __c)
-{
-    return (isdigit(__c) || ('A' <= __c && __c <= 'F') || ('a' <= __c && __c <= 'f'));
 }
 
 __declare_extern_inline(int)
@@ -232,12 +253,6 @@ iscntrl_l(int __c, locale_t __l)
     return iscntrl(__c);
 }
 __declare_extern_inline(int)
-isdigit_l(int __c, locale_t __l)
-{
-    (void)__l;
-    return isdigit(__c);
-}
-__declare_extern_inline(int)
 isgraph_l(int __c, locale_t __l)
 {
     (void)__l;
@@ -272,12 +287,6 @@ isupper_l(int __c, locale_t __l)
 {
     (void)__l;
     return isupper(__c);
-}
-__declare_extern_inline(int)
-isxdigit_l(int __c, locale_t __l)
-{
-    (void)__l;
-    return isxdigit(__c);
 }
 __declare_extern_inline(int)
 tolower_l(int __c, locale_t __l)
@@ -342,8 +351,6 @@ const char *__locale_ctype_ptr(void) __picolibc_export;
 #define isalpha(__c)        (__ctype_lookup(__c) & (__CTYPE_UPPER | __CTYPE_LOWER))
 #define isupper(__c)        ((__ctype_lookup(__c) & (__CTYPE_UPPER | __CTYPE_LOWER)) == __CTYPE_UPPER)
 #define islower(__c)        ((__ctype_lookup(__c) & (__CTYPE_UPPER | __CTYPE_LOWER)) == __CTYPE_LOWER)
-#define isdigit(__c)        (__ctype_lookup(__c) & __CTYPE_DIGIT)
-#define isxdigit(__c)       (__ctype_lookup(__c) & (__CTYPE_HEX | __CTYPE_DIGIT))
 #define isspace(__c)        (__ctype_lookup(__c) & __CTYPE_SPACE)
 #define ispunct(__c)        (__ctype_lookup(__c) & __CTYPE_PUNCT)
 #define isalnum(__c)        (__ctype_lookup(__c) & (__CTYPE_UPPER | __CTYPE_LOWER | __CTYPE_DIGIT))
@@ -378,10 +385,8 @@ const char *__locale_ctype_ptr_l(locale_t) __picolibc_export;
     ((__ctype_lookup_l(__c, __l) & (__CTYPE_UPPER | __CTYPE_LOWER)) == __CTYPE_UPPER)
 #define islower_l(__c, __l)                                                           \
     ((__ctype_lookup_l(__c, __l) & (__CTYPE_UPPER | __CTYPE_LOWER)) == __CTYPE_LOWER)
-#define isdigit_l(__c, __l)  (__ctype_lookup_l(__c, __l) & __CTYPE_DIGIT)
-#define isxdigit_l(__c, __l) (__ctype_lookup_l(__c, __l) & (__CTYPE_HEX | __CTYPE_DIGIT))
-#define isspace_l(__c, __l)  (__ctype_lookup_l(__c, __l) & __CTYPE_SPACE)
-#define ispunct_l(__c, __l)  (__ctype_lookup_l(__c, __l) & __CTYPE_PUNCT)
+#define isspace_l(__c, __l) (__ctype_lookup_l(__c, __l) & __CTYPE_SPACE)
+#define ispunct_l(__c, __l) (__ctype_lookup_l(__c, __l) & __CTYPE_PUNCT)
 #define isalnum_l(__c, __l)                                                        \
     (__ctype_lookup_l(__c, __l) & (__CTYPE_UPPER | __CTYPE_LOWER | __CTYPE_DIGIT))
 #define isprint_l(__c, __l)                                                             \
