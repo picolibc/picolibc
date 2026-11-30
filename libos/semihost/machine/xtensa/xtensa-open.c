@@ -33,8 +33,50 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _DEFAULT_SOURCE
 #include "xtensa-semihost.h"
 #include <stdarg.h>
+
+/*
+ * QEMU hands the flags straight to the host's open, so they need the
+ * host's values, which differ from ours for several flags. These are
+ * Linux's generic values.
+ */
+#define HOST_O_CREAT     0x00040
+#define HOST_O_EXCL      0x00080
+#define HOST_O_NOCTTY    0x00100
+#define HOST_O_TRUNC     0x00200
+#define HOST_O_APPEND    0x00400
+#define HOST_O_NONBLOCK  0x00800
+#define HOST_O_DIRECTORY 0x10000
+#define HOST_O_NOFOLLOW  0x20000
+#define HOST_O_SYNC      0x101000
+
+static int
+host_flags(int flags)
+{
+    int host = flags & O_ACCMODE;
+
+    if (flags & O_CREAT)
+        host |= HOST_O_CREAT;
+    if (flags & O_EXCL)
+        host |= HOST_O_EXCL;
+    if (flags & O_NOCTTY)
+        host |= HOST_O_NOCTTY;
+    if (flags & O_TRUNC)
+        host |= HOST_O_TRUNC;
+    if (flags & O_APPEND)
+        host |= HOST_O_APPEND;
+    if (flags & O_NONBLOCK)
+        host |= HOST_O_NONBLOCK;
+    if (flags & O_DIRECTORY)
+        host |= HOST_O_DIRECTORY;
+    if (flags & O_NOFOLLOW)
+        host |= HOST_O_NOFOLLOW;
+    if (flags & O_SYNC)
+        host |= HOST_O_SYNC;
+    return host;
+}
 
 int
 open(const char *pathname, int flags, ...)
@@ -46,7 +88,7 @@ open(const char *pathname, int flags, ...)
     intptr_t mode = va_arg(ap, intptr_t);
     va_end(ap);
 
-    ret = _simcall(SYS_open, (intptr_t)pathname, flags, mode);
+    ret = _simcall(SYS_open, (intptr_t)pathname, host_flags(flags), mode);
     if (ret.code < 0)
         errno = ret.error;
     return (int)ret.code;
