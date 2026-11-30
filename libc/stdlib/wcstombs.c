@@ -64,16 +64,20 @@ wcstombs(char * __restrict s, const wchar_t * __restrict pwcs, size_t n)
         size_t num_bytes = 0;
         while (*pwcs != 0) {
             bytes = __WCTOMB(buff, *pwcs++, &state);
-            if (bytes == -1)
+            if (bytes == -1) {
+                errno = EILSEQ;
                 return -1;
+            }
             num_bytes += bytes;
         }
         return num_bytes;
     } else {
         while (n > 0) {
             bytes = __WCTOMB(buff, *pwcs, &state);
-            if (bytes == -1)
+            if (bytes == -1) {
+                errno = EILSEQ;
                 return -1;
+            }
             num_to_copy = (n > (size_t)bytes ? bytes : (int)n);
             for (i = 0; i < num_to_copy; ++i)
                 *ptr++ = buff[i];
