@@ -194,8 +194,7 @@ SECTIONS
 	 * so we create a special segment here just to make room
 	 */
 	.tbss_space (NOLOAD) : {
-		. = ADDR(.tbss);
-		. = . + SIZEOF(.tbss);
+		. = ADDR(.tbss) + SIZEOF(.tbss);
 	} >ram AT>ram :ram
 
 	.bss (NOLOAD) : {

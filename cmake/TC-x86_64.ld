@@ -319,8 +319,7 @@ SECTIONS
  	 */
  
  	.tbss_space (NOLOAD) : {
- 		. = ADDR(.tbss);
- 		. = . + SIZEOF(.tbss);
+ 		. = ADDR(.tbss) + SIZEOF(.tbss);
  	} >ram AT>ram :ram
 
 	PROVIDE( __tls_start = SIZEOF(.tdata) ? ADDR(.tdata) : ADDR(.tbss) );

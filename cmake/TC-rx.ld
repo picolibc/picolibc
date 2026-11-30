@@ -251,8 +251,7 @@ SECTIONS
 	 */
         
         .tbss_space (NOLOAD) : {
-		. = ADDR(.tbss);
-		. = . + SIZEOF(.tbss);
+		. = ADDR(.tbss) + SIZEOF(.tbss);
 	} >ram AT>ram :ram
 	
 	.bss (NOLOAD) : {
