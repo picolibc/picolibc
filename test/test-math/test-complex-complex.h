@@ -65,11 +65,12 @@ test_binary32(void)
             max_ulp = ulp;
         if (ulp > math_ulp_binary32) {
             ret = 0;
+            cbinary32 yv = y;
             printf("%5zu " FMT32 " + " FMT32 " i " FMT32 " + " FMT32 " i got " FMT32 " + " FMT32
                    " i want " FMT32 " + " FMT32 " i ulp %" PRIdULP "\n",
                    i + 1, P32(creal32(test_32_vec[i].x1)), P32(cimag32(test_32_vec[i].x1)),
                    P32(creal32(test_32_vec[i].x2)), P32(cimag32(test_32_vec[i].x2)),
-                   P32(creal32(y)), P32(cimag32(y)), P32(creal32(test_32_vec[i].y)),
+                   P32(creal32(yv)), P32(cimag32(yv)), P32(creal32(test_32_vec[i].y)),
                    P32(cimag32(test_32_vec[i].y)), ulp);
         }
     }
@@ -109,11 +110,12 @@ test_binary64(void)
             max_ulp = ulp;
         if (ulp > math_ulp_binary64) {
             ret = 0;
+            cbinary64 yv = y;
             printf("%5zu " FMT64 " + " FMT64 " i " FMT64 " + " FMT64 " i got " FMT64 " + " FMT64
                    " i want " FMT64 " + " FMT64 " i ulp %" PRIdULP "\n",
                    i + 1, P64(creal64(test_64_vec[i].x1)), P64(cimag64(test_64_vec[i].x1)),
                    P64(creal64(test_64_vec[i].x2)), P64(cimag64(test_64_vec[i].x2)),
-                   P64(creal64(y)), P64(cimag64(y)), P64(creal64(test_64_vec[i].y)),
+                   P64(creal64(yv)), P64(cimag64(yv)), P64(creal64(test_64_vec[i].y)),
                    P64(cimag64(test_64_vec[i].y)), ulp);
         }
     }
@@ -157,11 +159,12 @@ test_binary80(void)
             max_ulp = ulp;
         if (ulp > math_ulp_binary80) {
             ret = 0;
+            cbinary80 yv = y;
             printf("%5zu " FMT80 " + " FMT80 " i " FMT80 " + " FMT80 " i got " FMT80 " + " FMT80
                    " i want " FMT80 " + " FMT80 " i ulp %" PRIdULP "\n",
                    i + 1, P80(creal80(test_80_vec[i].x1)), P80(cimag80(test_80_vec[i].x1)),
                    P80(creal80(test_80_vec[i].x2)), P80(cimag80(test_80_vec[i].x2)),
-                   P80(creal80(y)), P80(cimag80(y)), P80(creal80(test_80_vec[i].y)),
+                   P80(creal80(yv)), P80(cimag80(yv)), P80(creal80(test_80_vec[i].y)),
                    P80(cimag80(test_80_vec[i].y)), ulp);
         }
     }
@@ -202,11 +205,12 @@ test_binary128(void)
             max_ulp = ulp;
         if (ulp > math_ulp_binary128) {
             ret = 0;
+            cbinary128 yv = y;
             printf("%5zu " FMT128 " + " FMT128 " i " FMT128 " + " FMT128 " i got " FMT128
                    " + " FMT128 " i want " FMT128 " + " FMT128 " i ulp %" PRIdULP "\n",
                    i + 1, P128(creal128(test_128_vec[i].x1)), P128(cimag128(test_128_vec[i].x1)),
                    P128(creal128(test_128_vec[i].x2)), P128(cimag128(test_128_vec[i].x2)),
-                   P128(creal128(y)), P128(cimag128(y)), P128(creal128(test_128_vec[i].y)),
+                   P128(creal128(yv)), P128(cimag128(yv)), P128(creal128(test_128_vec[i].y)),
                    P128(cimag128(test_128_vec[i].y)), ulp);
         }
     }

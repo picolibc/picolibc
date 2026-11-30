@@ -802,7 +802,8 @@ makemathname(test_fdim_1_inf)(void)
 static FLOAT_T
 makemathname(test_fdim_big_negbig)(void)
 {
-    return makemathname(fdim)(makemathname(big), -makemathname(big));
+    FLOAT_T big_c = makemathname(big);
+    return makemathname(fdim)(big_c, -big_c);
 }
 
 #endif
@@ -850,82 +851,98 @@ makemathname(test_floor_neginf)(void)
 static FLOAT_T
 makemathname(test_fma_big_big_1)(void)
 {
-    return makemathname(fma)(makemathname(big), makemathname(big), makemathname(one));
+    FLOAT_T big_c = makemathname(big);
+    return makemathname(fma)(big_c, big_c, makemathname(one));
 }
 static FLOAT_T
 makemathname(test_fma_big_negbig_1)(void)
 {
-    return makemathname(fma)(makemathname(big), -makemathname(big), makemathname(one));
+    FLOAT_T big_c = makemathname(big);
+    return makemathname(fma)(big_c, -big_c, makemathname(one));
 }
 static FLOAT_T
 makemathname(test_fma_small_small_1)(void)
 {
-    return makemathname(fma)(makemathname(small), makemathname(small), makemathname(one));
+    FLOAT_T small_c = makemathname(small);
+    return makemathname(fma)(small_c, small_c, makemathname(one));
 }
 static FLOAT_T
 makemathname(test_fma_small_negsmall_1)(void)
 {
-    return makemathname(fma)(makemathname(small), -makemathname(small), makemathname(one));
+    FLOAT_T small_c = makemathname(small);
+    return makemathname(fma)(small_c, -small_c, makemathname(one));
 }
 static FLOAT_T
 makemathname(test_fma_small_small_0)(void)
 {
-    return makemathname(fma)(makemathname(small), makemathname(small), makemathname(zero));
+    FLOAT_T small_c = makemathname(small);
+    return makemathname(fma)(small_c, small_c, makemathname(zero));
 }
 static FLOAT_T
 makemathname(test_fma_small_negsmall_0)(void)
 {
-    return makemathname(fma)(makemathname(small), -makemathname(small), makemathname(zero));
+    FLOAT_T small_c = makemathname(small);
+    return makemathname(fma)(small_c, -small_c, makemathname(zero));
 }
 static FLOAT_T
 makemathname(test_fma_qnan_1_1)(void)
 {
-    return makemathname(fma)(makemathname(qnanval), makemathname(one), makemathname(one));
+    FLOAT_T one_c = makemathname(one);
+    return makemathname(fma)(makemathname(qnanval), one_c, one_c);
 }
 static FLOAT_T
 makemathname(test_fma_1_qnan_1)(void)
 {
-    return makemathname(fma)(makemathname(one), makemathname(qnanval), makemathname(one));
+    FLOAT_T one_c = makemathname(one);
+    return makemathname(fma)(one_c, makemathname(qnanval), one_c);
 }
 static FLOAT_T
 makemathname(test_fma_1_1_qnan)(void)
 {
-    return makemathname(fma)(makemathname(one), makemathname(one), makemathname(qnanval));
+    FLOAT_T one_c = makemathname(one);
+    return makemathname(fma)(one_c, one_c, makemathname(qnanval));
 }
 static FLOAT_T
 makemathname(test_fma_snan_1_1)(void)
 {
-    return makemathname(fma)(makemathname(snanval), makemathname(one), makemathname(one));
+    FLOAT_T one_c = makemathname(one);
+    return makemathname(fma)(makemathname(snanval), one_c, one_c);
 }
 static FLOAT_T
 makemathname(test_fma_1_snan_1)(void)
 {
-    return makemathname(fma)(makemathname(one), makemathname(snanval), makemathname(one));
+    FLOAT_T one_c = makemathname(one);
+    return makemathname(fma)(one_c, makemathname(snanval), one_c);
 }
 static FLOAT_T
 makemathname(test_fma_1_1_snan)(void)
 {
-    return makemathname(fma)(makemathname(one), makemathname(one), makemathname(snanval));
+    FLOAT_T one_c = makemathname(one);
+    return makemathname(fma)(one_c, one_c, makemathname(snanval));
 }
 static FLOAT_T
 makemathname(test_fma_inf_1_neginf)(void)
 {
-    return makemathname(fma)(makemathname(infval), makemathname(one), -makemathname(infval));
+    FLOAT_T infval_c = makemathname(infval);
+    return makemathname(fma)(infval_c, makemathname(one), -infval_c);
 }
 static FLOAT_T
 makemathname(test_fma_1_inf_neginf)(void)
 {
-    return makemathname(fma)(makemathname(one), makemathname(infval), -makemathname(infval));
+    FLOAT_T infval_c = makemathname(infval);
+    return makemathname(fma)(makemathname(one), infval_c, -infval_c);
 }
 static FLOAT_T
 makemathname(test_fma_neginf_1_inf)(void)
 {
-    return makemathname(fma)(makemathname(one), -makemathname(infval), makemathname(infval));
+    FLOAT_T infval_c = makemathname(infval);
+    return makemathname(fma)(makemathname(one), -infval_c, infval_c);
 }
 static FLOAT_T
 makemathname(test_fma_1_neginf_inf)(void)
 {
-    return makemathname(fma)(-makemathname(infval), makemathname(one), makemathname(infval));
+    FLOAT_T infval_c = makemathname(infval);
+    return makemathname(fma)(-infval_c, makemathname(one), infval_c);
 }
 static FLOAT_T
 makemathname(test_fma_inf_0_1)(void)
@@ -966,7 +983,8 @@ makemathname(test_fma_0_inf_snan)(void)
 static FLOAT_T
 makemathname(test_fmax_qnan_qnan)(void)
 {
-    return makemathname(fmax)(makemathname(qnanval), makemathname(qnanval));
+    FLOAT_T qnanval_c = makemathname(qnanval);
+    return makemathname(fmax)(qnanval_c, qnanval_c);
 }
 static FLOAT_T
 makemathname(test_fmax_qnan_1)(void)
@@ -982,7 +1000,8 @@ makemathname(test_fmax_1_qnan)(void)
 static FLOAT_T
 makemathname(test_fmax_snan_snan)(void)
 {
-    return makemathname(fmax)(makemathname(snanval), makemathname(snanval));
+    FLOAT_T snanval_c = makemathname(snanval);
+    return makemathname(fmax)(snanval_c, snanval_c);
 }
 static FLOAT_T
 makemathname(test_fmax_snan_1)(void)
@@ -1000,7 +1019,8 @@ makemathname(test_fmax_1_snan)(void)
 static FLOAT_T
 makemathname(test_fmin_qnan_qnan)(void)
 {
-    return makemathname(fmin)(makemathname(qnanval), makemathname(qnanval));
+    FLOAT_T qnanval_c = makemathname(qnanval);
+    return makemathname(fmin)(qnanval_c, qnanval_c);
 }
 static FLOAT_T
 makemathname(test_fmin_qnan_1)(void)
@@ -1016,7 +1036,8 @@ makemathname(test_fmin_1_qnan)(void)
 static FLOAT_T
 makemathname(test_fmin_snan_snan)(void)
 {
-    return makemathname(fmin)(makemathname(snanval), makemathname(snanval));
+    FLOAT_T snanval_c = makemathname(snanval);
+    return makemathname(fmin)(snanval_c, snanval_c);
 }
 static FLOAT_T
 makemathname(test_fmin_snan_1)(void)
@@ -1036,7 +1057,8 @@ makemathname(test_fmin_1_snan)(void)
 static FLOAT_T
 makemathname(test_fmaximum_qnan_qnan)(void)
 {
-    return makemathname(fmaximum)(makemathname(qnanval), makemathname(qnanval));
+    FLOAT_T qnanval_c = makemathname(qnanval);
+    return makemathname(fmaximum)(qnanval_c, qnanval_c);
 }
 static FLOAT_T
 makemathname(test_fmaximum_qnan_1)(void)
@@ -1061,13 +1083,15 @@ makemathname(test_fmaximum_negzero_zero)(void)
 static FLOAT_T
 makemathname(test_fmaximum_negzero_negzero)(void)
 {
-    return makemathname(fmaximum)(makemathname(negzero), makemathname(negzero));
+    FLOAT_T negzero_c = makemathname(negzero);
+    return makemathname(fmaximum)(negzero_c, negzero_c);
 }
 #ifndef SKIP_SNAN_CHECKS
 static FLOAT_T
 makemathname(test_fmaximum_snan_snan)(void)
 {
-    return makemathname(fmaximum)(makemathname(snanval), makemathname(snanval));
+    FLOAT_T snanval_c = makemathname(snanval);
+    return makemathname(fmaximum)(snanval_c, snanval_c);
 }
 static FLOAT_T
 makemathname(test_fmaximum_snan_1)(void)
@@ -1085,7 +1109,8 @@ makemathname(test_fmaximum_1_snan)(void)
 static FLOAT_T
 makemathname(test_fmaximum_mag_qnan_qnan)(void)
 {
-    return makemathname(fmaximum_mag)(makemathname(qnanval), makemathname(qnanval));
+    FLOAT_T qnanval_c = makemathname(qnanval);
+    return makemathname(fmaximum_mag)(qnanval_c, qnanval_c);
 }
 static FLOAT_T
 makemathname(test_fmaximum_mag_qnan_1)(void)
@@ -1110,7 +1135,8 @@ makemathname(test_fmaximum_mag_negzero_zero)(void)
 static FLOAT_T
 makemathname(test_fmaximum_mag_negzero_negzero)(void)
 {
-    return makemathname(fmaximum_mag)(makemathname(negzero), makemathname(negzero));
+    FLOAT_T negzero_c = makemathname(negzero);
+    return makemathname(fmaximum_mag)(negzero_c, negzero_c);
 }
 static FLOAT_T
 makemathname(test_fmaximum_mag_one_zero)(void)
@@ -1126,7 +1152,8 @@ makemathname(test_fmaximum_mag_one_negtwo)(void)
 static FLOAT_T
 makemathname(test_fmaximum_mag_snan_snan)(void)
 {
-    return makemathname(fmaximum_mag)(makemathname(snanval), makemathname(snanval));
+    FLOAT_T snanval_c = makemathname(snanval);
+    return makemathname(fmaximum_mag)(snanval_c, snanval_c);
 }
 static FLOAT_T
 makemathname(test_fmaximum_mag_snan_1)(void)
@@ -1144,7 +1171,8 @@ makemathname(test_fmaximum_mag_1_snan)(void)
 static FLOAT_T
 makemathname(test_fmaximum_mag_num_qnan_qnan)(void)
 {
-    return makemathname(fmaximum_mag_num)(makemathname(qnanval), makemathname(qnanval));
+    FLOAT_T qnanval_c = makemathname(qnanval);
+    return makemathname(fmaximum_mag_num)(qnanval_c, qnanval_c);
 }
 static FLOAT_T
 makemathname(test_fmaximum_mag_num_qnan_1)(void)
@@ -1169,7 +1197,8 @@ makemathname(test_fmaximum_mag_num_negzero_zero)(void)
 static FLOAT_T
 makemathname(test_fmaximum_mag_num_negzero_negzero)(void)
 {
-    return makemathname(fmaximum_mag_num)(makemathname(negzero), makemathname(negzero));
+    FLOAT_T negzero_c = makemathname(negzero);
+    return makemathname(fmaximum_mag_num)(negzero_c, negzero_c);
 }
 static FLOAT_T
 makemathname(test_fmaximum_mag_num_one_zero)(void)
@@ -1185,7 +1214,8 @@ makemathname(test_fmaximum_mag_num_one_negtwo)(void)
 static FLOAT_T
 makemathname(test_fmaximum_mag_num_snan_snan)(void)
 {
-    return makemathname(fmaximum_mag_num)(makemathname(snanval), makemathname(snanval));
+    FLOAT_T snanval_c = makemathname(snanval);
+    return makemathname(fmaximum_mag_num)(snanval_c, snanval_c);
 }
 static FLOAT_T
 makemathname(test_fmaximum_mag_num_snan_1)(void)
@@ -1203,7 +1233,8 @@ makemathname(test_fmaximum_mag_num_1_snan)(void)
 static FLOAT_T
 makemathname(test_fmaximum_num_qnan_qnan)(void)
 {
-    return makemathname(fmaximum_num)(makemathname(qnanval), makemathname(qnanval));
+    FLOAT_T qnanval_c = makemathname(qnanval);
+    return makemathname(fmaximum_num)(qnanval_c, qnanval_c);
 }
 static FLOAT_T
 makemathname(test_fmaximum_num_qnan_1)(void)
@@ -1219,7 +1250,8 @@ makemathname(test_fmaximum_num_1_qnan)(void)
 static FLOAT_T
 makemathname(test_fmaximum_num_snan_snan)(void)
 {
-    return makemathname(fmaximum_num)(makemathname(snanval), makemathname(snanval));
+    FLOAT_T snanval_c = makemathname(snanval);
+    return makemathname(fmaximum_num)(snanval_c, snanval_c);
 }
 static FLOAT_T
 makemathname(test_fmaximum_num_snan_1)(void)
@@ -1237,7 +1269,8 @@ makemathname(test_fmaximum_num_1_snan)(void)
 static FLOAT_T
 makemathname(test_fminimum_qnan_qnan)(void)
 {
-    return makemathname(fminimum)(makemathname(qnanval), makemathname(qnanval));
+    FLOAT_T qnanval_c = makemathname(qnanval);
+    return makemathname(fminimum)(qnanval_c, qnanval_c);
 }
 static FLOAT_T
 makemathname(test_fminimum_qnan_1)(void)
@@ -1262,13 +1295,15 @@ makemathname(test_fminimum_negzero_zero)(void)
 static FLOAT_T
 makemathname(test_fminimum_negzero_negzero)(void)
 {
-    return makemathname(fminimum)(makemathname(negzero), makemathname(negzero));
+    FLOAT_T negzero_c = makemathname(negzero);
+    return makemathname(fminimum)(negzero_c, negzero_c);
 }
 #ifndef SKIP_SNAN_CHECKS
 static FLOAT_T
 makemathname(test_fminimum_snan_snan)(void)
 {
-    return makemathname(fminimum)(makemathname(snanval), makemathname(snanval));
+    FLOAT_T snanval_c = makemathname(snanval);
+    return makemathname(fminimum)(snanval_c, snanval_c);
 }
 static FLOAT_T
 makemathname(test_fminimum_snan_1)(void)
@@ -1286,7 +1321,8 @@ makemathname(test_fminimum_1_snan)(void)
 static FLOAT_T
 makemathname(test_fminimum_mag_qnan_qnan)(void)
 {
-    return makemathname(fminimum_mag)(makemathname(qnanval), makemathname(qnanval));
+    FLOAT_T qnanval_c = makemathname(qnanval);
+    return makemathname(fminimum_mag)(qnanval_c, qnanval_c);
 }
 static FLOAT_T
 makemathname(test_fminimum_mag_qnan_1)(void)
@@ -1311,7 +1347,8 @@ makemathname(test_fminimum_mag_negzero_zero)(void)
 static FLOAT_T
 makemathname(test_fminimum_mag_negzero_negzero)(void)
 {
-    return makemathname(fminimum_mag)(makemathname(negzero), makemathname(negzero));
+    FLOAT_T negzero_c = makemathname(negzero);
+    return makemathname(fminimum_mag)(negzero_c, negzero_c);
 }
 static FLOAT_T
 makemathname(test_fminimum_mag_one_zero)(void)
@@ -1327,7 +1364,8 @@ makemathname(test_fminimum_mag_one_negtwo)(void)
 static FLOAT_T
 makemathname(test_fminimum_mag_snan_snan)(void)
 {
-    return makemathname(fminimum_mag)(makemathname(snanval), makemathname(snanval));
+    FLOAT_T snanval_c = makemathname(snanval);
+    return makemathname(fminimum_mag)(snanval_c, snanval_c);
 }
 static FLOAT_T
 makemathname(test_fminimum_mag_snan_1)(void)
@@ -1345,7 +1383,8 @@ makemathname(test_fminimum_mag_1_snan)(void)
 static FLOAT_T
 makemathname(test_fminimum_mag_num_qnan_qnan)(void)
 {
-    return makemathname(fminimum_mag_num)(makemathname(qnanval), makemathname(qnanval));
+    FLOAT_T qnanval_c = makemathname(qnanval);
+    return makemathname(fminimum_mag_num)(qnanval_c, qnanval_c);
 }
 static FLOAT_T
 makemathname(test_fminimum_mag_num_qnan_1)(void)
@@ -1370,7 +1409,8 @@ makemathname(test_fminimum_mag_num_negzero_zero)(void)
 static FLOAT_T
 makemathname(test_fminimum_mag_num_negzero_negzero)(void)
 {
-    return makemathname(fminimum_mag_num)(makemathname(negzero), makemathname(negzero));
+    FLOAT_T negzero_c = makemathname(negzero);
+    return makemathname(fminimum_mag_num)(negzero_c, negzero_c);
 }
 static FLOAT_T
 makemathname(test_fminimum_mag_num_one_zero)(void)
@@ -1386,7 +1426,8 @@ makemathname(test_fminimum_mag_num_one_negtwo)(void)
 static FLOAT_T
 makemathname(test_fminimum_mag_num_snan_snan)(void)
 {
-    return makemathname(fminimum_mag_num)(makemathname(snanval), makemathname(snanval));
+    FLOAT_T snanval_c = makemathname(snanval);
+    return makemathname(fminimum_mag_num)(snanval_c, snanval_c);
 }
 static FLOAT_T
 makemathname(test_fminimum_mag_num_snan_1)(void)
@@ -1404,7 +1445,8 @@ makemathname(test_fminimum_mag_num_1_snan)(void)
 static FLOAT_T
 makemathname(test_fminimum_num_qnan_qnan)(void)
 {
-    return makemathname(fminimum_num)(makemathname(qnanval), makemathname(qnanval));
+    FLOAT_T qnanval_c = makemathname(qnanval);
+    return makemathname(fminimum_num)(qnanval_c, qnanval_c);
 }
 static FLOAT_T
 makemathname(test_fminimum_num_qnan_1)(void)
@@ -1420,7 +1462,8 @@ makemathname(test_fminimum_num_1_qnan)(void)
 static FLOAT_T
 makemathname(test_fminimum_num_snan_snan)(void)
 {
-    return makemathname(fminimum_num)(makemathname(snanval), makemathname(snanval));
+    FLOAT_T snanval_c = makemathname(snanval);
+    return makemathname(fminimum_num)(snanval_c, snanval_c);
 }
 static FLOAT_T
 makemathname(test_fminimum_num_snan_1)(void)
@@ -1507,7 +1550,8 @@ makemathname(test_fromfp_3_25_4)(void)
 static FLOAT_T
 makemathname(test_hypot_big)(void)
 {
-    return makemathname(hypot)(makemathname(big), makemathname(big));
+    FLOAT_T big_c = makemathname(big);
+    return makemathname(hypot)(big_c, big_c);
 }
 static FLOAT_T
 makemathname(test_hypot_1_qnan)(void)
@@ -2333,12 +2377,14 @@ makemathname(test_llround_long_long_min_one)(void)
 static FLOAT_T
 makemathname(test_nextafter_0_neg0)(void)
 {
-    return makemathname(nextafter)(makemathname(zero), -makemathname(zero));
+    FLOAT_T zero_c = makemathname(zero);
+    return makemathname(nextafter)(zero_c, -zero_c);
 }
 static FLOAT_T
 makemathname(test_nextafter_neg0_0)(void)
 {
-    return makemathname(nextafter)(-makemathname(zero), makemathname(zero));
+    FLOAT_T zero_c = makemathname(zero);
+    return makemathname(nextafter)(-zero_c, zero_c);
 }
 static FLOAT_T
 makemathname(test_nextafter_0_1)(void)
@@ -2478,12 +2524,14 @@ makemathname(test_nextdown_snan)(void)
 static FLOAT_T
 makemathname(test_nexttoward_0_neg0)(void)
 {
-    return makemathname(nexttoward)(makemathname(zero), -makelname(zero));
+    FLOAT_T zero_c = makemathname(zero);
+    return makemathname(nexttoward)(zero_c, -makelname(zero));
 }
 static FLOAT_T
 makemathname(test_nexttoward_neg0_0)(void)
 {
-    return makemathname(nexttoward)(-makemathname(zero), makelname(zero));
+    FLOAT_T zero_c = makemathname(zero);
+    return makemathname(nexttoward)(-zero_c, makelname(zero));
 }
 static FLOAT_T
 makemathname(test_nexttoward_0_1)(void)
@@ -3317,7 +3365,8 @@ makemathname(test_pow_tiny)(void)
 static FLOAT_T
 makemathname(test_pow_1_1)(void)
 {
-    return makemathname(pow)(makemathname(one), makemathname(one));
+    FLOAT_T one_c = makemathname(one);
+    return makemathname(pow)(one_c, one_c);
 }
 static FLOAT_T
 makemathname(test_pow_1_2)(void)
@@ -3384,12 +3433,14 @@ makemathname(test_pow_1_neg0)(void)
 static FLOAT_T
 makemathname(test_pow_0_0)(void)
 {
-    return makemathname(pow)(makemathname(zero), makemathname(zero));
+    FLOAT_T zero_c = makemathname(zero);
+    return makemathname(pow)(zero_c, zero_c);
 }
 static FLOAT_T
 makemathname(test_pow_0_neg0)(void)
 {
-    return makemathname(pow)(makemathname(zero), -makemathname(zero));
+    FLOAT_T zero_c = makemathname(zero);
+    return makemathname(pow)(zero_c, -zero_c);
 }
 static FLOAT_T
 makemathname(test_pow_inf_0)(void)
@@ -3574,22 +3625,26 @@ makemathname(test_pow_negmin_neg1)(void)
 static FLOAT_T
 makemathname(test_pow_inf_inf)(void)
 {
-    return makemathname(pow)(makemathname(infval), makemathname(infval));
+    FLOAT_T infval_c = makemathname(infval);
+    return makemathname(pow)(infval_c, infval_c);
 }
 static FLOAT_T
 makemathname(test_pow_neginf_inf)(void)
 {
-    return makemathname(pow)(-makemathname(infval), makemathname(infval));
+    FLOAT_T infval_c = makemathname(infval);
+    return makemathname(pow)(-infval_c, infval_c);
 }
 static FLOAT_T
 makemathname(test_pow_inf_neginf)(void)
 {
-    return makemathname(pow)(makemathname(infval), -makemathname(infval));
+    FLOAT_T infval_c = makemathname(infval);
+    return makemathname(pow)(infval_c, -infval_c);
 }
 static FLOAT_T
 makemathname(test_pow_neginf_neginf)(void)
 {
-    return makemathname(pow)(-makemathname(infval), -makemathname(infval));
+    FLOAT_T infval_c = makemathname(infval);
+    return makemathname(pow)(-infval_c, -infval_c);
 }
 static FLOAT_T
 makemathname(test_pow_inf_big)(void)
@@ -3771,7 +3826,8 @@ makemathname(test_sqrt_2)(void)
 static FLOAT_T
 makemathname(test_sqrt_4)(void)
 {
-    return makemathname(sqrt)(makemathname(two) * makemathname(two));
+    FLOAT_T two_c = makemathname(two);
+    return makemathname(sqrt)(two_c * two_c);
 }
 
 #ifndef SIMPLE_MATH_ONLY
@@ -3994,7 +4050,8 @@ makemathname(test_yn_neg3_0)(void)
 static FLOAT_T
 makemathname(test_scalb_1_1)(void)
 {
-    return makemathname(scalb)(makemathname(one), makemathname(one));
+    FLOAT_T one_c = makemathname(one);
+    return makemathname(scalb)(one_c, one_c);
 }
 static FLOAT_T
 makemathname(test_scalb_1_half)(void)
@@ -4049,12 +4106,14 @@ makemathname(test_scalb_0_inf)(void)
 static FLOAT_T
 makemathname(test_scalb_inf_neginf)(void)
 {
-    return makemathname(scalb)(makemathname(infval), -makemathname(infval));
+    FLOAT_T infval_c = makemathname(infval);
+    return makemathname(scalb)(infval_c, -infval_c);
 }
 static FLOAT_T
 makemathname(test_scalb_neginf_neginf)(void)
 {
-    return makemathname(scalb)(-makemathname(infval), -makemathname(infval));
+    FLOAT_T infval_c = makemathname(infval);
+    return makemathname(scalb)(-infval_c, -infval_c);
 }
 static FLOAT_T
 makemathname(test_scalb_1_big)(void)
@@ -5212,7 +5271,8 @@ makemathname(has_invalid)(void)
 {
     int except;
     feclearexcept(FE_ALL_EXCEPT);
-    makemathname(except_result) = force_eval(makemathname(except_zero) / makemathname(except_zero));
+    FLOAT_T except_zero_c = makemathname(except_zero);
+    makemathname(except_result) = force_eval(except_zero_c / except_zero_c);
     except = fetestexcept(FE_INVALID);
     return except != 0;
 }
@@ -5232,8 +5292,8 @@ makemathname(has_uflow)(void)
 {
     int except;
     feclearexcept(FE_ALL_EXCEPT);
-    makemathname(except_result)
-        = force_eval(makemathname(except_small) * makemathname(except_small));
+    FLOAT_T except_small_c = makemathname(except_small);
+    makemathname(except_result) = force_eval(except_small_c * except_small_c);
     except = fetestexcept(FE_UNDERFLOW);
     return except != 0;
 }
@@ -5243,7 +5303,8 @@ makemathname(has_oflow)(void)
 {
     int except;
     feclearexcept(FE_ALL_EXCEPT);
-    makemathname(except_result) = force_eval(makemathname(except_big) * makemathname(except_big));
+    FLOAT_T except_big_c = makemathname(except_big);
+    makemathname(except_result) = force_eval(except_big_c * except_big_c);
     except = fetestexcept(FE_OVERFLOW);
     return except != 0;
 }
@@ -5279,34 +5340,36 @@ makemathname(check_except)(void)
             }
         }
     }
+    FLOAT_T except_small_c = makemathname(except_small);
     if (FE_UNDERFLOW != 0) {
         if (EXCEPTION_TEST) {
             if (!makemathname(has_uflow)()) {
                 printf("Exceptions claim to be supported, but %g*%g doesn't raise FE_UNDERFLOW\n",
-                       (double)makemathname(except_small), (double)makemathname(except_small));
+                       (double)except_small_c, (double)except_small_c);
                 result = false;
             }
         } else {
             if (makemathname(has_uflow)()) {
                 printf(
                     "Exceptions are not supposed to be supported, but %g*%g raises FE_UNDERFLOW\n",
-                    (double)makemathname(except_small), (double)makemathname(except_small));
+                    (double)except_small_c, (double)except_small_c);
                 result = false;
             }
         }
     }
+    FLOAT_T except_big_c = makemathname(except_big);
     if (FE_OVERFLOW != 0) {
         if (EXCEPTION_TEST) {
             if (!makemathname(has_oflow)()) {
                 printf("Exceptions claim to be supported, but %g*%g doesn't raise FE_OVERFLOW\n",
-                       (double)makemathname(except_big), (double)makemathname(except_big));
+                       (double)except_big_c, (double)except_big_c);
                 result = false;
             }
         } else {
             if (makemathname(has_oflow)()) {
                 printf(
                     "Exceptions are not supposed to be supported, but %g*%g raises FE_OVERFLOW\n",
-                    (double)makemathname(except_big), (double)makemathname(except_big));
+                    (double)except_big_c, (double)except_big_c);
                 result = false;
             }
         }
