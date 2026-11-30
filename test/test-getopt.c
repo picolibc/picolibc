@@ -33,8 +33,10 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _DEFAULT_SOURCE
 #include <getopt.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof(a[0]))
@@ -358,6 +360,34 @@ test_getopt_long_only(void)
     return err;
 }
 
+/* getopt_long permutes even with POSIXLY_CORRECT set, as musl does */
+static int
+test_getopt_long_posixly_correct(void)
+{
+    int err = 0;
+#ifndef __GLIBC__
+    static const struct option long_options[] = {
+        { "verbose", no_argument, 0, 'v' },
+        { 0,         0,           0, 0   },
+    };
+    char  cmd_name[] = "cmd_name", file[] = "file", opt[] = "-a";
+    char *argv[] = { cmd_name, file, opt, NULL };
+    int   argc = ARRAY_SIZE(argv) - 1;
+    int   c;
+
+    setenv("POSIXLY_CORRECT", "1", 1);
+    optind = 0;
+    c = getopt_long(argc, argv, "a", long_options, NULL);
+    assert_equal('a', c, "getopt_long shall permute");
+    c = getopt_long(argc, argv, "a", long_options, NULL);
+    assert_equal(-1, c, "getopt_long shall return -1");
+    assert_equal(2, optind, "operand moved after the options");
+    assert_equal(file, argv[optind], "operand moved after the options");
+    unsetenv("POSIXLY_CORRECT");
+#endif
+    return err;
+}
+
 int
 main(void)
 {
@@ -366,5 +396,6 @@ main(void)
     ret |= test_getopt();
     ret |= test_getopt_long();
     ret |= test_getopt_long_only();
+    ret |= test_getopt_long_posixly_correct();
     return ret;
 }
