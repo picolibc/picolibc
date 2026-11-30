@@ -126,7 +126,7 @@ main(void)
      *             ^
      */
     check(len == strlen(MESSAGE) * 2 + 1, "SEEK_END length");
-    check(fseek(stream, -strlen(MESSAGE) * 2, SEEK_END) == 0, "fseek SEEK_END");
+    check(fseek(stream, -(long)strlen(MESSAGE) * 2, SEEK_END) == 0, "fseek SEEK_END");
     fflush(stream);
     check(len == 1, "SEEK_END length");
     check(fseek(stream, strlen(MESSAGE), SEEK_END) == 0, "fseek SEEK_END twice in row");
