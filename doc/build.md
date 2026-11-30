@@ -126,7 +126,7 @@ definitions which use the same POSIX I/O functions.
 These options control how much internationalization support is included
 in the library. Picolibc supports locale names of the form '<locale>' or
 '<locale>.<charset>'; e.g. POSIX or C.UTF-8. When no charset is
-specified, picolibc selects ASCII when multi-byte support is disabled
+specified, picolibc selects ISO-8859-1 when multi-byte support is disabled
 or locale is C. Otherwise, picolibc selects UTF-8.
 
 Picolibc supports the same charsets for locales and iconv.

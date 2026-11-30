@@ -35,8 +35,8 @@ typedef unsigned int uwchar_t;
 typedef wchar_t uwchar_t;
 #endif
 
-mbtowc_f __ascii_mbtowc;
-wctomb_f __ascii_wctomb;
+mbtowc_f __latin_1_mbtowc;
+wctomb_f __latin_1_wctomb;
 
 #ifdef __MB_CAPABLE
 

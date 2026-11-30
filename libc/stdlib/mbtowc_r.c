@@ -12,8 +12,9 @@ All rights reserved.
 #include "local.h"
 #include "../ctype/local.h"
 
+/* The C locale maps each byte to the wide character with the same value */
 int
-__ascii_mbtowc(wchar_t *pwc, const char *s, size_t n, mbstate_t *state)
+__latin_1_mbtowc(wchar_t *pwc, const char *s, size_t n, mbstate_t *state)
 {
     wchar_t        dummy;
     unsigned char *t = (unsigned char *)s;
@@ -30,9 +31,6 @@ __ascii_mbtowc(wchar_t *pwc, const char *s, size_t n, mbstate_t *state)
         return -2;
 
     c = *t;
-
-    if (c >= 0x80)
-        return -1;
 
     *pwc = (wchar_t)c;
 
@@ -883,7 +881,7 @@ __jis_mbtowc(wchar_t *pwc, const char *s, size_t n, mbstate_t *state)
 #endif /* __MB_EXTENDED_CHARSETS_JIS */
 
 const mbtowc_p __mbtowc[locale_END - locale_BASE] = {
-    [locale_C - locale_BASE] = __ascii_mbtowc,
+    [locale_C - locale_BASE] = __latin_1_mbtowc,
     [locale_UTF_8 - locale_BASE] = __utf8_mbtowc,
 #ifdef __MB_EXTENDED_CHARSETS_UCS
     [locale_UCS_2 - locale_BASE] = __ucs2_mbtowc,

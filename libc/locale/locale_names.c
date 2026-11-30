@@ -162,8 +162,15 @@ __find_charset(const char *charset)
 {
     enum locale_id id;
 
+    /* The C locale's charset is ISO-8859-1; accept ASCII as an alias */
     if (__match_charset(charset, "ascii") || __match_charset(charset, "us_ascii"))
         return locale_C;
+
+    /* When we don't have real ISO-8859-1 support, use the C locale. */
+#ifndef __MB_EXTENDED_CHARSETS_ISO
+    if (__match_charset(charset, "iso_8859_1"))
+        return locale_C;
+#endif
 
 #ifdef __MB_CAPABLE
     for (id = locale_UTF_8; id < locale_END; id++) {

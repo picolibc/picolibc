@@ -13,14 +13,15 @@ All rights reserved.
 #include "local.h"
 #include "../ctype/local.h"
 
+/* The C locale maps each wide character < 0x100 to a byte with the same value */
 int
-__ascii_wctomb(char *s, wchar_t wchar, mbstate_t *state)
+__latin_1_wctomb(char *s, wchar_t wchar, mbstate_t *state)
 {
     (void)state;
     if (s == NULL)
         return 0;
 
-    if (wchar >= 0x80)
+    if (wchar >= 0x100)
         return -1;
 
     *s = (char)wchar;
@@ -623,7 +624,7 @@ __cp_103_wctomb(char *s, wchar_t _wchar, mbstate_t *state)
 #endif /* __MB_EXTENDED_CHARSETS_WINDOWS */
 
 const wctomb_p __wctomb[locale_END - locale_BASE] = {
-    [locale_C - locale_BASE] = __ascii_wctomb,
+    [locale_C - locale_BASE] = __latin_1_wctomb,
     [locale_UTF_8 - locale_BASE] = __utf8_wctomb,
 #ifdef __MB_EXTENDED_CHARSETS_UCS
     [locale_UCS_2 - locale_BASE] = __ucs2_wctomb,

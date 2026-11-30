@@ -173,10 +173,10 @@ extern const mbtowc_p __mbtowc[locale_END - locale_BASE];
 
 #else
 
-#define __WCTOMB      __ascii_wctomb
-#define __MBTOWC      __ascii_mbtowc
-#define __WCTOMB_L(l) ((void)(l), __ascii_wctomb)
-#define __MBTOWC_L(l) ((void)(l), __ascii_mbtowc)
+#define __WCTOMB      __latin_1_wctomb
+#define __MBTOWC      __latin_1_mbtowc
+#define __WCTOMB_L(l) ((void)(l), __latin_1_wctomb)
+#define __MBTOWC_L(l) ((void)(l), __latin_1_mbtowc)
 
 #endif
 
