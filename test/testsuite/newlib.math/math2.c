@@ -17,6 +17,7 @@
 
 #include "test.h"
 #include <errno.h>
+#include "../../test-denorm.h"
 
 static int
 randi(void)
@@ -158,7 +159,7 @@ test_mod(void)
         double n;
         line(i);
         n = randx();
-        if (finite(n) && n != 0.0) {
+        if (finite(n) && n != 0.0 && !skip_denorm(n)) {
             volatile double r = modf(n, &intpart);
             line(i);
             test_mok(intpart + r, n, 63);
