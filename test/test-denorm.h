@@ -41,34 +41,6 @@
 #include <string.h>
 
 /*
- * Check at run time whether each type keeps subnormal values. Some
- * targets have none (RX), and some flush them to zero when configured
- * that way (x86 SSE with FTZ and DAZ). Tests use these to skip cases
- * which need them.
- */
-
-static inline int
-float_has_denorm(void)
-{
-    volatile float min = FLT_MIN;
-    return min / 2 != 0;
-}
-
-static inline int
-double_has_denorm(void)
-{
-    volatile double min = DBL_MIN;
-    return min / 2 != 0;
-}
-
-static inline int
-long_double_has_denorm(void)
-{
-    volatile long double min = LDBL_MIN;
-    return min / 2 != 0;
-}
-
-/*
  * Check the bits for a subnormal value, as comparisons treat them as
  * zero when the target has none
  */
@@ -102,6 +74,35 @@ long_double_is_subnormal(long double x)
     /* Wider formats keep their subnormals on all of our targets */
     return x != 0 && (x < 0 ? -x : x) < LDBL_MIN;
 #endif
+}
+
+/*
+ * Check at run time whether each type keeps subnormal values. Some
+ * targets have none (RX), and some flush them to zero when configured
+ * that way (x86 SSE with FTZ and DAZ). RH850 flushes MIN/2 to MIN
+ * when rounding up, so check the bits of MIN/2 instead of comparing it
+ * with zero. Tests use these to skip cases which need them.
+ */
+
+static inline int
+float_has_denorm(void)
+{
+    volatile float min = FLT_MIN;
+    return float_is_subnormal(min / 2);
+}
+
+static inline int
+double_has_denorm(void)
+{
+    volatile double min = DBL_MIN;
+    return double_is_subnormal(min / 2);
+}
+
+static inline int
+long_double_has_denorm(void)
+{
+    volatile long double min = LDBL_MIN;
+    return long_double_is_subnormal(min / 2);
 }
 
 #define has_denorm(x)                          \
