@@ -1227,7 +1227,6 @@ Files: cmake/TC-x86_64.ld
  scripts/do-xtensa-sample_controller-configure
  scripts/do-zephyr-aarch64-configure
  scripts/do-zephyr-arm-configure
- scripts/do-zephyr-riscv-configure
  scripts/run-arm
  scripts/run-power9
  scripts/run-riscv
