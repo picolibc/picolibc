@@ -147,7 +147,13 @@ __retarget_lock_release_recursive(_LOCK_T lock)
     lock->val = 0;
 }
 
-__attribute__((destructor)) static void
+#ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC
+#pragma GCC diagnostic ignored "-Wpragmas"
+#pragma GCC diagnostic ignored "-Wunknown-warning-option"
+#pragma GCC diagnostic ignored "-Wprio-ctor-dtor"
+#endif
+
+__destructor(98) static void
 lock_validate(void)
 {
     int i;
