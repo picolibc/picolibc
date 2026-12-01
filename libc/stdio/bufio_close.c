@@ -41,8 +41,6 @@ __bufio_close(FILE *f)
     struct __file_bufio *bf = (struct __file_bufio *)f;
     int                  ret = 0;
 
-    bufio_remove_file(f);
-
     __bufio_lock(f);
     ret = __bufio_flush_locked(f);
 

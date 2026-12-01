@@ -53,7 +53,7 @@ __weak_reference(__posix_stderr, stderr);
  * Add a destructor function to get stderr flushed on
  * exit
  */
-__attribute__((destructor(101))) static void
+__destructor(99) static void
 posix_exit(void)
 {
     fflush(stderr);

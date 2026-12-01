@@ -54,7 +54,7 @@ __weak_reference(__linux_stderr, stderr);
  * Add a destructor function to get stderr flushed on
  * exit
  */
-__attribute__((destructor(101))) static void
+__destructor(99) static void
 linux_exit(void)
 {
     fflush(stderr);

@@ -37,6 +37,9 @@ fclose(FILE *f)
     struct __file_close *cf = (struct __file_close *)f;
     int                  ret = 0;
 
+    if (f->flags & __SBUF)
+        bufio_remove_file(f);
+
 #ifdef __STDIO_LOCKING
     ret = __flockfile_close(f);
 #endif

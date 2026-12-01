@@ -48,7 +48,7 @@ __weak_reference(__linux_stdout, stdout);
  * Add a destructor function to get stdout flushed on
  * exit
  */
-__attribute__((destructor(101))) static void
+__destructor(99) static void
 linux_exit(void)
 {
     if (stdout)

@@ -28,6 +28,8 @@ AttributeMacros:
   - '__alloc_size'
   - '__alloc_size2'
   - '__alloc_align'
+  - '__constructor'
+  - '__destructor'
   - '__noreturn'
   - '__const'
   - '__unsequenced'

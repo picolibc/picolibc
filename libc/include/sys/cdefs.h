@@ -60,6 +60,10 @@
 #define _ASMNAME(cname)
 #endif
 
+#if __GNUC_PREREQ(4, 2) || defined(__clang__)
+#define __GNUCLIKE_PRAGMA_DIAGNOSTIC 1
+#endif
+
 #define __ptr_t         void *
 #define __long_double_t long double
 
@@ -186,6 +190,26 @@
 #define __section(x) __attribute__((__section__(x)))
 #else
 #define __section(x)
+#endif
+
+#ifdef _LIBC
+/*
+ * Don't warn about internal use of constructor and destructor
+ * priorities <= 100
+ */
+#ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC
+#pragma GCC diagnostic ignored "-Wpragmas"
+#pragma GCC diagnostic ignored "-Wunknown-warning-option"
+#pragma GCC diagnostic ignored "-Wprio-ctor-dtor"
+#endif
+#endif
+
+#ifdef __AVR__
+#define __constructor(__p) __attribute__((__constructor__))
+#define __destructor(__p)  __attribute__((__destructor__))
+#else
+#define __constructor(__p) __attribute__((__constructor__(__p)))
+#define __destructor(__p)  __attribute__((__destructor__(__p)))
 #endif
 
 #if __has_attribute(__naked__)
@@ -497,10 +521,6 @@
 #else
 #define _BEGIN_STD_C
 #define _END_STD_C
-#endif
-
-#if __GNUC_PREREQ(4, 2) || defined(__clang__)
-#define __GNUCLIKE_PRAGMA_DIAGNOSTIC 1
 #endif
 
 #if defined(__cplusplus)
