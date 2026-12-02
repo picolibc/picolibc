@@ -175,7 +175,6 @@ extern __int32_t __rem_pio2(__float64, __float64 *);
 extern __float64 __kernel_sin(__float64, __float64, int);
 extern __float64 __kernel_cos(__float64, __float64);
 extern __float64 __kernel_tan(__float64, __float64, int);
-extern int       __kernel_rem_pio2(__float64 *, __float64 *, int, int, int, const __int32_t *);
 #endif
 
 extern int __rem_pio2f_general(float, float *);
