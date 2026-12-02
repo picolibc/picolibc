@@ -41,7 +41,7 @@
 float_t
 name(cospi)(float_t x)
 {
-    ff_t      prod;
+    ff_t      r;
     __int32_t ix, n;
 
     GET_EXP(ix, x);
@@ -86,17 +86,21 @@ name(cospi)(float_t x)
 #endif
     }
 
-    prod = ff_mul_f(name(_pi_ff_), x);
     switch (n) {
     case 0:
-        return kernel(__kernel_cos)(prod.hi, prod.lo);
+        r = name(_cospi_ff)(x);
+        break;
     case 1:
-        return -kernel(__kernel_sin)(prod.hi, prod.lo, 1);
+        r = name(_sinpi_ff)(x);
+        return -r.hi - r.lo;
     case 2:
-        return -kernel(__kernel_cos)(prod.hi, prod.lo);
+        r = name(_cospi_ff)(x);
+        return -r.hi - r.lo;
     default:
-        return kernel(__kernel_sin)(prod.hi, prod.lo, 1);
+        r = name(_sinpi_ff)(x);
+        break;
     }
+    return r.hi + r.lo;
 }
 
 #endif

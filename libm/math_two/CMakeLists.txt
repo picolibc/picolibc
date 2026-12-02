@@ -73,6 +73,14 @@ picolibc_sources(
   cospi_64.c
   cospi_80.c
   cospi_128.c
+  sinpi_kernel_32.c
+  sinpi_kernel_64.c
+  sinpi_kernel_80.c
+  sinpi_kernel_128.c
+  cospi_kernel_32.c
+  cospi_kernel_64.c
+  cospi_kernel_80.c
+  cospi_kernel_128.c
   dadd_32.c
   dadd_64.c
   ddiv_32.c

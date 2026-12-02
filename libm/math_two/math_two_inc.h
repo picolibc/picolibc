@@ -474,6 +474,8 @@ float_t           name(_cos_kernel)(float_t x, float_t y);
 float_t           name(_tan_kernel)(float_t x, float_t y, int iy);
 ff_t              name(_atan_ff)(float_t a, float_t b);
 float_t           name(_asin_poly)(float_t z);
+ff_t              name(_sinpi_ff)(float_t x);
+ff_t              name(_cospi_ff)(float_t x);
 float_t           name(_ff_pown)(float_t hi, float_t lo, long long int k);
 
 extern const ff_t name(_pi_ff_);

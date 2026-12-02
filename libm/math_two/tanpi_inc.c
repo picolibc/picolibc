@@ -41,7 +41,11 @@
 float_t
 name(tanpi)(float_t x)
 {
-    ff_t      prod;
+    ff_t    num, den;
+    float_t q, r;
+#ifndef __HAVE_FAST_FMA_F
+    ff_t p;
+#endif
     __int32_t ix;
     int       n;
 
@@ -49,6 +53,10 @@ name(tanpi)(float_t x)
 
     if (EXP_IS_NONFINITE(ix))
         return kernel(__math_invalid)(x);
+
+    /* Keep the sign of zero */
+    if (x == 0)
+        return x;
 
     /* check for integers and return zero immediately */
     int isint = _isint_float_f(x);
@@ -81,13 +89,24 @@ name(tanpi)(float_t x)
 #endif
     }
 
-    prod = ff_mul_f(name(_pi_ff_), x);
-#if defined(WANT_FLOAT80) || defined(WANT_FLOAT128)
-    n = n & 1;
+    /* sin / cos, or -cos / sin for odd n, divided to twice the precision */
+    if (n & 1) {
+        num = name(_cospi_ff)(x);
+        den = name(_sinpi_ff)(x);
+        num.hi = -num.hi;
+        num.lo = -num.lo;
+    } else {
+        num = name(_sinpi_ff)(x);
+        den = name(_cospi_ff)(x);
+    }
+    r = float_f(1.0) / den.hi;
+    q = num.hi * r;
+#ifdef __HAVE_FAST_FMA_F
+    return q + (fma_f(-q, den.hi, num.hi) + num.lo - q * den.lo) * r;
 #else
-    n = 1 - ((n & 1) << 1);
+    p = f_mul_f(q, den.hi);
+    return q + (((num.hi - p.hi) - p.lo) + num.lo - q * den.lo) * r;
 #endif
-    return kernel(__kernel_tan)(prod.hi, prod.lo, n);
 }
 
 #endif
