@@ -42,7 +42,13 @@
 #define EXP2_LN2_HI float_f(0x1.62e43p-1)
 #define EXP2_LN2_LO float_f(-0x1.05c61p-29)
 
+#include "exp_core_32.h"
+
+#ifdef __HAVE_HW_DOUBLE
+#include "exp2_dbl_inc.c"
+#else
 #include "exp2_inc.c"
+#endif
 
 _MATH_ALIAS_f_f(exp2)
 

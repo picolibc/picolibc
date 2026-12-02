@@ -42,6 +42,7 @@
 #define EXP2_LN2_HI float_f(0x1.62e42fefa39ef358p-1)
 #define EXP2_LN2_LO float_f(-0x1.b0e2633fe0684a86p-67)
 
+#include "exp_core_80.h"
 #include "exp2_inc.c"
 
 #endif

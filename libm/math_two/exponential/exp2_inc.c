@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "exp_inc.h"
+#include "exp_core_inc.h"
 
 static float_t
 exp2_slow(float_t x)
@@ -51,7 +51,7 @@ exp2_slow(float_t x)
     n = exp_round(x * float_f(32.0));
     r = x - (float_t)n * float_f(0.03125);
     t = exp_two_prod(r, EXP2_LN2_HI);
-    return exp_scale((ff_t) { .hi = name(_exp_kernel)(t.hi, t.lo + r * EXP2_LN2_LO, (int)(n & 31)),
+    return exp_scale((ff_t) { .hi = exp_kernel(t.hi, t.lo + r * EXP2_LN2_LO, (int)(n & 31)),
                               .lo = float_f(0.0) },
                      exp_k(n), 0);
 }
@@ -69,5 +69,5 @@ name(exp2)(float_t x)
     n = exp_round(x * float_f(32.0));
     r = x - (float_t)n * float_f(0.03125);
     t = exp_two_prod(r, EXP2_LN2_HI);
-    return name(_exp_kernel)(t.hi, t.lo + r * EXP2_LN2_LO, (int)(n & 31)) * exp_pow2(exp_k(n));
+    return exp_kernel(t.hi, t.lo + r * EXP2_LN2_LO, (int)(n & 31)) * exp_pow2(exp_k(n));
 }

@@ -48,6 +48,7 @@
 #define EXP10_LN10_HI float_f(0x1.26bb1bbb5551582ep+1)
 #define EXP10_LN10_LO float_f(-0x1.5a929d47d2cf5d72p-66)
 
+#include "exp_core_80.h"
 #include "exp10_inc.c"
 
 #ifdef __strong_reference

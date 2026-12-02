@@ -33,11 +33,13 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "exp_inc.h"
+#include "exp_core_inc.h"
 
 /*
- * (exp(|x|) + exp(-|x|)) / 2 as pairs, sharing the reduction, until
- * exp(-|x|) no longer matters, then exp(|x|) / 2
+ * (exp(|x|) + exp(-|x|)) / 2 as pairs, with exp(-|x|) the corrected
+ * reciprocal of exp(|x|) where division is in hardware, else sharing
+ * the reduction, until exp(-|x|) no longer matters, then
+ * exp(|x|) / 2
  */
 float_t
 name(cosh)(float_t x)
@@ -46,15 +48,21 @@ name(cosh)(float_t x)
     ff_t    e, ei, d;
     int     k, ki;
 
-    if (!islessequal(ax, (float_t)(FLOAT_MANT_DIG + 3) * EXP_LN2 * float_f(0.5))) {
+    if (!islessequal(ax, (float_t)(FLOAT_MANT_DIG + 6) * (EXP_LN2_LOW * float_f(0.5)))) {
         if (isnan(x))
             return x + x;
         if (ax > (float_t)(FLOAT_MAX_EXP + 1) * EXP_LN2 + float_f(1.0))
             return isinf(x) ? ax : kernel(__math_oflow)(0);
-        e = name(_exp_ff)(ax, &k);
+        e = exp_ff(ax, &k);
         return exp_scale(e, k - 1, 0);
     }
-    name(_exp_pm_ff)(ax, &e, &k, &ei, &ki);
+#ifdef EXP_HW_DIV
+    e = exp_ff(ax, &k);
+    ei = exp_recip_ff(e);
+    ki = -k;
+#else
+    exp_pm_ff(ax, &e, &k, &ei, &ki);
+#endif
     z = exp_pow2(k - 1);
     r = exp_pow2(ki - 1);
     d = exp_two_sum(e.hi * z, ei.hi * r);

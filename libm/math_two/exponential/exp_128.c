@@ -38,12 +38,7 @@
 
 #if defined(float_t)
 
-/* ln(2)/32 in pieces of 93, 93 and 113 bits; |n| < 2^20 makes n times the first two exact */
-#define EXP_LN2N1   float_f(0x1.62e42fefa39ef35793c7673p-6)
-#define EXP_LN2N2   float_f(0x1.f97b57a079a193394c5b16cp-108)
-#define EXP_LN2N3   float_f(0x1.41a2eb71755f457cf70ec40dbd76p-202)
-#define EXP_INVLN2N float_f(0x1.71547652b82fe1777d0ffda0d23ap+5) /* 32/ln(2) */
-
+#include "exp_core_128.h"
 #include "exp_inc.c"
 
 #endif

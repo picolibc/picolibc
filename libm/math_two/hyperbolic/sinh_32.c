@@ -54,7 +54,13 @@ static const float_t sinh_poly[SINH_POLY_N] = {
     float_f(0x1.a2b288p-13), /* x^7 */
 };
 
+#include "exp_core_32.h"
+
+#ifdef __HAVE_HW_DOUBLE
+#include "sinh_dbl_inc.c"
+#else
 #include "sinh_inc.c"
+#endif
 
 _MATH_ALIAS_f_f(sinh)
 

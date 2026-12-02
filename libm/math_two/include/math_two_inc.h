@@ -477,10 +477,6 @@ float name(_asin_fixed)(uint32_t ix, int acos);
 float_t           name(_log1p_core)(float_t x);
 float_t           name(_log_scaled)(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo);
 float_t           name(_lgamma_kernel)(float_t x);
-float_t           name(_exp_kernel)(float_t th, float_t tl, int j);
-void              name(_exp_pm_ff)(float_t x, ff_t *e, int *k, ff_t *ei, int *ki);
-ff_t              name(_exp_ff)(float_t x, int *k);
-ff_t              name(_expm1_ff)(float_t x);
 float_t           name(_ff_pown)(float_t hi, float_t lo, long long int k);
 
 extern const ff_t name(_pi_ff_);

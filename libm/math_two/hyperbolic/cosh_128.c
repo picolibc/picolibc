@@ -38,6 +38,7 @@
 
 #if defined(float_t)
 
+#include "exp_core_128.h"
 #include "cosh_inc.c"
 
 #endif

@@ -38,13 +38,13 @@
 
 #if defined(float_t) && !defined(__MATHF_FIXED)
 
-/* ln(2)/32 in pieces of 11, 11 and 24 bits; |n| < 2^13 makes n times the first two exact */
-#define EXP_LN2N1   float_f(0x1.63p-6)
-#define EXP_LN2N2   float_f(-0x1.bdp-18)
-#define EXP_LN2N3   float_f(-0x1.05c61p-34)
-#define EXP_INVLN2N float_f(0x1.715476p+5) /* 32/ln(2) */
+#include "exp_core_32.h"
 
+#ifdef __HAVE_HW_DOUBLE
+#include "exp_dbl_inc.c"
+#else
 #include "exp_inc.c"
+#endif
 
 _MATH_ALIAS_f_f(exp)
 

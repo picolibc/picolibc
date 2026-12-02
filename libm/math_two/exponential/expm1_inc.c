@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "exp_inc.h"
+#include "exp_core_inc.h"
 
 float_t
 name(expm1)(float_t x)
@@ -41,7 +41,7 @@ name(expm1)(float_t x)
     ff_t v;
     int  k;
 
-    if (!islessequal(name(fabs)(x), (float_t)(FLOAT_MANT_DIG + 3) * EXP_LN2)) {
+    if (!islessequal(name(fabs)(x), (float_t)(FLOAT_MANT_DIG + 6) * EXP_LN2_LOW)) {
         if (isnan(x))
             return x + x;
         if (x < 0)
@@ -49,11 +49,9 @@ name(expm1)(float_t x)
         /* exp(x) - 1 rounds like exp(x) */
         if (x > (float_t)FLOAT_MAX_EXP * EXP_LN2 + float_f(1.0))
             return isinf(x) ? x : kernel(__math_oflow)(0);
-        v = name(_exp_ff)(x, &k);
+        v = exp_ff(x, &k);
         return exp_scale(v, k, 0);
     }
-    if (x == 0)
-        return x;
-    v = name(_expm1_ff)(x);
+    v = expm1_ff(x);
     return v.hi + v.lo;
 }

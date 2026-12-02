@@ -48,6 +48,7 @@
 #define EXP10_LN10_HI float_f(0x1.26bb1bbb55516p+1)
 #define EXP10_LN10_LO float_f(-0x1.f48ad494ea3e9p-53)
 
+#include "exp_core_64.h"
 #include "exp10_inc.c"
 
 _MATH_ALIAS_d_d(exp10)

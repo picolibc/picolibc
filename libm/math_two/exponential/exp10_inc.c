@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "exp_inc.h"
+#include "exp_core_inc.h"
 
 #define EXP10_LG2 float_f(0.301029995663981195213738894724493027)
 
@@ -45,13 +45,14 @@
 static __always_inline float_t
 exp10_kernel(float_t x, int32_t n)
 {
-    float_t fn = (float_t)n, rl;
-    ff_t    s, t;
+    float_t fn = (float_t)n, s, rl;
+    ff_t    t;
 
-    s = exp_two_sum(x - fn * EXP10_LG2N1, -(fn * EXP10_LG2N2));
-    rl = s.lo - fn * EXP10_LG2N3;
-    t = exp_two_prod(s.hi, EXP10_LN10_HI);
-    return name(_exp_kernel)(t.hi, t.lo + s.hi * EXP10_LN10_LO + rl * EXP10_LN10_HI, (int)(n & 31));
+    /* x - n log10(2)/32 = s + rl, rounding s adds at most 2^-(p+7) */
+    s = (x - fn * EXP10_LG2N1) - fn * EXP10_LG2N2;
+    rl = -(fn * EXP10_LG2N3);
+    t = exp_two_prod(s, EXP10_LN10_HI);
+    return exp_kernel(t.hi, t.lo + s * EXP10_LN10_LO + rl * EXP10_LN10_HI, (int)(n & 31));
 }
 
 static float_t

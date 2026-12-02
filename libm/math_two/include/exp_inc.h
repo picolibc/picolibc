@@ -40,6 +40,22 @@
 
 #define EXP_LN2 float_f(0.693147180559945309417232121458176568)
 
+/*
+ * Just under ln(2) and exact in every format, so that thresholds
+ * built from it fold to constants even with -frounding-math
+ */
+#define EXP_LN2_LOW float_f(0.6875)
+
+/*
+ * Where the format's arithmetic, division included, is in hardware,
+ * exp(-x) for sinh and cosh comes from the reciprocal of exp(x)
+ * rather than a second kernel, and exp_round uses the shift trick
+ */
+#if (FLOAT_LEN == 32 && defined(__HAVE_HW_FLOAT))                        \
+    || (FLOAT_LEN == 64 && defined(__HAVE_HW_DOUBLE)) || FLOAT_LEN == 80
+#define EXP_HW_DIV
+#endif
+
 /* 2^k for k giving a normal value */
 static __always_inline float_t
 exp_pow2(int k)
@@ -58,11 +74,29 @@ exp_k(int32_t n)
     return (int)((n - (n & 31)) / 32);
 }
 
-/* round x to the nearest integer */
+/*
+ * round x to the nearest integer: with the format in hardware, adding
+ * and subtracting 1.5 2^(p-1) rounds in the current rounding mode,
+ * which is close enough, unless evaluation carries extra precision
+ */
+#if FLOAT_LEN == 32
+#define EXP_SHIFT float_f(0x1.8p23)
+#elif FLOAT_LEN == 64
+#define EXP_SHIFT float_f(0x1.8p52)
+#elif FLOAT_LEN == 80
+#define EXP_SHIFT float_f(0x1.8p63)
+#else
+#define EXP_SHIFT float_f(0x1.8p112)
+#endif
+
 static __always_inline int32_t
 exp_round(float_t x)
 {
+#if __FLT_EVAL_METHOD__ == 0 && defined(EXP_HW_DIV)
+    return (int32_t)((x + EXP_SHIFT) - EXP_SHIFT);
+#else
     return (int32_t)(x < 0 ? x - float_f(0.5) : x + float_f(0.5));
+#endif
 }
 
 /* a + b exactly as hi + lo */

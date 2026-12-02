@@ -38,6 +38,7 @@
 
 #if defined(float_t)
 
+#include "exp_core_64.h"
 #include "cosh_inc.c"
 
 _MATH_ALIAS_d_d(cosh)

@@ -42,6 +42,7 @@
 #define EXP2_LN2_HI float_f(0x1.62e42fefa39efp-1)
 #define EXP2_LN2_LO float_f(0x1.abc9e3b39803fp-56)
 
+#include "exp_core_64.h"
 #include "exp2_inc.c"
 
 _MATH_ALIAS_d_d(exp2)

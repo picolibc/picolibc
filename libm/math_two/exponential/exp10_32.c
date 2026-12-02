@@ -48,7 +48,13 @@
 #define EXP10_LN10_HI float_f(0x1.26bb1cp+1)
 #define EXP10_LN10_LO float_f(-0x1.12aabap-25)
 
+#include "exp_core_32.h"
+
+#ifdef __HAVE_HW_DOUBLE
+#include "exp10_dbl_inc.c"
+#else
 #include "exp10_inc.c"
+#endif
 
 _MATH_ALIAS_f_f(exp10)
 

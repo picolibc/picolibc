@@ -38,7 +38,13 @@
 
 #if defined(float_t) && !defined(__MATHF_FIXED)
 
+#include "exp_core_32.h"
+
+#ifdef __HAVE_HW_DOUBLE
+#include "tanh_dbl_inc.c"
+#else
 #include "tanh_inc.c"
+#endif
 
 _MATH_ALIAS_f_f(tanh)
 
