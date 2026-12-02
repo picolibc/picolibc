@@ -16,6 +16,30 @@
 
 #include "fdlibm.h"
 
+#ifdef __MATHF_FIXED
+float
+atan2f(float y, float x)
+{
+    uint32_t iy = asuint(y), ix = asuint(x);
+    uint32_t ay = iy & 0x7fffffff, ax = ix & 0x7fffffff;
+    uint32_t ysign = iy & 0x80000000, xneg = ix >> 31;
+
+    if (ay > 0x7f800000 || ax > 0x7f800000)
+        return __math_quiet2f(x, y);
+    if (ay == 0)
+        return asfloat(ysign | (xneg ? 0x40490fdb : 0)); /* +-0 or +-pi */
+    if (ax == 0)
+        return asfloat(ysign | 0x3fc90fdb); /* +-pi/2 */
+    if (ax == 0x7f800000) {
+        if (ay == 0x7f800000)
+            return asfloat(ysign | (xneg ? 0x4016cbe4 : 0x3f490fdb)); /* +-3pi/4 or +-pi/4 */
+        return asfloat(ysign | (xneg ? 0x40490fdb : 0));              /* +-pi or +-0 */
+    }
+    if (ay == 0x7f800000)
+        return asfloat(ysign | 0x3fc90fdb); /* +-pi/2 */
+    return __math_atan2f_fixed(ay, ax, xneg, ysign);
+}
+#else
 static const float tiny = 1.0e-30, zero = 0.0, pi_o_4 = 7.8539818525e-01, /* 0x3f490fdb */
     pi_o_2 = 1.5707963705e+00,                                            /* 0x3fc90fdb */
     pi = 3.1415927410e+00,                                                /* 0x40490fdb */
@@ -106,5 +130,6 @@ atan2f(float y, float x)
         return (z - pi_lo) - pi; /* atan(-,-) */
     }
 }
+#endif
 
 _MATH_ALIAS_f_ff(atan2)

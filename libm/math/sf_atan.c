@@ -16,6 +16,21 @@
 
 #include "fdlibm.h"
 
+#ifdef __MATHF_FIXED
+float
+atanf(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax > 0x7f800000)
+        return __math_quietf(x);
+    if (ax == 0x7f800000)
+        return asfloat((ix & 0x80000000) | 0x3fc90fdb); /* +-pi/2 */
+    if (ax < 0x39800000)                                /* |x| < 2^-12 */
+        return x;
+    return __math_atan2f_fixed(ax, 0x3f800000, 0, ix & 0x80000000);
+}
+#else
 static const float atanhi[] = {
     4.6364760399e-01, /* atan(0.5)hi 0x3eed6338 */
     7.8539812565e-01, /* atan(1.0)hi 0x3f490fda */
@@ -99,5 +114,6 @@ atanf(float x)
         return (hx < 0) ? -z : z;
     }
 }
+#endif
 
 _MATH_ALIAS_f_f(atan)
