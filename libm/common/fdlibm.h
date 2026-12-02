@@ -936,42 +936,16 @@ __mulhi64(uint64_t a, uint64_t b)
 #endif
 }
 
-/*
- * 2^(k + f / 2^64) as a double, rounded to nearest, for a result
- * which does not overflow. With 2^(j/32) from the table and eight
- * terms of the Taylor series of 2^r - 1, r < 1/32, the result before
- * rounding is within 2^-60 relative.
- */
+/* 2^(f / 2^64) as Q62, in [2^62, 2^63), in s_exp.c */
+HIDDEN uint64_t __math_exp2_mant(uint64_t f);
+
+/* 2^(k + f / 2^64) as a double, rounded to nearest, for a result which does not overflow */
 static __always_inline __float64
 __math_exp2_fixed(int k, uint64_t f)
 {
-    /* 2^(j/32) as Q62 */
-    static const uint64_t exp2_q62[32] = {
-        0x4000000000000000ULL, 0x4166c34c5615d0ecULL, 0x42d561b3e6243d8aULL, 0x444c0740496d4294ULL,
-        0x45cae0f1f545eb73ULL, 0x47521cc5a2e6a9e0ULL, 0x48e1e9b9d588e19bULL, 0x4a7a77d47f7b84b1ULL,
-        0x4c1bf828c6dc54b8ULL, 0x4dc69cdceaa72a9cULL, 0x4f7a993048d088d7ULL, 0x513821818624b40cULL,
-        0x52ff6b54d8a89c75ULL, 0x54d0ad5a753e077cULL, 0x56ac1f752150a563ULL, 0x5891fac0e95612c8ULL,
-        0x5a827999fcef3242ULL, 0x5c7dd7a3b17dcf75ULL, 0x5e8451cfac061b5fULL, 0x6096266533384a2bULL,
-        0x62b39508aa836d6fULL, 0x64dcdec3371793d1ULL, 0x6712460a8fc24072ULL, 0x69540ec8f895722dULL,
-        0x6ba27e656b4eb57aULL, 0x6dfddbcbed791babULL, 0x70666f76154a7089ULL, 0x72dc8373be41a454ULL,
-        0x75606373ee921c97ULL, 0x77f25ccdee6d7ae6ULL, 0x7a92be8a92436616ULL, 0x7d41d96db915019dULL
-    };
-    uint64_t r = f & ((1ULL << 59) - 1);
-    uint64_t c = exp2_q62[f >> 59];
-    uint64_t p, m;
+    uint64_t m = __math_exp2_mant(f);
     int      s;
 
-    /* (ln 2)^n / n! as Q64 */
-    p = 0x0000ffe5fe2c4586ULL + __mulhi64(0x0000162c0223a5c8ULL, r);
-    p = 0x000a184897c363c4ULL + __mulhi64(p, r);
-    p = 0x005761ff9e299cc4ULL + __mulhi64(p, r);
-    p = 0x0276556df749cee5ULL + __mulhi64(p, r);
-    p = 0x0e35846b82505fc6ULL + __mulhi64(p, r);
-    p = 0x3d7f7bff058b1d51ULL + __mulhi64(p, r);
-    p = 0xb17217f7d1cf79acULL + __mulhi64(p, r);
-    p = __mulhi64(p, r);
-    /* m = 2^(f / 2^64) as Q62, in [2^62, 2^63) */
-    m = c + __mulhi64(c, p);
     if (k >= -1022)
         return asfloat64(((uint64_t)(k + 1022) << 52) + ((m + 0x200) >> 10));
     /* Subnormal result */
@@ -1852,6 +1826,74 @@ __math_pow_fixed(__float64 x, __float64 y)
         return __math_oflow(sign >> 63);
     }
     return asfloat64(asuint64(__math_exp2_fixed((int)ph, pl)) | sign);
+}
+/*
+ * expm1(x) for 2^-54 <= |x| < 709.78. For |x| < 1/2, x (1 + p(x)) from
+ * sixteen terms of the Taylor series of (e^x - 1) / x - 1 in 1.63 fixed
+ * point; otherwise e^x from the exp2 code in 64.64 fixed point, minus 1.
+ */
+static __always_inline __float64
+__math_expm1_fixed(uint64_t ix)
+{
+    /* 1 / (n + 1)! as Q63, n from 16 down to 1 */
+    static const int64_t expm1_c[16] = { 25931LL,
+                                         440829LL,
+                                         7053264LL,
+                                         105798954LL,
+                                         1481185359LL,
+                                         19255409662LL,
+                                         231064915947LL,
+                                         2541714075412LL,
+                                         25417140754119LL,
+                                         228754266787073LL,
+                                         1830034134296583LL,
+                                         12810238940076078LL,
+                                         76861433640456465LL,
+                                         384307168202282325LL,
+                                         1537228672809129301LL,
+                                         4611686018427387904LL };
+    uint64_t             ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
+    uint64_t             m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
+    int                  e = (int)(ax >> 52) - 1023, i, k, lz;
+    uint64_t             f, hi, lo;
+
+    if (e < -1) {
+        /* x as Q63 */
+        int64_t xx = (int64_t)(e + 1 >= 0 ? m << (e + 1) : (-(e + 1) >= 64 ? 0 : m >> -(e + 1)));
+        int64_t p = expm1_c[0];
+
+        if (sign)
+            xx = -xx;
+        for (i = 1; i < 16; i++)
+            p = expm1_c[i] + (__smulhi64(p, xx) << 1);
+        p = __smulhi64(p, xx) << 1;
+        /* |x| (1 + p), x = m 2^(e - 62) */
+        m += (uint64_t)__smulhi64u(p, m) * 2;
+        return __math_u64_to_double(m, e - 62, sign);
+    }
+    f = __math_mul_fixed(ix, 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, &k);
+    if (k > 54) /* e^x - 1 rounds as e^x */
+        return __math_exp2_fixed(k, f);
+    /* e^x as 64.64, minus 1 */
+    m = __math_exp2_mant(f); /* e^x = m 2^(k - 62) */
+    if (k >= -1) {
+        hi = m >> (62 - k);
+        lo = m << (k + 2);
+    } else {
+        hi = 0;
+        lo = -(k + 2) >= 64 ? 0 : m >> -(k + 2);
+    }
+    hi -= 1;
+    sign = hi & 0x8000000000000000ULL;
+    if (sign) {
+        hi = ~hi + (lo == 0);
+        lo = -lo;
+    }
+    if (hi) {
+        lz = (int)stdc_leading_zeros(hi);
+        return __math_u64_to_double(lz ? (hi << lz) | (lo >> (64 - lz)) : hi, -lz, sign);
+    }
+    return __math_u64_to_double(lo, -64, sign);
 }
 #endif
 #endif
