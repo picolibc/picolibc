@@ -207,6 +207,39 @@ __math_quietf(float x)
 #endif
 }
 
+#if defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
+/*
+ * Round the magnitude of the float with bits ux, which must be below
+ * 2^23 (biased exponent below 150), to the nearest integer, ties to
+ * even, as software float targets do in every rounding mode.
+ */
+static __always_inline uint32_t
+__math_rint_magf(uint32_t ux)
+{
+    int e = (int)(ux >> 23) & 0xff;
+    if (e < 126)
+        return 0;
+    int      fbits = 150 - e;
+    uint32_t m = (ux & 0x007fffff) | 0x00800000;
+    uint32_t q = m >> fbits;
+    uint32_t rem = m & ((1u << fbits) - 1);
+    uint32_t half = 1u << (fbits - 1);
+    if (rem > half || (rem == half && (q & 1)))
+        q++;
+    return q;
+}
+
+/* An integer below 2^24 as a float with the given sign bit */
+static __always_inline float
+__math_exact_utof(uint32_t q, uint32_t sign)
+{
+    if (q == 0)
+        return asfloat(sign);
+    int lz = (int)stdc_leading_zeros(q);
+    return asfloat(sign | (uint32_t)(127 + 31 - lz) << 23 | ((q << lz) << 1) >> 9);
+}
+#endif
+
 /*
  * Map the bits of a non-NaN float to an integer with the same order, so
  * software float targets can compare without libgcc. -0 orders below +0.
@@ -386,6 +419,35 @@ __math_quiet64(__float64 x)
     return asfloat64(ix);
 #endif
 }
+
+#if defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
+/* As __math_rint_magf, for __float64 below 2^52 (biased exponent below 1075) */
+static __always_inline uint64_t
+__math_rint_mag64(uint64_t ix)
+{
+    int e = (int)(ix >> 52) & 0x7ff;
+    if (e < 1022)
+        return 0;
+    int      fbits = 1075 - e;
+    uint64_t m = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    uint64_t q = m >> fbits;
+    uint64_t rem = m & ((1ULL << fbits) - 1);
+    uint64_t half = 1ULL << (fbits - 1);
+    if (rem > half || (rem == half && (q & 1)))
+        q++;
+    return q;
+}
+
+/* An integer below 2^53 as __float64 with the given sign bit */
+static __always_inline __float64
+__math_exact_utod(uint64_t q, uint64_t sign)
+{
+    if (q == 0)
+        return asfloat64(sign);
+    int lz = (int)stdc_leading_zeros(q);
+    return asfloat64(sign | (uint64_t)(1023 + 63 - lz) << 52 | ((q << lz) << 1) >> 12);
+}
+#endif
 
 /* As __math_orderf, for __float64 */
 static __always_inline int64_t

@@ -64,6 +64,7 @@ ANSI C, POSIX
 
 #ifdef _NEED_FLOAT64
 
+#if !(defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND))
 static const __float64
 
     /* Adding a double, x, to 2^52 will cause the result to be rounded based on
@@ -75,11 +76,30 @@ static const __float64
           _F_64(4.50359962737049600000e+15),  /* 0x43300000, 0x00000000 */
           _F_64(-4.50359962737049600000e+15), /* 0xC3300000, 0x00000000 */
       };
+#endif
 
 #include <stdio.h>
 long int
 lrint64(__float64 x)
 {
+#if defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
+    /* Software double: round to nearest even with integer operations */
+    uint64_t ix = asuint64(x);
+    int      e = (int)(ix >> 52) & 0x7ff;
+    int      neg = (int)(ix >> 63);
+    uint64_t q;
+
+    if (e < 1075)
+        q = __math_rint_mag64(ix);
+    else if (e < 1023 + (int)(8 * sizeof(long int)) - 1)
+        q = ((ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << (e - 1075);
+    else
+        q = ~0ULL; /* NaN, infinite or out of range */
+    if (q <= (uint64_t)LONG_MAX + (uint64_t)neg)
+        return neg ? (long int)(0 - q) : (long int)q;
+    __math_set_invalid();
+    return neg ? LONG_MIN : LONG_MAX;
+#else
     __int32_t  i0, j0, sx;
     __uint32_t i1;
     __float64  t;
@@ -160,6 +180,7 @@ lrint64(__float64 x)
     }
 
     return sx ? -result : result;
+#endif
 }
 
 _MATH_ALIAS_j_d(lrint)
