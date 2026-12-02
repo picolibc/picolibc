@@ -24,7 +24,8 @@
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
-#if __ARM_ARCH >= 8 && (__ARM_FP & 0x4)
+/* Armv8 and M-profile double precision FPUs (FPv5) have VRINT */
+#if (__ARM_ARCH >= 8 || (__ARM_ARCH_PROFILE == 'M' && (__ARM_FP & 0x8))) && (__ARM_FP & 0x4)
 #include <math.h>
 
 float
