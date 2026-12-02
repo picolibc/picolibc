@@ -188,6 +188,33 @@ issignalingf_inline(float x)
     return 2 * (ix ^ 0x00400000u) > 0xFF800000u;
 }
 
+/*
+ * Convert a 64-bit integer to float. 32-bit targets with float in
+ * hardware usually convert 64-bit integers with libgcc's software
+ * code, which also pulls in the software float adder. Instead, shift
+ * the value to fit in 32 bits, setting the low bit when any bits
+ * shifted out are set. With 31 bits, rounding that to odd first
+ * rounds the same as converting directly, in any rounding mode. Then
+ * convert with the 32-bit hardware conversion and scale by the shift.
+ */
+#if defined(__HAVE_HW_FLOAT) && __SIZEOF_LONG__ < 8 && !defined(__i386__) && !defined(__hexagon__)
+static __always_inline float
+int64_to_float(int64_t i)
+{
+    if ((int32_t)i == i)
+        return (float)(int32_t)i;
+
+    /* Bits of the high word that aren't copies of the sign */
+    int32_t  hi = (int32_t)(i >> 32);
+    uint32_t x = (uint32_t)(hi ^ (hi >> 31));
+    int      shift = x ? 33 - __builtin_clz(x) : 1;
+    int32_t  t = (int32_t)(i >> shift) | ((i & ((1LL << shift) - 1)) != 0);
+    return (float)t * asfloat((uint32_t)(127 + shift) << 23);
+}
+#else
+#define int64_to_float(i) ((float)(int64_t)(i))
+#endif
+
 #ifdef _NEED_FLOAT64
 static __always_inline int
 _sign64(int64_t ix)

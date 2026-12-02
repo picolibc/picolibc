@@ -154,7 +154,7 @@ __rem_pio2f_general(float x, float *y)
         irem = mul64hi(irem, PI_62);
 
     /* Convert to floating point */
-    float   y0 = irem;
+    float   y0 = int64_to_float(irem);
 
     /*
      * Convert y0 back to a 64-bit int. Avoid using a simple cast as
@@ -171,7 +171,7 @@ __rem_pio2f_general(float x, float *y)
         iy0 = -iy0;
 
     /* Subtract off the portion in 'y0'. */
-    float y1 = irem - iy0;
+    float y1 = int64_to_float(irem - iy0);
 
     /* Scale back to the final range */
     y[0] = y0 * 0x1p-61f;
