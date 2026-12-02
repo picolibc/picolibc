@@ -43,8 +43,7 @@ void __no_builtin
 sincosf(float x, float *sinx, float *cosx)
 {
 #ifdef __MATHF_FIXED
-    *sinx = sinf(x);
-    *cosx = cosf(x);
+    __math_sincosf_fixed(x, sinx, cosx);
 #else
     int32_t ix;
 

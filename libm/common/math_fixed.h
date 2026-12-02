@@ -250,6 +250,69 @@ __math_sinf_fixed(float x, int cosine)
         sign ^= 0x80000000;
     return __math_u64_to_float(a, -61, sign);
 }
+
+/* sinf(x) and cosf(x), sharing the reduction */
+static __always_inline void
+__math_sincosf_fixed(float x, float *sinx, float *cosx)
+{
+    uint32_t ix = asuint(x);
+    uint32_t ax = ix & 0x7fffffff;
+    uint32_t u, w, sign, ss, sc, rs;
+    int64_t  r;
+    uint64_t a;
+    int32_t  p;
+    int      n;
+    float    c, sn;
+
+    if (ax >= 0x7f800000) {
+        *sinx = *cosx = ax == 0x7f800000 ? __math_invalidf(x) : __math_quietf(x);
+        return;
+    }
+    if (ax < 0x39800000) { /* |x| < 2^-12 */
+        *sinx = x;
+        *cosx = 1.0f;
+        return;
+    }
+    if (ax < 0x3f490fdb) { /* |x| < pi/4 */
+        int e = (int)(ax >> 23) - 127;
+
+        r = (int64_t)(((ax & 0x7fffff) | 0x800000)) << (e + 38);
+        if (ix >> 31)
+            r = -r;
+        n = 0;
+    } else {
+        n = __rem_pio2f_fixed(x, &r);
+    }
+    a = r < 0 ? -(uint64_t)r : (uint64_t)r;
+    rs = r < 0 ? 0x80000000 : 0;
+    u = (uint32_t)(a >> 29); /* |r| as 0.32 */
+    w = __mulhi32(u, u);
+    /* cos(r) - 1 */
+    p = -1184;
+    p = 106522 + __sumulhi32(p, w);
+    p = -5965232 + __sumulhi32(p, w);
+    p = 178956971 + __sumulhi32(p, w);
+    p = (int32_t)0x80000000 + __sumulhi32(p, w);
+    p = __sumulhi32(p, w);
+    c = __math_u64_to_float(((uint64_t)1 << 32) + (int64_t)p, -32, 0);
+    /* sin(r) / r - 1 */
+    p = -108;
+    p = 11836 + __sumulhi32(p, w);
+    p = -852176 + __sumulhi32(p, w);
+    p = 35791394 + __sumulhi32(p, w);
+    p = -715827883 + __sumulhi32(p, w);
+    p = __sumulhi32(p, w);
+    a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
+    sn = __math_u64_to_float(a, -61, 0);
+    /* sin is +-sn for even n, +-c for odd n; cos is sin shifted by one */
+    sign = (uint32_t)(n & 2) << 30;
+    ss = (n & 1) ? asuint(c) ^ sign : asuint(sn) ^ sign ^ rs;
+    n++;
+    sign = (uint32_t)(n & 2) << 30;
+    sc = (n & 1) ? asuint(c) ^ sign : asuint(sn) ^ sign ^ rs;
+    *sinx = asfloat(ss);
+    *cosx = asfloat(sc);
+}
 /*
  * atan2(y, x) given the bits ay and ax of |y| and |x|, finite and not
  * zero, whether x is negative and the sign bit of y. Divide the smaller
