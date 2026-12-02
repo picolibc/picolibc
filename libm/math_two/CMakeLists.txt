@@ -279,6 +279,18 @@ if(MATH_TWO)
     expm1_64.c
     expm1_80.c
     expm1_128.c
+    sinh_32.c
+    sinh_64.c
+    sinh_80.c
+    sinh_128.c
+    cosh_32.c
+    cosh_64.c
+    cosh_80.c
+    cosh_128.c
+    tanh_32.c
+    tanh_64.c
+    tanh_80.c
+    tanh_128.c
     rem_pio2_32.c
     rem_pio2_64.c
     rem_pio2_80.c

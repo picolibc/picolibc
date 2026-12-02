@@ -54,10 +54,10 @@ inc = [include_directories('common'), include_directories('math_two'), inc]
 # Sources replaced by the math_two functions
 math_two = get_option('math-two')
 srcs_math_two_replaces = [
-  's_exp.c', 's_exp2.c',
-  'sf_exp.c', 'sf_exp2.c',
+  's_exp.c', 's_exp2.c', 's_sinh.c', 's_cosh.c', 's_tanh.c',
+  'sf_exp.c', 'sf_exp2.c', 'sf_sinh.c', 'sf_cosh.c', 'sf_tanh.c',
   's_exp10.c', 's_expm1.c', 'sf_exp10.c', 'sf_expm1.c', 'exp10l.c',
-  'e_expl.c', 's_exp2l.c', 's_expm1l.c',
+  'e_expl.c', 's_exp2l.c', 's_expm1l.c', 'e_sinhl.c', 'e_coshl.c', 's_tanhl.c',
   's_cos.c', 's_sin.c', 's_sincos.c', 's_tan.c',
   'sf_cos.c', 'sf_sin.c', 'sf_sincos.c', 'sf_tan.c',
   's_cosl.c', 's_sincosl.c', 's_sinl.c', 's_tanl.c',
