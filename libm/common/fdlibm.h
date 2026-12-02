@@ -1380,6 +1380,86 @@ __math_tan_fixed(__float64 x)
     return __math_u64_to_double(
         __mulhi64(u, __recip64(c >= ((uint64_t)1 << 63) ? ~(uint64_t)0 : c << 1)), e + 1, sign);
 }
+/*
+ * asin(x), or acos(x) when acos is 1, for the bits of x, 2^-27 <= |x| <
+ * 1. As for asinf, with g a degree 14 polynomial fitted to 2^-63 and a
+ * square root good to 2^-57 from Newton's method on 1/sqrt.
+ */
+static __always_inline __float64
+__math_asin_fixed(uint64_t ix, int acos)
+{
+    /* asin(sqrt(s/4)) / sqrt(s/4) - 1 = s (c1 + c2 s + ...), as Q63 */
+    static const int64_t asin_c[14]
+        = { 384307168202282091, 43234556422774114, 6433713752880682, 1094624917134931,
+            201510424176394,    39075371604942,    7859800502915,    1630651370876,
+            333519414376,       88227919929,       1363845434,       13716018790,
+            -3613816054,        1158611895 };
+    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
+    static const uint16_t rsqrt_tab[24]
+        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
+            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
+            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
+    uint64_t ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
+    uint64_t m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
+    uint64_t s, v, w;
+    int64_t  p;
+    int      e = (int)(ax >> 52) - 1023, i;
+
+    if (e < -1) {
+        /* s = 4 x^2 as Q64, x = m 2^(e - 62) */
+        s = __mulhi64(m, m);
+        s = e == -2 ? s << 2 : -2 * e - 6 >= 64 ? 0 : s >> (-2 * e - 6);
+        p = asin_c[13];
+        for (i = 12; i >= 0; i--)
+            p = asin_c[i] + __smulhi64u(p, s);
+        p = __smulhi64u(p, s);
+        /* asin(x) = x (1 + p) */
+        m += (uint64_t)__smulhi64u(p, m) * 2;
+        if (!acos)
+            return __math_u64_to_double(m, e - 62, sign);
+        v = m >> -e; /* as Q62 */
+        v = sign ? 0x6487ed5110b4611aULL + v : 0x6487ed5110b4611aULL - v;
+        return __math_u64_to_double(v, -62, 0);
+    }
+    {
+        /* z = (1 - |x|) / 2 = n 2^-54 */
+        uint64_t n = 0x0020000000000000ULL - (m >> 10);
+        int      k = (int)stdc_leading_zeros(n), h;
+        uint32_t aa, rr;
+        uint64_t a, y;
+
+        s = n >= 0x0010000000000000ULL ? ~(uint64_t)0 : n << 12; /* 4 z as Q64 */
+        if ((8 - k) & 1)
+            k--;
+        a = n << k; /* in [2^62, 2^64), z = (a / 2^62) 2^(8 - k) */
+        h = (8 - k) / 2;
+        /* 1/sqrt(a / 2^62) to 29 bits, then one 64-bit Newton step */
+        aa = (uint32_t)(a >> 32);
+        rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
+        for (i = 0; i < 3; i++) {
+            uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
+            uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
+
+            rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
+        }
+        y = (uint64_t)rr << 32; /* Q63 */
+        y += (uint64_t)__smulhi64u((int64_t)((1ULL << 60) - __mulhi64(a, __mulhi64(y, y))), y) << 3;
+        w = __mulhi64(a, y); /* sqrt(a / 2^62) as Q61, w = sqrt(z) 2^(61 - h) */
+        p = asin_c[13];
+        for (i = 12; i >= 0; i--)
+            p = asin_c[i] + __smulhi64u(p, s);
+        p = __smulhi64u(p, s);
+        /* asin(sqrt(z)) = w (1 + p) 2^(h - 61) */
+        w += (uint64_t)__smulhi64u(p, w) * 2;
+        if (acos && !sign)
+            return __math_u64_to_double(w, h - 60, 0);
+        /* 2 asin(sqrt(z)) as Q62 */
+        v = h + 2 >= 0 ? w << (h + 2) : w >> -(h + 2);
+        if (acos)
+            return __math_u64_to_double(0xc90fdaa22168c235ULL - v, -62, 0);
+        return __math_u64_to_double(0x6487ed5110b4611aULL - v, -62, sign);
+    }
+}
 #endif
 #endif
 
