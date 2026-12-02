@@ -888,6 +888,45 @@ __math_log1pf_fixed(uint32_t ix)
     }
     return __math_logf_core(m, e, 0xb17217f8, 0);
 }
+/*
+ * tanh(|x|) with x's sign, for 2^-12 <= |x| < 9. For |x| < 0.3, x (1 + p)
+ * from the Taylor series of tanh(x) / x - 1 in x^2; otherwise
+ * 1 - 2 / (e^(2|x|) + 1) with e^(2|x|) from the exp2f code and a 32-bit
+ * reciprocal.
+ */
+static __always_inline float
+__math_tanhf_fixed(uint32_t ix)
+{
+    /* tanh(x) / x - 1 = x^2 (c1 + c2 x^2 + ...), as Q32, from c6 down */
+    static const int32_t tanh_c[6]
+        = { 15428072, -38067307, 93928738, -231791886, 572662306, -1431655765 };
+    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t m = (ax & 0x7fffff) | 0x800000;
+    int      e = (int)(ax >> 23) - 127, i, lz;
+
+    if (ax < 0x3e99999a) {
+        /* x as Q31, w = x^2 as Q32 */
+        uint32_t xx = e + 8 >= 0 ? m << (e + 8) : m >> -(e + 8);
+        uint32_t w = (uint32_t)(((uint64_t)xx * xx) >> 30);
+        int32_t  p = tanh_c[0];
+
+        for (i = 1; i < 6; i++)
+            p = tanh_c[i] + __sumulhi32(p, w);
+        p = __sumulhi32(p, w);
+        return __math_u64_to_float(((uint64_t)m << 32) + (uint64_t)((int64_t)m * p), e - 55, sign);
+    }
+    {
+        int32_t  k;
+        uint32_t mm = __math_exp2f_mant(__math_mulf_q32(ax, 0x5c551d94ae0bf85eULL, 0) * 2, &k);
+        /* d = e^(2|x|) + 1 as Q30, 2 / d as Q32 */
+        uint64_t d = ((uint64_t)mm << k) + (1ULL << 30);
+        uint32_t q;
+
+        lz = (int)stdc_leading_zeros(d);
+        q = __recip32((uint32_t)((d << lz) >> 32)) >> (32 - lz);
+        return __math_u64_to_float((1ULL << 32) - q, -32, sign);
+    }
+}
 #endif
 
 #ifdef _NEED_FLOAT64
@@ -2009,6 +2048,60 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
         r += (low > half) || (low == half && (sticky || (r & 1)));
     }
     return asfloat64(r);
+}
+/*
+ * tanh(|x|) with x's sign, for 2^-27 <= |x| < 22. As for tanhf, with
+ * thirteen terms of the series for |x| < 0.3 and the exp2 code and the
+ * 64-bit reciprocal otherwise.
+ */
+static __always_inline __float64
+__math_tanh_fixed(uint64_t ix)
+{
+    /* tanh(x) / x - 1 = x^2 (c1 + c2 x^2 + ...), as Q63, from c13 down */
+    static const int64_t tanh_c[13]
+        = { -59506329902154LL,     146825983873795LL,     -362278594159910LL,
+            893886601860598LL,     -2205576785511833LL,   5442042599794500LL,
+            -13427702175820741LL,  33131533285324671LL,   -81748918742557641LL,
+            201710429024689982LL,  -497769284528670440LL, 1229782938247303441LL,
+            -3074457345618258603LL };
+    uint64_t ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
+    uint64_t m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
+    int      e = (int)(ax >> 52) - 1023, i, k, lz;
+
+    if (ax < 0x3fd3333333333333ULL) {
+        /* x as Q63, w = x^2 as Q64 */
+        uint64_t xx = e + 1 >= 0 ? m << (e + 1) : m >> -(e + 1);
+        uint64_t w = __mulhi64(xx, xx) << 2;
+        int64_t  p = tanh_c[0];
+
+        for (i = 1; i < 13; i++)
+            p = tanh_c[i] + __smulhi64u(p, w);
+        p = __smulhi64u(p, w);
+        m += (uint64_t)__smulhi64u(p, m) * 2;
+        return __math_u64_to_double(m, e - 62, sign);
+    }
+    {
+        /* 2 |x| log2(e) as k + f / 2^64 */
+        uint64_t f = __math_mul_fixed(ax, 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, &k);
+        uint64_t mm, dh, dl, q;
+
+        k = 2 * k + (int)(f >> 63);
+        f <<= 1;
+        mm = __math_exp2_mant(f); /* e^(2|x|) = mm 2^(k - 62) */
+        /* d = e^(2|x|) + 1 as Q62 in 128 bits */
+        dh = k ? mm >> (64 - k) : 0;
+        dl = mm << k;
+        dl += 1ULL << 62;
+        dh += dl < (1ULL << 62);
+        lz = dh ? (int)stdc_leading_zeros(dh) : 64 + (int)stdc_leading_zeros(dl);
+        if (lz >= 64)
+            dh = dl << (lz - 64);
+        else if (lz)
+            dh = (dh << lz) | (dl >> (64 - lz));
+        /* 2 / d as Q64 */
+        q = __recip64(dh) >> (64 - lz);
+        return __math_u64_to_double(-q, -64, sign);
+    }
 }
 #endif
 #endif
