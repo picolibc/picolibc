@@ -266,6 +266,77 @@ __expf_kernel(float hi, float lo, int k)
     return __math_inexactf(asfloat(asuint(y) + ((uint32_t)(k + 100) << 23)) * 0x1p-100f);
 }
 
+/*
+ * Without float hardware, exceptions or rounding modes, compute the
+ * exponential functions in 32-bit fixed point instead of with the
+ * software float operations
+ */
+#if !defined(__HAVE_HW_FLOAT) && defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
+#define __EXPF_FIXED
+
+/* (a * b) >> 32 */
+static __always_inline uint32_t
+__mulhi32(uint32_t a, uint32_t b)
+{
+    return (uint32_t)(((uint64_t)a * b) >> 32);
+}
+
+/*
+ * 2^(t / 2^32) as a float, rounded to nearest, for t from -150 * 2^32
+ * to 128 * 2^32. With 2^(j/32) from the table and the Taylor
+ * polynomial for 2^r - 1, r < 1/32, the result before rounding is
+ * within 2^-29 relative.
+ */
+static __always_inline float
+__math_exp2f_q32(int64_t t)
+{
+    int32_t               k = (int32_t)(t >> 32);
+    uint32_t              f = (uint32_t)t;
+    /* 2^(j/32) as Q30 */
+    static const uint32_t exp2_q30[32]
+        = { 0x40000000, 0x4166c34c, 0x42d561b4, 0x444c0740, 0x45cae0f2, 0x47521cc6, 0x48e1e9ba,
+            0x4a7a77d4, 0x4c1bf829, 0x4dc69cdd, 0x4f7a9930, 0x51382182, 0x52ff6b55, 0x54d0ad5a,
+            0x56ac1f75, 0x5891fac1, 0x5a82799a, 0x5c7dd7a4, 0x5e8451d0, 0x60962665, 0x62b39509,
+            0x64dcdec3, 0x6712460b, 0x69540ec9, 0x6ba27e65, 0x6dfddbcc, 0x70666f76, 0x72dc8374,
+            0x75606374, 0x77f25cce, 0x7a92be8b, 0x7d41d96e };
+    uint32_t r = f & 0x07ffffff;
+    uint32_t c = exp2_q30[f >> 27];
+    uint32_t p, m;
+    int      s;
+
+    /* (ln 2)^n / n! as Q32 */
+    p = 0x0e35846cU + __mulhi32(0x0276556eU, r);
+    p = 0x3d7f7bffU + __mulhi32(p, r);
+    p = 0xb17217f8U + __mulhi32(p, r);
+    p = __mulhi32(p, r);
+    /* m = 2^(f / 2^32) as Q30, in [2^30, 2^31) */
+    m = c + __mulhi32(c, p);
+    if (k >= -126)
+        return asfloat(((uint32_t)(k + 126) << 23) + ((m + 0x40) >> 7));
+    /* Subnormal result */
+    s = 7 - 126 - k;
+    if (s > 31)
+        return 0.0f;
+    return asfloat((m + (1U << (s - 1))) >> s);
+}
+
+/*
+ * The float with bits ix times c, which is scaled by 2^(62 - sh), as
+ * Q32, for |x c| < 2^31
+ */
+static __always_inline int64_t
+__math_mulf_q32(uint32_t ix, uint64_t c, int sh)
+{
+    int      e = (int)((ix >> 23) & 0xff) - 127;
+    uint32_t m = (ix & 0x7fffff) | 0x800000;
+    uint64_t p = (uint64_t)m * (uint32_t)(c >> 32) + (((uint64_t)m * (uint32_t)c) >> 32);
+    int      s = 21 - sh - e;
+    int64_t  t = s >= 64 ? 0 : (int64_t)(p >> s);
+
+    return (ix >> 31) ? -t : t;
+}
+#endif
+
 #ifdef _NEED_FLOAT64
 /* As __expf_kernel, for __float64 with exp's polynomial */
 static __always_inline __float64

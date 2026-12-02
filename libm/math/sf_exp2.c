@@ -44,6 +44,18 @@ exp2f(float x)
         if (ax >= 0x43160000) /* x <= -150 */
             return __math_uflowf(0);
     }
+#ifdef __EXPF_FIXED
+    if (ax < 0x33000000) /* |x| < 2^-25: exp2(x) rounds to 1 */
+        return 1.0f;
+    {
+        /* x as Q32 */
+        int      e = (int)(ax >> 23) - 127;
+        uint32_t m = (ax & 0x7fffff) | 0x800000;
+        int64_t  t = e >= -9 ? (int64_t)m << (e + 9) : (int64_t)(m >> -(e + 9));
+
+        return __math_exp2f_q32((ux >> 31) ? -t : t);
+    }
+#else
     if (ax < 0x33000000) /* |x| < 2^-25: exp2(x) rounds to 1 */
         return 1.0f + x;
 
@@ -56,6 +68,7 @@ exp2f(float x)
     float lo = -(fb * LN2_HI + f * LN2_LO);
 
     return __expf_kernel(hi, lo, k);
+#endif
 }
 
 _MATH_ALIAS_f_f(exp2)
