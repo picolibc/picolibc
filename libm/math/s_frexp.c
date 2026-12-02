@@ -79,8 +79,16 @@ frexp64(__float64 x, int *eptr)
     ix = 0x7fffffff & hx;
     *eptr = 0;
     if (ix >= 0x7ff00000 || ((ix | lx) == 0))
-        return x + x;      /* 0,inf,nan */
-    if (ix < 0x00100000) { /* subnormal */
+        return __math_quiet64(x); /* 0,inf,nan */
+    if (ix < 0x00100000) {        /* subnormal */
+#ifndef __HAVE_HW_DOUBLE
+        /* Normalize with integer operations, avoiding software multiply */
+        uint64_t m = asuint64(x) & 0x000fffffffffffffULL;
+        int      s = (int)stdc_leading_zeros(m) - 11;
+        *eptr = -1021 - s;
+        return asfloat64((asuint64(x) & 0x8000000000000000ULL) | 0x3fe0000000000000ULL
+                         | ((m << s) & 0x000fffffffffffffULL));
+#endif
         x *= two54;
         GET_HIGH_WORD(hx, x);
         ix = hx & 0x7fffffff;

@@ -40,8 +40,8 @@ modff(float x, float *iptr)
     } else { /* no fraction part */
         *iptr = x;
         if (isnan(x))
-            return *iptr = x + x;           /* x is NaN, return NaN */
-        SET_FLOAT_WORD(x, i0 & 0x80000000); /* return +-0 */
+            return *iptr = __math_quietf(x); /* x is NaN, return NaN */
+        SET_FLOAT_WORD(x, i0 & 0x80000000);  /* return +-0 */
         return x;
     }
 }

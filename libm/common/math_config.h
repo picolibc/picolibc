@@ -190,6 +190,44 @@ issignalingf_inline(float x)
 }
 
 /*
+ * Return x + x for x infinite or NaN, quieting a signaling NaN. Without
+ * hardware float, arithmetic raises no exceptions, so set the quiet bit
+ * directly instead of linking the software adder.
+ */
+static __always_inline float
+__math_quietf(float x)
+{
+#if defined(__HAVE_HW_FLOAT) || !_IEEE_754_2008_SNAN
+    return x + x;
+#else
+    uint32_t ix = asuint(x);
+    if ((ix & 0x7fffffff) > 0x7f800000)
+        ix |= 0x00400000;
+    return asfloat(ix);
+#endif
+}
+
+/*
+ * Convert i, which must fit in 24 bits, to float. Without hardware
+ * float, build the bits instead of calling libgcc's conversion, which
+ * shares an object with the software adder.
+ */
+static __always_inline float
+__math_exact_itof(int32_t i)
+{
+#ifdef __HAVE_HW_FLOAT
+    return (float)i;
+#else
+    if (i == 0)
+        return 0.0f;
+    uint32_t a = i < 0 ? -(uint32_t)i : (uint32_t)i;
+    int      lz = (int)stdc_leading_zeros(a);
+    uint32_t m = a << lz;
+    return asfloat((i < 0 ? 0x80000000u : 0) | (uint32_t)(127 + 31 - lz) << 23 | (m << 1) >> 9);
+#endif
+}
+
+/*
  * Convert a 64-bit integer to float. 32-bit targets with float in
  * hardware usually convert 64-bit integers with libgcc's software
  * code, which also pulls in the software float adder. Instead, shift
@@ -322,6 +360,37 @@ issignaling64_inline(__float64 x)
     if (!_IEEE_754_2008_SNAN)
         return (ix & 0x7ff8000000000000ULL) == 0x7ff8000000000000ULL;
     return 2 * (ix ^ 0x0008000000000000ULL) > 2 * 0x7ff8000000000000ULL;
+}
+
+/* As __math_quietf, for __float64 */
+static __always_inline __float64
+__math_quiet64(__float64 x)
+{
+#if defined(__HAVE_HW_DOUBLE) || !_IEEE_754_2008_SNAN
+    return x + x;
+#else
+    uint64_t ix = asuint64(x);
+    if ((ix & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL)
+        ix |= 0x0008000000000000ULL;
+    return asfloat64(ix);
+#endif
+}
+
+/* As __math_exact_itof, for __float64, where any int32_t is exact */
+static __always_inline __float64
+__math_exact_itod(int32_t i)
+{
+#ifdef __HAVE_HW_DOUBLE
+    return (__float64)i;
+#else
+    if (i == 0)
+        return 0.0;
+    uint32_t a = i < 0 ? -(uint32_t)i : (uint32_t)i;
+    int      lz = (int)stdc_leading_zeros(a);
+    uint32_t m = a << lz;
+    return asfloat64((uint64_t)((i < 0 ? 0x800u : 0) | (uint32_t)(1023 + 31 - lz)) << 52
+                     | (uint64_t)(uint32_t)(m << 1) << 20);
+#endif
 }
 
 #endif /* _NEED_FLOAT64 */

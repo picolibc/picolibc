@@ -24,9 +24,20 @@ frexpf(float x, int *eptr)
     GET_FLOAT_WORD(hx, x);
     ix = 0x7fffffff & hx;
     *eptr = 0;
-    if (!FLT_UWORD_IS_FINITE(ix) || FLT_UWORD_IS_ZERO(ix))
-        return clang_barrier_float(x) + x; /* 0,inf,nan */
-    if (FLT_UWORD_IS_SUBNORMAL(ix)) {      /* subnormal */
+    if (!FLT_UWORD_IS_FINITE(ix) || FLT_UWORD_IS_ZERO(ix)) /* 0,inf,nan */
+#ifdef __HAVE_HW_FLOAT
+        return clang_barrier_float(x) + x;
+#else
+        return __math_quietf(x);
+#endif
+    if (FLT_UWORD_IS_SUBNORMAL(ix)) { /* subnormal */
+#ifndef __HAVE_HW_FLOAT
+        /* Normalize with integer operations, avoiding software multiply */
+        uint32_t m = (uint32_t)ix;
+        int      s = (int)stdc_leading_zeros(m) - 8;
+        *eptr = -125 - s;
+        return asfloat(((uint32_t)hx & 0x80000000) | 0x3f000000 | ((m << s) & 0x007fffff));
+#endif
         x = clang_barrier_float(x) * two25;
         GET_FLOAT_WORD(hx, x);
         ix = hx & 0x7fffffff;
