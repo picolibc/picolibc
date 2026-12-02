@@ -15,6 +15,21 @@
 
 #include "fdlibm.h"
 
+#ifdef __MATHF_FIXED
+float
+sinhf(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax >= 0x7f800000) /* inf or NaN */
+        return __math_quietf(x);
+    if (ax > 0x42b2d4fc) /* overflow */
+        return __math_oflowf(ix >> 31);
+    if (ax < 0x39800000) /* |x| < 2^-12 */
+        return x;
+    return __math_sinhf_fixed(ix, 0);
+}
+#else
 static const float one = 1.0;
 
 float
@@ -57,5 +72,6 @@ sinhf(float x)
     /* |x| > overflowthresold, sinh(x) overflow */
     return __math_oflowf(signbit(x));
 }
+#endif
 
 _MATH_ALIAS_f_f(sinh)

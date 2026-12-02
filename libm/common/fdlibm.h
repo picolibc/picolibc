@@ -971,6 +971,46 @@ __math_cbrtf_fixed(uint32_t ix)
     /* cbrt(a) = a y^2, as Q28 * Q31 */
     return __math_u64_to_float((uint64_t)a * y2, q - 59, sign);
 }
+/*
+ * sinh(x), or cosh(x) when cosh is 1, for 2^-12 <= |x| <= 89.4. For
+ * sinh with |x| < 1, x (1 + p) from the Taylor series of sinh(x) / x - 1;
+ * otherwise (e^|x| +- e^-|x|) / 2 with e^|x| from the exp2f code and
+ * e^-|x| from a 32-bit reciprocal.
+ */
+static __always_inline float
+__math_sinhf_fixed(uint32_t ix, int cosh)
+{
+    /* x^(2n) / (2n + 1)! as Q32, n from 6 down to 1 */
+    static const uint32_t sinh_c[6] = { 1, 108, 11836, 852176, 35791394, 715827883 };
+    uint32_t              ax = ix & 0x7fffffff, sign = cosh ? 0 : ix & 0x80000000;
+    uint32_t              m = (ax & 0x7fffff) | 0x800000;
+    int                   e = (int)(ax >> 23) - 127, i;
+    float                 r;
+
+    if (!cosh && e < 0) {
+        /* x as Q31, w = x^2 as Q32 */
+        uint32_t xx = e + 8 >= 0 ? m << (e + 8) : m >> -(e + 8);
+        uint32_t w = (uint32_t)(((uint64_t)xx * xx) >> 30);
+        uint32_t p = sinh_c[0];
+
+        for (i = 1; i < 6; i++)
+            p = sinh_c[i] + __mulhi32(p, w);
+        p = __mulhi32(p, w);
+        return __math_u64_to_float(((uint64_t)m << 32) + (uint64_t)m * p, e - 55, sign);
+    }
+    {
+        int32_t  k;
+        uint32_t mm = __math_exp2f_mant(__math_mulf_q32(ax, 0x5c551d94ae0bf85eULL, 0), &k);
+        /* e^-|x| in units of 2^(k - 30), from 2^62 / mm */
+        uint32_t rr = 2 + 2 * k >= 32 ? 0 : __recip32(mm << 1) >> (2 + 2 * k);
+        uint64_t s = cosh ? (uint64_t)mm + rr : (uint64_t)mm - rr;
+
+        r = __math_u64_to_float(s, k - 31, sign);
+        if ((asuint(r) & 0x7fffffff) >= 0x7f800000)
+            return __math_oflowf(sign != 0);
+        return r;
+    }
+}
 #endif
 
 #ifdef _NEED_FLOAT64
@@ -2197,6 +2237,53 @@ __math_cbrt_fixed(uint64_t ix)
     y2 = __mulhi64(y, y) << 1;
     /* cbrt(a) = a y^2, as Q60 * Q63 >> 64 */
     return __math_u64_to_double(__mulhi64(a, y2), q - 59, sign);
+}
+/*
+ * sinh(x), or cosh(x) when cosh is 1, for 2^-27 <= |x| <= 710.47. As for
+ * sinhf, with nine terms of the series and the 64-bit exp2 code and
+ * reciprocal.
+ */
+static __always_inline __float64
+__math_sinh_fixed(uint64_t ix, int cosh)
+{
+    /* x^(2n) / (2n + 1)! as Q63, n from 9 down to 1 */
+    static const uint64_t sinh_c[9] = { 76,
+                                        25931,
+                                        7053264,
+                                        1481185359,
+                                        231064915947,
+                                        25417140754119,
+                                        1830034134296583,
+                                        76861433640456465,
+                                        1537228672809129301 };
+    uint64_t  ax = ix & 0x7fffffffffffffffULL, sign = cosh ? 0 : ix & 0x8000000000000000ULL;
+    uint64_t  m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
+    int       e = (int)(ax >> 52) - 1023, i, k;
+    __float64 r;
+
+    if (!cosh && e < 0) {
+        /* x as Q63, w = x^2 as Q64 */
+        uint64_t xx = m >> -(e + 1);
+        uint64_t w = __mulhi64(xx, xx) << 2;
+        uint64_t p = sinh_c[0];
+
+        for (i = 1; i < 9; i++)
+            p = sinh_c[i] + __mulhi64(p, w);
+        p = __mulhi64(p, w);
+        m += __mulhi64(m, p) * 2;
+        return __math_u64_to_double(m, e - 62, sign);
+    }
+    {
+        uint64_t f = __math_mul_fixed(ax, 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, &k);
+        uint64_t mm = __math_exp2_mant(f); /* e^|x| = mm 2^(k - 62) */
+        /* e^-|x| in units of 2^(k - 62), from 2^126 / mm */
+        uint64_t rr = 2 + 2 * k >= 64 ? 0 : __recip64(mm << 1) >> (2 + 2 * k);
+
+        r = __math_u64_to_double(cosh ? mm + rr : mm - rr, k - 63, sign);
+        if ((asuint64(r) & 0x7fffffffffffffffULL) >= 0x7ff0000000000000ULL)
+            return __math_oflow(sign != 0);
+        return r;
+    }
 }
 #endif
 #endif

@@ -33,6 +33,21 @@
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __MATH_FIXED
+__float64
+sinh64(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x7ff0000000000000ULL) /* inf or NaN */
+        return __math_quiet64(x);
+    if (ax > 0x408633ce8fb9f87dULL) /* overflow */
+        return __math_oflow((uint32_t)(ix >> 63));
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return x;
+    return __math_sinh_fixed(ix, 0);
+}
+#else
 static const __float64 one = _F_64(1.0);
 
 __float64
@@ -78,6 +93,7 @@ sinh64(__float64 x)
     /* |x| > overflowthresold, sinh(x) overflow */
     return __math_oflow(signbit(x));
 }
+#endif
 
 _MATH_ALIAS_d_d(sinh)
 

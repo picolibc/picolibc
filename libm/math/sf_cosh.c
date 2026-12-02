@@ -20,6 +20,21 @@
 #define const
 #endif
 
+#ifdef __MATHF_FIXED
+float
+coshf(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax >= 0x7f800000) /* inf or NaN */
+        return __math_quietf(asfloat(ax));
+    if (ax > 0x42b2d4fc) /* overflow */
+        return __math_oflowf(0);
+    if (ax < 0x39800000) /* |x| < 2^-12 */
+        return 1.0f;
+    return __math_sinhf_fixed(ix, 1);
+}
+#else
 static const float one = 1.0, half = 0.5;
 
 float
@@ -66,5 +81,6 @@ coshf(float x)
     /* |x| > overflowthresold, cosh(x) overflow */
     return __math_oflowf(0);
 }
+#endif
 
 _MATH_ALIAS_f_f(cosh)
