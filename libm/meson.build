@@ -59,6 +59,9 @@ srcs_math_two_replaces = [
   's_cosl.c', 's_sincosl.c', 's_sinl.c', 's_tanl.c',
   's_acos.c', 's_asin.c', 's_atan.c', 's_atan2.c', 'sf_acos.c', 'sf_asin.c', 'sf_atan.c', 'sf_atan2.c',
   'e_acosl.c', 'e_asinl.c', 'e_atan2l.c', 's_atanl.c',
+  's_log.c', 's_log10.c', 'sf_log.c', 'sf_log10.c', 'sf_log2.c',
+  's_log1p.c', 's_log2.c', 'sf_log1p.c',
+  'e_log10l.c', 'e_log2l.c', 'e_logl.c', 's_log1pl.c',
 ]
 
 foreach libdir : libdirs
