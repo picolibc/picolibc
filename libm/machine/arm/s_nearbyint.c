@@ -31,16 +31,8 @@
 double
 nearbyint(double x)
 {
-    if (isnan(x))
-        return x + x;
-#if defined(FE_INEXACT)
-    fenv_t env;
-    fegetenv(&env);
-#endif
+    /* Unlike VRINTX, VRINTR never raises FE_INEXACT */
     __asm__ volatile("vrintr.f64\t%P0, %P1" : "=w"(x) : "w"(x));
-#if defined(FE_INEXACT)
-    fesetenv(&env);
-#endif
     return x;
 }
 
