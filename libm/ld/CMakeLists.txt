@@ -40,6 +40,9 @@ picolibc_sources(
   e_fmodl.c
   e_hypotl.c
   e_lgammal_r.c
+  e_log10l.c
+  e_log2l.c
+  e_logl.c
   e_powl.c
   e_sinhl.c
   e_tgammal.c
@@ -68,6 +71,9 @@ picolibc_sources(
   s_tanhl.c
   s_truncl.c
   e_lgammal.c
+  e_acosl.c
+  e_asinl.c
+  e_atan2l.c
   e_remainderl.c
   e_sqrtl.c
   polevll.c
@@ -114,6 +120,8 @@ if(NOT MATH_TWO)
     e_log2l.c
     e_logl.c
     s_log1pl.c
+    e_lgammal_r.c
+    e_lgammal.c
     s_erfl.c
     s_cosl.c
     s_sincosl.c

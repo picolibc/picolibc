@@ -355,6 +355,18 @@ if math_two
     'erf_80.c',
     'erf_128.c',
     'erf_fixed_32.c',
+    'lgamma_kernel_32.c',
+    'lgamma_kernel_64.c',
+    'lgamma_kernel_80.c',
+    'lgamma_kernel_128.c',
+    'lgamma_r_32.c',
+    'lgamma_r_64.c',
+    'lgamma_r_80.c',
+    'lgamma_r_128.c',
+    'lgamma_32.c',
+    'lgamma_64.c',
+    'lgamma_80.c',
+    'lgamma_128.c',
   ]
 endif
 

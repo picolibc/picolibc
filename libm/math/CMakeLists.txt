@@ -56,6 +56,8 @@ picolibc_sources(
   s_j1.c
   s_jn.c
   s_lgamma.c
+  s_log.c
+  s_log10.c
   s_pow.c
   s_rem_pio2.c
   s_remainder.c
@@ -82,6 +84,9 @@ picolibc_sources(
   sf_j1.c
   sf_jn.c
   sf_lgamma.c
+  sf_log.c
+  sf_log10.c
+  sf_log2.c
   sf_pow.c
   sf_rem_pio2.c
   sf_remainder.c
@@ -91,8 +96,6 @@ picolibc_sources(
   sf_sqrt.c
   sf_tanh.c
   sf_tgamma.c
-  sr_lgamma.c
-  srf_lgamma.c
   sl_hypot.c
   )
 
@@ -111,6 +114,10 @@ if(NOT MATH_TWO)
     sf_log.c
     sf_log10.c
     sf_log2.c
+    s_lgamma.c
+    sf_lgamma.c
+    sr_lgamma.c
+    srf_lgamma.c
     s_erf.c
     sf_erf.c
     s_cos.c

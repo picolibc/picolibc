@@ -482,6 +482,7 @@ float name(_asin_fixed)(uint32_t ix, int acos);
 #endif
 float_t           name(_log1p_core)(float_t x);
 float_t           name(_log_scaled)(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo);
+float_t           name(_lgamma_kernel)(float_t x);
 float_t           name(_ff_pown)(float_t hi, float_t lo, long long int k);
 
 extern const ff_t name(_pi_ff_);
