@@ -49,7 +49,7 @@ else
   srcs_libm_machine = []
 endif
 
-inc = [include_directories('common'), include_directories('math_two'), inc]
+inc = [include_directories('common'), include_directories('math_two/include'), inc]
 
 # Sources replaced by the math_two functions
 math_two = get_option('math-two')
