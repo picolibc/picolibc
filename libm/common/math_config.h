@@ -1716,4 +1716,68 @@ long double _cosl(long double);
 
 #endif /* __strong_reference */
 
+/*
+ * libm builds with -fsignaling-nans, so math.h's isnan, isinf and
+ * isfinite call functions, as the compiler's builtins could raise
+ * FE_INVALID for a signaling NaN. Test the bits inline instead, keeping
+ * the compiler from turning the integer tests back into floating point
+ * ones. The 0 and 1 results match the functions.
+ */
+#ifdef __SUPPORT_SNAN__
+
+static __always_inline int
+__isnanf_inline(float x)
+{
+    return (opt_barrier_int(asuint(x)) & 0x7fffffff) > 0x7f800000;
+}
+
+static __always_inline int
+__isinff_inline(float x)
+{
+    return (opt_barrier_int(asuint(x)) & 0x7fffffff) == 0x7f800000;
+}
+
+static __always_inline int
+__finitef_inline(float x)
+{
+    return (opt_barrier_int(asuint(x)) & 0x7fffffff) < 0x7f800000;
+}
+
+#if __SIZEOF_DOUBLE__ == 8
+static __always_inline int
+__isnan_inline(double x)
+{
+    uint64_t ix = opt_barrier_int(asuint64(x));
+    uint32_t hi = (uint32_t)(ix >> 32) & 0x7fffffff;
+    return hi > 0x7ff00000 || (hi == 0x7ff00000 && (uint32_t)ix != 0);
+}
+
+static __always_inline int
+__isinf_inline(double x)
+{
+    uint64_t ix = opt_barrier_int(asuint64(x));
+    return ((uint32_t)(ix >> 32) & 0x7fffffff) == 0x7ff00000 && (uint32_t)ix == 0;
+}
+
+static __always_inline int
+__finite_inline(double x)
+{
+    uint64_t ix = opt_barrier_int(asuint64(x));
+    return ((uint32_t)(ix >> 32) & 0x7fffffff) < 0x7ff00000;
+}
+#else
+#define __isnan_inline(x)  __isnanf_inline((float)(x))
+#define __isinf_inline(x)  __isinff_inline((float)(x))
+#define __finite_inline(x) __finitef_inline((float)(x))
+#endif
+
+#undef isnan
+#undef isinf
+#undef isfinite
+#define isnan(x)    __float_generic3(__isnanf_inline, __isnan_inline, __isnanl, x)
+#define isinf(x)    __float_generic3(__isinff_inline, __isinf_inline, __isinfl, x)
+#define isfinite(x) __float_generic3(__finitef_inline, __finite_inline, __finitel, x)
+
+#endif /* __SUPPORT_SNAN__ */
+
 #endif
