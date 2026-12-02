@@ -68,6 +68,13 @@ _redupif(float x)
     float y[2];
     int   n;
 
+    /*
+     * Within (-pi/2, pi/2), x is its own remainder. The float nearest
+     * pi/2 is above it, so this test stays inside.
+     */
+    if (fabsf(x) < PIO2_HI)
+        return x;
+
     if (!isfinite(x))
         return x - x;
 
