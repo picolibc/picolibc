@@ -41,8 +41,6 @@ picolibc_sources(
   s_modf.c
   s_scalbn.c
   s_cbrt.c
-  s_exp10.c
-  s_expm1.c
   s_ilogb.c
   s_infinity.c
   s_isinf.c
@@ -93,8 +91,6 @@ picolibc_sources(
   sf_modf.c
   sf_scalbn.c
   sf_cbrt.c
-  sf_exp10.c
-  sf_expm1.c
   sf_getpayload.c
   sf_ilogb.c
   sf_infinity.c
@@ -138,7 +134,6 @@ picolibc_sources(
   math_errf_check_uflowf.c
   copysignl.c
   frexpl.c
-  exp10l.c
   fabsl.c
   frexpl.c
   math_inexactl.c
@@ -154,5 +149,10 @@ if(NOT MATH_TWO)
     s_log1p.c
     s_log2.c
     sf_log1p.c
+    s_exp10.c
+    s_expm1.c
+    sf_exp10.c
+    sf_expm1.c
+    exp10l.c
     )
 endif()

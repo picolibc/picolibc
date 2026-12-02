@@ -36,7 +36,6 @@ picolibc_sources(
   e_acoshl.c
   e_atanhl.c
   e_coshl.c
-  e_expl.c
   e_fmodl.c
   e_hypotl.c
   e_lgammal_r.c
@@ -55,6 +54,7 @@ picolibc_sources(
   s_copysignl.c
   s_exp2l.c
   s_expm1l.c
+  s_erfl.c
   s_floorl.c
   s_fpclassifyl.c
   s_getpayloadl.c
@@ -123,6 +123,9 @@ if(NOT MATH_TWO)
     e_tgammal.c
     e_lgammal.c
     s_erfl.c
+    e_expl.c
+    s_exp2l.c
+    s_expm1l.c
     s_cosl.c
     s_sincosl.c
     s_sinl.c
