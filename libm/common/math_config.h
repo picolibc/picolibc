@@ -240,8 +240,15 @@ int64_to_float64(int64_t i)
 {
     return (__float64)(int32_t)(i >> 32) * 0x1p32 + (__float64)(uint32_t)i;
 }
+
+static __always_inline __float64
+uint64_to_float64(uint64_t u)
+{
+    return (__float64)(uint32_t)(u >> 32) * 0x1p32 + (__float64)(uint32_t)u;
+}
 #else
-#define int64_to_float64(i) ((__float64)(int64_t)(i))
+#define int64_to_float64(i)  ((__float64)(int64_t)(i))
+#define uint64_to_float64(u) ((__float64)(uint64_t)(u))
 #endif
 #endif
 

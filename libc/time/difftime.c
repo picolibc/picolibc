@@ -44,9 +44,10 @@ in all implementations.
 */
 
 #include <time.h>
+#include "math_config.h"
 
 double
 difftime(time_t tim1, time_t tim2)
 {
-    return (double)(tim1 - tim2);
+    return int64_to_float64(tim1 - tim2);
 }

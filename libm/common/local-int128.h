@@ -44,6 +44,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "math_config.h"
 
 #ifdef __SIZEOF_INT128__
 typedef __uint128_t _u128;
@@ -100,11 +101,18 @@ from_u128(_u128 a)
     return a.lo;
 }
 
+/* An 8-byte long double may lack a 64-bit integer conversion in hardware */
+#if __SIZEOF_LONG_DOUBLE__ == 8
+#define _u64_to_ld(x) ((long double)uint64_to_float64(x))
+#else
+#define _u64_to_ld(x) ((long double)(x))
+#endif
+
 static inline long double
 _u128_to_ld(_u128 a)
 {
-    return (long double)a.hi * ((long double)(1LL << 32) * (long double)(1LL << 32))
-        + (long double)a.lo;
+    return _u64_to_ld(a.hi) * ((long double)(1LL << 32) * (long double)(1LL << 32))
+        + _u64_to_ld(a.lo);
 }
 
 static inline bool
