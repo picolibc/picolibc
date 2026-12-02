@@ -470,10 +470,6 @@ float_t           name(_ff_scalbn)(ff_t x, int expo);
 int               name(_rem_half)(float_t x, float_t *y);
 ff_t              name(_atan_ff)(float_t a, float_t b);
 float_t           name(_asin_poly)(float_t z);
-#if FLOAT_LEN == 32 && defined(__MATHF_FIXED)
-float name(_atan2_fixed)(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign);
-float name(_asin_fixed)(uint32_t ix, int acos);
-#endif
 float_t           name(_log1p_core)(float_t x);
 float_t           name(_log_scaled)(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo);
 float_t           name(_lgamma_kernel)(float_t x);

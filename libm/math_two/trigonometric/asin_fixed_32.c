@@ -38,6 +38,8 @@
 
 #if defined(float_t) && defined(__MATHF_FIXED)
 
+#include "asin_kernel_fixed_32.h"
+
 float
 name(asin)(float x)
 {

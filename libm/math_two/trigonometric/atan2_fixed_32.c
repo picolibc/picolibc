@@ -38,6 +38,8 @@
 
 #if defined(float_t) && defined(__MATHF_FIXED)
 
+#include "atan_kernel_fixed_32.h"
+
 float
 name(atan2)(float y, float x)
 {

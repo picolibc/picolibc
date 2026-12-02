@@ -33,10 +33,8 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT32
-#include "math_two.h"
-
-#if defined(float_t) && defined(__MATHF_FIXED)
+#ifndef _ATAN_KERNEL_FIXED_32_H_
+#define _ATAN_KERNEL_FIXED_32_H_
 
 /*
  * atan(t) / t - 1 = s (c0 + c1 s + ...) for s = t^2 in [0, 1], as Q32
@@ -60,7 +58,7 @@ static const int32_t atan_p[ATAN_P_N] = {
  * Sollya minimax polynomial atan_p, and add pi/2 or pi as needed
  * in fixed point. The error before rounding is under 2^-30 relative.
  */
-float
+static __always_inline float
 name(_atan2_fixed)(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign)
 {
     int      sw = 0, ea, eb, d, i;
@@ -135,4 +133,4 @@ name(_atan2_fixed)(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign)
     return __math_u64_to_float(v, -62, ysign);
 }
 
-#endif
+#endif /* _ATAN_KERNEL_FIXED_32_H_ */

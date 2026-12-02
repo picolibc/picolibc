@@ -33,10 +33,8 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT32
-#include "math_two.h"
-
-#if defined(float_t) && defined(__MATHF_FIXED)
+#ifndef _ASIN_KERNEL_FIXED_32_H_
+#define _ASIN_KERNEL_FIXED_32_H_
 
 /*
  * asin(sqrt(s/4)) / sqrt(s/4) - 1 = s (c0 + c1 s + ...) for s in [0, 1],
@@ -56,7 +54,7 @@ static const uint32_t asin_c[7] = { 178956977, 20132502, 2997232, 504691, 104059
  * g is the degree 7 Sollya minimax polynomial asin_c, and
  * sqrt uses Newton's method on 1/sqrt. For 2^-12 <= |x| < 1.
  */
-float
+static __always_inline float
 name(_asin_fixed)(uint32_t ix, int acos)
 {
     /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
@@ -117,4 +115,4 @@ name(_asin_fixed)(uint32_t ix, int acos)
     }
 }
 
-#endif
+#endif /* _ASIN_KERNEL_FIXED_32_H_ */

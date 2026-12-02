@@ -337,8 +337,6 @@ if(MATH_TWO)
     trigonometric/acos_64.c
     trigonometric/acos_80.c
     trigonometric/acos_128.c
-    trigonometric/atan_kernel_fixed_32.c
-    trigonometric/asin_kernel_fixed_32.c
     trigonometric/atan_fixed_32.c
     trigonometric/atan2_fixed_32.c
     trigonometric/asin_fixed_32.c
