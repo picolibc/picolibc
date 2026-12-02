@@ -67,7 +67,7 @@ _redupif(float x)
     float t;
     long  i;
 
-    t = x / (float)M_PI;
+    t = x / M_PIF;
     if (t >= 0.0f)
         t += 0.5f;
     else

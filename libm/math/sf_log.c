@@ -64,7 +64,7 @@ logf(float x)
                 return dk * ln2_hi + dk * ln2_lo;
             }
         }
-        R = f * f * ((float)0.5 - (float)0.33333333333333333 * f);
+        R = f * f * ((float)0.5 - 0.33333333333333333f * f);
         if (k == 0)
             return f - R;
         else {

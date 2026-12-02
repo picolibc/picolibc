@@ -40,5 +40,5 @@ cacosf(float complex z)
     float complex w;
 
     w = casinf(z);
-    return CMPLXF((float)M_PI_2 - crealf(w), -cimagf(w));
+    return CMPLXF(M_PI_2F - crealf(w), -cimagf(w));
 }

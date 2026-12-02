@@ -94,7 +94,7 @@ log1pf(float x)
                 return k * ln2_hi + c;
             }
         }
-        R = hfsq * ((float)1.0 - (float)0.66666666666666666 * f);
+        R = hfsq * ((float)1.0 - 0.66666666666666666f * f);
         if (k == 0)
             return f - R;
         else

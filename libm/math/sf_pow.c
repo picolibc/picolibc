@@ -159,7 +159,7 @@ powf(float x, float y)
         /* now |1-x| is tiny <= 2**-20, suffice to compute
            log(x) by x-x^2/2+x^3/3-x^4/4 */
         t = ax - 1; /* t has 20 trailing zeros */
-        w = (t * t) * ((float)0.5 - t * ((float)0.333333333333 - t * (float)0.25));
+        w = (t * t) * ((float)0.5 - t * (0.333333333333f - t * (float)0.25));
         u = ivln2_h * t; /* ivln2_h has 16 sig. bits */
         v = t * ivln2_l - w * ivln2;
         t1 = u + v;
