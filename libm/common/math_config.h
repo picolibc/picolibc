@@ -31,6 +31,7 @@
 
 #include <math.h>
 #include <stdint.h>
+#include <stdbit.h>
 #include <errno.h>
 #include <fenv.h>
 #include <float.h>
@@ -201,15 +202,26 @@ issignalingf_inline(float x)
 static __always_inline float
 int64_to_float(int64_t i)
 {
-    if ((int32_t)i == i)
-        return (float)(int32_t)i;
-
-    /* Bits of the high word that aren't copies of the sign */
+    uint32_t lo = (uint32_t)i;
     int32_t  hi = (int32_t)(i >> 32);
+
+    if (hi == (int32_t)lo >> 31)
+        return (float)(int32_t)lo;
+
+    /*
+     * x holds the bits of the high word that aren't copies of the
+     * sign, so bit 31 is clear and m is in 0..31, with the 33-bit
+     * values (x == 0) giving 31. The shift is 32 - m.
+     */
     uint32_t x = (uint32_t)(hi ^ (hi >> 31));
-    int      shift = x ? 33 - __builtin_clz(x) : 1;
-    int32_t  t = (int32_t)(i >> shift) | ((i & ((1LL << shift) - 1)) != 0);
-    return (float)t * asfloat((uint32_t)(127 + shift) << 23);
+    int      m = (int)stdc_leading_zeros(x) - 1;
+
+    /* i >> (32 - m), with the low bits of lo going into a sticky bit */
+    uint32_t t = ((uint32_t)hi << m) | ((lo >> 1) >> (31 - m));
+    t |= (lo << m) != 0;
+
+    /* Convert and scale by 2^(32 - m), adjusting the exponent */
+    return asfloat(asuint((float)(int32_t)t) + ((uint32_t)(32 - m) << 23));
 }
 #else
 #define int64_to_float(i) ((float)(int64_t)(i))
