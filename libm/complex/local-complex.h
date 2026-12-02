@@ -40,6 +40,7 @@
 
 #include <complex.h>
 #include <math.h>
+#include "math_config.h"
 
 #ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC
 #pragma GCC diagnostic ignored "-Wpragmas"
