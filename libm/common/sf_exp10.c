@@ -52,7 +52,7 @@ exp10f(float x)
             return __math_uflowf(0);
         }
     }
-#ifdef __EXPF_FIXED
+#ifdef __MATHF_FIXED
     if (ax < 0x31800000) /* |x| < 2^-28: exp10(x) rounds to 1 */
         return 1.0f;
     /* exp10(x) = 2^(x log2(10)), with log2(10) as Q61 */

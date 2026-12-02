@@ -17,7 +17,7 @@
 #include "math_config.h"
 
 #if __OBSOLETE_MATH_FLOAT
-#ifndef __EXPF_FIXED
+#ifndef __MATHF_FIXED
 #ifdef __v810__
 #define const
 #endif
@@ -58,7 +58,7 @@ expf(float x) /* default IEEE double exp */
     if (sx < 0 && hx > FLT_UWORD_LOG_MIN)
         return __math_uflowf(0); /* underflow */
 
-#ifdef __EXPF_FIXED
+#ifdef __MATHF_FIXED
     (void)xsb;
     if (hx < 0x33000000) /* |x| < 2^-25: exp(x) rounds to 1 */
         return 1.0f;

@@ -272,7 +272,7 @@ __expf_kernel(float hi, float lo, int k)
  * software float operations
  */
 #if !defined(__HAVE_HW_FLOAT) && defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
-#define __EXPF_FIXED
+#define __MATHF_FIXED
 
 /* (a * b) >> 32 */
 static __always_inline uint32_t
@@ -334,6 +334,155 @@ __math_mulf_q32(uint32_t ix, uint64_t c, int sh)
     int64_t  t = s >= 64 ? 0 : (int64_t)(p >> s);
 
     return (ix >> 31) ? -t : t;
+}
+/* (a * b) >> 32 for signed a and b */
+static __always_inline int32_t
+__smulhi32(int32_t a, int32_t b)
+{
+    return (int32_t)(((int64_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for signed 64-bit a and unsigned 32-bit b */
+static __always_inline int64_t
+__smul64x32(int64_t a, uint32_t b)
+{
+    return (int64_t)(a >> 32) * b + (int64_t)(((uint64_t)(uint32_t)a * b) >> 32);
+}
+
+/* The float nearest a * 2^e, with sign, for non-zero a */
+static __always_inline float
+__math_u64_to_float(uint64_t a, int e, uint32_t sign)
+{
+    int lz = (int)stdc_leading_zeros(a);
+
+    a <<= lz;
+    return asfloat(sign
+                   | (((uint32_t)(e - lz + 63 + 126) << 23) + (uint32_t)(a >> 40)
+                      + (uint32_t)((a >> 39) & 1)));
+}
+
+/*
+ * log_b(x), where k is log_b(2)
+ * as Q32 or 0 for b = 2, and g is log_b(e) as Q31 or 0 for b = e.
+ * Write x = 2^e v with v in [0.75, 1.5), and v c = 1 + z where c is
+ * from a table indexed by the top bits of the mantissa, so |z| < 2^-5.
+ * Then log2(x) = e - log2(c) + log2(1 + z), with log(1 + z) = z (1 + d)
+ * from its Taylor series. For x near 1, where c is 1, compute z (1 + d)
+ * in floating point to keep the relative precision. The error before
+ * rounding is under 2^-30 relative.
+ */
+static __always_inline float
+__math_logf_fixed(float x, uint32_t k, uint32_t g)
+{
+    /* c, about 1 / v, as Q31 */
+    static const uint32_t log_c[32]
+        = { 0x80000000, 0x7a44c6b0, 0x76b981db, 0x73615a24, 0x70381c0e, 0x6d3a06d4, 0x6a63bd82,
+            0x67b23a54, 0x6522c3f3, 0x62b2e43e, 0x60606060, 0x5e293206, 0x5c0b8170, 0x5a05a05a,
+            0x58160581, 0x563b48c2, 0xa8e83f57, 0xa57eb503, 0xa237c32b, 0x9f1165e7, 0x9c09c09c,
+            0x991f1a51, 0x964fda6c, 0x939a85c4, 0x90fdbc09, 0x8e78356d, 0x8c08c08c, 0x89ae408a,
+            0x8767ab5f, 0x85340853, 0x83126e98, 0x80000000 };
+    /* -log2(c) as Q48 */
+    static const int64_t log_t[32] = { 0LL,
+                                       18602453297653LL,
+                                       30546918923489LL,
+                                       42150066986887LL,
+                                       53430863295773LL,
+                                       64406735495561LL,
+                                       75093735251993LL,
+                                       85506679077388LL,
+                                       95659271732751LL,
+                                       105564215127133LL,
+                                       115233304309462LL,
+                                       124677510148611LL,
+                                       133907056449022LL,
+                                       142931484529633LL,
+                                       151759713903390LL,
+                                       160400094089300LL,
+                                       -112614523414315LL,
+                                       -104326836791621LL,
+                                       -96204914919112LL,
+                                       -88242256787747LL,
+                                       -80432736253984LL,
+                                       -72770573927012LL,
+                                       -65250311778670LL,
+                                       -57866789225275LL,
+                                       -50615122355930LL,
+                                       -43490684298701LL,
+                                       -36489087530231LL,
+                                       -29606167679409LL,
+                                       -22837968361579LL,
+                                       -16180728225041LL,
+                                       -9630867760607LL,
+                                       0LL };
+    int                  e, q = 23;
+    uint32_t             m, j, sign;
+    int64_t              z, y, v;
+    int32_t              z32, d;
+    uint32_t             ix = asuint(x);
+
+    if (ix - 1 >= 0x7f7fffff) { /* zero, negative, infinite or NaN */
+        if ((ix << 1) == 0)
+            return __math_divzerof(1);
+        if ((ix << 1) > 0xff000000)
+            return __math_quietf(x);
+        if (ix >> 31)
+            return __math_invalidf(x);
+        return x;
+    }
+    if (ix < 0x00800000) { /* subnormal */
+        int s = (int)stdc_leading_zeros(ix) - 8;
+        ix <<= s;
+        e = -126 - s;
+    } else {
+        e = (int)(ix >> 23) - 127;
+    }
+    m = (ix & 0x007fffff) | 0x00800000;
+    j = (m >> 18) & 31;
+    if (j >= 16) { /* v = m 2^-24 in [0.75, 1) */
+        e++;
+        q = 24;
+    }
+
+    /* z as Q(q + 31), exact */
+    z = (int64_t)((uint64_t)m * log_c[j]) - ((int64_t)1 << (q + 31));
+
+    /* d = log(1 + z) / z - 1 as Q32 */
+    z32 = (int32_t)(z >> (q - 1));
+    d = 0x33333333 + __smulhi32(-0x2aaaaaab, z32);
+    d = -0x40000000 + __smulhi32(d, z32);
+    d = 0x55555555 + __smulhi32(d, z32);
+    /* -z/2 + z (z d), as -1/2 + z d overflows */
+    d = -(z32 >> 1) + __smulhi32(z32, __smulhi32(d, z32));
+
+    if (e == 0 && (j == 0 || j == 31)) {
+        /* x is near 1: log_b(x) = z (1 + d) g, normalizing z */
+        uint64_t a;
+        int      lz;
+
+        if (z == 0)
+            return 0.0f;
+        sign = z < 0 ? 0x80000000 : 0;
+        a = z < 0 ? -(uint64_t)z : (uint64_t)z;
+        lz = (int)stdc_leading_zeros(a);
+        a = (a << lz) >> 1;
+        a += __smul64x32((int64_t)a, (uint32_t)d) - (d < 0 ? (int64_t)a : 0);
+        e = 1 - lz - (q + 31);
+        if (g) {
+            a = (uint64_t)__smul64x32((int64_t)(a >> 1), g);
+            e += 2;
+        }
+        return __math_u64_to_float(a, e, sign);
+    }
+
+    /* log2(1 + z) as Q48 */
+    z >>= q - 17;
+    y = z + __smul64x32(z, (uint32_t)d) - (d < 0 ? z : 0);
+    y = __smul64x32(y, 0xb8aa3b29) * 2; /* log2(e) as Q31 */
+    v = ((int64_t)e << 48) + log_t[j] + y;
+    if (k)
+        v = __smul64x32(v, k);
+    sign = v < 0 ? 0x80000000 : 0;
+    return __math_u64_to_float(v < 0 ? -(uint64_t)v : (uint64_t)v, -48, sign);
 }
 #endif
 

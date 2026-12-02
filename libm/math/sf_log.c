@@ -16,6 +16,13 @@
 #include "fdlibm.h"
 
 #if __OBSOLETE_MATH_FLOAT
+#ifdef __MATHF_FIXED
+float
+logf(float x)
+{
+    return __math_logf_fixed(x, 0xb17217f8, 0); /* ln 2 as Q32 */
+}
+#else
 static const float ln2_hi = 6.9313812256e-01, /* 0x3f317180 */
     ln2_lo = 9.0580006145e-06,                /* 0x3717f7d1 */
     two25 = 3.355443200e+07,                  /* 0x4c000000 */
@@ -56,7 +63,7 @@ logf(float x)
     k += (i >> 23);
     f = x - (float)1.0;
     if ((0x007fffff & (15 + ix)) < 16) { /* |f| < 2**-20 */
-        if (ix == 0) { /* f == 0 */
+        if (ix == 0) {                   /* f == 0 */
             if (k == 0)
                 return zero;
             else {
@@ -95,6 +102,8 @@ logf(float x)
             return dk * ln2_hi - ((s * (f - R) - dk * ln2_lo) - f);
     }
 }
+
+#endif
 
 _MATH_ALIAS_f_f(log)
 

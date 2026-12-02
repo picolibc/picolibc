@@ -44,7 +44,7 @@ exp2f(float x)
         if (ax >= 0x43160000) /* x <= -150 */
             return __math_uflowf(0);
     }
-#ifdef __EXPF_FIXED
+#ifdef __MATHF_FIXED
     if (ax < 0x33000000) /* |x| < 2^-25: exp2(x) rounds to 1 */
         return 1.0f;
     {
