@@ -1717,66 +1717,185 @@ long double _cosl(long double);
 #endif /* __strong_reference */
 
 /*
- * libm builds with -fsignaling-nans, so math.h's isnan, isinf and
- * isfinite call functions, as the compiler's builtins could raise
- * FE_INVALID for a signaling NaN. Test the bits inline instead, keeping
- * the compiler from turning the integer tests back into floating point
- * ones. The 0 and 1 results match the functions.
+ * libm builds with -fsignaling-nans, so math.h's classification macros
+ * call functions, as the compiler's builtins could raise FE_INVALID for
+ * a signaling NaN. Test the bits inline instead, keeping the compiler
+ * from turning the integer tests back into floating point ones. Results
+ * match the functions. Long double still uses the functions.
  */
 #ifdef __SUPPORT_SNAN__
+
+/* Magnitude bits of a float */
+static __always_inline uint32_t
+__absbitsf(float x)
+{
+    return opt_barrier_int(asuint(x)) & 0x7fffffff;
+}
 
 static __always_inline int
 __isnanf_inline(float x)
 {
-    return (opt_barrier_int(asuint(x)) & 0x7fffffff) > 0x7f800000;
+    return __absbitsf(x) > 0x7f800000;
 }
 
 static __always_inline int
 __isinff_inline(float x)
 {
-    return (opt_barrier_int(asuint(x)) & 0x7fffffff) == 0x7f800000;
+    return __absbitsf(x) == 0x7f800000;
 }
 
 static __always_inline int
 __finitef_inline(float x)
 {
-    return (opt_barrier_int(asuint(x)) & 0x7fffffff) < 0x7f800000;
+    return __absbitsf(x) < 0x7f800000;
+}
+
+static __always_inline int
+__isnormalf_inline(float x)
+{
+    return __absbitsf(x) - 0x00800000 < 0x7f000000;
+}
+
+static __always_inline int
+__issubnormalf_inline(float x)
+{
+    return __absbitsf(x) - 1 < 0x007fffff;
+}
+
+static __always_inline int
+__iszerof_inline(float x)
+{
+    return __absbitsf(x) == 0;
+}
+
+static __always_inline int
+__fpclassifyf_inline(float x)
+{
+    uint32_t ix = __absbitsf(x);
+
+    if (ix >= 0x7f800000)
+        return ix == 0x7f800000 ? FP_INFINITE : FP_NAN;
+    if (ix >= 0x00800000)
+        return FP_NORMAL;
+    return ix ? FP_SUBNORMAL : FP_ZERO;
 }
 
 #if __SIZEOF_DOUBLE__ == 8
+/*
+ * Split a double into its magnitude's high word and a low word, so
+ * 32-bit targets mostly test one word
+ */
+#define __absbits(x, hi, lo)                           \
+    uint64_t __ix = opt_barrier_int(asuint64(x));      \
+    uint32_t hi = (uint32_t)(__ix >> 32) & 0x7fffffff; \
+    uint32_t lo = (uint32_t)__ix
+
 static __always_inline int
 __isnan_inline(double x)
 {
-    uint64_t ix = opt_barrier_int(asuint64(x));
-    uint32_t hi = (uint32_t)(ix >> 32) & 0x7fffffff;
-    return hi > 0x7ff00000 || (hi == 0x7ff00000 && (uint32_t)ix != 0);
+    __absbits(x, hi, lo);
+    return hi > 0x7ff00000 || (hi == 0x7ff00000 && lo != 0);
 }
 
 static __always_inline int
 __isinf_inline(double x)
 {
-    uint64_t ix = opt_barrier_int(asuint64(x));
-    return ((uint32_t)(ix >> 32) & 0x7fffffff) == 0x7ff00000 && (uint32_t)ix == 0;
+    __absbits(x, hi, lo);
+    return hi == 0x7ff00000 && lo == 0;
 }
 
 static __always_inline int
 __finite_inline(double x)
 {
-    uint64_t ix = opt_barrier_int(asuint64(x));
-    return ((uint32_t)(ix >> 32) & 0x7fffffff) < 0x7ff00000;
+    __absbits(x, hi, lo);
+    (void)lo;
+    return hi < 0x7ff00000;
 }
+
+static __always_inline int
+__isnormal_inline(double x)
+{
+    __absbits(x, hi, lo);
+    (void)lo;
+    return hi - 0x00100000 < 0x7fe00000;
+}
+
+static __always_inline int
+__issubnormal_inline(double x)
+{
+    __absbits(x, hi, lo);
+    return hi < 0x00100000 && (hi | lo) != 0;
+}
+
+static __always_inline int
+__iszero_inline(double x)
+{
+    __absbits(x, hi, lo);
+    return (hi | lo) == 0;
+}
+
+static __always_inline int
+__fpclassify_inline(double x)
+{
+    __absbits(x, hi, lo);
+
+    if (hi >= 0x7ff00000)
+        return (hi == 0x7ff00000 && lo == 0) ? FP_INFINITE : FP_NAN;
+    if (hi >= 0x00100000)
+        return FP_NORMAL;
+    return (hi | lo) ? FP_SUBNORMAL : FP_ZERO;
+}
+
+#define __issignaling_inline(x) issignaling64_inline(x)
 #else
-#define __isnan_inline(x)  __isnanf_inline((float)(x))
-#define __isinf_inline(x)  __isinff_inline((float)(x))
-#define __finite_inline(x) __finitef_inline((float)(x))
+#define __isnan_inline(x)       __isnanf_inline((float)(x))
+#define __isinf_inline(x)       __isinff_inline((float)(x))
+#define __finite_inline(x)      __finitef_inline((float)(x))
+#define __isnormal_inline(x)    __isnormalf_inline((float)(x))
+#define __issubnormal_inline(x) __issubnormalf_inline((float)(x))
+#define __iszero_inline(x)      __iszerof_inline((float)(x))
+#define __fpclassify_inline(x)  __fpclassifyf_inline((float)(x))
+#define __issignaling_inline(x) issignalingf_inline((float)(x))
+#endif
+
+#ifdef __HAVE_LONG_DOUBLE
+static __always_inline int
+__isnormall_fn(long double x)
+{
+    return __fpclassifyl(x) == FP_NORMAL;
+}
+
+static __always_inline int
+__issubnormall_fn(long double x)
+{
+    return __fpclassifyl(x) == FP_SUBNORMAL;
+}
+
+static __always_inline int
+__iszerol_fn(long double x)
+{
+    return __fpclassifyl(x) == FP_ZERO;
+}
 #endif
 
 #undef isnan
 #undef isinf
 #undef isfinite
-#define isnan(x)    __float_generic3(__isnanf_inline, __isnan_inline, __isnanl, x)
-#define isinf(x)    __float_generic3(__isinff_inline, __isinf_inline, __isinfl, x)
-#define isfinite(x) __float_generic3(__finitef_inline, __finite_inline, __finitel, x)
+#undef isnormal
+#undef fpclassify
+#undef __fp_issubnormal
+#undef __fp_iszero
+#undef __fp_issignaling
+#define isnan(x)      __float_generic3(__isnanf_inline, __isnan_inline, __isnanl, x)
+#define isinf(x)      __float_generic3(__isinff_inline, __isinf_inline, __isinfl, x)
+#define isfinite(x)   __float_generic3(__finitef_inline, __finite_inline, __finitel, x)
+#define isnormal(x)   __float_generic3(__isnormalf_inline, __isnormal_inline, __isnormall_fn, x)
+#define fpclassify(x) __float_generic3(__fpclassifyf_inline, __fpclassify_inline, __fpclassifyl, x)
+#define __fp_issubnormal(x)                                                             \
+    __float_generic3(__issubnormalf_inline, __issubnormal_inline, __issubnormall_fn, x)
+#define __fp_iszero(x) __float_generic3(__iszerof_inline, __iszero_inline, __iszerol_fn, x)
+#define __fp_issignaling(x)                                                        \
+    __float_generic3(issignalingf_inline, __issignaling_inline, __issignalingl, x)
 
 #endif /* __SUPPORT_SNAN__ */
 

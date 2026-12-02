@@ -87,7 +87,7 @@ modf64(__float64 x, __float64 *iptr)
         }
     } else if (j0 > 51) { /* no fraction part */
         *iptr = x;
-        if (__fpclassifyd(x) == FP_NAN)
+        if (isnan(x))
             return *iptr = x + x;            /* x is NaN, return NaN */
         INSERT_WORDS(x, i0 & 0x80000000, 0); /* return +-0 */
         return x;
