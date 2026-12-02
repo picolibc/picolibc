@@ -326,9 +326,10 @@ __math_exp2f_q32(int64_t t)
         return asfloat(((uint32_t)(k + 126) << 23) + ((m + 0x40) >> 7));
     /* Subnormal result */
     s = 7 - 126 - k;
-    if (s > 31)
-        return 0.0f;
-    return asfloat((m + (1U << (s - 1))) >> s);
+    m = s > 31 ? 0 : (m + (1U << (s - 1))) >> s;
+    if (m == 0)
+        return __math_uflowf(0);
+    return asfloat(m);
 }
 
 /*
@@ -545,11 +546,10 @@ __math_atan2f_fixed(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign)
             return __math_u64_to_float(v, e, ysign);
         /* Subnormal result, in units of 2^-149 */
         e = -149 - e;
-        if (e > 64)
-            return asfloat(ysign);
-        if (e == 64)
-            return asfloat(ysign | (uint32_t)(v >> 63));
-        return asfloat(ysign | (uint32_t)((v >> e) + ((v >> (e - 1)) & 1)));
+        v = e > 64 ? 0 : e == 64 ? v >> 63 : (v >> e) + ((v >> (e - 1)) & 1);
+        if (v == 0)
+            return __math_uflowf(ysign != 0);
+        return asfloat(ysign | (uint32_t)v);
     }
     /* As Q62 */
     v = d >= 64 ? 0 : v >> d;
@@ -1033,9 +1033,10 @@ __math_exp2_fixed(int k, uint64_t f)
         return asfloat64(((uint64_t)(k + 1022) << 52) + ((m + 0x200) >> 10));
     /* Subnormal result */
     s = 10 - 1022 - k;
-    if (s > 63)
-        return 0.0;
-    return asfloat64((m + (1ULL << (s - 1))) >> s);
+    m = s > 63 ? 0 : (m + (1ULL << (s - 1))) >> s;
+    if (m == 0)
+        return __math_uflow(0);
+    return asfloat64(m);
 }
 
 /*
@@ -1357,11 +1358,10 @@ __math_u64_to_double_sub(uint64_t a, int e, uint64_t sign)
         return __math_u64_to_double(a, e, sign);
     /* In units of 2^-1074 */
     s = -1074 - e;
-    if (s > 64)
-        return asfloat64(sign);
-    if (s == 64)
-        return asfloat64(sign | (a >> 63));
-    return asfloat64(sign | ((a >> s) + ((a >> (s - 1)) & 1)));
+    a = s > 64 ? 0 : s == 64 ? a >> 63 : (a >> s) + ((a >> (s - 1)) & 1);
+    if (a == 0)
+        return __math_uflow(sign != 0);
+    return asfloat64(sign | a);
 }
 
 /* atan(u) / u - 1 for u^2 = s as Q64, as Q63 */
