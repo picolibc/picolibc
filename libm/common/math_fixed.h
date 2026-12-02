@@ -1175,17 +1175,48 @@ __smulhi64(int64_t a, int64_t b)
     return (int64_t)h;
 }
 
+/* ln(1 + z) / z - 1 as Q63, for z as Q63, |z| <= 2^-5 */
+static __always_inline int64_t
+__math_log_series(int64_t z)
+{
+    /* (-1)^(n+1) / n as Q63, n from 12 down to 3 */
+    static const int64_t log_d[10]
+        = { -768614336404564651LL,  838488366986797801LL,   -922337203685477581LL,
+            1024819115206086201LL,  -1152921504606846976LL, 1317624576693539401LL,
+            -1537228672809129301LL, 1844674407370955162LL,  -2305843009213693952LL,
+            3074457345618258603LL };
+    int64_t d;
+    int     i;
+
+    /*
+     * An error in the coefficient of z^(n-1) is scaled by |z|^(n-1) <=
+     * 2^-5(n-1): sum the terms for n from 12 down to 8 in 32 bits
+     */
+    {
+        int32_t z32 = (int32_t)(z >> 32);
+        int32_t d32 = (int32_t)(log_d[0] >> 32);
+
+        for (i = 1; i < 5; i++)
+            d32 = (int32_t)(log_d[i] >> 32) + (int32_t)(((int64_t)d32 * z32) >> 31);
+        d = (int64_t)d32 << 32;
+    }
+    for (; i < 10; i++)
+        d = log_d[i] + (__smulhi64(d, z) << 1);
+    d = -(z >> 1) + (__smulhi64(z, __smulhi64(d, z) << 1) << 1);
+    return d;
+}
+
 /*
  * log_b(x), where k is log_b(e) as Q62, or 0 for b = e. Write x = 2^e v
  * with v in [0.75, 1.5), pick c near 1 / v from an 11-bit table so v c
  * = 1 + z exactly, |z| <= 2^-5, and sum e ln(2), -ln(c) from a second
  * table and ln(1 + z) = z (1 + d) from twelve terms of its series in
  * 64.64 fixed point. Near 1, where c is 1, compute z (1 + d) with z
- * normalized to keep the relative precision. The error before
- * rounding is under 2^-56 relative.
+ * normalized to keep the relative precision. Away from 1, add c, as
+ * Q63, to ln(x). The error before rounding is under 2^-56 relative.
  */
 static __always_inline __float64
-__math_log_fixed(__float64 x, uint64_t k)
+__math_log_fixed(__float64 x, uint64_t k, int64_t c)
 {
     static const uint16_t log_c[32]
         = { 1024, 978,  950,  923,  898,  874,  851,  830,  809,  790,  771,
@@ -1224,17 +1255,11 @@ __math_log_fixed(__float64 x, uint64_t k)
                                        -370750033032922910LL,
                                        -222475138022900164LL,
                                        0LL };
-    /* (-1)^(n+1) / n as Q63, n from 12 down to 3 */
-    static const int64_t log_d[10]
-        = { -768614336404564651LL,  838488366986797801LL,   -922337203685477581LL,
-            1024819115206086201LL,  -1152921504606846976LL, 1317624576693539401LL,
-            -1537228672809129301LL, 1844674407370955162LL,  -2305843009213693952LL,
-            3074457345618258603LL };
-    uint64_t ix = asuint64(x);
-    uint64_t m, hi, lo, a, sign;
-    int64_t  z, d;
-    uint32_t j;
-    int      e, i, lz;
+    uint64_t             ix = asuint64(x);
+    uint64_t             m, hi, lo, a, sign;
+    int64_t              z, d;
+    uint32_t             j;
+    int                  e, lz;
 
     if (ix - 1 >= 0x7fefffffffffffffULL) { /* zero, negative, infinite or NaN */
         if ((ix << 1) == 0)
@@ -1262,22 +1287,7 @@ __math_log_fixed(__float64 x, uint64_t k)
         z = (int64_t)((m * log_c[j] - (1ULL << 62)) << 1);
     }
 
-    /* d = ln(1 + z) / z - 1 as Q63 */
-    /*
-     * An error in the coefficient of z^(n-1) is scaled by |z|^(n-1) <=
-     * 2^-5(n-1): sum the terms for n from 12 down to 8 in 32 bits
-     */
-    {
-        int32_t z32 = (int32_t)(z >> 32);
-        int32_t d32 = (int32_t)(log_d[0] >> 32);
-
-        for (i = 1; i < 5; i++)
-            d32 = (int32_t)(log_d[i] >> 32) + (int32_t)(((int64_t)d32 * z32) >> 31);
-        d = (int64_t)d32 << 32;
-    }
-    for (; i < 10; i++)
-        d = log_d[i] + (__smulhi64(d, z) << 1);
-    d = -(z >> 1) + (__smulhi64(z, __smulhi64(d, z) << 1) << 1);
+    d = __math_log_series(z);
 
     if (e == 0 && (j == 0 || j == 31)) {
         /* x is near 1: ln(x) = z (1 + d), normalizing z */
@@ -1300,7 +1310,7 @@ __math_log_fixed(__float64 x, uint64_t k)
     {
         uint64_t ae = (uint64_t)(e < 0 ? -e : e);
         uint64_t x2 = __mulhi64(ae, 0xc9e3b39803f2f6afULL); /* ln(2) bits 65 to 128 */
-        int64_t  w = log_t[j] + z + (__smulhi64(z, d) << 1);
+        int64_t  w = log_t[j] + z + (__smulhi64(z, d) << 1) + c;
         uint64_t wf = (uint64_t)w << 1;
 
         lo = ae * 0xb17217f7d1cf79abULL + x2;
@@ -1336,6 +1346,64 @@ __math_log_fixed(__float64 x, uint64_t k)
         a = lo;
     }
     return __math_u64_to_double(a, e, sign);
+}
+
+/* ln(x) + c, c as Q63, in s_log.c */
+HIDDEN __float64 __math_log_c(__float64 x, int64_t c);
+
+/*
+ * log1p(x) for finite x > -1, |x| >= 2^-54. Below 2^-5, x (1 + d) with
+ * d from the log series; otherwise ln(u) + c with u = 1 + x rounded
+ * and c = (1 + x - u) / u
+ */
+static __always_inline __float64
+__math_log1p_fixed(uint64_t ix)
+{
+    uint64_t ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
+    uint64_t m = (ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    int      e = (int)(ax >> 52) - 1023, lb, sh;
+    uint64_t s, q;
+    int64_t  r, c = 0;
+
+    if (e < -5) {
+        /* z = x as Q63 */
+        int64_t z = (int64_t)(e + 11 >= 0 ? m << (e + 11) : m >> -(e + 11));
+
+        if (sign)
+            z = -z;
+        /* |x| (1 + d), x = m 2^(e - 62) */
+        m <<= 10;
+        m += (uint64_t)__smulhi64((int64_t)m, __math_log_series(z)) << 1;
+        return __math_u64_to_double(m, e - 62, sign);
+    }
+    if (e > 52) {
+        /* 1 + x rounds to x; c = 1 / x = 2^(115 - e) / m, from 2^31 / (m 2^-37) */
+        uint32_t t = 0x80000000U / (uint32_t)(m >> 37);
+
+        c = e - 47 >= 32 ? 0 : (int64_t)(t >> (e - 47));
+        return __math_log_c(asfloat64(ax), c);
+    }
+    /* 1 + x = s 2^(e - 52), rounded to q 2^(e - 52 + sh) */
+    s = 1ULL << (52 - e);
+    s = sign ? s - m : s + m;
+    lb = 63 - (int)stdc_leading_zeros(s);
+    sh = lb - 52;
+    if (sh > 0) {
+        q = (s + (1ULL << (sh - 1))) >> sh;
+        r = (int64_t)(s - (q << sh));
+        if (r) {
+            /* c = r / s as Q63, with s = d 2^(lb - 14) */
+            uint32_t d = (uint32_t)(s >> (lb - 14));
+            uint32_t n = ((uint32_t)(r < 0 ? -r : r) << 27) / d;
+
+            c = (int64_t)(n >> (lb - 50));
+            if (r < 0)
+                c = -c;
+        }
+    } else {
+        q = s << -sh;
+    }
+    return __math_log_c(asfloat64(((uint64_t)(e + sh + 1022) << 52) + q), c);
 }
 /* 2^127 / b for b in [2^63, 2^64), within 2^-60 relative, from below */
 static __always_inline uint64_t

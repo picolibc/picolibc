@@ -63,6 +63,15 @@
  */
 
 #include "fdlibm.h"
+#if defined(_NEED_FLOAT64) && defined(__MATH_FIXED)
+/* ln(x) + c, used by log1p as well, with or without the old double code */
+HIDDEN __float64
+__math_log_c(__float64 x, int64_t c)
+{
+    return __math_log_fixed(x, 0, c);
+}
+#endif
+
 #if __OBSOLETE_MATH_DOUBLE
 
 #ifdef _NEED_FLOAT64
@@ -71,7 +80,7 @@
 __float64
 log64(__float64 x)
 {
-    return __math_log_fixed(x, 0);
+    return __math_log_c(x, 0);
 }
 #else
 static const __float64 ln2_hi = _F_64(6.93147180369123816490e-01), /* 3fe62e42 fee00000 */
