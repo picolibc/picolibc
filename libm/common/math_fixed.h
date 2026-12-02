@@ -1380,10 +1380,16 @@ __math_atan_series(uint64_t s)
     static const int64_t atan_c[6]
         = { 709490156681136601LL,   -838488366986797801LL, 1024819115206086201LL,
             -1317624576693539401LL, 1844674407370955162LL, -3074457345618258603LL };
-    int64_t p = atan_c[0];
-    int     i;
+    /* s <= 2^-8 scales the error in the terms for s^6 down to s^4: sum those in 32 bits */
+    uint32_t s32 = (uint32_t)(s >> 32);
+    int32_t  p32 = (int32_t)(atan_c[0] >> 32);
+    int64_t  p;
+    int      i;
 
-    for (i = 1; i < 6; i++)
+    for (i = 1; i < 3; i++)
+        p32 = (int32_t)(atan_c[i] >> 32) + (int32_t)(((int64_t)p32 * s32) >> 32);
+    p = (int64_t)p32 << 32;
+    for (; i < 6; i++)
         p = atan_c[i] + __smulhi64u(p, s);
     return __smulhi64u(p, s);
 }
