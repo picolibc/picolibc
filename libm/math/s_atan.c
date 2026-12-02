@@ -69,6 +69,21 @@ PORTABILITY
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __MATH_FIXED
+__float64
+atan64(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax > 0x7ff0000000000000ULL)
+        return __math_quiet64(x);
+    if (ax == 0x7ff0000000000000ULL) /* +-pi/2 */
+        return asfloat64((ix & 0x8000000000000000ULL) | 0x3ff921fb54442d18ULL);
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return x;
+    return __math_atan2_fixed(ax, 0x3ff0000000000000ULL, 0, ix & 0x8000000000000000ULL);
+}
+#else
 static const __float64 atanhi[] = {
     _F_64(4.63647609000806093515e-01), /* atan(0.5)hi 0x3FDDAC67, 0x0561BB4F */
     _F_64(7.85398163397448278999e-01), /* atan(1.0)hi 0x3FE921FB, 0x54442D18 */
@@ -154,6 +169,7 @@ atan64(__float64 x)
         return (hx < 0) ? -z : z;
     }
 }
+#endif
 
 _MATH_ALIAS_d_d(atan)
 

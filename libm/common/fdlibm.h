@@ -1025,6 +1025,138 @@ __math_log_fixed(__float64 x, uint64_t k)
     }
     return __math_u64_to_double(a, e, sign);
 }
+/* 2^127 / b for b in [2^63, 2^64), within 2^-60 relative, from below */
+static __always_inline uint64_t
+__recip64(uint64_t b)
+{
+    /* 16-bit estimate from the 32-bit divide, then three Newton steps */
+    uint64_t r = (uint64_t)(0xffffffffU / (uint32_t)(b >> 48)) << 47;
+    int      i;
+
+    if (b == 0x8000000000000000ULL)
+        return 0xffffffffffffffffULL;
+    for (i = 0; i < 3; i++) {
+        /* r += r (1 - b r), with b r as Q63 */
+        int64_t e = (int64_t)(0x8000000000000000ULL - __mulhi64(b, r));
+
+        r += (uint64_t)__smulhi64u(e, r) * 2;
+    }
+    return r;
+}
+
+/* The double nearest a 2^e, with sign, for non-zero a, subnormal or not */
+static __always_inline __float64
+__math_u64_to_double_sub(uint64_t a, int e, uint64_t sign)
+{
+    int s;
+
+    if (e + 63 - (int)stdc_leading_zeros(a) >= -1022)
+        return __math_u64_to_double(a, e, sign);
+    /* In units of 2^-1074 */
+    s = -1074 - e;
+    if (s > 64)
+        return asfloat64(sign);
+    if (s == 64)
+        return asfloat64(sign | (a >> 63));
+    return asfloat64(sign | ((a >> s) + ((a >> (s - 1)) & 1)));
+}
+
+/* atan(u) / u - 1 for u^2 = s as Q64, as Q63 */
+static __always_inline int64_t
+__math_atan_series(uint64_t s)
+{
+    /* (-1)^n / (2n + 1) as Q63, n from 6 down to 1 */
+    static const int64_t atan_c[6]
+        = { 709490156681136601LL,   -838488366986797801LL, 1024819115206086201LL,
+            -1317624576693539401LL, 1844674407370955162LL, -3074457345618258603LL };
+    int64_t p = atan_c[0];
+    int     i;
+
+    for (i = 1; i < 6; i++)
+        p = atan_c[i] + __smulhi64u(p, s);
+    return __smulhi64u(p, s);
+}
+
+/*
+ * atan2(y, x) given the bits ay and ax of |y| and |x|, finite and not
+ * zero, whether x is negative and the sign bit of y. Find t = min / max
+ * with a 64-bit reciprocal from Newton's method. Small t use the series
+ * of atan(t) / t directly; otherwise t = c + ..., c = j/16, and atan(t)
+ * = atan(c) + atan(u), u = (t - c) / (1 + t c) <= 1/32. Add pi/2 or pi
+ * as needed in 2.62 fixed point. The error before rounding is under
+ * 2^-58 relative.
+ */
+static __always_inline __float64
+__math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
+{
+    /* atan(j/16) as Q64 */
+    static const uint64_t atan_t[17]
+        = { 0x0000000000000000ULL, 0x0ffaaddb967ef4e3ULL, 0x1fd5ba9aac2f6dc6ULL,
+            0x2f72f6979cb6044dULL, 0x3eb6ebf25901bac5ULL, 0x4d89dcdc1faf2f35ULL,
+            0x5bd86507937bc23aULL, 0x6993bb0f308ff2dbULL, 0x76b19c1586ed3da3ULL,
+            0x832bf4a6d9867e2aULL, 0x8f005d5ef7f59f9bULL, 0x9a2f80e671bdda20ULL,
+            0xa4bc7d1934f70924ULL, 0xaeac4c38b4d8c080ULL, 0xb8053e2bc2319e74ULL,
+            0xc0ce85b8ac526641ULL, 0xc90fdaa22168c235ULL };
+    uint64_t ma, mb, t, v;
+    int      sw = 0, ea, eb, d, j;
+
+    if (ay > ax) {
+        uint64_t tmp = ay;
+
+        ay = ax;
+        ax = tmp;
+        sw = 1;
+    }
+    if (ay < 0x0010000000000000ULL) {
+        int sh = (int)stdc_leading_zeros(ay) - 11;
+
+        ma = ay << sh;
+        ea = 1 - sh;
+    } else {
+        ma = (ay & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+        ea = (int)(ay >> 52);
+    }
+    if (ax < 0x0010000000000000ULL) {
+        int sh = (int)stdc_leading_zeros(ax) - 11;
+
+        mb = ax << sh;
+        eb = 1 - sh;
+    } else {
+        mb = (ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+        eb = (int)(ax >> 52);
+    }
+    d = eb - ea;
+    /* t = ma / mb as Q63, so atan's argument is t 2^(-63 - d) */
+    t = __mulhi64(ma << 11, __recip64(mb << 11));
+    j = d >= 5 ? 0 : (int)(t >> (59 + d));
+    if (j == 0) {
+        /* s = (t 2^(-63 - d))^2 as Q64 */
+        uint64_t s = 2 * d >= 64 ? 0 : (__mulhi64(t, t) >> (2 * d)) << 2;
+
+        t += (uint64_t)__smulhi64u(__math_atan_series(s), t) * 2;
+        if (!sw && !xneg)
+            return __math_u64_to_double_sub(t, -63 - d, ysign);
+        v = d + 1 >= 64 ? 0 : t >> (d + 1);
+    } else {
+        /* u = (t - c) / (1 + t c) as Q62 */
+        uint64_t t62 = t >> (d + 1);
+        uint64_t c62 = (uint64_t)j << 58;
+        uint64_t num = t62 - c62;
+        uint64_t den = (1ULL << 62) + (__mulhi64(t62, c62) << 2);
+        uint64_t u = __mulhi64(num, __recip64(den << 1));
+        uint64_t s = __mulhi64(u, u) << 4;
+
+        u += (uint64_t)__smulhi64u(__math_atan_series(s), u) * 2;
+        v = (atan_t[j] >> 2) + u;
+        if (!sw && !xneg)
+            return __math_u64_to_double(v, -62, ysign);
+    }
+    if (sw)
+        v = 0x6487ed5110b4611aULL - v;
+    if (xneg)
+        v = 0xc90fdaa22168c235ULL - v;
+    return __math_u64_to_double(v, -62, ysign);
+}
 #endif
 #endif
 
