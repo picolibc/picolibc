@@ -72,8 +72,6 @@ picolibc_sources(
   s_significandl.c
   s_tanhl.c
   s_truncl.c
-  e_acosl.c
-  e_asinl.c
   e_lgammal.c
   e_remainderl.c
   e_sqrtl.c
@@ -113,6 +111,8 @@ picolibc_sources(
 
 if(NOT MATH_TWO)
   picolibc_sources(
+    e_acosl.c
+    e_asinl.c
     e_atan2l.c
     s_atanl.c
     s_cosl.c

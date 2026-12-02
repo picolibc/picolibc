@@ -300,5 +300,17 @@ if(MATH_TWO)
     atan2_64.c
     atan2_80.c
     atan2_128.c
+    asin_kernel_32.c
+    asin_kernel_64.c
+    asin_kernel_80.c
+    asin_kernel_128.c
+    asin_32.c
+    asin_64.c
+    asin_80.c
+    asin_128.c
+    acos_32.c
+    acos_64.c
+    acos_80.c
+    acos_128.c
     )
 endif()

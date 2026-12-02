@@ -39,9 +39,7 @@ picolibc_sources(
   kf_cos.c
   kf_sin.c
   kf_tan.c
-  s_acos.c
   s_acosh.c
-  s_asin.c
   s_asinh.c
   s_atanh.c
   s_ceil.c
@@ -70,9 +68,7 @@ picolibc_sources(
   s_sqrt.c
   s_tanh.c
   s_tgamma.c
-  sf_acos.c
   sf_acosh.c
-  sf_asin.c
   sf_asinh.c
   sf_atanh.c
   sf_ceil.c
@@ -109,8 +105,12 @@ picolibc_sources(
 
 if(NOT MATH_TWO)
   picolibc_sources(
+    s_acos.c
+    s_asin.c
     s_atan.c
     s_atan2.c
+    sf_acos.c
+    sf_asin.c
     sf_atan.c
     sf_atan2.c
     s_cos.c
