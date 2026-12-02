@@ -65,8 +65,7 @@ checkint(uint32_t iy)
 
 /*
  * log2(x) for positive finite non-zero x with bits ix, as *l 2^-sh,
- * with a relative error under 2^-58 near 1 and an absolute error
- * under 2^-53 elsewhere
+ * with a relative error under 2^-41
  */
 static int
 log2_fixed(uint32_t ix, int64_t *l)
@@ -114,6 +113,7 @@ log2_fixed(uint32_t ix, int64_t *l)
     int                  e, q = 23, sh;
     uint32_t             m, j;
     int64_t              z, d, w;
+    int32_t              z32, s;
 
     if (ix < 0x00800000) {
         int s = (int)stdc_leading_zeros(ix) - 8;
@@ -131,14 +131,18 @@ log2_fixed(uint32_t ix, int64_t *l)
     /* z = v c - 1 as Q62, exact */
     z = ((int64_t)((uint64_t)m * log_c[j]) - ((int64_t)1 << (q + 31))) << (31 - q);
 
-    /* d = log(1 + z) / z - 1 as Q62 */
-    d = -576460752303423488LL;
-    d = 658812288346769701LL + (smulhi64(d, z) << 2);
-    d = -768614336404564651LL + (smulhi64(d, z) << 2);
-    d = 922337203685477581LL + (smulhi64(d, z) << 2);
-    d = -1152921504606846976LL + (smulhi64(d, z) << 2);
-    d = 1537228672809129301LL + (smulhi64(d, z) << 2);
-    d = -(z >> 1) + (smulhi64(z, smulhi64(d, z) << 2) << 2);
+    /*
+     * d = log(1 + z) / z - 1 = -z/2 + z^2 s as Q62, s = 1/3 - z/4 + ...
+     * - z^5/8. z^2 <= 2^-10 scales the error in s: sum it in 32 bits
+     */
+    z32 = (int32_t)(z >> 31);
+    s = -268435456;
+    s = 306783378 + (int32_t)(((int64_t)s * z32) >> 31);
+    s = -357913941 + (int32_t)(((int64_t)s * z32) >> 31);
+    s = 429496730 + (int32_t)(((int64_t)s * z32) >> 31);
+    s = -536870912 + (int32_t)(((int64_t)s * z32) >> 31);
+    s = 715827883 + (int32_t)(((int64_t)s * z32) >> 31);
+    d = -(z >> 1) + (__smul64x32s(smulhi64(z, z) << 2, s) << 1);
 
     sh = 62;
     if (e == 0 && (j == 0 || j == 31)) {
