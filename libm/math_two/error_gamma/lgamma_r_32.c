@@ -38,7 +38,7 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__MATHF_FIXED)
 
 #define LG_LO     float_f(0.75)
 #define LG_HI     float_f(3.25)

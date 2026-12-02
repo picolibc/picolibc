@@ -37,7 +37,7 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__MATHF_FIXED)
 
 #define TG_TINY float_f(0x1p-25)
 #define TG_INT  float_f(0x1p23)

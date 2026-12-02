@@ -383,5 +383,7 @@ if(MATH_TWO)
     error_gamma/tgamma_64.c
     error_gamma/tgamma_80.c
     error_gamma/tgamma_128.c
+    error_gamma/lgamma_r_fixed_32.c
+    error_gamma/tgamma_fixed_32.c
     )
 endif()
