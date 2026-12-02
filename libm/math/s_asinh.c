@@ -60,6 +60,19 @@ Neither <<asinh>> nor <<asinhf>> are ANSI C.
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __MATH_FIXED
+__float64
+asinh64(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x7ff0000000000000ULL) /* inf or NaN */
+        return __math_quiet64(x);
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return x;
+    return __math_asinh_fixed(ix);
+}
+#else
 static const __float64 one = _F_64(1.00000000000000000000e+00), /* 0x3FF00000, 0x00000000 */
     ln2 = _F_64(6.93147180559945286227e-01);                    /* 0x3FE62E42, 0xFEFA39EF */
 
@@ -90,6 +103,8 @@ asinh64(__float64 x)
     else
         return -w;
 }
+
+#endif
 
 _MATH_ALIAS_d_d(asinh)
 

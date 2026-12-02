@@ -43,6 +43,36 @@
 #ifndef _MATH_FIXED_H_
 #define _MATH_FIXED_H_
 
+/* floor(sqrt(s)) for s in [2^62, 2^64) */
+static __always_inline uint32_t
+__math_isqrt64(uint64_t s)
+{
+    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
+    static const uint16_t rsqrt_tab[24]
+        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
+            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
+            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
+    /* from 1/sqrt(s / 2^62) to 29 bits */
+    uint32_t aa = (uint32_t)(s >> 32);
+    uint32_t rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
+    uint32_t q;
+    int      i;
+
+    for (i = 0; i < 3; i++) {
+        uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
+        uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
+
+        rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
+    }
+    q = (uint32_t)(((uint64_t)aa * rr) >> 30); /* about sqrt(s), in [2^31, 2^32) */
+    /* correct q with the exact remainder */
+    while ((uint64_t)q * q > s)
+        q--;
+    while (q != 0xffffffff && (uint64_t)(q + 1) * (q + 1) <= s)
+        q++;
+    return q;
+}
+
 /*
  * Without float hardware, exceptions or rounding modes, compute the
  * exponential functions in 32-bit fixed point instead of with the
@@ -594,36 +624,6 @@ __math_tanf_fixed(float x)
     rc = __recip32(c >= 0x80000000U ? 0xffffffffU : c << 1);
     return __math_u64_to_float((uint64_t)sn * rc, -60 - lz, sign);
 }
-/* floor(sqrt(s)) for s in [2^62, 2^64) */
-static __always_inline uint32_t
-__math_isqrt64(uint64_t s)
-{
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
-    /* from 1/sqrt(s / 2^62) to 29 bits */
-    uint32_t aa = (uint32_t)(s >> 32);
-    uint32_t rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
-    uint32_t q;
-    int      i;
-
-    for (i = 0; i < 3; i++) {
-        uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-        uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-
-        rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-    }
-    q = (uint32_t)(((uint64_t)aa * rr) >> 30); /* about sqrt(s), in [2^31, 2^32) */
-    /* correct q with the exact remainder */
-    while ((uint64_t)q * q > s)
-        q--;
-    while (q != 0xffffffff && (uint64_t)(q + 1) * (q + 1) <= s)
-        q++;
-    return q;
-}
-
 /*
  * hypot(x, y) for the bits of |x| and |y|, finite, |x| >= |y| > 0.
  * Sum the squares of the mantissas in 64 bits, take the integer square
@@ -1497,7 +1497,8 @@ __math_log_series(int64_t z)
  * table and ln(1 + z) = z (1 + d) from twelve terms of its series in
  * 64.64 fixed point. Near 1, where c is 1, compute z (1 + d) with z
  * normalized to keep the relative precision. Away from 1, add c, as
- * Q63, to ln(x). The error before rounding is under 2^-56 relative.
+ * Q63, |c| < 1, to ln(x). The error before rounding is under 2^-56
+ * relative.
  */
 static __always_inline __float64
 __math_log_fixed(__float64 x, uint64_t k, int64_t c)
@@ -1594,7 +1595,7 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
     {
         uint64_t ae = (uint64_t)(e < 0 ? -e : e);
         uint64_t x2 = __mulhi64(ae, 0xc9e3b39803f2f6afULL); /* ln(2) bits 65 to 128 */
-        int64_t  w = log_t[j] + z + (__smulhi64(z, d) << 1) + c;
+        int64_t  w = log_t[j] + z + (__smulhi64(z, d) << 1);
         uint64_t wf = (uint64_t)w << 1;
 
         lo = ae * 0xb17217f7d1cf79abULL + x2;
@@ -1606,6 +1607,11 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
         /* add w, Q63, as 64.64 */
         lo += wf;
         hi += (uint64_t)(w >> 63) + (lo < wf);
+        if (c) { /* and c */
+            wf = (uint64_t)c << 1;
+            lo += wf;
+            hi += (uint64_t)(c >> 63) + (lo < wf);
+        }
     }
     sign = hi & 0x8000000000000000ULL;
     if (sign) {
@@ -1760,6 +1766,94 @@ __math_atanh_fixed(uint64_t ix)
     q = asuint64(__math_log_c(asfloat64(((uint64_t)(lb - la + 1022) << 52) + um), r));
     /* halve */
     return asfloat64(q - (1ULL << 52));
+}
+
+/* about sqrt(h 2^64 + l), at most 1 above its floor, for h in [2^62, 2^64) */
+static __always_inline uint64_t
+__math_isqrt128(uint64_t h, uint64_t l)
+{
+    uint32_t y = __math_isqrt64(h);
+    uint64_t r = h - (uint64_t)y * y; /* at most 2y */
+    /* y 2^32 + (r 2^64 + l) / (2 y 2^32), with 2^127 / (y 2^32) */
+    uint64_t num = (r << 31) + (l >> 33);
+
+    return ((uint64_t)y << 32) + (__mulhi64(num, __recip64((uint64_t)y << 32)) >> 31);
+}
+
+/*
+ * asinh(x) for |x| >= 2^-27. Below 2^-4, x (1 + p) from the series in
+ * s = x^2; up to 2^27, ln(|x| + sqrt(x^2 + 1)) with x^2 + 1 exact in
+ * 128 bits, its square root to 64 bits and the sum t rounded to u,
+ * correcting ln(u) by (t - u) / u; beyond, ln|x| + ln(2)
+ */
+static __always_inline __float64
+__math_asinh_fixed(uint64_t ix)
+{
+    /* (-1)^n (2n)! / (4^n (n!)^2 (2n + 1)) as Q63, n from 7 down to 1 */
+    static const int64_t asinh_c[7]
+        = { -128802949342796186LL, 160051002141936089LL,  -206346746563157271LL,
+            280223976814164196LL,  -411757680216731063LL, 691752902764108186LL,
+            -1537228672809129301LL };
+    uint64_t  ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
+    uint64_t  m = (ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    int       e = (int)(ax >> 52) - 1023, i, sh, eh, xs;
+    uint64_t  x, h, l, q, t, um;
+    int64_t   r;
+    __float64 y;
+
+    if (e < -4) {
+        /* x as Q63, s = x^2 as Q64 */
+        uint64_t xx = e + 11 >= 0 ? m << (e + 11) : m >> -(e + 11);
+        uint64_t s = __mulhi64(xx, xx) << 2;
+        int64_t  p = asinh_c[0];
+
+        for (i = 1; i < 7; i++)
+            p = asinh_c[i] + __smulhi64u(p, s);
+        p = __smulhi64u(p, s);
+        /* |x| (1 + p), x = m 2^(e - 62) */
+        m <<= 10;
+        m += (uint64_t)__smulhi64u(p, m) * 2;
+        return __math_u64_to_double(m, e - 62, sign);
+    }
+    if (e >= 27) {
+        y = __math_log_c(asfloat64(ax), 6393154322601327830LL);
+        return asfloat64(asuint64(y) | sign);
+    }
+    /* |x| = x 2^(e - 62), x^2 = (h:l) 2^(2e - 124) */
+    x = m << 10;
+    h = __mulhi64(x, x);
+    l = x * x;
+    if (e >= 0) {
+        /* x^2 + 1 = (h:l + 2^(124 - 2e)) 2^(2e - 124) */
+        h += 1ULL << (60 - 2 * e);
+        eh = e - 62;
+    } else {
+        /* x^2 + 1 = (2^124 + (h:l) 2^2e) 2^-124 */
+        l = (l >> (-2 * e)) | (h << (64 + 2 * e));
+        h = (h >> (-2 * e)) + (1ULL << 60);
+        eh = -62;
+    }
+    /* normalize to [2^126, 2^128) with an even shift */
+    sh = (int)stdc_leading_zeros(h) & ~1;
+    if (sh) {
+        h = (h << sh) | (l >> (64 - sh));
+        l <<= sh;
+    }
+    /* sqrt(x^2 + 1) = q 2^(eh - sh/2); |x| in those units, exactly */
+    eh -= sh / 2;
+    q = __math_isqrt128(h, l);
+    xs = e - 62 - eh;
+    t = (xs >= 0 ? x << xs : x >> -xs) + q;
+    if (t < q) { /* carry */
+        t = (t >> 1) | 0x8000000000000000ULL;
+        eh++;
+    }
+    /* round t to um 2^(eh + 11), remainder r 2^eh; c = r / t as Q63 */
+    um = (t + 0x400) >> 11;
+    r = (int64_t)(t - (um << 11));
+    r = r * (int64_t)(0x80000000U / (uint32_t)(t >> 48)) / 65536;
+    y = __math_log_c(asfloat64(((uint64_t)(eh + 1085) << 52) + um), r);
+    return asfloat64(asuint64(y) | sign);
 }
 
 /* The double nearest a 2^e, with sign, for non-zero a, subnormal or not */
