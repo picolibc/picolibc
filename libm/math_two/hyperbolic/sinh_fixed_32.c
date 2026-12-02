@@ -74,7 +74,7 @@ name(sinh)(float x)
         for (i = 1; i < 4; i++)
             p = sinh_c[i] + __mulhi32(p, w);
         p = __mulhi32(p, w);
-        return __math_round_float(((uint64_t)mx << 32) + (uint64_t)mx * p, e - 55, sign, 0);
+        return __math_u64_to_float(((uint64_t)mx << 32) + (uint64_t)mx * p, e - 55, sign);
     }
     if (ax > 0x42b2d4fc) /* |x| > 89.415985 */
         return __math_oflowf(sign != 0);

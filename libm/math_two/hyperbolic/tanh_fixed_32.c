@@ -61,7 +61,7 @@ name(tanh)(float x)
 {
     uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
     uint32_t mx = (ax & 0x7fffff) | 0x800000, r;
-    uint64_t m, d;
+    uint64_t d;
     int      e = (int)(ax >> 23) - 127, i, k, lz;
 
     if (ax >= 0x7f800000)
@@ -78,15 +78,18 @@ name(tanh)(float x)
         for (i = 1; i < 4; i++)
             p = tanh_c[i] + __sumulhi32(p, w);
         p = __sumulhi32(p, w);
-        return __math_round_float(((uint64_t)mx << 32) + (uint64_t)((int64_t)mx * p), e - 55, sign,
-                                  0);
+        return __math_u64_to_float(((uint64_t)mx << 32) + (uint64_t)((int64_t)mx * p), e - 55,
+                                   sign);
     }
-    m = exp2_fixed(__math_mulf_q32(ax, 0x5c551d94ae0bf85eULL, 0) * 2, &k);
-    /* d = e^(2|x|) + 1 as Q36, then 2 / d as Q32 */
-    d = (m << k) + ((uint64_t)1 << 36);
-    lz = (int)stdc_leading_zeros(d);
-    r = __recip32((uint32_t)((d << lz) >> 32)) >> (26 - lz);
-    return __math_round_float(((uint64_t)1 << 32) - r, -32, sign, 0);
+    {
+        uint32_t mm = exp2_fixed(__math_mulf_q32(ax, 0x5c551d94ae0bf85eULL, 0) * 2, &k);
+
+        /* d = e^(2|x|) + 1 as Q30, 2 / d as Q32 */
+        d = ((uint64_t)mm << k) + ((uint64_t)1 << 30);
+        lz = (int)stdc_leading_zeros(d);
+        r = __recip32((uint32_t)((d << lz) >> 32)) >> (32 - lz);
+        return __math_u64_to_float(((uint64_t)1 << 32) - r, -32, sign);
+    }
 }
 
 _MATH_ALIAS_f_f(tanh)

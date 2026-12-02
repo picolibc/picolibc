@@ -59,7 +59,6 @@ float
 name(expm1)(float x)
 {
     uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    uint64_t m;
     int64_t  v;
     int      k, i;
 
@@ -78,8 +77,8 @@ name(expm1)(float x)
         for (i = 1; i < 6; i++)
             p = expm1_c[i] + (int32_t)(((int64_t)p * xx) >> 31);
         p = (int32_t)(((int64_t)p * xx) >> 31);
-        return __math_round_float(((uint64_t)mx << 31) + (uint64_t)((int64_t)mx * p), e - 54, sign,
-                                  0);
+        return __math_u64_to_float(((uint64_t)mx << 31) + (uint64_t)((int64_t)mx * p), e - 54,
+                                   sign);
     }
     if (sign) {
         if (ax >= 0x41900000) /* x <= -18 */
@@ -87,13 +86,15 @@ name(expm1)(float x)
     } else if (ax > 0x42b17217) {
         return __math_oflowf(0);
     }
-    m = exp2_fixed(__math_mulf_q32(ix, 0x5c551d94ae0bf85eULL, 0), &k);
-    if (k > 36) /* 1 is under 2^-12 ulp */
-        return __math_round_float(m, k - 36, 0, 1);
-    if (k > 26)
-        return __math_round_float(m - ((uint64_t)1 << (36 - k)), k - 36, 0, 1);
-    v = (int64_t)(k >= 0 ? m << k : m >> -k) - ((int64_t)1 << 36);
-    return __math_round_float(v < 0 ? (uint64_t)-v : (uint64_t)v, -36, v < 0 ? 0x80000000 : 0, 0);
+    {
+        uint32_t mm = exp2_fixed(__math_mulf_q32(ix, 0x5c551d94ae0bf85eULL, 0), &k);
+
+        if (k > 28) /* 1 is under 2^-5 ulp: e^x - 1 rounds as e^x */
+            return __math_u64_to_float(mm, k - 30, 0);
+        /* e^x - 1 as Q32 */
+        v = (int64_t)(k + 2 >= 0 ? (uint64_t)mm << (k + 2) : mm >> -(k + 2)) - ((int64_t)1 << 32);
+        return __math_u64_to_float(v < 0 ? (uint64_t)-v : (uint64_t)v, -32, v < 0 ? 0x80000000 : 0);
+    }
 }
 
 _MATH_ALIAS_f_f(expm1)

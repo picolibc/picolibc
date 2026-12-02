@@ -54,7 +54,14 @@ name(exp2)(float x)
     }
     if (ax < 0x32800000) /* |x| < 2^-26: 2^x rounds to 1 */
         return 1.0f;
-    return exp_fixed_result(__math_mulf_q32(ix, (uint64_t)1 << 62, 0));
+    {
+        /* x as Q32 */
+        int      e = (int)(ax >> 23) - 127;
+        uint32_t m = (ax & 0x7fffff) | 0x800000;
+        int64_t  t = e >= -9 ? (int64_t)m << (e + 9) : (int64_t)(m >> -(e + 9));
+
+        return exp_fixed_result((ix >> 31) ? -t : t);
+    }
 }
 
 _MATH_ALIAS_f_f(exp2)
