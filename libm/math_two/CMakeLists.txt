@@ -346,6 +346,10 @@ if(MATH_TWO)
     log1p_64.c
     log1p_80.c
     log1p_128.c
+    log_fixed_32.c
+    log2_fixed_32.c
+    log10_fixed_32.c
+    log1p_fixed_32.c
     log_c_64.c
     )
 endif()
