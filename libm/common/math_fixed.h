@@ -1700,30 +1700,29 @@ __math_log2_q(uint64_t ix, __u128 *l)
         { 0xffff7176a49cbc09ULL, 0xd3d6b60c1654a7b8ULL },
         { 0x0000000000000000ULL, 0x0000000000000000ULL }
     };
-    /* (-1)^n / (n + 1) as Q126, n from 14 down to 0 */
+    /* log2(e) (-1)^n / (n + 1) as Q126, n from 14 down to 0 */
     static const __u128 pow_q[15] = {
-        { 0x0444444444444444ULL, 0x4444444444444444ULL },
-        { 0xfb6db6db6db6db6dULL, 0xb6db6db6db6db6dbULL },
-        { 0x04ec4ec4ec4ec4ecULL, 0x4ec4ec4ec4ec4ec5ULL },
-        { 0xfaaaaaaaaaaaaaaaULL, 0xaaaaaaaaaaaaaaabULL },
-        { 0x05d1745d1745d174ULL, 0x5d1745d1745d1746ULL },
-        { 0xf999999999999999ULL, 0x999999999999999aULL },
-        { 0x071c71c71c71c71cULL, 0x71c71c71c71c71c7ULL },
-        { 0xf800000000000000ULL, 0x0000000000000000ULL },
-        { 0x0924924924924924ULL, 0x9249249249249249ULL },
-        { 0xf555555555555555ULL, 0x5555555555555555ULL },
-        { 0x0cccccccccccccccULL, 0xcccccccccccccccdULL },
-        { 0xf000000000000000ULL, 0x0000000000000000ULL },
-        { 0x1555555555555555ULL, 0x5555555555555555ULL },
-        { 0xe000000000000000ULL, 0x0000000000000000ULL },
-        { 0x4000000000000000ULL, 0x0000000000000000ULL }
+        { 0x0627cec5a533ff7dULL, 0xb98d1106f26fe87cULL },
+        { 0xf967a275614849b0ULL, 0x26e8db788e881932ULL },
+        { 0x071a3d5a34c5d807ULL, 0x388f13a58de39619ULL },
+        { 0xf84e3d88f17f00a2ULL, 0xd80faab750f41d65ULL },
+        { 0x0864d424ca011694ULL, 0x2b91d166906a0e7bULL },
+        { 0xf6c449d7883200c3ULL, 0x69ac667594582346ULL },
+        { 0x0a42589ebe01547cULL, 0x354071b63eba8379ULL },
+        { 0xf4755c4d6a3e80f4ULL, 0x44178012f96e2c17ULL },
+        { 0x0d30bb153d6f6c9fULL, 0xb22e490ee2efcd9cULL },
+        { 0xf09c7b11e2fe0145ULL, 0xb01f556ea1e83acaULL },
+        { 0x12776c50ef9bfe79ULL, 0x2ca73314d74fb974ULL },
+        { 0xe8eab89ad47d01e8ULL, 0x882f0025f2dc582fULL },
+        { 0x1ec709dc3a03fd74ULL, 0x9fc15522bc2f8a6cULL },
+        { 0xd1d57135a8fa03d1ULL, 0x105e004be5b8b05eULL },
+        { 0x5c551d94ae0bf85dULL, 0xdf43ff68348e9f44ULL },
     };
-    static const __u128 log2e = { 0x5c551d94ae0bf85dULL, 0xdf43ff68348e9f44ULL };
-    uint64_t            m;
-    uint32_t            j;
-    int64_t             z;
-    int                 e, i;
-    __u128              zz, q;
+    uint64_t m;
+    uint32_t j;
+    int64_t  z;
+    int      e, i;
+    __u128   zz, q;
 
     if (ix < 0x0010000000000000ULL) { /* subnormal */
         int s = (int)stdc_leading_zeros(ix) - 11;
@@ -1745,11 +1744,28 @@ __math_log2_q(uint64_t ix, __u128 *l)
     /* z as Q126 */
     zz.hi = (uint64_t)(z >> 1);
     zz.lo = (uint64_t)z << 63;
-    q = pow_q[0];
-    for (i = 1; i < 15; i++)
-        q = __u128_add(pow_q[i], __s128_mulq126(q, zz));
+    /*
+     * |z| <= 2^-5 scales the error in the coefficient of z^n by 2^-5n:
+     * sum the terms from z^14 down in 32 bits, from z^11 in 64 bits and
+     * only from z^4 in 128 bits
+     */
+    {
+        int32_t z32 = (int32_t)(z >> 32);
+        int32_t q32 = (int32_t)((int64_t)pow_q[0].hi >> 31);
+        int64_t q64;
+
+        for (i = 1; i < 3; i++)
+            q32 = (int32_t)((int64_t)pow_q[i].hi >> 31) + (int32_t)(((int64_t)q32 * z32) >> 31);
+        q64 = (int64_t)q32 << 32;
+        for (; i < 10; i++)
+            q64 = (int64_t)((pow_q[i].hi << 1) | (pow_q[i].lo >> 63)) + 2 * __smulhi64(q64, z);
+        q.hi = (uint64_t)(q64 >> 1);
+        q.lo = (uint64_t)q64 << 63;
+        for (; i < 15; i++)
+            q = __u128_add(pow_q[i], __s128_mulq126(q, zz));
+    }
     /* log2(1 + z) as Q126 */
-    q = __s128_mulq126(__s128_mulq126(q, zz), log2e);
+    q = __s128_mulq126(q, zz);
     if (e == 0 && (j == 0 || j == 31)) {
         *l = q;
         return 126;
