@@ -86,6 +86,17 @@ exp1064(__float64 x)
             return __math_uflow(0);
         }
     }
+#ifdef __MATH_FIXED
+    if (ax < 0x3c70000000000000ULL) /* |x| < 2^-56: exp10(x) rounds to 1 */
+        return 1.0;
+    {
+        /* exp10(x) = 2^(x log2(10)), with log2(10) as Q126 */
+        int      k;
+        uint64_t f = __math_mul_fixed(ux, 0xd49a784bcd1b8afeULL, 0x492bf6ff4dafdb4dULL, 1, &k);
+
+        return __math_exp2_fixed(k, f);
+    }
+#else
     if (ax < 0x3c70000000000000ULL) /* |x| < 2^-56: exp10(x) rounds to 1 */
         return 1.0 + x;
 
@@ -98,6 +109,7 @@ exp1064(__float64 x)
     __float64 lo = (__float64)k * LN2_LO - (xb * LN10_HI + x * LN10_LO);
 
     return __exp64_kernel(hi, lo, k);
+#endif
 }
 #else
 __float64

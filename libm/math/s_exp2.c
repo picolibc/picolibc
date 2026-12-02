@@ -74,6 +74,33 @@ exp264(__float64 x)
         if (ux >= 0xc090cc0000000000ULL) /* x <= -1075 */
             return __math_uflow(0);
     }
+#ifdef __MATH_FIXED
+    if (ax < 0x3c90000000000000ULL) /* |x| < 2^-54: exp2(x) rounds to 1 */
+        return 1.0;
+    {
+        /* x as 64.64 fixed point */
+        int      e = (int)(ax >> 52) - 1023;
+        int      n = 52 - e;
+        uint64_t m = (ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+        uint64_t fi, ff;
+
+        if (n <= 0) {
+            fi = m << -n;
+            ff = 0;
+        } else if (n < 64) {
+            fi = m >> n;
+            ff = m << (64 - n);
+        } else {
+            fi = 0;
+            ff = n >= 128 ? 0 : m >> (n - 64);
+        }
+        if (ux >> 63) {
+            fi = ~fi + (ff == 0);
+            ff = -ff;
+        }
+        return __math_exp2_fixed((int)fi, ff);
+    }
+#else
     if (ax < 0x3c90000000000000ULL) /* |x| < 2^-54: exp2(x) rounds to 1 */
         return 1.0 + x;
 
@@ -86,6 +113,7 @@ exp264(__float64 x)
     __float64 lo = -(fb * LN2_HI + f * LN2_LO);
 
     return __exp64_kernel(hi, lo, k);
+#endif
 }
 
 _MATH_ALIAS_d_d(exp2)

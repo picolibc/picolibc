@@ -580,6 +580,108 @@ __exp64_kernel(__float64 hi, __float64 lo, int k)
     return __math_inexact(asfloat64(asuint64(y) + ((uint64_t)(int64_t)(k + 1000) << 52))
                           * 0x1p-1000);
 }
+
+/*
+ * Without double hardware, exceptions or rounding modes, compute the
+ * double exponential functions in 64-bit fixed point instead of with
+ * the software double operations
+ */
+#if !defined(__HAVE_HW_DOUBLE) && defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
+#define __MATH_FIXED
+/* (a * b) >> 64 */
+static __always_inline uint64_t
+__mulhi64(uint64_t a, uint64_t b)
+{
+#ifdef __SIZEOF_INT128__
+    return (uint64_t)(((unsigned __int128)a * b) >> 64);
+#else
+    uint32_t ah = a >> 32, al = (uint32_t)a, bh = b >> 32, bl = (uint32_t)b;
+    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
+    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
+
+    return (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
+#endif
+}
+
+/*
+ * 2^(k + f / 2^64) as a double, rounded to nearest, for a result
+ * which does not overflow. With 2^(j/32) from the table and eight
+ * terms of the Taylor series of 2^r - 1, r < 1/32, the result before
+ * rounding is within 2^-60 relative.
+ */
+static __always_inline __float64
+__math_exp2_fixed(int k, uint64_t f)
+{
+    /* 2^(j/32) as Q62 */
+    static const uint64_t exp2_q62[32] = {
+        0x4000000000000000ULL, 0x4166c34c5615d0ecULL, 0x42d561b3e6243d8aULL, 0x444c0740496d4294ULL,
+        0x45cae0f1f545eb73ULL, 0x47521cc5a2e6a9e0ULL, 0x48e1e9b9d588e19bULL, 0x4a7a77d47f7b84b1ULL,
+        0x4c1bf828c6dc54b8ULL, 0x4dc69cdceaa72a9cULL, 0x4f7a993048d088d7ULL, 0x513821818624b40cULL,
+        0x52ff6b54d8a89c75ULL, 0x54d0ad5a753e077cULL, 0x56ac1f752150a563ULL, 0x5891fac0e95612c8ULL,
+        0x5a827999fcef3242ULL, 0x5c7dd7a3b17dcf75ULL, 0x5e8451cfac061b5fULL, 0x6096266533384a2bULL,
+        0x62b39508aa836d6fULL, 0x64dcdec3371793d1ULL, 0x6712460a8fc24072ULL, 0x69540ec8f895722dULL,
+        0x6ba27e656b4eb57aULL, 0x6dfddbcbed791babULL, 0x70666f76154a7089ULL, 0x72dc8373be41a454ULL,
+        0x75606373ee921c97ULL, 0x77f25ccdee6d7ae6ULL, 0x7a92be8a92436616ULL, 0x7d41d96db915019dULL
+    };
+    uint64_t r = f & ((1ULL << 59) - 1);
+    uint64_t c = exp2_q62[f >> 59];
+    uint64_t p, m;
+    int      s;
+
+    /* (ln 2)^n / n! as Q64 */
+    p = 0x0000ffe5fe2c4586ULL + __mulhi64(0x0000162c0223a5c8ULL, r);
+    p = 0x000a184897c363c4ULL + __mulhi64(p, r);
+    p = 0x005761ff9e299cc4ULL + __mulhi64(p, r);
+    p = 0x0276556df749cee5ULL + __mulhi64(p, r);
+    p = 0x0e35846b82505fc6ULL + __mulhi64(p, r);
+    p = 0x3d7f7bff058b1d51ULL + __mulhi64(p, r);
+    p = 0xb17217f7d1cf79acULL + __mulhi64(p, r);
+    p = __mulhi64(p, r);
+    /* m = 2^(f / 2^64) as Q62, in [2^62, 2^63) */
+    m = c + __mulhi64(c, p);
+    if (k >= -1022)
+        return asfloat64(((uint64_t)(k + 1022) << 52) + ((m + 0x200) >> 10));
+    /* Subnormal result */
+    s = 10 - 1022 - k;
+    if (s > 63)
+        return 0.0;
+    return asfloat64((m + (1ULL << (s - 1))) >> s);
+}
+
+/*
+ * The double with bits ix times c, which is c_hi:c_lo scaled by
+ * 2^(127 - sh), as an integer *k and a fraction as Q64, for
+ * |x c| < 2^11
+ */
+static __always_inline uint64_t
+__math_mul_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, int *k)
+{
+    int      e = (int)((ix >> 52) & 0x7ff) - 1023;
+    uint64_t m = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    uint64_t lo = m * c_hi; /* low 64 bits of m c_hi */
+    uint64_t hi = __mulhi64(m, c_hi);
+    uint64_t t = __mulhi64(m, c_lo);
+    int      n = 51 - sh - e; /* the product, shifted right by n, is x c as 64.64 */
+    uint64_t fi, ff;
+
+    lo += t;
+    hi += lo < t;
+    if (n >= 64) {
+        fi = 0;
+        ff = n >= 128 ? 0 : hi >> (n - 64);
+    } else {
+        fi = hi >> n;
+        ff = (lo >> n) | ((hi << 1) << (63 - n));
+    }
+    if (ix >> 63) {
+        /* Negate fi:ff */
+        fi = ~fi + (ff == 0);
+        ff = -ff;
+    }
+    *k = (int)fi;
+    return ff;
+}
+#endif
 #endif
 
 /* float versions of fdlibm kernel functions */

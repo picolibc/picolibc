@@ -80,12 +80,14 @@
 
 #ifdef _NEED_FLOAT64
 
+static const __float64 o_threshold = _F_64(7.09782712893383973096e+02), /* 0x40862E42, 0xFEFA39EF */
+    u_threshold = _F_64(-7.45133219101941108420e+02);                   /* 0xc0874910, 0xD52D3051 */
+
+#ifndef __MATH_FIXED
 static const __float64
     one         = _F_64(1.0),
     halF[2]	= {_F_64(0.5),_F_64(-0.5),},
     twom1000    = _F_64(9.33263618503218878990e-302),     /* 2**-1000=0x01700000,0*/
-    o_threshold = _F_64(7.09782712893383973096e+02),  /* 0x40862E42, 0xFEFA39EF */
-    u_threshold = _F_64(-7.45133219101941108420e+02),  /* 0xc0874910, 0xD52D3051 */
     ln2HI[2]    ={ _F_64(6.93147180369123816490e-01),  /* 0x3fe62e42, 0xfee00000 */
     _F_64(-6.93147180369123816490e-01),},/* 0xbfe62e42, 0xfee00000 */
     ln2LO[2]    ={ _F_64(1.90821492927058770002e-10),  /* 0x3dea39ef, 0x35793c76 */
@@ -96,12 +98,12 @@ static const __float64
     P3          = _F_64(6.61375632143793436117e-05), /* 0x3F11566A, 0xAF25DE2C */
     P4          = _F_64(-1.65339022054652515390e-06), /* 0xBEBBBD41, 0xC5D26BF1 */
     P5          = _F_64(4.13813679705723846039e-08); /* 0x3E663769, 0x72BEA4D0 */
+#endif
 
 __float64
 exp64(__float64 x) /* default IEEE double exp */
 {
-    __float64  y, hi, lo, c, t;
-    __int32_t  k = 0, xsb;
+    __int32_t  xsb;
     __uint32_t hx;
 
     GET_HIGH_WORD(hx, x);
@@ -114,7 +116,7 @@ exp64(__float64 x) /* default IEEE double exp */
             __uint32_t lx;
             GET_LOW_WORD(lx, x);
             if (((hx & 0xfffff) | lx) != 0)
-                return x + x; /* NaN */
+                return __math_quiet64(x); /* NaN */
             else
                 return (xsb == 0) ? x : _F_64(0.0); /* exp(+-inf)={inf,0} */
         }
@@ -123,6 +125,21 @@ exp64(__float64 x) /* default IEEE double exp */
         if (xsb && asuint64(x) > asuint64(u_threshold))
             return __math_uflow(0); /* underflow */
     }
+
+#ifdef __MATH_FIXED
+    if (hx < 0x3c900000) /* |x| < 2^-54: exp(x) rounds to 1 */
+        return 1.0;
+    {
+        /* exp(x) = 2^(x log2(e)), with log2(e) as Q127 */
+        int      k;
+        uint64_t f
+            = __math_mul_fixed(asuint64(x), 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, &k);
+
+        return __math_exp2_fixed(k, f);
+    }
+#else
+    __float64 y, hi, lo, c, t;
+    __int32_t k = 0;
 
     /* argument reduction */
     if (hx > 0x3fd62e42) {     /* if  |x| > 0.5 ln2 */
@@ -160,6 +177,7 @@ exp64(__float64 x) /* default IEEE double exp */
         /* tiny and inexact */
         return __math_inexact(y * twom1000);
     }
+#endif
 }
 
 _MATH_ALIAS_d_d(exp)
