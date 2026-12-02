@@ -34,6 +34,24 @@
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __MATH_FIXED
+__float64
+atanh64(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x3ff0000000000000ULL) {
+        if (ax == 0x3ff0000000000000ULL)
+            return __math_divzero(ix >> 63);
+        if (ax > 0x7ff0000000000000ULL)
+            return __math_quiet64(x);
+        return __math_invalid(x); /* |x| > 1 */
+    }
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return x;
+    return __math_atanh_fixed(ix);
+}
+#else
 static const __float64 one = _F_64(1.0);
 
 __float64
@@ -61,6 +79,7 @@ atanh64(__float64 x)
     else
         return -t;
 }
+#endif
 
 _MATH_ALIAS_d_d(atanh)
 
