@@ -259,6 +259,14 @@ picolibc_sources(
 
 if(MATH_TWO)
   picolibc_sources(
+    exp_core_fixed_32.c
+    exp_fixed_32.c
+    exp2_fixed_32.c
+    exp10_fixed_32.c
+    expm1_fixed_32.c
+    sinh_fixed_32.c
+    cosh_fixed_32.c
+    tanh_fixed_32.c
     exp_core_32.c
     exp_core_64.c
     exp_core_80.c

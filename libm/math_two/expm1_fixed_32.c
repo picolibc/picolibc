@@ -1,0 +1,101 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#define WANT_FLOAT32
+#include "math_two.h"
+
+#if defined(float_t) && defined(__MATHF_FIXED)
+
+#include "exp_fixed_32.h"
+
+/*
+ * (e^x - 1) / x - 1 = c1 x + c2 x^2 + ... for |x| <= 1/4, coefficients scaled by 2^31
+ *
+ * Sollya:
+ *   p = fpminimax((exp(x) - 1)/x - 1, [|1,2,3,4,5,6|],
+ *                 [|31,31,31,31,31,31|],
+ *                 [-1/4; 1/4], fixed, absolute);
+ * absolute error 2^-35.0
+ */
+static const int32_t expm1_c[6] = { 427012, 2988195, 17895652, 89478325, 357913942, 1073741825 };
+
+/*
+ * expm1(x): for |x| <= 1/4, x (1 + p(x)) with p from the polynomial in
+ * 1.31 fixed point; otherwise 2^k m - 1 from the exp2 code
+ */
+float
+name(expm1)(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint64_t m;
+    int64_t  v;
+    int      k, i;
+
+    if (ax >= 0x7f800000)
+        return ax > 0x7f800000 ? asfloat(ix | 0x00400000) : sign ? -1.0f : x;
+    if (ax < 0x33000000) /* |x| < 2^-25 */
+        return x;
+    if (ax <= 0x3e800000) {
+        uint32_t mx = (ax & 0x7fffff) | 0x800000;
+        int      e = (int)(ax >> 23) - 127;
+        int32_t  xx = (int32_t)(e + 8 >= 0 ? mx << (e + 8) : mx >> -(e + 8)); /* x as Q31 */
+        int32_t  p = expm1_c[0];
+
+        if (sign)
+            xx = -xx;
+        for (i = 1; i < 6; i++)
+            p = expm1_c[i] + (int32_t)(((int64_t)p * xx) >> 31);
+        p = (int32_t)(((int64_t)p * xx) >> 31);
+        return __math_round_float(((uint64_t)mx << 31) + (uint64_t)((int64_t)mx * p), e - 54, sign,
+                                  0);
+    }
+    if (sign) {
+        if (ax >= 0x41900000) /* x <= -18 */
+            return -1.0f;
+    } else if (ax > 0x42b17217) {
+        return __math_oflowf(0);
+    }
+    m = exp2_fixed(__math_mulf_q32(ix, 0x5c551d94ae0bf85eULL, 0), &k);
+    if (k > 36) /* 1 is under 2^-12 ulp */
+        return __math_round_float(m, k - 36, 0, 1);
+    if (k > 26)
+        return __math_round_float(m - ((uint64_t)1 << (36 - k)), k - 36, 0, 1);
+    v = (int64_t)(k >= 0 ? m << k : m >> -k) - ((int64_t)1 << 36);
+    return __math_round_float(v < 0 ? (uint64_t)-v : (uint64_t)v, -36, v < 0 ? 0x80000000 : 0, 0);
+}
+
+_MATH_ALIAS_f_f(expm1)
+
+#endif
