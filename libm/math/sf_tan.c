@@ -18,6 +18,9 @@
 float
 tanf(float x)
 {
+#ifdef __MATHF_FIXED
+    return __math_tanf_fixed(x);
+#else
     float     y[2], z = 0.0;
     __int32_t ix;
     int       n;
@@ -39,6 +42,7 @@ tanf(float x)
         return __kernel_tanf(y[0], y[1], 1 - ((n & 1) << 1)); /*   1 -- n even
                                                               -1 -- n odd */
     }
+#endif
 }
 
 _MATH_ALIAS_f_f(tan)

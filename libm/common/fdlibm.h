@@ -711,6 +711,90 @@ __math_asinf_fixed(uint32_t ix, int acos)
         return __math_u64_to_float(0x6487ed5110b4611aULL - v, -62, sign);
     }
 }
+/* 2^63 / d for d in [2^31, 2^32), within 2^-30 relative, as Q31 of 1/d' */
+static __always_inline uint32_t
+__recip32(uint32_t d)
+{
+    /* 16-bit estimate from the 32-bit divide, then two Newton steps */
+    uint32_t r = (0xffffffffU / (d >> 16)) << 15;
+    int      i;
+
+    if (d == 0x80000000U)
+        return 0xffffffffU;
+    for (i = 0; i < 2; i++) {
+        /* r += r (1 - d r), with d r as Q63 -> Q31 */
+        int32_t e = (int32_t)(0x80000000U - (uint32_t)(((uint64_t)d * r) >> 32));
+
+        r += (uint32_t)((((int64_t)e * r) >> 31));
+    }
+    return r;
+}
+
+/*
+ * tan(x): reduce as for sinf and cosf, then tan(r) = sin(r) / cos(r)
+ * or -cos(r) / sin(r) for odd n, dividing with a 32-bit reciprocal
+ */
+static __always_inline float
+__math_tanf_fixed(float x)
+{
+    uint32_t ix = asuint(x);
+    uint32_t ax = ix & 0x7fffffff;
+    uint32_t u, w, sign, c, sn, rc;
+    int64_t  r;
+    uint64_t a;
+    int32_t  p;
+    int      n, lz;
+
+    if (ax >= 0x7f800000) {
+        if (ax == 0x7f800000)
+            return __math_invalidf(x);
+        return __math_quietf(x);
+    }
+    if (ax < 0x39800000) /* |x| < 2^-12 */
+        return x;
+    if (ax < 0x3f490fdb) { /* |x| < pi/4 */
+        int e = (int)(ax >> 23) - 127;
+
+        r = (int64_t)(((ax & 0x7fffff) | 0x800000)) << (e + 38);
+        if (ix >> 31)
+            r = -r;
+        n = 0;
+    } else {
+        n = __rem_pio2f_fixed(x, &r);
+    }
+    sign = r < 0 ? 0x80000000 : 0;
+    a = r < 0 ? -(uint64_t)r : (uint64_t)r;
+    u = (uint32_t)(a >> 29); /* |r| as 0.32 */
+    w = __mulhi32(u, u);
+    /* cos(r) as 1.31 */
+    p = -1184;
+    p = 106522 + __sumulhi32(p, w);
+    p = -5965232 + __sumulhi32(p, w);
+    p = 178956971 + __sumulhi32(p, w);
+    p = (int32_t)0x80000000 + __sumulhi32(p, w);
+    p = __sumulhi32(p, w);
+    c = 0x80000000U + (uint32_t)(p >> 1); /* in [2^30.5, 2^31] */
+    /* sin(r) / r - 1 */
+    p = -108;
+    p = 11836 + __sumulhi32(p, w);
+    p = -852176 + __sumulhi32(p, w);
+    p = 35791394 + __sumulhi32(p, w);
+    p = -715827883 + __sumulhi32(p, w);
+    p = __sumulhi32(p, w);
+    /* |sin(r)| = a (1 + p) as 2.61, normalized to 32 bits */
+    a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
+    lz = (int)stdc_leading_zeros(a);
+    sn = (uint32_t)((a << lz) >> 32); /* sin = sn 2^(32 - lz - 61) */
+    if (n & 1) {
+        /* -cos / sin: c 2^-31 / (sn 2^(-29 - lz)), with 2^63 / sn */
+        rc = __recip32(sn);
+        sign ^= 0x80000000;
+        return __math_u64_to_float((uint64_t)c * rc, lz - 65, sign);
+    }
+    /* sin / cos: sn 2^(-29 - lz) / (c 2^-31), with 2^63 / (2 c) */
+    rc = __recip32(c >= 0x80000000U ? 0xffffffffU : c << 1);
+    return __math_u64_to_float((uint64_t)sn * rc, -60 - lz, sign);
+}
 #endif
 
 #ifdef _NEED_FLOAT64
