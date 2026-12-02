@@ -45,7 +45,6 @@ picolibc_sources(
   s_ceil.c
   s_cosh.c
   s_drem.c
-  s_erf.c
   s_exp.c
   s_exp2.c
   s_fabs.c
@@ -72,7 +71,6 @@ picolibc_sources(
   sf_ceil.c
   sf_cosh.c
   sf_drem.c
-  sf_erf.c
   sf_exp.c
   sf_exp2.c
   sf_fabs.c
@@ -113,6 +111,8 @@ if(NOT MATH_TWO)
     sf_log.c
     sf_log10.c
     sf_log2.c
+    s_erf.c
+    sf_erf.c
     s_cos.c
     s_sin.c
     s_sincos.c

@@ -351,5 +351,9 @@ if(MATH_TWO)
     log10_fixed_32.c
     log1p_fixed_32.c
     log_c_64.c
+    erf_32.c
+    erf_64.c
+    erf_80.c
+    erf_128.c
     )
 endif()

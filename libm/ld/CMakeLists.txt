@@ -51,7 +51,6 @@ picolibc_sources(
   s_asinhl.c
   s_ceill.c
   s_copysignl.c
-  s_erfl.c
   s_exp2l.c
   s_expm1l.c
   s_floorl.c
@@ -115,6 +114,7 @@ if(NOT MATH_TWO)
     e_log2l.c
     e_logl.c
     s_log1pl.c
+    s_erfl.c
     s_cosl.c
     s_sincosl.c
     s_sinl.c
