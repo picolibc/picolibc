@@ -50,7 +50,11 @@ srcs_libm_machine = [
   's_nearbyint.c',
   's_rint.c',
   's_round.c',
-  's_trunc.c'
+  's_trunc.c',
+  's_lrint.c',
+  'sf_lrint.c',
+  's_lround.c',
+  'sf_lround.c'
 ]
 
 src_libm_machine = files(srcs_libm_machine)
