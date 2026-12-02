@@ -15,6 +15,24 @@
 
 #include "fdlibm.h"
 
+#ifdef __MATHF_FIXED
+float
+asinf(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax >= 0x3f800000) {
+        if (ax == 0x3f800000) /* +-pi/2 */
+            return asfloat((ix & 0x80000000) | 0x3fc90fdb);
+        if (ax > 0x7f800000)
+            return __math_quietf(x);
+        return __math_invalidf(x); /* asin(|x|>1) is NaN */
+    }
+    if (ax < 0x39800000) /* |x| < 2^-12 */
+        return x;
+    return __math_asinf_fixed(ix, 0);
+}
+#else
 static const float one = 1.0000000000e+00, /* 0x3F800000 */
     pio2_hi = 1.57079637050628662109375f, pio2_lo = -4.37113900018624283e-8f,
                    pio4_hi = 0.785398185253143310546875f,
@@ -79,5 +97,6 @@ asinf(float x)
     else
         return -t;
 }
+#endif
 
 _MATH_ALIAS_f_f(asin)
