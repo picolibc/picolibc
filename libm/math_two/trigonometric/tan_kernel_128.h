@@ -33,33 +33,33 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT80
-#include "math_two.h"
-
-#ifdef float_t
+/* 128-bit tan constants, included by the 128-bit trigonometric functions */
 
 /*
  * tan(x) = x + x^3 (T1 + x^2 T2 + ...), minimax with relative
- * error 2^-68.0 on [-0.67434, 0.67434], from Sollya:
+ * error 2^-119.6 on [-0.67434, 0.67434], from Sollya:
  *
  *   prec = 500;
- *   p = fpminimax(tan(x), [|3,5,7,9,11,13,15,17,19,21,23,25,27,29,31|], [|doubleextended...|],
+ *   p = fpminimax(tan(x),
+ * [|3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55|], [|quad...|],
  *                 [2^-40;0.67434], floating, relative, x);
  *   dirtyinfnorm(p / tan(x) - 1, [2^-40;0.67434]);
  */
-#define TAN_N   15
+#define TAN_N   27
 #define TAN_BIG float_f(0.67434)
 static const float_t tan_coef[TAN_N] = {
-    float_f(0x1.555555555555560cp-2),  float_f(0x1.11111111110fce66p-3),
-    float_f(0x1.ba1ba1ba1d317b1ap-5),  float_f(0x1.664f488243afc58ap-6),
-    float_f(0x1.226e3575cc4c395cp-7),  float_f(0x1.d6d3cb3789b2b0f6p-9),
-    float_f(0x1.7da3dcc20f61d95cp-10), float_f(0x1.35510c7e1216a7aap-11),
-    float_f(0x1.f6181ac81c4d71b4p-13), float_f(0x1.91b23a13fbfdce3ep-14),
-    float_f(0x1.6523942a24ac282cp-15), float_f(0x1.32a275487d748ef4p-17),
-    float_f(0x1.0d231f5620b71be2p-16), float_f(-0x1.93f5d8e6aaadbff6p-18),
-    float_f(0x1.5b1e7eeb7ed4ae76p-18),
+    float_f(0x1.5555555555555555555555555584p-2),  float_f(0x1.1111111111111111111111101339p-3),
+    float_f(0x1.ba1ba1ba1ba1ba1ba1ba1f72638fp-5),  float_f(0x1.664f4882c10f9f32d6b7df7e5e3dp-6),
+    float_f(0x1.226e355e6c23c8f5b75f20515ff8p-7),  float_f(0x1.d6d3d0e157ddfb5dfc0f6f4b4df1p-9),
+    float_f(0x1.7da36452b75e2bee52fbf8020ap-10),   float_f(0x1.355824803674292a172c0fa63716p-11),
+    float_f(0x1.f57d7734d16f536295063880fa84p-13), float_f(0x1.967e18afc9d3960b3a57451376dp-14),
+    float_f(0x1.497d8eea4321e802c6f3d98110f3p-15), float_f(0x1.0b132d372e8dc8a7039663b898bp-16),
+    float_f(0x1.b0f72d93e73dab6abe356d5b81b5p-18), float_f(0x1.5ef2d58eeb5b70874bd72669ef01p-19),
+    float_f(0x1.1c7817376a5193fb760f7defcb22p-20), float_f(0x1.cd255af22129a81e2776966b6e56p-22),
+    float_f(0x1.75f0b4c42cfe530af783926e02e1p-23), float_f(0x1.2e11f2db4fdfaf1971bdd87805abp-24),
+    float_f(0x1.f59ef067b11e5cdb91496449d542p-26), float_f(0x1.5da82c8289911f04dced47d9c159p-27),
+    float_f(0x1.fb083e3b3562b77887fd016033d4p-28), float_f(-0x1.2ed3fc4c8806bd88536ed7d3310dp-29),
+    float_f(0x1.89fe0f4cf4df009db68c426464aap-28), float_f(-0x1.25648be9b518ab69b20f50d68c67p-28),
+    float_f(0x1.b7526b6020a5dbeba02c84dc3df5p-29), float_f(-0x1.66895bb720bf4f446e5214f83c32p-30),
+    float_f(0x1.701fec22384161a0584fa5e435dap-32),
 };
-
-#include "tan_kernel_inc.c"
-
-#endif

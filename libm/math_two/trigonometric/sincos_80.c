@@ -33,5 +33,14 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _GNU_SOURCE
 #define WANT_FLOAT80
+#include "math_two.h"
+
+#ifdef float_t
+#include "trig.h"
+#include "sin_kernel_80.h"
+#include "cos_kernel_80.h"
+#include "rem_pio2_80.h"
 #include "sincos_inc.c"
+#endif

@@ -34,7 +34,7 @@
  */
 
 /* x rounded to about half its significand bits */
-static inline float_t
+TRIG_INLINE float_t
 tan_kernel_trunc(float_t x)
 {
     float_t a = ((float_t)SPLIT_VAL + float_f(1.0)) * x;
@@ -48,7 +48,7 @@ tan_kernel_trunc(float_t x)
  * the minimax polynomial tan_coef in the per-format file. Above,
  * tan(x) = (1 - tan(pi/4 - x)) / (1 + tan(pi/4 - x)).
  */
-float_t
+TRIG_INLINE float_t
 name(_tan_kernel)(float_t x, float_t y, int iy)
 {
     float_t z, r, v, w, s, a, t;
@@ -61,13 +61,14 @@ name(_tan_kernel)(float_t x, float_t y, int iy)
             y = -y;
             neg = 1;
         }
-        z = float_f(0.25) * name(_pi_ff_).hi - x;
-        w = float_f(0.25) * name(_pi_ff_).lo - y;
+        z = RP_PIO4_HI - x;
+        w = RP_PIO4_LO - y;
         x = z + w;
         y = float_f(0.0);
     }
     z = x * x;
     r = tan_coef[TAN_N - 1];
+#pragma GCC unroll 32
     for (i = TAN_N - 2; i >= 1; i--)
         r = tan_coef[i] + z * r;
     s = z * x;

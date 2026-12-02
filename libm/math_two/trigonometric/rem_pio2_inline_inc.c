@@ -33,30 +33,46 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT64
-#include "math_two.h"
-
-#ifdef float_t
-
 /*
- * tan(x) = x + x^3 (T1 + x^2 T2 + ...), minimax with relative
- * error 2^-59.3 on [-0.67434, 0.67434], from Sollya:
- *
- *   prec = 500;
- *   p = fpminimax(tan(x), [|3,5,7,9,11,13,15,17,19,21,23,25,27|], [|double...|],
- *                 [2^-40;0.67434], floating, relative, x);
- *   dirtyinfnorm(p / tan(x) - 1, [2^-40;0.67434]);
+ * Reduce x by a multiple n of pi/2, leaving hi + lo = x - n pi/2,
+ * inline below RP_CW_MAX; see rem_pio2_inc.c
  */
-#define TAN_N   13
-#define TAN_BIG float_f(0.67434)
-static const float_t tan_coef[TAN_N] = {
-    float_f(0x1.5555555555563p-2),  float_f(0x1.111111110fed1p-3),  float_f(0x1.ba1ba1bb2d52dp-5),
-    float_f(0x1.664f48421ecd4p-6),  float_f(0x1.226e3e5c975b2p-7),  float_f(0x1.d6d236322367fp-9),
-    float_f(0x1.7dbc0b99a3c7ep-10), float_f(0x1.3452596977c6cp-11), float_f(0x1.02515025ca74fp-12),
-    float_f(0x1.48e66d0aeed94p-14), float_f(0x1.2a29f1ab3e962p-14), float_f(-0x1.332a00a408dfep-16),
-    float_f(0x1.b133dcc374227p-16),
-};
+TRIG_INLINE trig_rem_t
+name(_rem_pio2)(float_t x)
+{
+    float_t    t = name(fabs)(x), fn, r, w, u;
+    trig_rem_t res;
 
-#include "tan_kernel_inc.c"
+    if (t < RP_CW_MAX) {
+        RP_NTYPE ni = (RP_NTYPE)(t * RP_INVPIO2 + float_f(0.5));
 
-#endif
+        fn = (float_t)ni;
+        res.n = (float_t)(ni & 3);
+        r = t - fn * RP_P1;
+        w = fn * RP_P1T;
+        res.hi = r - w;
+        if (name(fabs)(res.hi) < t * RP_THRESH1) {
+            u = r;
+            w = fn * RP_P2;
+            r = u - w;
+            w = fn * RP_P2T - ((u - r) - w);
+            res.hi = r - w;
+            if (name(fabs)(res.hi) < t * RP_THRESH2) {
+                u = r;
+                w = fn * RP_P3;
+                r = u - w;
+                w = fn * RP_P3T - ((u - r) - w);
+                res.hi = r - w;
+            }
+        }
+        res.lo = (r - res.hi) - w;
+    } else {
+        res = name(_rem_pio2_large)(t);
+    }
+    if (x < 0) {
+        res.hi = -res.hi;
+        res.lo = -res.lo;
+        res.n = float_f(4.0) - res.n;
+    }
+    return res;
+}

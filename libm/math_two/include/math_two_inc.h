@@ -468,10 +468,6 @@ round_odd_ff(ff_t x)
 
 float_t           name(_ff_scalbn)(ff_t x, int expo);
 int               name(_rem_half)(float_t x, float_t *y);
-int               name(_rem_pio2)(float_t x, float_t *y);
-float_t           name(_sin_kernel)(float_t x, float_t y, int iy);
-float_t           name(_cos_kernel)(float_t x, float_t y);
-float_t           name(_tan_kernel)(float_t x, float_t y, int iy);
 ff_t              name(_atan_ff)(float_t a, float_t b);
 float_t           name(_asin_poly)(float_t z);
 ff_t              name(_sinpi_ff)(float_t x);

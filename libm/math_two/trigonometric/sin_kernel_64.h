@@ -33,27 +33,20 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT64
-#include "math_two.h"
-
-#ifdef float_t
+/* 64-bit sin constants, included by the 64-bit trigonometric functions */
 
 /*
- * cos(x) = 1 - x^2/2 + x^4 (C1 + x^2 C2 + ...), minimax with relative
- * error 2^-63.9 on [-pi/4, pi/4], from Sollya:
+ * sin(x) = x + x^3 (S1 + x^2 S2 + ...), minimax with relative
+ * error 2^-57.9 on [-pi/4, pi/4], from Sollya:
  *
  *   prec = 500;
- *   p = fpminimax(cos(x), [|4,6,8,10,12,14|], [|double...|],
- *                 [2^-40;pi/4], floating, relative, 1 - x^2/2);
- *   dirtyinfnorm(p / cos(x) - 1, [2^-40;pi/4]);
+ *   p = fpminimax(sin(x), [|3,5,7,9,11,13|], [|double...|],
+ *                 [2^-40;pi/4], floating, relative, x);
+ *   dirtyinfnorm(p / sin(x) - 1, [2^-40;pi/4]);
  */
-#define COS_N 6
-static const float_t cos_coef[COS_N] = {
-    float_f(0x1.555555555554bp-5),  float_f(-0x1.6c16c16c15018p-10),
-    float_f(0x1.a01a019c8f945p-16), float_f(-0x1.27e4f7f1ee922p-22),
-    float_f(0x1.1ee9dc12c88acp-29), float_f(-0x1.8fa6a8a7d84dfp-37),
+#define SIN_N 6
+static const float_t sin_coef[SIN_N] = {
+    float_f(-0x1.5555555555548p-3),  float_f(0x1.111111110f76p-7),
+    float_f(-0x1.a01a019bf2b81p-13), float_f(0x1.71de355fa53bdp-19),
+    float_f(-0x1.ae5e5500c1347p-26), float_f(0x1.5d8e62828f174p-33),
 };
-
-#include "cos_kernel_inc.c"
-
-#endif

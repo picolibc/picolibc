@@ -33,30 +33,65 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT128
-#include "math_two.h"
-
-#ifdef float_t
-
 /*
- * sin(x) = x + x^3 (S1 + x^2 S2 + ...), minimax with relative
- * error 2^-124.5 on [-pi/4, pi/4], from Sollya:
- *
- *   prec = 500;
- *   p = fpminimax(sin(x), [|3,5,7,9,11,13,15,17,19,21,23,25|], [|quad...|],
- *                 [2^-40;pi/4], floating, relative, x);
- *   dirtyinfnorm(p / sin(x) - 1, [2^-40;pi/4]);
+ * 32-bit sin, cos and tan evaluated in double where double is in
+ * hardware, with the same per-format constants as the float code:
+ * the reduction subtracts the pieces of pi/2, each product with n
+ * exact, and the polynomials need no double-word corrections.
  */
-#define SIN_N 12
-static const float_t sin_coef[SIN_N] = {
-    float_f(-0x1.5555555555555555555555555555p-3),  float_f(0x1.1111111111111111111111110f67p-7),
-    float_f(-0x1.a01a01a01a01a01a01a019f4e6bp-13),  float_f(0x1.71de3a556c7338faac1c5565912p-19),
-    float_f(-0x1.ae64567f544e38fe73814930cb69p-26), float_f(0x1.6124613a86d097c70d2ee97e01e3p-33),
-    float_f(-0x1.ae7f3e733b81e353aa65735ea67bp-41), float_f(0x1.952c77030aab248b2635a67dc8bep-49),
-    float_f(-0x1.2f49b467bd9119791a9e2c7fcb35p-57), float_f(0x1.71b8ee789ad49dc00808f477eee1p-66),
-    float_f(-0x1.76197e2d8f3cfa02b856f5dabb02p-75), float_f(0x1.3d5714d10ab9d811f1e73c9e2df7p-84),
-};
 
-#include "sin_kernel_inc.c"
+/* t - n pi/2 for 0 <= t < RP_CW_MAX, each product with n exact */
+TRIG_INLINE double
+trig_double_reduce(double t, int *n)
+{
+    double fn;
 
-#endif
+    *n = (int)(t * (double)RP_INVPIO2 + 0.5);
+    fn = (double)*n;
+    return ((t - fn * (double)RP_P1) - fn * (double)RP_P2) - fn * ((double)RP_P3 + (double)RP_P3T);
+}
+
+/* t - n pi/2 for t >= RP_CW_MAX */
+TRIG_INLINE double
+trig_double_large(float t, int *n)
+{
+    trig_rem_t r = name(_rem_pio2_large)(t);
+
+    *n = (int)r.n;
+    return (double)r.hi + (double)r.lo;
+}
+
+/* |x| - n pi/2 for |x| > pi/4 with bits ax of |x|, finite */
+TRIG_INLINE double
+trig_double_rem(float x, uint32_t ax, int *n)
+{
+    if (ax < asuint(RP_CW_MAX))
+        return trig_double_reduce((double)fabsf(x), n);
+    return trig_double_large(fabsf(x), n);
+}
+
+/* sin(r) for |r| <= pi/4 */
+TRIG_INLINE double
+trig_double_sin(double r)
+{
+    double z = r * r, p = (double)sin_coef[SIN_N - 1];
+    int    i;
+
+#pragma GCC unroll 8
+    for (i = SIN_N - 2; i >= 0; i--)
+        p = (double)sin_coef[i] + z * p;
+    return r + r * z * p;
+}
+
+/* cos(r) for |r| <= pi/4 */
+TRIG_INLINE double
+trig_double_cos(double r)
+{
+    double z = r * r, p = (double)cos_coef[COS_N - 1];
+    int    i;
+
+#pragma GCC unroll 8
+    for (i = COS_N - 2; i >= 0; i--)
+        p = (double)cos_coef[i] + z * p;
+    return (1.0 - 0.5 * z) + z * z * p;
+}

@@ -34,8 +34,15 @@
  */
 
 #define WANT_FLOAT64
-#include "tan_inc.c"
+#include "math_two.h"
 
 #ifdef float_t
+#include "trig.h"
+#include "sin_kernel_64.h"
+#include "cos_kernel_64.h"
+#include "tan_kernel_64.h"
+#include "rem_pio2_64.h"
+#include "tan_inc.c"
+
 _MATH_ALIAS_d_d(tan)
 #endif

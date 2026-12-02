@@ -34,4 +34,13 @@
  */
 
 #define WANT_FLOAT128
+#include "math_two.h"
+
+#ifdef float_t
+#include "trig.h"
+#include "sin_kernel_128.h"
+#include "cos_kernel_128.h"
+#include "tan_kernel_128.h"
+#include "rem_pio2_128.h"
 #include "tan_inc.c"
+#endif

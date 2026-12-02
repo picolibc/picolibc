@@ -38,7 +38,7 @@
  * non-zero: x + x^3 (S1 + x^2 r), with S1 and r from the minimax
  * polynomial sin_coef in the per-format file.
  */
-float_t
+TRIG_INLINE float_t
 name(_sin_kernel)(float_t x, float_t y, int iy)
 {
     float_t z, v, r;
@@ -47,6 +47,7 @@ name(_sin_kernel)(float_t x, float_t y, int iy)
     z = x * x;
     v = z * x;
     r = sin_coef[SIN_N - 1];
+#pragma GCC unroll 32
     for (i = SIN_N - 2; i >= 1; i--)
         r = sin_coef[i] + z * r;
     if (iy == 0)

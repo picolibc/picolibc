@@ -38,23 +38,8 @@
 
 #ifdef float_t
 
-/* significand words, 2/pi words used, 16-bit chunks of the fraction */
-#define RP_L      4
-#define RP_WT     15
-#define RP_CHUNKS 16
-
-/* n < 2^48 below RP_CW_MAX, so n times the 65-bit pieces of pi/2 is exact */
-#define RP_NTYPE   int64_t
-#define RP_CW_MAX  float_f(0x1p48)
-#define RP_INVPIO2 float_f(0x1.45f306dc9c882a53f84eafa3ea6ap-1)
-#define RP_P1      float_f(0x1.921fb54442d1846ap+0)
-#define RP_P1T     float_f(-0x1.d9cceba3f91f1976b7ed8fbbacc2p-66)
-#define RP_P2      float_f(-0x1.d9cceba3f91f1977p-66)
-#define RP_P2T     float_f(0x1.2049c1114cf98e804177d4c76273p-132)
-#define RP_P3      float_f(0x1.2049c1114cf98e8p-132)
-#define RP_P3T     float_f(0x1.05df531d89cd9128a5043cc71a02p-198)
-#define RP_THRESH1 float_f(0x1p-28)
-#define RP_THRESH2 float_f(0x1p-93)
+#include "trig.h"
+#include "rem_pio2_128.h"
 
 /* 2/pi, 16736 bits */
 static const uint32_t rp_two_over_pi[523] = {

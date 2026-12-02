@@ -33,27 +33,26 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT64
-#include "math_two.h"
-
-#ifdef float_t
+/* 80-bit tan constants, included by the 80-bit trigonometric functions */
 
 /*
- * sin(x) = x + x^3 (S1 + x^2 S2 + ...), minimax with relative
- * error 2^-57.9 on [-pi/4, pi/4], from Sollya:
+ * tan(x) = x + x^3 (T1 + x^2 T2 + ...), minimax with relative
+ * error 2^-68.0 on [-0.67434, 0.67434], from Sollya:
  *
  *   prec = 500;
- *   p = fpminimax(sin(x), [|3,5,7,9,11,13|], [|double...|],
- *                 [2^-40;pi/4], floating, relative, x);
- *   dirtyinfnorm(p / sin(x) - 1, [2^-40;pi/4]);
+ *   p = fpminimax(tan(x), [|3,5,7,9,11,13,15,17,19,21,23,25,27,29,31|], [|doubleextended...|],
+ *                 [2^-40;0.67434], floating, relative, x);
+ *   dirtyinfnorm(p / tan(x) - 1, [2^-40;0.67434]);
  */
-#define SIN_N 6
-static const float_t sin_coef[SIN_N] = {
-    float_f(-0x1.5555555555548p-3),  float_f(0x1.111111110f76p-7),
-    float_f(-0x1.a01a019bf2b81p-13), float_f(0x1.71de355fa53bdp-19),
-    float_f(-0x1.ae5e5500c1347p-26), float_f(0x1.5d8e62828f174p-33),
+#define TAN_N   15
+#define TAN_BIG float_f(0.67434)
+static const float_t tan_coef[TAN_N] = {
+    float_f(0x1.555555555555560cp-2),  float_f(0x1.11111111110fce66p-3),
+    float_f(0x1.ba1ba1ba1d317b1ap-5),  float_f(0x1.664f488243afc58ap-6),
+    float_f(0x1.226e3575cc4c395cp-7),  float_f(0x1.d6d3cb3789b2b0f6p-9),
+    float_f(0x1.7da3dcc20f61d95cp-10), float_f(0x1.35510c7e1216a7aap-11),
+    float_f(0x1.f6181ac81c4d71b4p-13), float_f(0x1.91b23a13fbfdce3ep-14),
+    float_f(0x1.6523942a24ac282cp-15), float_f(0x1.32a275487d748ef4p-17),
+    float_f(0x1.0d231f5620b71be2p-16), float_f(-0x1.93f5d8e6aaadbff6p-18),
+    float_f(0x1.5b1e7eeb7ed4ae76p-18),
 };
-
-#include "sin_kernel_inc.c"
-
-#endif

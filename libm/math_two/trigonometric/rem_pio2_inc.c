@@ -66,13 +66,14 @@ rem_pio2_bits16(const uint32_t *a, int lo)
     return v;
 }
 
-static int
-rem_pio2_large(float_t t, float_t *y)
+trig_rem_t
+name(_rem_pio2_large)(float_t t)
 {
-    uint32_t m[RP_L], a[RP_L + RP_WT];
-    float_t  f;
-    ff_t     r;
-    int      e, s, j0, p, i, j, n, top, neg = 0;
+    trig_rem_t res;
+    uint32_t   m[RP_L], a[RP_L + RP_WT];
+    float_t    f;
+    ff_t       r;
+    int        e, s, j0, p, i, j, n, top, neg = 0;
 
     /* t = f 2^e, f = m / 2^(32 RP_L) */
     f = name(frexp)(t, &e);
@@ -145,8 +146,9 @@ rem_pio2_large(float_t t, float_t *y)
         if ((a[top >> 5] >> (top & 31)) & 1)
             break;
     if (top < 0) {
-        y[0] = y[1] = float_f(0.0);
-        return n;
+        res.hi = res.lo = float_f(0.0);
+        res.n = (float_t)(n & 3);
+        return res;
     }
     r = f_to_ff(float_f(0.0));
     for (i = 0; i < RP_CHUNKS; i++) {
@@ -157,53 +159,13 @@ rem_pio2_large(float_t t, float_t *y)
     s = top + 1 - 16 * RP_CHUNKS - p;
     r.hi = name(ldexp_no_errno)(r.hi, s);
     r.lo = name(ldexp_no_errno)(r.lo, s);
-    r = ff_mul_ff(
-        r, (ff_t) { .hi = float_f(0.5) * name(_pi_ff_).hi, .lo = float_f(0.5) * name(_pi_ff_).lo });
+    r = ff_mul_ff(r, (ff_t) { .hi = RP_PIO2_HI, .lo = RP_PIO2_LO });
     if (neg) {
         r.hi = -r.hi;
         r.lo = -r.lo;
     }
-    y[0] = r.hi;
-    y[1] = r.lo;
-    return n;
-}
-
-int
-name(_rem_pio2)(float_t x, float_t *y)
-{
-    float_t t = name(fabs)(x), fn, r, w, u;
-    int     n;
-
-    if (t < RP_CW_MAX) {
-        RP_NTYPE ni = (RP_NTYPE)(t * RP_INVPIO2 + float_f(0.5));
-
-        fn = (float_t)ni;
-        n = (int)(ni & 3);
-        r = t - fn * RP_P1;
-        w = fn * RP_P1T;
-        y[0] = r - w;
-        if (name(fabs)(y[0]) < t * RP_THRESH1) {
-            u = r;
-            w = fn * RP_P2;
-            r = u - w;
-            w = fn * RP_P2T - ((u - r) - w);
-            y[0] = r - w;
-            if (name(fabs)(y[0]) < t * RP_THRESH2) {
-                u = r;
-                w = fn * RP_P3;
-                r = u - w;
-                w = fn * RP_P3T - ((u - r) - w);
-                y[0] = r - w;
-            }
-        }
-        y[1] = (r - y[0]) - w;
-    } else {
-        n = rem_pio2_large(t, y);
-    }
-    if (x < 0) {
-        y[0] = -y[0];
-        y[1] = -y[1];
-        n = -n;
-    }
-    return n;
+    res.hi = r.hi;
+    res.lo = r.lo;
+    res.n = (float_t)(n & 3);
+    return res;
 }

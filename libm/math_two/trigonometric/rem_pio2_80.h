@@ -33,30 +33,28 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT128
-#include "math_two.h"
+/* 80-bit reduction constants, included by the 80-bit trigonometric functions */
 
-#ifdef float_t
+/* significand words, 2/pi words used, 16-bit chunks of the fraction */
+#define RP_L      2
+#define RP_WT     10
+#define RP_CHUNKS 9
 
-/*
- * cos(x) = 1 - x^2/2 + x^4 (C1 + x^2 C2 + ...), minimax with relative
- * error 2^-121.8 on [-pi/4, pi/4], from Sollya:
- *
- *   prec = 500;
- *   p = fpminimax(cos(x), [|4,6,8,10,12,14,16,18,20,22,24|], [|quad...|],
- *                 [2^-40;pi/4], floating, relative, 1 - x^2/2);
- *   dirtyinfnorm(p / cos(x) - 1, [2^-40;pi/4]);
- */
-#define COS_N 11
-static const float_t cos_coef[COS_N] = {
-    float_f(0x1.55555555555555555555555553fdp-5),  float_f(-0x1.6c16c16c16c16c16c16c16b76f32p-10),
-    float_f(0x1.a01a01a01a01a01a019fdf5b3c53p-16), float_f(-0x1.27e4fb7789f5c72eef5d503ed037p-22),
-    float_f(0x1.1eed8eff8d897b518016d7905258p-29), float_f(-0x1.93974a8c07c9c3e8e8d65df09a14p-37),
-    float_f(0x1.ae7f3e733b51fa5776bd369f1f8dp-45), float_f(-0x1.6827863b2962e3c44f529ea7f772p-53),
-    float_f(0x1.e542b8eb53c7c67e09dd9c47b5c2p-62), float_f(-0x1.0ce2459aed71b83114cbbbcc72e9p-70),
-    float_f(0x1.efc8832cf6c7aeca678bcdad6152p-80),
-};
+/* n < 2^24 below RP_CW_MAX, so n times the 40-bit pieces of pi/2 is exact */
+#define RP_NTYPE   int32_t
+#define RP_CW_MAX  float_f(0x1p24)
+#define RP_INVPIO2 float_f(0x1.45f306dc9c882a54p-1)
+#define RP_P1      float_f(0x1.921fb54442p+0)
+#define RP_P1T     float_f(0x1.a308d313198a2e04p-41)
+#define RP_P2      float_f(0x1.a308d3131ap-41)
+#define RP_P2T     float_f(-0x1.d747f23e32ed6fdcp-83)
+#define RP_P3      float_f(-0x1.d747f23e32p-83)
+#define RP_P3T     float_f(-0x1.dadfb63eeeb30672p-124)
+#define RP_THRESH1 float_f(0x1p-19)
+#define RP_THRESH2 float_f(0x1p-59)
 
-#include "cos_kernel_inc.c"
-
-#endif
+/* pi/2 and pi/4 as hi + lo */
+#define RP_PIO2_HI float_f(0x1.921fb54442d1846ap+0)
+#define RP_PIO2_LO float_f(-0x1.d9cceba3f91f1976p-66)
+#define RP_PIO4_HI float_f(0x1.921fb54442d1846ap-1)
+#define RP_PIO4_LO float_f(-0x1.d9cceba3f91f1976p-67)

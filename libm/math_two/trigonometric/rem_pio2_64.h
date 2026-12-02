@@ -33,28 +33,28 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT80
-#include "math_two.h"
+/* 64-bit reduction constants, included by the 64-bit trigonometric functions */
 
-#ifdef float_t
+/* significand words, 2/pi words used, 16-bit chunks of the fraction */
+#define RP_L      2
+#define RP_WT     9
+#define RP_CHUNKS 8
 
-/*
- * cos(x) = 1 - x^2/2 + x^4 (C1 + x^2 C2 + ...), minimax with relative
- * error 2^-75.0 on [-pi/4, pi/4], from Sollya:
- *
- *   prec = 500;
- *   p = fpminimax(cos(x), [|4,6,8,10,12,14,16|], [|doubleextended...|],
- *                 [2^-40;pi/4], floating, relative, 1 - x^2/2);
- *   dirtyinfnorm(p / cos(x) - 1, [2^-40;pi/4]);
- */
-#define COS_N 7
-static const float_t cos_coef[COS_N] = {
-    float_f(0x1.5555555555555534p-5),  float_f(-0x1.6c16c16c16c0f866p-10),
-    float_f(0x1.a01a01a018cf91c4p-16), float_f(-0x1.27e4fb75ee39aa58p-22),
-    float_f(0x1.1eed8c936de3022p-29),  float_f(-0x1.939326c7b0a6b7e8p-37),
-    float_f(0x1.aabe2d648430a9dap-45),
-};
+/* n < 2^20 below RP_CW_MAX, so n times the 33-bit pieces of pi/2 is exact */
+#define RP_NTYPE   int32_t
+#define RP_CW_MAX  float_f(0x1p20)
+#define RP_INVPIO2 float_f(0x1.45f306dc9c883p-1)
+#define RP_P1      float_f(0x1.921fb544p+0)
+#define RP_P1T     float_f(0x1.0b4611a626331p-34)
+#define RP_P2      float_f(0x1.0b4611a6p-34)
+#define RP_P2T     float_f(0x1.3198a2e037073p-69)
+#define RP_P3      float_f(0x1.3198a2ep-69)
+#define RP_P3T     float_f(0x1.b839a252049c1p-104)
+#define RP_THRESH1 float_f(0x1p-16)
+#define RP_THRESH2 float_f(0x1p-49)
 
-#include "cos_kernel_inc.c"
-
-#endif
+/* pi/2 and pi/4 as hi + lo */
+#define RP_PIO2_HI float_f(0x1.921fb54442d18p+0)
+#define RP_PIO2_LO float_f(0x1.1a62633145c07p-54)
+#define RP_PIO4_HI float_f(0x1.921fb54442d18p-1)
+#define RP_PIO4_LO float_f(0x1.1a62633145c07p-55)

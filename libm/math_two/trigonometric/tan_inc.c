@@ -33,30 +33,67 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_two.h"
+/*
+ * Included by the per-format file after math_two.h, trig.h and the
+ * per-format constants (sin_kernel, cos_kernel, tan_kernel, rem_pio2)
+ */
 
 #ifdef float_t
+
+#include "sin_kernel_inc.c"
+#include "cos_kernel_inc.c"
+#ifndef TRIG_DOUBLE_32
+#include "tan_kernel_inc.c"
+#endif
+#include "rem_pio2_inline_inc.c"
+#ifdef TRIG_DOUBLE_32
+#include "trig_double_inc.c"
+#endif
 
 float_t
 name(tan)(float_t x)
 {
-    float_t   y[2];
-    __int32_t ix;
-    int       n;
+#ifdef TRIG_DOUBLE_32
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    double   r, v, s, c;
+    int      n = 0;
+
+    if (ax <= asuint(RP_PIO4_HI)) {
+        if (ax == 0)
+            return x;
+        /* Below 2^-12, x + x^3/3 rounds to x; in float, for the exceptions */
+        if (ax < 0x39800000)
+            return x + x * x * x * 0x1.555556p-2f;
+        r = (double)fabsf(x);
+    } else {
+        if (ax >= 0x7f800000)
+            return kernel(__math_invalid)(x);
+        r = trig_double_rem(x, ax, &n);
+    }
+    s = trig_double_sin(r);
+    c = trig_double_cos(r);
+    v = (n & 1) ? -c / s : s / c;
+    return (float)((ix >> 31) ? -v : v);
+#else
+    trig_rem_t y;
+    __int32_t  ix;
+    int        n;
 
     GET_EXP(ix, x);
 
     if (EXP_IS_NONFINITE(ix))
         return kernel(__math_invalid)(x);
 
-    if (x == 0)
-        return x;
-
-    if (name(fabs)(x) <= float_f(0.25) * name(_pi_ff_).hi)
+    if (name(fabs)(x) <= RP_PIO4_HI) {
+        if (x == 0)
+            return x;
         return name(_tan_kernel)(x, float_f(0.0), 1);
+    }
 
-    n = name(_rem_pio2)(x, y);
-    return name(_tan_kernel)(y[0], y[1], 1 - ((n & 1) << 1));
+    y = name(_rem_pio2)(x);
+    n = (int)y.n;
+    return name(_tan_kernel)(y.hi, y.lo, 1 - ((n & 1) << 1));
+#endif
 }
 
 #endif

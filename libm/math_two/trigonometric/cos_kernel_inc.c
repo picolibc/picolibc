@@ -38,7 +38,7 @@
  * minimax polynomial cos_coef in the per-format file, adding 1 -
  * x^2/2 so that its rounding error doesn't spoil the result.
  */
-float_t
+TRIG_INLINE float_t
 name(_cos_kernel)(float_t x, float_t y)
 {
     float_t z, hz, w, r;
@@ -46,6 +46,7 @@ name(_cos_kernel)(float_t x, float_t y)
 
     z = x * x;
     r = cos_coef[COS_N - 1];
+#pragma GCC unroll 32
     for (i = COS_N - 2; i >= 0; i--)
         r = cos_coef[i] + z * r;
     r = z * r;

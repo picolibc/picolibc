@@ -37,6 +37,10 @@
 #include "math_two.h"
 
 #if defined(float_t) && !defined(__MATHF_FIXED)
+#include "trig.h"
+#include "sin_kernel_32.h"
+#include "cos_kernel_32.h"
+#include "rem_pio2_32.h"
 #include "cos_inc.c"
 
 _MATH_ALIAS_f_f(cos)

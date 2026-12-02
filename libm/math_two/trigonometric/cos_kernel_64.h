@@ -33,27 +33,20 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT32
-#include "math_two.h"
-
-#ifdef float_t
+/* 64-bit cos constants, included by the 64-bit trigonometric functions */
 
 /*
- * tan(x) = x + x^3 (T1 + x^2 T2 + ...), minimax with relative
- * error 2^-29.1 on [-0.67434, 0.67434], from Sollya:
+ * cos(x) = 1 - x^2/2 + x^4 (C1 + x^2 C2 + ...), minimax with relative
+ * error 2^-63.9 on [-pi/4, pi/4], from Sollya:
  *
  *   prec = 500;
- *   p = fpminimax(tan(x), [|3,5,7,9,11,13|], [|single...|],
- *                 [2^-40;0.67434], floating, relative, x);
- *   dirtyinfnorm(p / tan(x) - 1, [2^-40;0.67434]);
+ *   p = fpminimax(cos(x), [|4,6,8,10,12,14|], [|double...|],
+ *                 [2^-40;pi/4], floating, relative, 1 - x^2/2);
+ *   dirtyinfnorm(p / cos(x) - 1, [2^-40;pi/4]);
  */
-#define TAN_N   6
-#define TAN_BIG float_f(0.67434)
-static const float_t tan_coef[TAN_N] = {
-    float_f(0x1.555546p-2), float_f(0x1.1116p-3),   float_f(0x1.b90c7cp-5),
-    float_f(0x1.739272p-6), float_f(0x1.a0e734p-8), float_f(0x1.d50f7cp-8),
+#define COS_N 6
+static const float_t cos_coef[COS_N] = {
+    float_f(0x1.555555555554bp-5),  float_f(-0x1.6c16c16c15018p-10),
+    float_f(0x1.a01a019c8f945p-16), float_f(-0x1.27e4f7f1ee922p-22),
+    float_f(0x1.1ee9dc12c88acp-29), float_f(-0x1.8fa6a8a7d84dfp-37),
 };
-
-#include "tan_kernel_inc.c"
-
-#endif
