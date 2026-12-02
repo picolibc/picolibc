@@ -20,6 +20,29 @@
 #define const
 #endif
 
+#ifdef __MATHF_FIXED
+float
+expm1f(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax >= 0x4195b844) { /* |x| >= 27 ln(2), infinite or NaN */
+        if (ax > 0x7f800000)
+            return __math_quietf(x);
+        if (ax == 0x7f800000)
+            return (ix >> 31) ? -1.0f : x; /* exp(+-inf)={inf,-1} */
+        if (ix >> 31)
+            return -1.0f;
+        if (ax > FLT_UWORD_LOG_MAX)
+            return __math_oflowf(0);
+        /* e^x - 1 rounds as e^x */
+        return __math_exp2f_q32(__math_mulf_q32(ix, 0x5c551d94ae0bf85eULL, 0));
+    }
+    if (ax < 0x33000000) /* |x| < 2^-25 */
+        return x;
+    return __math_expm1f_fixed(ix);
+}
+#else
 static const float one = 1.0, tiny = 1.0e-30, ln2_hi = 6.9313812256e-01, /* 0x3f317180 */
     ln2_lo = 9.0580006145e-06,                                           /* 0x3717f7d1 */
     invln2 = 1.4426950216e+00,                                           /* 0x3fb8aa3b */
@@ -127,5 +150,6 @@ expm1f(float x)
     }
     return y;
 }
+#endif
 
 _MATH_ALIAS_f_f(expm1)

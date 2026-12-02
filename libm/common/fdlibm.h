@@ -282,15 +282,13 @@ __mulhi32(uint32_t a, uint32_t b)
 }
 
 /*
- * 2^(t / 2^32) as a float, rounded to nearest, for t from -150 * 2^32
- * to 128 * 2^32. With 2^(j/32) from the table and the Taylor
- * polynomial for 2^r - 1, r < 1/32, the result before rounding is
- * within 2^-29 relative.
+ * 2^(t / 2^32) as m 2^(*kp - 30), m in [2^30, 2^31). With 2^(j/32)
+ * from the table and the Taylor polynomial for 2^r - 1, r < 1/32, m
+ * is within 2^-29 relative.
  */
-static __always_inline float
-__math_exp2f_q32(int64_t t)
+static __always_inline uint32_t
+__math_exp2f_mant(int64_t t, int32_t *kp)
 {
-    int32_t               k = (int32_t)(t >> 32);
     uint32_t              f = (uint32_t)t;
     /* 2^(j/32) as Q30 */
     static const uint32_t exp2_q30[32]
@@ -301,8 +299,7 @@ __math_exp2f_q32(int64_t t)
             0x75606374, 0x77f25cce, 0x7a92be8b, 0x7d41d96e };
     uint32_t r = f & 0x07ffffff;
     uint32_t c = exp2_q30[f >> 27];
-    uint32_t p, m;
-    int      s;
+    uint32_t p;
 
     /* (ln 2)^n / n! as Q32 */
     p = 0x0e35846cU + __mulhi32(0x0276556eU, r);
@@ -310,7 +307,21 @@ __math_exp2f_q32(int64_t t)
     p = 0xb17217f8U + __mulhi32(p, r);
     p = __mulhi32(p, r);
     /* m = 2^(f / 2^32) as Q30, in [2^30, 2^31) */
-    m = c + __mulhi32(c, p);
+    *kp = (int32_t)(t >> 32);
+    return c + __mulhi32(c, p);
+}
+
+/*
+ * 2^(t / 2^32) as a float, rounded to nearest, for t from -150 * 2^32
+ * to 128 * 2^32
+ */
+static __always_inline float
+__math_exp2f_q32(int64_t t)
+{
+    int32_t  k;
+    uint32_t m = __math_exp2f_mant(t, &k);
+    int      s;
+
     if (k >= -126)
         return asfloat(((uint32_t)(k + 126) << 23) + ((m + 0x40) >> 7));
     /* Subnormal result */
@@ -879,6 +890,46 @@ __math_hypotf_fixed(uint32_t ax, uint32_t ay)
         r += (low > half) || (low == half && (sticky || (r & 1)));
     }
     return asfloat(r);
+}
+/*
+ * expm1(x) for |x| < 18.7. For |x| < 1, x (1 + p(x)) from the Taylor
+ * series of (e^x - 1) / x - 1 in 1.31 fixed point, keeping the relative
+ * precision; otherwise e^x from the exp2f code as fixed point, minus 1.
+ */
+static __always_inline float
+__math_expm1f_fixed(uint32_t ix)
+{
+    /* 1 / (n + 1)! as Q31, n from 12 down to 1 */
+    static const int32_t expm1_c[12] = {
+        0, 4, 54, 592, 5918, 53261, 426088, 2982616, 17895697, 89478485, 357913941, 1073741824
+    };
+    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t m = (ax & 0x7fffff) | 0x800000;
+    int      e = (int)(ax >> 23) - 127, i;
+
+    if (e < 0) {
+        /* x as Q31 */
+        int32_t  xx = (int32_t)(e + 8 >= 0 ? m << (e + 8) : m >> -(e + 8));
+        int32_t  p = expm1_c[0];
+        uint64_t a;
+
+        if (sign)
+            xx = -xx;
+        for (i = 1; i < 12; i++)
+            p = expm1_c[i] + (int32_t)(((int64_t)p * xx) >> 31);
+        p = (int32_t)(((int64_t)p * xx) >> 31);
+        /* |x| (1 + p) */
+        a = ((uint64_t)m << 31) + (uint64_t)((int64_t)m * p);
+        return __math_u64_to_float(a, e - 54, sign);
+    }
+    {
+        int32_t  k;
+        uint32_t mm = __math_exp2f_mant(__math_mulf_q32(ix, 0x5c551d94ae0bf85eULL, 0), &k);
+        int64_t  v
+            = (int64_t)(k + 2 >= 0 ? (uint64_t)mm << (k + 2) : mm >> -(k + 2)) - ((int64_t)1 << 32);
+
+        return __math_u64_to_float(v < 0 ? (uint64_t)-v : (uint64_t)v, -32, v < 0 ? 0x80000000 : 0);
+    }
 }
 #endif
 
