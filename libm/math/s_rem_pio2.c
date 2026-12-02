@@ -15,26 +15,143 @@
 /* __rem_pio2(x,y)
  *
  * return the remainder of x rem pi/2 in y[0]+y[1]
- * use __kernel_rem_pio2()
+ * using integer arithmetic for huge arguments
  */
 
 #include "fdlibm.h"
 
 #ifdef _NEED_FLOAT64
 
+/* 2/pi, after 64 zero bits */
+static const uint32_t two_over_pi_bits[40]
+    = { 0x00000000, 0x00000000, 0xa2f9836e, 0x4e441529, 0xfc2757d1, 0xf534ddc0, 0xdb629599,
+        0x3c439041, 0xfe5163ab, 0xdebbc561, 0xb7246e3a, 0x424dd2e0, 0x06492eea, 0x09d1921c,
+        0xfe1deb1c, 0xb129a73e, 0xe88235f5, 0x2ebb4484, 0xe99c7026, 0xb45f7e41, 0x3991d639,
+        0x835339f4, 0x9c845f8b, 0xbdf9283b, 0x1ff897ff, 0xde05980f, 0xef2f118b, 0x5a0a6d1f,
+        0x6d367ecf, 0x27cb09b7, 0x4f463f66, 0x9e5fea2d, 0x7527bac7, 0xebe5f17b, 0x3d0739f7,
+        0x8a5292ea, 0x6bfb5fb1, 0x1f8d5d08, 0x56033046, 0xfc7b6bab };
+
+/* pi/2 * 2^127 */
+#define PIO2_HI 0xc90fdaa22168c234ULL
+#define PIO2_LO 0xc4c6628b80dc1cd1ULL
+
+/* Return the upper 64-bits of a * b */
+static inline uint64_t
+mul64hi(uint64_t a, uint64_t b)
+{
+#ifdef __SIZEOF_INT128__
+    return ((__uint128_t)a * b) >> 64;
+#else
+    uint32_t ah = a >> 32, al = a;
+    uint32_t bh = b >> 32, bl = b;
+
+    uint64_t hh = (uint64_t)ah * (uint64_t)bh;
+    uint64_t hl = (uint64_t)ah * (uint64_t)bl;
+    uint64_t lh = (uint64_t)al * (uint64_t)bh;
+    uint64_t ll = (uint64_t)al * (uint64_t)bl;
+    uint64_t carry = ((uint64_t)(uint32_t)hl + (uint64_t)(uint32_t)lh + (ll >> 32)) >> 32;
+
+    return hh + (hl >> 32) + (lh >> 32) + carry;
+#endif
+}
+
 /*
- * Table of constants for 2/pi, 396 Hex digits (476 decimal) of 2/pi
+ * Reduce finite |x| > 2^19 with integer arithmetic, returning n mod 8
+ * with y[0] + y[1] = |x| - n pi/2
  */
-static const __int32_t two_over_pi[] = {
-    0xA2F983, 0x6E4E44, 0x1529FC, 0x2757D1, 0xF534DD, 0xC0DB62, 0x95993C, 0x439041, 0xFE5163,
-    0xABDEBB, 0xC561B7, 0x246E3A, 0x424DD2, 0xE00649, 0x2EEA09, 0xD1921C, 0xFE1DEB, 0x1CB129,
-    0xA73EE8, 0x8235F5, 0x2EBB44, 0x84E99C, 0x7026B4, 0x5F7E41, 0x3991D6, 0x398353, 0x39F49C,
-    0x845F8B, 0xBDF928, 0x3B1FF8, 0x97FFDE, 0x05980F, 0xEF2F11, 0x8B5A0A, 0x6D1F6D, 0x367ECF,
-    0x27CB09, 0xB74F46, 0x3F669E, 0x5FEA2D, 0x7527BA, 0xC7EBE5, 0xF17B3D, 0x0739F7, 0x8A5292,
-    0xEA6BFB, 0x5FB11F, 0x8D5D08, 0x560330, 0x46FC7B, 0x6BABF0, 0xCFBC20, 0x9AF436, 0x1DA9E3,
-    0x91615E, 0xE61B08, 0x659985, 0x5F14A0, 0x68408D, 0xFFD880, 0x4D7327, 0x310606, 0x1556CA,
-    0x73A8C9, 0x60E27B, 0xC08C6B,
-};
+static int
+__rem_pio2_large(__float64 x, __float64 *y)
+{
+    uint64_t        ux = asuint64(x);
+    int             e = (int)((ux >> 52) & 0x7ff) - 1023;
+    uint64_t        m = (ux & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    uint32_t        ml = (uint32_t)m, mh = (uint32_t)(m >> 32);
+    int             pos = e + 9;
+    const uint32_t *t = &two_over_pi_bits[pos >> 5];
+    int             sh = pos & 31;
+    uint32_t        v[7], g[7];
+    uint64_t        c, a, b, h, l, mid;
+    int             i, k, n, neg, lz;
+
+    /*
+     * v holds 224 bits of 2/pi, least significant word first, such that
+     * the low 224 bits of m * v hold x * 2/pi mod 8 with 221 fraction bits
+     */
+    for (i = 0; i < 7; i++)
+        v[6 - i] = (t[i] << sh) | ((t[i + 1] >> 1) >> (31 - sh));
+    c = 0;
+    for (i = 0; i < 7; i++) {
+        c += (uint64_t)v[i] * ml;
+        g[i] = (uint32_t)c;
+        c >>= 32;
+    }
+    c = 0;
+    for (i = 1; i < 7; i++) {
+        c += (uint64_t)v[i - 1] * mh + g[i];
+        g[i] = (uint32_t)c;
+        c >>= 32;
+    }
+
+    /* n is the integer part, rounded to nearest, and g the fraction */
+    n = (int)(g[6] >> 29);
+    for (i = 6; i > 0; i--)
+        g[i] = (g[i] << 3) | (g[i - 1] >> 29);
+    g[0] <<= 3;
+    neg = (int)(g[6] >> 31);
+    n = (n + neg) & 7;
+    if (neg) {
+        c = 1;
+        for (i = 0; i < 7; i++) {
+            c += (uint32_t)~g[i];
+            g[i] = (uint32_t)c;
+            c >>= 32;
+        }
+    }
+
+    /* Take the leading 128 bits of the fraction, which is at least 2^-62 */
+    for (k = 6; k > 4 && g[k] == 0; k--)
+        ;
+    lz = (int)stdc_leading_zeros(g[k]);
+    a = ((((uint64_t)g[k] << 32) | g[k - 1]) << lz) | (((uint64_t)g[k - 2] << lz) >> 32);
+    b = ((((uint64_t)g[k - 2] << 32) | g[k - 3]) << lz) | (((uint64_t)g[k - 4] << lz) >> 32);
+    if (a == 0) {
+        y[0] = y[1] = 0;
+        return n;
+    }
+
+    /* Multiply by pi/2, h:l = (a:b * PIO2_HI:PIO2_LO) >> 128 */
+    h = mul64hi(a, PIO2_HI);
+    l = a * PIO2_HI;
+    mid = mul64hi(a, PIO2_LO);
+    l += mid;
+    h += l < mid;
+    mid = mul64hi(b, PIO2_HI);
+    l += mid;
+    h += l < mid;
+
+    /* The result is h:l * 2^e, with h:l normalized */
+    e = 32 * k - lz - 191 - 127 - 1;
+    if (!(h >> 63)) {
+        h = (h << 1) | (l >> 63);
+        l <<= 1;
+        e--;
+    }
+    ux = ((uint64_t)(e + 1150 - 1) << 52) + (h >> 11);
+    y[0] = asfloat64(ux);
+    l = ((h & 0x7ff) << 53) | (l >> 11);
+    if (l == 0) {
+        y[1] = 0;
+    } else {
+        lz = (int)stdc_leading_zeros(l);
+        l <<= lz;
+        y[1] = asfloat64(((uint64_t)(e + 1096 - lz) << 52) + (l >> 11));
+    }
+    if (neg) {
+        y[0] = -y[0];
+        y[1] = -y[1];
+    }
+    return n;
+}
 
 static const __int32_t npio2_hw[] = {
     0x3FF921FB, 0x400921FB, 0x4012D97C, 0x401921FB, 0x401F6A7A, 0x4022D97C, 0x4025FDBB, 0x402921FB,
@@ -53,9 +170,7 @@ static const __int32_t npio2_hw[] = {
  * pio2_3t:  pi/2 - (pio2_1+pio2_2+pio2_3)
  */
 
-static const __float64 zero = _F_64(0.00000000000000000000e+00), /* 0x00000000, 0x00000000 */
-    half = _F_64(5.00000000000000000000e-01),                    /* 0x3FE00000, 0x00000000 */
-    two24 = _F_64(1.67772160000000000000e+07),                   /* 0x41700000, 0x00000000 */
+static const __float64 half = _F_64(5.00000000000000000000e-01), /* 0x3FE00000, 0x00000000 */
     invpio2 = _F_64(6.36619772367581382433e-01),                 /* 0x3FE45F30, 0x6DC9C883 */
     pio2_1 = _F_64(1.57079632673412561417e+00),                  /* 0x3FF921FB, 0x54400000 */
     pio2_1t = _F_64(6.07710050650619224932e-11),                 /* 0x3DD0B461, 0x1A626331 */
@@ -67,11 +182,8 @@ static const __float64 zero = _F_64(0.00000000000000000000e+00), /* 0x00000000, 
 __int32_t
 __rem_pio2(__float64 x, __float64 *y)
 {
-    __float64  z = _F_64(0.0), w, t, r, fn;
-    __float64  tx[3];
-    __int32_t  i, j, n, ix, hx;
-    int        e0, nx;
-    __uint32_t low;
+    __float64 z = _F_64(0.0), w, t, r, fn;
+    __int32_t i, j, n, ix, hx;
 
     GET_HIGH_WORD(hx, x); /* high word of x */
     ix = hx & 0x7fffffff;
@@ -152,20 +264,7 @@ __rem_pio2(__float64 x, __float64 *y)
         y[0] = y[1] = x - x;
         return 0;
     }
-    /* set z = scalbn(|x|,ilogb(x)-23) */
-    GET_LOW_WORD(low, x);
-    SET_LOW_WORD(z, low);
-    e0 = (int)((ix >> 20) - 1046); /* e0 = ilogb(z)-23; */
-    SET_HIGH_WORD(z, ix - lsl((__int32_t)e0, 20));
-    for (i = 0; i < 2; i++) {
-        tx[i] = (__float64)((__int32_t)(z));
-        z = (z - tx[i]) * two24;
-    }
-    tx[2] = z;
-    nx = 3;
-    while (tx[nx - 1] == zero)
-        nx--; /* skip zero term */
-    n = __kernel_rem_pio2(tx, y, e0, nx, 2, two_over_pi);
+    n = __rem_pio2_large(x, y);
     if (hx < 0) {
         y[0] = -y[0];
         y[1] = -y[1];
