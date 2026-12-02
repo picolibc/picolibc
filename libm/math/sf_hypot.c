@@ -70,7 +70,11 @@ hypotf(float x, float y)
     }
     /* medium size a and b */
     w = a - b;
+#ifdef __HAVE_HW_FLOAT
     if (w > b) {
+#else
+    if ((int32_t)asuint(w) > (int32_t)asuint(b)) { /* b is not negative */
+#endif
         SET_FLOAT_WORD(t1, ha & 0xfffff000L);
         t2 = a - t1;
         w = sqrtf(t1 * t1 - (b * (-b) - t2 * (a + t1)));

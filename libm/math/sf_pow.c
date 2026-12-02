@@ -109,7 +109,7 @@ powf(float x, float y)
     }
     if (iy == 0x3f800000) { /* y is  +-1 */
         if (hy < 0) {
-            if (x == 0)
+            if (ix == 0)
                 return __math_divzerof(hx < 0);
             return __math_check_oflowf(one / x);
         } else
@@ -243,16 +243,24 @@ powf(float x, float y)
     i = j & 0x7fffffff;
     if (j > 0) {
         if (i > FLT_UWORD_EXP_MAX)
-            return __math_oflowf(s < 0); /* overflow */
+            return __math_oflowf(signbit(s)); /* overflow */
         else if (i == FLT_UWORD_EXP_MAX)
+#ifdef __HAVE_HW_FLOAT
             if (p_l + ovt > z - p_h)
-                return __math_oflowf(s < 0); /* overflow */
+#else
+            if (__math_orderf(p_l + ovt) > __math_orderf(z - p_h))
+#endif
+                return __math_oflowf(signbit(s)); /* overflow */
     } else {
         if (i > FLT_UWORD_EXP_MIN)
-            return __math_uflowf(s < 0); /* underflow */
+            return __math_uflowf(signbit(s)); /* underflow */
         else if (i == FLT_UWORD_EXP_MIN)
+#ifdef __HAVE_HW_FLOAT
             if (p_l <= z - p_h)
-                return __math_uflowf(s < 0); /* underflow */
+#else
+            if (__math_orderf(p_l) <= __math_orderf(z - p_h))
+#endif
+                return __math_uflowf(signbit(s)); /* underflow */
     }
     /*
      * compute 2**(p_h+p_l)
