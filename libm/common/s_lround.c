@@ -110,13 +110,14 @@ lround64(__float64 x)
         }
     } else {
         /* Result is too large to be represented by a long int. */
-        if (sign == 1
-            || !((sizeof(long) == 4 && x > LONG_MIN - _F_64(0.5))
-                 || (sizeof(long) > 4 && x >= LONG_MIN))) {
-            __math_set_invalid();
-            return sign == 1 ? LONG_MAX : LONG_MIN;
+        if (sign == -1 && exponent_less_1023 == (__int32_t)(8 * sizeof(long int)) - 1
+            && msw == 0x00100000) {
+            /* x rounds to LONG_MIN: -2^31 - 1/2 < x for 32-bit long, x == -2^63 for 64-bit */
+            if (sizeof(long) == 4 ? lsw < 0x00100000 : lsw == 0)
+                return LONG_MIN;
         }
-        return (long int)x;
+        __math_set_invalid();
+        return sign == 1 ? LONG_MAX : LONG_MIN;
     }
 
     if (sizeof(long) == 4 && sign == 1 && result == LONG_MIN)
