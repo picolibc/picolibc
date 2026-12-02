@@ -34,11 +34,38 @@
  */
 
 /*
+ * fma through the builtin for the format: GCC folds a negated operand
+ * into vfms for the builtins but not for fma()
+ */
+#ifndef itrig_fma
+#if FLOAT_LEN == 32
+#define itrig_fma(a, b, c) __builtin_fmaf(a, b, c)
+#elif FLOAT_LEN == 64 && __SIZEOF_DOUBLE__ == 8
+#define itrig_fma(a, b, c) __builtin_fma(a, b, c)
+#elif FLOAT_LEN > 64
+#define itrig_fma(a, b, c) __builtin_fmal(a, b, c)
+#else
+#define itrig_fma(a, b, c) fma_f(a, b, c)
+#endif
+#endif
+
+/*
+ * Compare non-negative values by the top 32 bits of their
+ * representation where those are an integer
+ */
+#if FLOAT_LEN == 32 || FLOAT_LEN == 64
+#define ITRIG_KEY(a)   ((uint32_t)(f_touint(a) >> (FLOAT_LEN - 32)))
+#define ITRIG_LT(a, c) (ITRIG_KEY(a) < ITRIG_KEY(c))
+#else
+#define ITRIG_LT(a, c) ((a) < (c))
+#endif
+
+/*
  * (asin(sqrt(z)) / sqrt(z) - 1) / z for 0 <= z <= 1/4, the minimax
  * polynomial asin_coef in the per-format file
  */
-float_t
-name(_asin_poly)(float_t z)
+static __always_inline float_t
+asin_poly(float_t z)
 {
     float_t r = asin_coef[ASIN_N - 1];
     int     i;

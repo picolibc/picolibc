@@ -37,22 +37,56 @@
 
 #ifdef float_t
 
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#include "atan_kernel_double_inc.h"
+
+float_t
+name(atan)(float_t x)
+{
+    float_t  a = name(fabs)(x);
+    uint32_t ia = asuint(a);
+    double   r;
+
+    /* one test for zero, tiny, infinite and NaN arguments */
+    if (ia - 0x39800000 >= 0x7f800000 - 0x39800000) {
+        if (ia > 0x7f800000) /* NaN */
+            return x + x;
+        if (ia < 0x39800000)
+            /* in float, so that tiny results raise underflow as they should */
+            return x + x * (x * x) * atan_coef[0];
+        r = 0.5 * ((double)ITRIG_PI_HI + (double)ITRIG_PI_LO);
+    } else {
+        r = atan_double((double)a);
+    }
+    return (float_t)(signbit(x) ? -r : r);
+}
+
+#else
+
+#include "atan_kernel_inc.h"
+
 float_t
 name(atan)(float_t x)
 {
     float_t a = name(fabs)(x);
     ff_t    r;
 
+#ifdef ATAN_KEY
+    if (ATAN_KEY(a) - 1 >= ATAN_KEY((float_t)INFINITY) - 1 && !(a > 0 && a < (float_t)INFINITY)) {
+#else
     if (!(a > 0 && a < (float_t)INFINITY)) {
+#endif
         if (a != (float_t)INFINITY) /* zero or NaN */
             return x + x;
-        r = (ff_t) { .hi = float_f(0.5) * name(_pi_ff_).hi, .lo = float_f(0.5) * name(_pi_ff_).lo };
+        r = (ff_t) { .hi = float_f(0.5) * ITRIG_PI_HI, .lo = float_f(0.5) * ITRIG_PI_LO };
     } else {
-        r = name(_atan_ff)(a, float_f(0.0));
+        r = atan_f(a);
     }
     if (signbit(x))
         return -r.hi - r.lo;
     return r.hi + r.lo;
 }
+
+#endif
 
 #endif

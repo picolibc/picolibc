@@ -37,6 +37,45 @@
 
 #ifdef float_t
 
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#include "asin_kernel_double_inc.h"
+
+/*
+ * asin(x) in double: x + x^3 R(x^2) below 1/2, with R the polynomial
+ * from the per-format file; above, pi/2 - 2 asin(s) with s = sqrt((1
+ * - x) / 2).
+ */
+float_t
+name(asin)(float_t x)
+{
+    float_t  a = name(fabs)(x);
+    uint32_t ia = asuint(a);
+    double   xd = x, z, s, r;
+
+    /* one test for tiny arguments, |x| >= 1 and NaN */
+    if (ia - 0x39800000 >= 0x3f800000 - 0x39800000) {
+        if (ia < 0x39800000)
+            /* in float, exact for zero and raising underflow for tiny results */
+            return x + x * (x * x) * asin_coef[0];
+        if (ia > 0x7f800000) /* NaN */
+            return x + x;
+        if (ia > 0x3f800000)
+            return kernel(__math_invalid)(x);
+    }
+    if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */
+        z = xd * xd;
+        return (float_t)(xd + xd * z * asin_poly_double(z));
+    }
+    z = (1.0 - (double)a) * 0.5;
+    s = sqrt(z);
+    r = 0.5 * ((double)ITRIG_PI_HI + (double)ITRIG_PI_LO) - 2.0 * (s + s * z * asin_poly_double(z));
+    return (float_t)(signbit(x) ? -r : r);
+}
+
+#else
+
+#include "asin_kernel_inc.h"
+
 /*
  * asin(x) = x + x^3 R(x^2) below 1/2, with R the minimax polynomial
  * from the per-format file. Above, asin(x) = pi/2 - 2 asin(s) with s =
@@ -45,39 +84,50 @@
 float_t
 name(asin)(float_t x)
 {
-    float_t a = name(fabs)(x), z, s, c, r, hi, lo;
-    ff_t p, pio2 = { .hi = float_f(0.5) * name(_pi_ff_).hi, .lo = float_f(0.5) * name(_pi_ff_).lo };
+    float_t a = name(fabs)(x), z, s, ss, c, r, hi, lo;
+    ff_t    pio2 = { .hi = float_f(0.5) * ITRIG_PI_HI, .lo = float_f(0.5) * ITRIG_PI_LO };
 
-    if (isnan(x))
-        return x + x;
-    if (a > float_f(1.0))
-        return kernel(__math_invalid)(x);
-    if (a < float_f(0.5)) {
-        if (x == 0)
-            return x;
-        z = x * x;
-        return x + x * z * name(_asin_poly)(z);
-    }
-    if (a == float_f(1.0)) {
+#ifdef ITRIG_KEY
+    if (ITRIG_KEY(a) >= ITRIG_KEY(float_f(1.0)))
+#else
+    if (!isless(a, float_f(1.0)))
+#endif
+    {
+        if (isnan(x))
+            return x + x;
+        if (a > float_f(1.0))
+            return kernel(__math_invalid)(x);
         hi = pio2.hi;
         lo = pio2.lo;
     } else {
-        z = (float_f(1.0) - a) * float_f(0.5);
+        /*
+         * One polynomial evaluation for both ranges keeps the compiler
+         * from hoisting the coefficients of two copies
+         */
+        int small = ITRIG_LT(a, float_f(0.5));
+
+        z = small ? x * x : (float_f(1.0) - a) * float_f(0.5);
+        r = asin_poly(z);
+        if (small) /* exact for zero, keeping its sign */
+            return x + x * z * r;
         s = name(sqrt)(z);
+        ss = s + s;
 #ifdef __HAVE_FAST_FMA_F
-        c = fma_f(-s, s, z) / (s + s);
+        c = itrig_fma(-s, s, z) / ss;
 #else
-        p = f_mul_f(s, s);
-        c = ((z - p.hi) - p.lo) / (s + s);
+        ff_t p = f_mul_f(s, s);
+
+        c = ((z - p.hi) - p.lo) / ss;
 #endif
-        r = name(_asin_poly)(z);
-        p = f_add_f(pio2.hi, float_f(-2.0) * s);
-        hi = p.hi;
-        lo = p.lo + (pio2.lo - float_f(2.0) * (c + s * z * r));
+        /* pio2.hi - ss exactly as hi + lo */
+        hi = pio2.hi - ss;
+        lo = ((pio2.hi - hi) - ss) + (pio2.lo - float_f(2.0) * (c + s * z * r));
     }
-    if (x < 0)
+    if (signbit(x))
         return -hi - lo;
     return hi + lo;
 }
+
+#endif
 
 #endif

@@ -33,10 +33,13 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT128
-#include "math_two.h"
-
 #ifdef float_t
+
+/* pi as hi + lo */
+#ifndef ITRIG_PI_HI
+#define ITRIG_PI_HI float_f(0x1.921fb54442d18469898cc51701b8p1)
+#define ITRIG_PI_LO float_f(0x1.cd129024e088a67cc74020bbea64p-114)
+#endif
 
 /* atan(t) = t + t^3 (A0 + t^2 A1 + ...) for |t| <= 7/16 */
 /*
@@ -63,14 +66,13 @@ static const float_t atan_coef[ATAN_N] = {
     float_f(-0x1.12a60483a348bdd21a7ab5056a6ap-9),
 };
 
-/* atan(1/2), atan(1), atan(3/2) as hi + lo */
-static const float_t atan_hi[3]
+/* atan(1/2), atan(1), atan(3/2) and atan(inf) as hi + lo */
+static const float_t atan_hi[4]
     = { float_f(0x1.dac670561bb4f68adfc88bd97875p-2), float_f(0x1.921fb54442d18469898cc51701b8p-1),
-        float_f(0x1.f730bd281f69b200f10f5e197794p-1) };
-static const float_t atan_lo[3] = { float_f(0x1.a06dc282b0e4c39be01c59e2dcddp-118),
+        float_f(0x1.f730bd281f69b200f10f5e197794p-1), float_f(0x1.921fb54442d18469898cc51701b8p0) };
+static const float_t atan_lo[4] = { float_f(0x1.a06dc282b0e4c39be01c59e2dcddp-118),
                                     float_f(0x1.cd129024e088a67cc74020bbea64p-116),
-                                    float_f(-0x1.ebe566c99ada9f231bccae27916cp-116) };
-
-#include "atan_kernel_inc.c"
+                                    float_f(-0x1.ebe566c99ada9f231bccae27916cp-116),
+                                    float_f(0x1.cd129024e088a67cc74020bbea64p-115) };
 
 #endif

@@ -321,10 +321,6 @@ if(MATH_TWO)
     trigonometric/cos_fixed_32.c
     trigonometric/tan_fixed_32.c
     trigonometric/sincos_fixed_32.c
-    trigonometric/atan_kernel_32.c
-    trigonometric/atan_kernel_64.c
-    trigonometric/atan_kernel_80.c
-    trigonometric/atan_kernel_128.c
     trigonometric/atan_32.c
     trigonometric/atan_64.c
     trigonometric/atan_80.c
@@ -333,10 +329,6 @@ if(MATH_TWO)
     trigonometric/atan2_64.c
     trigonometric/atan2_80.c
     trigonometric/atan2_128.c
-    trigonometric/asin_kernel_32.c
-    trigonometric/asin_kernel_64.c
-    trigonometric/asin_kernel_80.c
-    trigonometric/asin_kernel_128.c
     trigonometric/asin_32.c
     trigonometric/asin_64.c
     trigonometric/asin_80.c

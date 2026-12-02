@@ -37,6 +37,7 @@
 #include "math_two.h"
 
 #ifdef float_t
+#include "asin_kernel_64.h"
 #include "asin_inc.c"
 
 _MATH_ALIAS_d_d(asin)

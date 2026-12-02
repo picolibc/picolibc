@@ -33,30 +33,30 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT64
-#include "math_two.h"
-
 #ifdef float_t
 
-/*
- * asin(x) = x + x^3 (R0 + x^2 R1 + ...) for |x| <= 1/2, so R(z) =
- * (asin(sqrt(z)) / sqrt(z) - 1) / z for z <= 1/4
- */
+/* pi as hi + lo */
+#ifndef ITRIG_PI_HI
+#define ITRIG_PI_HI float_f(0x1.921fb6p1)
+#define ITRIG_PI_LO float_f(-0x1.777a5cp-24)
+#endif
+
+/* atan(t) = t + t^3 (A0 + t^2 A1 + ...) for |t| <= 7/16 */
 /*
  * Sollya:
- *   p = fpminimax(asin(x), [|3,5,7,9,11,13,15,17,19,21,23,25,27|],
- * [|double,double,double,double,double,double,double,double,double,double,double,double,double|],
- * [2^-60;1/2], floating, relative, x); relative error 2^-59.9
+ *   p = fpminimax(atan(x), [|3,5,7,9,11|], [|single,single,single,single,single|], [2^-60;7/16],
+ * floating, relative, x); relative error 2^-29.6
  */
-#define ASIN_N 13
-static const float_t asin_coef[ASIN_N] = {
-    float_f(0x1.5555555555577p-3), float_f(0x1.333333332e133p-4), float_f(0x1.6db6db721247bp-5),
-    float_f(0x1.f1c71a95002fbp-6), float_f(0x1.6e8bdedebf9dfp-6), float_f(0x1.1c49f077d5bc7p-6),
-    float_f(0x1.ca1f8af1f0a39p-7), float_f(0x1.75859dad05d99p-7), float_f(0x1.613c1e6ed724ep-7),
-    float_f(0x1.e5fbe88dfe79bp-9), float_f(0x1.639a894e2134p-6),  float_f(-0x1.57fad0dea98b6p-6),
-    float_f(0x1.0b45e9f72db93p-5),
+#define ATAN_N 5
+static const float_t atan_coef[ATAN_N] = {
+    float_f(-0x1.555542p-2), float_f(0x1.998dfap-3),  float_f(-0x1.236f44p-3),
+    float_f(0x1.add952p-4),  float_f(-0x1.dd48b6p-5),
 };
 
-#include "asin_kernel_inc.c"
+/* atan(1/2), atan(1), atan(3/2) and atan(inf) as hi + lo */
+static const float_t atan_hi[4] = { float_f(0x1.dac67p-2), float_f(0x1.921fb6p-1),
+                                    float_f(0x1.f730bep-1), float_f(0x1.921fb6p0) };
+static const float_t atan_lo[4] = { float_f(0x1.586ed4p-28), float_f(-0x1.777a5cp-26),
+                                    float_f(-0x1.afc12cp-26), float_f(-0x1.777a5cp-25) };
 
 #endif

@@ -43,6 +43,7 @@
 #define ATAN2_SAFE_MIN float_f(0x1p-60)
 #define ATAN2_SAFE_MAX float_f(0x1p60)
 
+#include "atan_kernel_32.h"
 #include "atan2_inc.c"
 
 _MATH_ALIAS_f_ff(atan2)

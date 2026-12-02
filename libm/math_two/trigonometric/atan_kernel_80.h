@@ -33,10 +33,13 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT80
-#include "math_two.h"
-
 #ifdef float_t
+
+/* pi as hi + lo */
+#ifndef ITRIG_PI_HI
+#define ITRIG_PI_HI float_f(0x1.921fb54442d1846ap1)
+#define ITRIG_PI_LO float_f(-0x1.d9cceba3f91f1976p-65)
+#endif
 
 /* atan(t) = t + t^3 (A0 + t^2 A1 + ...) for |t| <= 7/16 */
 /*
@@ -56,14 +59,12 @@ static const float_t atan_coef[ATAN_N] = {
     float_f(-0x1.7b9bd912e3c5be78p-7),
 };
 
-/* atan(1/2), atan(1), atan(3/2) as hi + lo */
-static const float_t atan_hi[3]
+/* atan(1/2), atan(1), atan(3/2) and atan(inf) as hi + lo */
+static const float_t atan_hi[4]
     = { float_f(0x1.dac670561bb4f68ap-2), float_f(0x1.921fb54442d1846ap-1),
-        float_f(0x1.f730bd281f69b2p-1) };
-static const float_t atan_lo[3]
+        float_f(0x1.f730bd281f69b2p-1), float_f(0x1.921fb54442d1846ap0) };
+static const float_t atan_lo[4]
     = { float_f(0x1.bf9117b2f0ea340ep-67), float_f(-0x1.d9cceba3f91f1976p-67),
-        float_f(0x1.e21ebc32ef278506p-66) };
-
-#include "atan_kernel_inc.c"
+        float_f(0x1.e21ebc32ef278506p-66), float_f(-0x1.d9cceba3f91f1976p-66) };
 
 #endif

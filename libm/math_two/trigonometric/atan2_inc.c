@@ -37,6 +37,55 @@
 
 #ifdef float_t
 
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#include "atan_kernel_double_inc.h"
+
+/*
+ * atan2(y, x) in double: atan(|y| / |x|), then pi minus that for
+ * negative x, with the sign of y. The double quotient is accurate
+ * enough and cannot overflow or underflow for float arguments.
+ */
+float_t
+name(atan2)(float_t y, float_t x)
+{
+    float_t ax = name(fabs)(x), ay = name(fabs)(y);
+    double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, r;
+    int     xneg = signbit(x) != 0;
+
+    if (isnan(x) || isnan(y))
+        return x + y;
+
+    if (isinf(ax) || isinf(ay) || ay == 0 || ax == 0) {
+        if (ay == 0 || (isinf(ax) && !isinf(ay))) {
+            /* 0 or pi */
+            if (!xneg)
+                return name(copysign)(float_f(0.0), y);
+            r = pi;
+        } else if (isinf(ax)) {
+            /* pi/4 or 3pi/4 */
+            r = xneg ? 0.75 * pi : 0.25 * pi;
+        } else {
+            r = 0.5 * pi;
+        }
+    } else {
+        r = atan_double((double)ay / (double)ax);
+        if (xneg) {
+            r = pi - r;
+        } else if (r < (double)FLOAT_MIN) {
+            /* q - q^2 in float raises underflow for the tiny result */
+            float_t q = (float_t)r;
+
+            q = kernel(check_uflow)(q - q * q);
+            return signbit(y) ? -q : q;
+        }
+    }
+    return (float_t)(signbit(y) ? -r : r);
+}
+
+#else
+
+#include "atan_kernel_inc.h"
+
 /*
  * atan2(y, x): atan(|y| / |x|) with the quotient computed to twice the
  * precision, then pi minus that for negative x, with the sign of y.
@@ -45,8 +94,35 @@ float_t
 name(atan2)(float_t y, float_t x)
 {
     float_t ax = name(fabs)(x), ay = name(fabs)(y), q;
-    ff_t    pi = name(_pi_ff_), z, p;
+    ff_t    pi = { .hi = ITRIG_PI_HI, .lo = ITRIG_PI_LO }, z, p;
     int     xneg = signbit(x) != 0;
+
+#ifdef ATAN_KEY
+    {
+        uint32_t kx = ATAN_KEY(ax), ky = ATAN_KEY(ay);
+        uint32_t lo = ATAN_KEY(ATAN2_SAFE_MIN), span = ATAN_KEY(ATAN2_SAFE_MAX) - lo;
+
+        /*
+         * Both in the safe range, so finite and non-zero: if neither
+         * is p + 3 binades beyond the other, the quotient goes
+         * straight to the kernel
+         */
+        if (kx - lo < span && ky - lo < span
+            && ky - kx + ((FLOAT_MANT_DIG + 3) << ATAN_KEY_EXP)
+                < 2 * ((FLOAT_MANT_DIG + 3) << ATAN_KEY_EXP)) {
+            float_t r = float_f(1.0) / ax;
+
+            q = ay * r;
+#ifdef __HAVE_FAST_FMA_F
+            z = atan_ff(q, itrig_fma(-q, ax, ay) * r);
+#else
+            p = f_mul_f(q, ax);
+            z = atan_ff(q, ((ay - p.hi) - p.lo) * r);
+#endif
+            goto quadrant;
+        }
+    }
+#endif
 
     if (isnan(x) || isnan(y))
         return x + y;
@@ -102,10 +178,10 @@ name(atan2)(float_t y, float_t x)
 
         q = ay * r;
 #ifdef __HAVE_FAST_FMA_F
-        z = name(_atan_ff)(q, fma_f(-q, ax, ay) * r);
+        z = atan_ff(q, itrig_fma(-q, ax, ay) * r);
 #else
         p = f_mul_f(q, ax);
-        z = name(_atan_ff)(q, ((ay - p.hi) - p.lo) * r);
+        z = atan_ff(q, ((ay - p.hi) - p.lo) * r);
 #endif
     }
 quadrant:
@@ -118,5 +194,7 @@ done:
         return -z.hi - z.lo;
     return z.hi + z.lo;
 }
+
+#endif
 
 #endif

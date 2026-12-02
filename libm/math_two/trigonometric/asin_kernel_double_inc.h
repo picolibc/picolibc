@@ -33,32 +33,19 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT64
-#include "math_two.h"
-
-#ifdef float_t
-
-/* atan(t) = t + t^3 (A0 + t^2 A1 + ...) for |t| <= 7/16 */
 /*
- * Sollya:
- *   p = fpminimax(atan(x), [|3,5,7,9,11,13,15,17,19,21,23|],
- * [|double,double,double,double,double,double,double,double,double,double,double|], [2^-60;7/16],
- * floating, relative, x); relative error 2^-57.7
+ * (asin(sqrt(z)) / sqrt(z) - 1) / z for 0 <= z <= 1/4 in double, for
+ * the 32-bit functions on targets with double hardware, using the
+ * float coefficients from the per-format file
  */
-#define ATAN_N 11
-static const float_t atan_coef[ATAN_N] = {
-    float_f(-0x1.555555555550bp-2), float_f(0x1.999999998e7edp-3),  float_f(-0x1.2492491ff3801p-3),
-    float_f(0x1.c71c6fdb34d7cp-4),  float_f(-0x1.745cdba72b17ap-4), float_f(0x1.3b0f2086d0581p-4),
-    float_f(-0x1.10d603345d57fp-4), float_f(0x1.ddddc2631bbb2p-5),  float_f(-0x1.97a0d5e36507ap-5),
-    float_f(0x1.2b185f25000bfp-5),  float_f(-0x1.0a7ffbf53c9e3p-6),
-};
+static __always_inline double
+asin_poly_double(double z)
+{
+    double r = (double)asin_coef[ASIN_N - 1];
+    int    i;
 
-/* atan(1/2), atan(1), atan(3/2) as hi + lo */
-static const float_t atan_hi[3] = { float_f(0x1.dac670561bb4fp-2), float_f(0x1.921fb54442d18p-1),
-                                    float_f(0x1.f730bd281f69bp-1) };
-static const float_t atan_lo[3] = { float_f(0x1.a2b7f222f65e2p-56), float_f(0x1.1a62633145c07p-55),
-                                    float_f(0x1.007887af0cbbdp-56) };
-
-#include "atan_kernel_inc.c"
-
-#endif
+#pragma GCC unroll 32
+    for (i = ASIN_N - 2; i >= 0; i--)
+        r = (double)asin_coef[i] + z * r;
+    return r;
+}

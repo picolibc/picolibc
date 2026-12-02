@@ -37,5 +37,6 @@
 #include "math_two.h"
 
 #ifdef float_t
+#include "atan_kernel_80.h"
 #include "atan_inc.c"
 #endif

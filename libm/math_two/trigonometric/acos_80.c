@@ -37,5 +37,6 @@
 #include "math_two.h"
 
 #ifdef float_t
+#include "asin_kernel_80.h"
 #include "acos_inc.c"
 #endif

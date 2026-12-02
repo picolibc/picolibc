@@ -37,6 +37,38 @@
 
 #ifdef float_t
 
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#include "asin_kernel_double_inc.h"
+
+/*
+ * acos(x) in double: pi/2 - asin(x) below 1/2; above, 2 asin(s) with
+ * s = sqrt((1 - |x|) / 2), and pi minus that for negative x.
+ */
+float_t
+name(acos)(float_t x)
+{
+    float_t a = name(fabs)(x);
+    double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, xd = x, z, s, r;
+
+    if (asuint(a) > 0x3f800000) {
+        if (isnan(x))
+            return x + x;
+        return kernel(__math_invalid)(x);
+    }
+    if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */
+        z = xd * xd;
+        return (float_t)(0.5 * pi - (xd + xd * z * asin_poly_double(z)));
+    }
+    z = (1.0 - (double)a) * 0.5;
+    s = sqrt(z);
+    r = 2.0 * (s + s * z * asin_poly_double(z));
+    return (float_t)(signbit(x) ? pi - r : r);
+}
+
+#else
+
+#include "asin_kernel_inc.h"
+
 /*
  * acos(x) = pi/2 - asin(x) below 1/2, using the asin polynomial R from
  * the per-format file. Above, acos(|x|) = 2 asin(s) with s = sqrt((1 -
@@ -45,35 +77,48 @@
 float_t
 name(acos)(float_t x)
 {
-    float_t a = name(fabs)(x), z, s, c, r;
-    ff_t    p, pi = name(_pi_ff_);
+    float_t a = name(fabs)(x), z, s, ss, c, r, h;
+    int     small;
+    ff_t    pi = { .hi = ITRIG_PI_HI, .lo = ITRIG_PI_LO };
 
-    if (isnan(x))
-        return x + x;
-    if (a > float_f(1.0))
-        return kernel(__math_invalid)(x);
-    if (a < float_f(0.5)) {
-        z = x * x;
-        p = f_add_f(float_f(0.5) * pi.hi, -x);
-        return p.hi + (p.lo + (float_f(0.5) * pi.lo - x * z * name(_asin_poly)(z)));
-    }
-    if (x == float_f(1.0))
-        return float_f(0.0);
-    if (x == float_f(-1.0))
-        return pi.hi + pi.lo;
-    z = (float_f(1.0) - a) * float_f(0.5);
-    s = name(sqrt)(z);
-#ifdef __HAVE_FAST_FMA_F
-    c = fma_f(-s, s, z) / (s + s);
+#ifdef ITRIG_KEY
+    if (ITRIG_KEY(a) >= ITRIG_KEY(float_f(1.0)))
 #else
-    p = f_mul_f(s, s);
-    c = ((z - p.hi) - p.lo) / (s + s);
+    if (!isless(a, float_f(1.0)))
 #endif
-    r = name(_asin_poly)(z);
-    if (x > 0)
-        return float_f(2.0) * s + float_f(2.0) * (c + s * z * r);
-    p = f_add_f(pi.hi, float_f(-2.0) * s);
-    return p.hi + (p.lo + (pi.lo - float_f(2.0) * (c + s * z * r)));
+    {
+        if (isnan(x))
+            return x + x;
+        if (a > float_f(1.0))
+            return kernel(__math_invalid)(x);
+        return x > 0 ? float_f(0.0) : pi.hi + pi.lo;
+    }
+    /*
+     * One polynomial evaluation for both ranges keeps the compiler from
+     * hoisting the coefficients of two copies
+     */
+    small = ITRIG_LT(a, float_f(0.5));
+    z = small ? x * x : (float_f(1.0) - a) * float_f(0.5);
+    r = asin_poly(z);
+    if (small)
+        /* |x| is under 0.48 of the result, so it needs no exact sum */
+        return float_f(0.5) * pi.hi - (x - (float_f(0.5) * pi.lo - x * z * r));
+    s = name(sqrt)(z);
+    ss = s + s;
+#ifdef __HAVE_FAST_FMA_F
+    c = itrig_fma(-s, s, z) / ss;
+#else
+    ff_t p = f_mul_f(s, s);
+
+    c = ((z - p.hi) - p.lo) / ss;
+#endif
+    if (!signbit(x))
+        return ss + float_f(2.0) * (c + s * z * r);
+    /* pi.hi - ss exactly as h + lo */
+    h = pi.hi - ss;
+    return h + (((pi.hi - h) - ss) + (pi.lo - float_f(2.0) * (c + s * z * r)));
 }
+
+#endif
 
 #endif

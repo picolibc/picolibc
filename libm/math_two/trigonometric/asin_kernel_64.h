@@ -33,10 +33,13 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT32
-#include "math_two.h"
-
 #ifdef float_t
+
+/* pi as hi + lo */
+#ifndef ITRIG_PI_HI
+#define ITRIG_PI_HI float_f(0x1.921fb54442d18p1)
+#define ITRIG_PI_LO float_f(0x1.1a62633145c07p-53)
+#endif
 
 /*
  * asin(x) = x + x^3 (R0 + x^2 R1 + ...) for |x| <= 1/2, so R(z) =
@@ -44,15 +47,16 @@
  */
 /*
  * Sollya:
- *   p = fpminimax(asin(x), [|3,5,7,9,11,13|], [|single,single,single,single,single,single|],
- * [2^-60;1/2], floating, relative, x); relative error 2^-31.7
+ *   p = fpminimax(asin(x), [|3,5,7,9,11,13,15,17,19,21,23,25|],
+ * [|double,double,double,double,double,double,double,double,double,double,double,double|],
+ * [2^-60;1/2], floating, relative, x); relative error 2^-55.9
  */
-#define ASIN_N 6
+#define ASIN_N 12
 static const float_t asin_coef[ASIN_N] = {
-    float_f(0x1.55554cp-3), float_f(0x1.33389ep-4), float_f(0x1.6caab6p-5),
-    float_f(0x1.04af34p-5), float_f(0x1.d7924cp-7), float_f(0x1.33d432p-5),
+    float_f(0x1.555555555539p-3),  float_f(0x1.333333336e80fp-4),  float_f(0x1.6db6db427a4f8p-5),
+    float_f(0x1.f1c72c38fb342p-6), float_f(0x1.6e89f440197a7p-6),  float_f(0x1.1c6be1a687738p-6),
+    float_f(0x1.c6fdc1aaa5332p-7), float_f(0x1.8ec2fca60444ep-7),  float_f(0x1.abcf5cd7c4303p-8),
+    float_f(0x1.3ff4a990b2acep-6), float_f(-0x1.09d32833a132cp-6), float_f(0x1.056d6c813a1d3p-5),
 };
-
-#include "asin_kernel_inc.c"
 
 #endif

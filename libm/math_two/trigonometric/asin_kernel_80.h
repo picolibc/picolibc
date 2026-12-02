@@ -33,10 +33,13 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT80
-#include "math_two.h"
-
 #ifdef float_t
+
+/* pi as hi + lo */
+#ifndef ITRIG_PI_HI
+#define ITRIG_PI_HI float_f(0x1.921fb54442d1846ap1)
+#define ITRIG_PI_LO float_f(-0x1.d9cceba3f91f1976p-65)
+#endif
 
 /*
  * asin(x) = x + x^3 (R0 + x^2 R1 + ...) for |x| <= 1/2, so R(z) =
@@ -59,7 +62,5 @@ static const float_t asin_coef[ASIN_N] = {
     float_f(0x1.da92b6911043ec88p-6), float_f(-0x1.0461d0b449416ea2p-5),
     float_f(0x1.1e3de0132d7b0d3ep-5),
 };
-
-#include "asin_kernel_inc.c"
 
 #endif
