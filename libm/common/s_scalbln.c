@@ -41,7 +41,7 @@ scalbln64(__float64 x, long int n)
             return __math_uflow(hx < 0); /*underflow*/
     }
     if (k == 0x7ff)
-        return x + x; /* NaN or Inf */
+        return __math_quiet64(x); /* NaN or Inf */
     if (n > 50000)
         return __math_oflow(hx < 0); /* overflow  */
     k = k + n;
