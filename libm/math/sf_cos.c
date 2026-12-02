@@ -19,6 +19,9 @@
 float
 cosf(float x)
 {
+#ifdef __MATHF_FIXED
+    return __math_sinf_fixed(x, 1);
+#else
     float     y[2], z = 0.0;
     __int32_t ix;
     int       n;
@@ -48,6 +51,7 @@ cosf(float x)
             return __kernel_sinf(y[0], y[1], 1);
         }
     }
+#endif
 }
 
 #ifdef __strong_reference
