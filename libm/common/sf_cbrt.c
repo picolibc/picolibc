@@ -19,6 +19,17 @@
 /* cbrtf(x)
  * Return cube root of x
  */
+#ifdef __MATHF_FIXED
+float
+cbrtf(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax >= 0x7f800000 || ax == 0) /* cbrt(NaN,INF,0) is itself */
+        return __math_quietf(x);
+    return __math_cbrtf_fixed(ix);
+}
+#else
 static const __uint32_t B1 = 709958130, /* B1 = (84+2/3-0.03306235651)*2**23 */
     B2 = 642849266;                     /* B2 = (76+2/3-0.03306235651)*2**23 */
 
@@ -77,5 +88,6 @@ cbrtf(float x)
     SET_FLOAT_WORD(t, high | sign);
     return (t);
 }
+#endif
 
 _MATH_ALIAS_f_f(cbrt)

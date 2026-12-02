@@ -927,6 +927,50 @@ __math_tanhf_fixed(uint32_t ix)
         return __math_u64_to_float((1ULL << 32) - q, -32, sign);
     }
 }
+/*
+ * cbrt(x) for the bits of finite, non-zero x. Write |x| = a 2^(3q),
+ * a in [1, 8), refine 1 / cbrt(a) from a table with four Newton steps
+ * in 1.31 fixed point and multiply a by its square.
+ */
+static __always_inline float
+__math_cbrtf_fixed(uint32_t ix)
+{
+    /* a^(-1/3) for a in [1, 8) by halves, as Q31 */
+    static const uint32_t cbrt_tab[14]
+        = { 1993547224, 1782038911, 1638836745, 1532800503, 1449779914, 1382248444, 1325766036,
+            1277513002, 1235596770, 1198691017, 1165833489, 1136305934, 1109559331, 1085165467 };
+    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t m, a, y, y2;
+    int      e, q, r, i;
+
+    if (ax < 0x00800000) {
+        int s = (int)stdc_leading_zeros(ax) - 8;
+
+        m = ax << s;
+        e = -126 - s;
+    } else {
+        m = (ax & 0x7fffff) | 0x800000;
+        e = (int)(ax >> 23) - 127;
+    }
+    q = (e + 300) / 3 - 100;
+    r = e - 3 * q;
+    a = m << (r + 5); /* a as Q28, in [1, 8) */
+    y = cbrt_tab[(a >> 27) - 2];
+    for (i = 0; i < 4; i++) {
+        uint32_t y3, ay3;
+        int32_t  d;
+
+        y2 = (uint32_t)(((uint64_t)y * y) >> 31);
+        y3 = (uint32_t)(((uint64_t)y2 * y) >> 31);
+        ay3 = (uint32_t)(((uint64_t)a * y3) >> 28);
+        /* y += y (1 - a y^3) / 3 */
+        d = (int32_t)(0x80000000U - ay3);
+        y += (uint32_t)(int32_t)((((int64_t)y * d) >> 31) * 0x55555555 >> 32);
+    }
+    y2 = (uint32_t)(((uint64_t)y * y) >> 31);
+    /* cbrt(a) = a y^2, as Q28 * Q31 */
+    return __math_u64_to_float((uint64_t)a * y2, q - 59, sign);
+}
 #endif
 
 #ifdef _NEED_FLOAT64
@@ -2102,6 +2146,57 @@ __math_tanh_fixed(uint64_t ix)
         q = __recip64(dh) >> (64 - lz);
         return __math_u64_to_double(-q, -64, sign);
     }
+}
+/*
+ * cbrt(x) for the bits of finite, non-zero x. As for cbrtf, with the
+ * 32-bit estimate refined by one 64-bit Newton step.
+ */
+static __always_inline __float64
+__math_cbrt_fixed(uint64_t ix)
+{
+    /* a^(-1/3) for a in [1, 8) by halves, as Q31 */
+    static const uint32_t cbrt_tab[14]
+        = { 1993547224, 1782038911, 1638836745, 1532800503, 1449779914, 1382248444, 1325766036,
+            1277513002, 1235596770, 1198691017, 1165833489, 1136305934, 1109559331, 1085165467 };
+    uint64_t ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
+    uint64_t m, a, y, y2, d;
+    uint32_t a32, y32;
+    int      e, q, r, i;
+
+    if (ax < 0x0010000000000000ULL) {
+        int s = (int)stdc_leading_zeros(ax) - 11;
+
+        m = ax << s;
+        e = -1022 - s;
+    } else {
+        m = (ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+        e = (int)(ax >> 52) - 1023;
+    }
+    q = (e + 3000) / 3 - 1000;
+    r = e - 3 * q;
+    a = m << (r + 8); /* a as Q60, in [1, 8) */
+    a32 = (uint32_t)(a >> 32);
+    y32 = cbrt_tab[(a32 >> 27) - 2];
+    for (i = 0; i < 4; i++) {
+        uint32_t y2_32 = (uint32_t)(((uint64_t)y32 * y32) >> 31);
+        uint32_t y3 = (uint32_t)(((uint64_t)y2_32 * y32) >> 31);
+        int32_t  d32 = (int32_t)(0x80000000U - (uint32_t)(((uint64_t)a32 * y3) >> 28));
+
+        y32 += (uint32_t)(int32_t)((((int64_t)y32 * d32) >> 31) * 0x55555555 >> 32);
+    }
+    /* one 64-bit step: y += y (1 - a y^3) / 3, y as Q63 */
+    y = (uint64_t)y32 << 32;
+    y2 = __mulhi64(y, y) << 1;
+    d = (1ULL << 63) - (__mulhi64(a, __mulhi64(y2, y) << 1) << 4);
+    {
+        uint64_t t = __mulhi64(y, (int64_t)d < 0 ? -d : d) << 1;
+
+        t = __mulhi64(t, 0x5555555555555556ULL);
+        y = (int64_t)d < 0 ? y - t : y + t;
+    }
+    y2 = __mulhi64(y, y) << 1;
+    /* cbrt(a) = a y^2, as Q60 * Q63 >> 64 */
+    return __math_u64_to_double(__mulhi64(a, y2), q - 59, sign);
 }
 #endif
 #endif
