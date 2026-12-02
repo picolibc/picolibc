@@ -1003,10 +1003,10 @@ __math_sinhf_fixed(uint32_t ix, int cosh)
 }
 /*
  * The float nearest r 2^e, rounded to nearest even, for non-zero r,
- * subnormal or not
+ * subnormal or not; with err, overflow and underflow to zero set errno
  */
 static __always_inline float
-__math_round_float(uint64_t r, int e, uint32_t sign)
+__math_round_float(uint64_t r, int e, uint32_t sign, int err)
 {
     int      lz = (int)stdc_leading_zeros(r);
     int      top = e + 63 - lz;                 /* exponent of the leading bit */
@@ -1014,7 +1014,7 @@ __math_round_float(uint64_t r, int e, uint32_t sign)
     uint64_t m, rest;
 
     if (top > 127)
-        return __math_oflowf(sign != 0);
+        return err ? __math_oflowf(sign != 0) : asfloat(sign | 0x7f800000);
     r <<= lz;
     if (kb <= 0) {
         m = 0;
@@ -1026,13 +1026,13 @@ __math_round_float(uint64_t r, int e, uint32_t sign)
     if (rest > 0x8000000000000000ULL || (rest == 0x8000000000000000ULL && (m & 1)))
         m++;
     if (m == 0)
-        return __math_uflowf(sign != 0);
+        return err ? __math_uflowf(sign != 0) : asfloat(sign);
     if (top < -126) /* subnormal, or rounded up to the smallest normal */
         return asfloat(sign | (uint32_t)m);
     if (m >> 24) {
         m >>= 1;
         if (++top > 127)
-            return __math_oflowf(sign != 0);
+            return err ? __math_oflowf(sign != 0) : asfloat(sign | 0x7f800000);
     }
     return asfloat(sign | ((uint32_t)(top + 127) << 23) | ((uint32_t)m & 0x7fffff));
 }
@@ -1071,9 +1071,9 @@ __math_fmaf_fixed(float x, float y, float z)
         return __math_quietf(z);
     if (ax == 0x7f800000 || ay == 0x7f800000) {
         if (ax == 0 || ay == 0)
-            return __math_invalidf(ax == 0x7f800000 ? x : y); /* inf times zero */
+            return (float)NAN; /* inf times zero */
         if (az == 0x7f800000 && sz != sp)
-            return __math_invalidf(z); /* inf - inf */
+            return (float)NAN; /* inf - inf */
         return asfloat(sp | 0x7f800000);
     }
     if (az == 0x7f800000)
@@ -1084,7 +1084,7 @@ __math_fmaf_fixed(float x, float y, float z)
     p = (uint64_t)__math_unpackf(ax, &ex) * __math_unpackf(ay, &ey) << 14;
     ep = ex + ey - 60;
     if (az == 0)
-        return __math_round_float(p, ep, sp);
+        return __math_round_float(p, ep, sp, 0);
     /* q = mz 2^37, lsb at 2^eq, top bit at 60 */
     q = (uint64_t)__math_unpackf(az, &ez) << 37;
     eq = ez - 60;
@@ -1108,7 +1108,7 @@ __math_fmaf_fixed(float x, float y, float z)
     }
     if (p == 0) /* exact cancellation is +0 */
         return 0.0f;
-    return __math_round_float(p, ep, sp);
+    return __math_round_float(p, ep, sp, 0);
 }
 
 /* (a * b) >> 32 for signed 64-bit a and signed 32-bit b */
@@ -1162,10 +1162,10 @@ __math_erff_fixed(uint32_t ix, int erfc)
         /* erf |x| = r 2^(e - 54) */
         r = (uint64_t)m * (uint32_t)(p >> 31);
         if (!erfc)
-            return __math_round_float(r, e - 54, sign);
+            return __math_round_float(r, e - 54, sign, 1);
         /* erfc(x) = 1 -+ erf |x|, as Q60 */
         v = e + 6 >= 0 ? r << (e + 6) : -(e + 6) < 64 ? r >> -(e + 6) : 0;
-        return __math_round_float(sign ? (1ULL << 60) + v : (1ULL << 60) - v, -60, 0);
+        return __math_round_float(sign ? (1ULL << 60) + v : (1ULL << 60) - v, -60, 0, 1);
     }
     if (e >= 2 && (!erfc || sign)) /* erf(x) rounds to +-1, erfc(x) to 2 */
         return erfc ? 2.0f : asfloat(sign | 0x3f800000);
@@ -1189,12 +1189,12 @@ __math_erff_fixed(uint32_t ix, int erfc)
         /* erfc |x| = r 2^(k - 62 - e) */
         r = (uint64_t)em * (uint32_t)(p >> 31);
         if (erfc && !sign)
-            return __math_round_float(r, k - 62 - e, 0);
+            return __math_round_float(r, k - 62 - e, 0, 1);
         /* erf |x| = 1 - erfc |x|, erfc(-|x|) = 1 + erf |x| = 2 - erfc |x|, as Q60 */
         v = e + 2 - k >= 64 ? 0 : r >> (e + 2 - k);
         if (erfc)
-            return __math_round_float((2ULL << 60) - v, -60, 0);
-        return __math_round_float((1ULL << 60) - v, -60, sign);
+            return __math_round_float((2ULL << 60) - v, -60, 0, 1);
+        return __math_round_float((1ULL << 60) - v, -60, sign, 1);
     }
 }
 #endif
@@ -2706,10 +2706,11 @@ __math_shr128_sticky(uint64_t *h, uint64_t *l, int n)
 
 /*
  * The double nearest (h:l) 2^e, rounded to nearest even, for non-zero
- * h:l, subnormal or not
+ * h:l, subnormal or not; with err, overflow and underflow to zero set
+ * errno
  */
 static __always_inline __float64
-__math_round_double(uint64_t h, uint64_t l, int e, uint64_t sign)
+__math_round_double(uint64_t h, uint64_t l, int e, uint64_t sign, int err)
 {
     int      lz = h ? (int)stdc_leading_zeros(h) : 64 + (int)stdc_leading_zeros(l);
     int      top = e + 127 - lz;                  /* exponent of the leading bit */
@@ -2717,7 +2718,7 @@ __math_round_double(uint64_t h, uint64_t l, int e, uint64_t sign)
     uint64_t m, rest;
 
     if (top > 1023)
-        return __math_oflow(sign != 0);
+        return err ? __math_oflow(sign != 0) : asfloat64(sign | 0x7ff0000000000000ULL);
     /* normalize to h:l with the leading bit at 127 */
     if (lz >= 64) {
         h = l << (lz - 64);
@@ -2738,13 +2739,13 @@ __math_round_double(uint64_t h, uint64_t l, int e, uint64_t sign)
     if (rest > 0x8000000000000000ULL || (rest == 0x8000000000000000ULL && (m & 1)))
         m++;
     if (m == 0)
-        return __math_uflow(sign != 0);
+        return err ? __math_uflow(sign != 0) : asfloat64(sign);
     if (top < -1022) /* subnormal, or rounded up to the smallest normal */
         return asfloat64(sign | m);
     if (m >> 53) {
         m >>= 1;
         if (++top > 1023)
-            return __math_oflow(sign != 0);
+            return err ? __math_oflow(sign != 0) : asfloat64(sign | 0x7ff0000000000000ULL);
     }
     return asfloat64(sign | ((uint64_t)(top + 1023) << 52) | (m & 0x000fffffffffffffULL));
 }
@@ -2780,9 +2781,9 @@ __math_fma_fixed(__float64 x, __float64 y, __float64 z)
         return __math_quiet64(z);
     if (ax == 0x7ff0000000000000ULL || ay == 0x7ff0000000000000ULL) {
         if (ax == 0 || ay == 0)
-            return __math_invalid(ax == 0x7ff0000000000000ULL ? x : y); /* inf times zero */
+            return (__float64)NAN; /* inf times zero */
         if (az == 0x7ff0000000000000ULL && sz != sp)
-            return __math_invalid(z); /* inf - inf */
+            return (__float64)NAN; /* inf - inf */
         return asfloat64(sp | 0x7ff0000000000000ULL);
     }
     if (az == 0x7ff0000000000000ULL)
@@ -2798,7 +2799,7 @@ __math_fma_fixed(__float64 x, __float64 y, __float64 z)
     pl <<= 19;
     ep = ex + ey - 104 - 19;
     if (az == 0)
-        return __math_round_double(ph, pl, ep, sp);
+        return __math_round_double(ph, pl, ep, sp, 0);
     /* q = mz 2^71, lsb at 2^eq, top bit at 123 */
     qh = __math_unpack64(az, &ez) << 7;
     ql = 0;
@@ -2826,7 +2827,7 @@ __math_fma_fixed(__float64 x, __float64 y, __float64 z)
     }
     if ((ph | pl) == 0) /* exact cancellation is +0 */
         return 0.0;
-    return __math_round_double(ph, pl, ep, sp);
+    return __math_round_double(ph, pl, ep, sp, 0);
 }
 #endif
 #endif /* _NEED_FLOAT64 */
