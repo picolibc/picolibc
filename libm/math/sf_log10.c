@@ -15,7 +15,18 @@
 
 #include "fdlibm.h"
 
-#ifdef __MATHF_FIXED
+#if defined(__HAVE_HW_DOUBLE) && !defined(__MATHF_FIXED)
+/*
+ * With double in hardware, log in double precision rounds to a nearly
+ * correctly rounded log10f; ivln10 times logf in float is up to 2 ulp
+ * off with a correctly rounded logf
+ */
+float
+log10f(float x)
+{
+    return (float)(log((double)x) * 0x1.bcb7b1526e50ep-2);
+}
+#elif defined(__MATHF_FIXED)
 float
 log10f(float x)
 {
