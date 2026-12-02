@@ -1,0 +1,91 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/* x rounded to about half its significand bits */
+static inline float_t
+tan_kernel_trunc(float_t x)
+{
+    float_t a = ((float_t)SPLIT_VAL + float_f(1.0)) * x;
+
+    return a - (a - x);
+}
+
+/*
+ * tan(x + y) when iy is 1, -1 / tan(x + y) when iy is -1, for |x + y|
+ * <= pi/4. Below TAN_BIG, x + x^3 (T1 + x^2 r) with T1 and r from
+ * the minimax polynomial tan_coef in the per-format file. Above,
+ * tan(x) = (1 - tan(pi/4 - x)) / (1 + tan(pi/4 - x)).
+ */
+float_t
+name(_tan_kernel)(float_t x, float_t y, int iy)
+{
+    float_t z, r, v, w, s, a, t;
+    int     i, big, neg = 0;
+
+    big = name(fabs)(x) >= TAN_BIG;
+    if (big) {
+        if (x < 0) {
+            x = -x;
+            y = -y;
+            neg = 1;
+        }
+        z = float_f(0.25) * name(_pi_ff_).hi - x;
+        w = float_f(0.25) * name(_pi_ff_).lo - y;
+        x = z + w;
+        y = float_f(0.0);
+    }
+    z = x * x;
+    r = tan_coef[TAN_N - 1];
+    for (i = TAN_N - 2; i >= 1; i--)
+        r = tan_coef[i] + z * r;
+    s = z * x;
+    r = y + z * (s * r + y);
+    r += tan_coef[0] * s;
+    w = x + r;
+    if (big) {
+        v = (float_t)iy;
+        w = v - float_f(2.0) * (x - (w * w / (w + v) - r));
+        return neg ? -w : w;
+    }
+    if (iy == 1)
+        return w;
+    /* -1 / (x + r), computed accurately */
+    z = tan_kernel_trunc(w);
+    v = r - (z - x);
+    t = a = float_f(-1.0) / w;
+    t = tan_kernel_trunc(t);
+    s = float_f(1.0) + t * z;
+    return t + a * (s + t * v);
+}

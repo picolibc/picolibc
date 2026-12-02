@@ -82,7 +82,6 @@ picolibc_sources(
   s_atanl.c
   s_ilogbl.c
   s_cbrtl.c
-  s_cosl.c
   s_fabsl.c
   s_fdiml.c
   s_finitel.c
@@ -105,9 +104,6 @@ picolibc_sources(
   s_scalblnl.c
   s_scalbnl.c
   s_signbitl.c
-  s_sincosl.c
-  s_sinl.c
-  s_tanl.c
   math_errl_check_oflowl.c
   math_errl_check_uflowl.c
   math_errl_divzerol.c
@@ -116,3 +112,12 @@ picolibc_sources(
   math_errl_uflowl.c
   math_errl_with_errnol.c
   )
+
+if(NOT MATH_TWO)
+  picolibc_sources(
+    s_cosl.c
+    s_sincosl.c
+    s_sinl.c
+    s_tanl.c
+    )
+endif()

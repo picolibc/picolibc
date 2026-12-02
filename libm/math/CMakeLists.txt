@@ -47,7 +47,6 @@ picolibc_sources(
   s_atan2.c
   s_atanh.c
   s_ceil.c
-  s_cos.c
   s_cosh.c
   s_drem.c
   s_erf.c
@@ -69,11 +68,8 @@ picolibc_sources(
   s_remainder.c
   s_scalb.c
   s_signif.c
-  s_sin.c
-  s_sincos.c
   s_sinh.c
   s_sqrt.c
-  s_tan.c
   s_tanh.c
   s_tgamma.c
   sf_acos.c
@@ -84,7 +80,6 @@ picolibc_sources(
   sf_atan2.c
   sf_atanh.c
   sf_ceil.c
-  sf_cos.c
   sf_cosh.c
   sf_drem.c
   sf_erf.c
@@ -107,14 +102,24 @@ picolibc_sources(
   sf_remainder.c
   sf_scalb.c
   sf_signif.c
-  sf_sin.c
-  sf_sincos.c
   sf_sinh.c
   sf_sqrt.c
-  sf_tan.c
   sf_tanh.c
   sf_tgamma.c
   sr_lgamma.c
   srf_lgamma.c
   sl_hypot.c
   )
+
+if(NOT MATH_TWO)
+  picolibc_sources(
+    s_cos.c
+    s_sin.c
+    s_sincos.c
+    s_tan.c
+    sf_cos.c
+    sf_sin.c
+    sf_sincos.c
+    sf_tan.c
+    )
+endif()

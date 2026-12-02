@@ -283,6 +283,9 @@ set(_WANT_REGISTER_FINI OFF)
 
 set(__WIDE_ORIENT OFF)
 
+# Use the math_two elementary functions instead of the fdlibm ones
+option(MATH_TWO "Use the math_two elementary functions instead of the fdlibm ones" OFF)
+
 # Use old math code (auto chooses based on platform, as with meson)
 set(__OBSOLETE_MATH auto CACHE STRING "Use old math code (auto, true, false)")
 set(__OBSOLETE_MATH_FLOAT auto CACHE STRING "Use old math code for float funcs (auto, true, false)")

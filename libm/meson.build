@@ -51,6 +51,14 @@ endif
 
 inc = [include_directories('common'), include_directories('math_two'), inc]
 
+# Sources replaced by the math_two functions
+math_two = get_option('math-two')
+srcs_math_two_replaces = [
+  's_cos.c', 's_sin.c', 's_sincos.c', 's_tan.c',
+  'sf_cos.c', 'sf_sin.c', 'sf_sincos.c', 'sf_tan.c',
+  's_cosl.c', 's_sincosl.c', 's_sinl.c', 's_tanl.c',
+]
+
 foreach libdir : libdirs
   subdir(libdir)
 endforeach

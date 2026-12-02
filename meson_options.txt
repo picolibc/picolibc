@@ -278,6 +278,8 @@ option('tmpdir', type: 'string', value: '',
 # Math options
 #
 
+option('math-two', type: 'boolean', value: false,
+       description: 'Use the math_two elementary functions instead of the fdlibm ones')
 option('newlib-obsolete-math', type: 'combo', choices: ['true', 'false', 'auto'],
        value: 'auto',
        description: 'Use float type for float valued math routines (default: automatic based on platform)')

@@ -248,6 +248,43 @@ srcs_math_two = [
   'ufromfpx_128.c',
   ]
 
+if math_two
+  srcs_math_two += [
+    'rem_pio2_32.c',
+    'rem_pio2_64.c',
+    'rem_pio2_80.c',
+    'rem_pio2_128.c',
+    'sin_kernel_32.c',
+    'sin_kernel_64.c',
+    'sin_kernel_80.c',
+    'sin_kernel_128.c',
+    'cos_kernel_32.c',
+    'cos_kernel_64.c',
+    'cos_kernel_80.c',
+    'cos_kernel_128.c',
+    'tan_kernel_32.c',
+    'tan_kernel_64.c',
+    'tan_kernel_80.c',
+    'tan_kernel_128.c',
+    'sin_32.c',
+    'sin_64.c',
+    'sin_80.c',
+    'sin_128.c',
+    'cos_32.c',
+    'cos_64.c',
+    'cos_80.c',
+    'cos_128.c',
+    'tan_32.c',
+    'tan_64.c',
+    'tan_80.c',
+    'tan_128.c',
+    'sincos_32.c',
+    'sincos_64.c',
+    'sincos_80.c',
+    'sincos_128.c',
+  ]
+endif
+
 srcs_math_two_use = []
 foreach file : srcs_math_two
   s_file = fs.replace_suffix(file, '.S')
