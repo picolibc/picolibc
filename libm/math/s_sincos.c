@@ -44,8 +44,7 @@ void __no_builtin
 sincos64(__float64 x, __float64 *sinx, __float64 *cosx)
 {
 #ifdef __MATH_FIXED
-    *sinx = sin64(x);
-    *cosx = cos64(x);
+    __math_sincos_fixed(x, sinx, cosx);
 #else
     int32_t ix;
 
