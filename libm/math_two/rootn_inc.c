@@ -38,8 +38,10 @@
 
 #ifdef float_t
 
-#ifdef WANT_FLOAT32
+#if defined(WANT_FLOAT32)
 #define y_to_float(y) int64_to_float(y)
+#elif defined(WANT_FLOAT64)
+#define y_to_float(y) int64_to_float64(y)
 #else
 #define y_to_float(y) ((float_t)(y))
 #endif

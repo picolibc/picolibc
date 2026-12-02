@@ -228,6 +228,24 @@ int64_to_float(int64_t i)
 #endif
 
 #ifdef _NEED_FLOAT64
+/*
+ * Convert a 64-bit integer to __float64. Each 32-bit half converts
+ * exactly, as does the high half scaled by 2^32, so adding them rounds
+ * once, the same as the direct conversion in any rounding mode.
+ */
+#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8 && __SIZEOF_LONG__ < 8 \
+    && !defined(__i386__) && !defined(__hexagon__)
+static __always_inline __float64
+int64_to_float64(int64_t i)
+{
+    return (__float64)(int32_t)(i >> 32) * 0x1p32 + (__float64)(uint32_t)i;
+}
+#else
+#define int64_to_float64(i) ((__float64)(int64_t)(i))
+#endif
+#endif
+
+#ifdef _NEED_FLOAT64
 static __always_inline int
 _sign64(int64_t ix)
 {
