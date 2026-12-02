@@ -42,11 +42,20 @@ float_t
 name(log1p)(float_t x)
 {
     /* x <= -1, zero, infinite or NaN */
-#if FLOAT_LEN == 32 || FLOAT_LEN == 64
+#if FLOAT_LEN == 32
     fuint_t ix = f_touint(x);
     fuint_t ax = ix & ~((fuint_t)1 << (sizeof(fuint_t) * 8 - 1));
 
     if (ix >= f_touint(float_f(-1.0)) || ax - 1 >= (fuint_t)FLOAT_EXP_MASK - 1) {
+#elif FLOAT_LEN == 64
+    /*
+     * On the high word: -1, zero and infinity have zero low words; the
+     * subnormals this also catches go on to log1p_core
+     */
+    __uint32_t hx = (__uint32_t)(f_touint(x) >> 32), ahx = hx & 0x7fffffff;
+
+    if (hx >= (__uint32_t)(f_touint(float_f(-1.0)) >> 32)
+        || ahx - 1 >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - 1) {
 #else
     if (isnan(x) || x <= float_f(-1.0) || isinf(x) || x == 0) {
 #endif
@@ -56,10 +65,10 @@ name(log1p)(float_t x)
             return kernel(__math_divzero)(1);
         if (x < float_f(-1.0))
             return kernel(__math_invalid)(x);
-        if (x == 0 || x > 0)
+        if (x == 0 || isinf(x))
             return x;
     }
-    return name(_log1p_core)(x);
+    return log1p_core(x);
 }
 
 #ifdef __strong_reference

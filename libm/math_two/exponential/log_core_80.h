@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT80
-#include "math_two.h"
-
-#ifdef float_t
+/* Constants for the 80-bit log functions, included by log_80.c and friends */
 
 /* z in [LOG_OFF, 2 LOG_OFF) in LOG_N intervals, LOG_SCALE = LOG_N / LOG_OFF */
 #define LOG_N     32
@@ -80,10 +77,10 @@ static const float_t log_b[LOG_B_N] = {
     float_f(0x1.7545ad085eb06a7ep-4), float_f(-0x1.563ce119678dff44p-4),
 };
 
-/* interval centers c, 1/c rounded, log(c) as a float pair */
+/* interval centers c, 1/c rounded, log(c) as a float pair; entry LOG_N repeats LOG_N - 1 */
 static const struct {
     float_t c, invc, logc_hi, logc_lo;
-} log_tab[LOG_N] = {
+} log_tab[LOG_N + 1] = {
     { float_f(0x1.658p-1), float_f(0x1.6ea28d118b474016p+0), float_f(-0x1.6fcf4f65034fccf6p-2),
      float_f(-0x1.40dc31851671dbep-67)                                                                          },
     { float_f(0x1.708p-1), float_f(0x1.63b0cda236e1c7bap+0), float_f(-0x1.50c6f1d11b97c652p-2),
@@ -147,6 +144,8 @@ static const struct {
      float_f(-0x1.c730d8c89e60c4b4p-67)                                                                         },
     { float_f(0x1.5d4p+0), float_f(0x1.774baea317a3a46p-1),  float_f(0x1.3e10b167017cef3cp-2),
      float_f(0x1.45429c6fe190e6e6p-68)                                                                          },
+    { float_f(0x1.5d4p+0), float_f(0x1.774baea317a3a46p-1),  float_f(0x1.3e10b167017cef3cp-2),
+     float_f(0x1.45429c6fe190e6e6p-68)                                                                          },
 };
 
 /* log(2), with 49 bits in LOG_LN2_HI so k LOG_LN2_HI is exact */
@@ -154,5 +153,3 @@ static const struct {
 #define LOG_LN2_LO float_f(-0x1.950d871319ff0342p-54)
 
 #include "log_core_inc.c"
-
-#endif

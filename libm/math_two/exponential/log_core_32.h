@@ -33,17 +33,64 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT32
-#include "math_two.h"
+/* Constants for the 32-bit log functions, included by log_32.c and friends */
 
-#if defined(float_t) && !defined(__MATHF_FIXED)
+/* log(2), with 16 bits in LOG_LN2_HI so k LOG_LN2_HI is exact */
+#define LOG_LN2_HI float_f(0x1.62e4p-1)
+#define LOG_LN2_LO float_f(0x1.7f7d1cp-20)
+
+#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+
+/*
+ * With double hardware, evaluate in double: x = 2^k z, z in [0x1.66p-1, 0x1.66p+0) in
+ * 16 intervals from the float bits, log(z) = logc + log(1 + r) with r = z invc - 1,
+ * invc near the inverse of the interval center (1 for the interval holding 1)
+ * and logc = -log(invc) rounded, log(1 + r) = r + r^2 (D0 + D1 r + D2 r^2 + D3 r^3),
+ * from Sollya:
+ *
+ *   fpminimax(log(1+x), [|2,3,4,5|], [|double,double,double,double|],
+ * [-0x1.e973ac901e58p-6;0x1.e973ac901e58p-6], floating, relative, x)
+ *
+ * relative error 2^-31.9
+ */
+#define LOGD_OFF 0x3f330000
+static const double logd_a[4] = {
+    -0x1.fffffd393a6aap-2,
+    0x1.555551dcb2eeap-2,
+    -0x1.0030b8cf2e47ep-2,
+    0x1.99f86d770071ep-3,
+};
+static const struct {
+    double invc, logc;
+} logd_tab[16] = {
+    { 0x1.661ec6a5122f9p+0, -0x1.57bf753c8d1fbp-2 },
+    { 0x1.571ed3c506b3ap+0, -0x1.2bef07cdc9355p-2 },
+    { 0x1.49539e3b2d067p+0, -0x1.01eae5626c691p-2 },
+    { 0x1.3c995a47babe7p+0, -0x1.b31d8575bce3bp-3 },
+    { 0x1.30d190130d19p+0,  -0x1.6574ebe8c1339p-3 },
+    { 0x1.25e22708092f1p+0, -0x1.1aa2b7e23f729p-3 },
+    { 0x1.1bb4a4046ed29p+0, -0x1.a4e7640b1bc38p-4 },
+    { 0x1.12358e75d3033p+0, -0x1.1973bd1465561p-4 },
+    { 0x1.0953f39010954p+0, -0x1.252f32f8d184p-5  },
+    { 0x1p+0,               -0x0p+0               },
+    { 0x1.e573ac901e574p-1, 0x1.b42dd711971b9p-5  },
+    { 0x1.ca4b3055ee191p-1, 0x1.c5e548f5bc743p-4  },
+    { 0x1.b2036406c80d9p-1, 0x1.526e5e3a1b438p-3  },
+    { 0x1.9c2d14ee4a102p-1, 0x1.bc286742d8cd4p-3  },
+    { 0x1.886e5f0abb04ap-1, 0x1.1058bf9ae4ad4p-2  },
+    { 0x1.767dce434a9b1p-1, 0x1.404308686a7e4p-2  },
+};
+
+#include "log_core_dbl_inc.c"
+
+#else
 
 /* z in [LOG_OFF, 2 LOG_OFF) in LOG_N intervals, LOG_SCALE = LOG_N / LOG_OFF */
 #define LOG_N     32
 #define LOG_OFF   float_f(0x1.6p-1)
 #define LOG_SCALE float_f(0x1.745d18p+5)
 /* |x - 1| < LOG_NEAR uses log_b */
-#define LOG_NEAR float_f(0x1p-5)
+#define LOG_NEAR  float_f(0x1p-5)
 
 /*
  * log(1 + r) = r - r^2/2 + r^3 (A0 + A1 r^1 + A2 r^2 + ...), from Sollya:
@@ -53,7 +100,7 @@
  *
  * relative error 2^-28.8
  */
-#define LOG_A_N 2
+#define LOG_A_N   2
 static const float_t log_a[LOG_A_N] = {
     float_f(0x1.556044p-2),
     float_f(-0x1.0009dep-2),
@@ -67,17 +114,17 @@ static const float_t log_a[LOG_A_N] = {
  *
  * relative error 2^-30.3
  */
-#define LOG_B_N 3
+#define LOG_B_N   3
 static const float_t log_b[LOG_B_N] = {
     float_f(0x1.55557ep-2),
     float_f(-0x1.00251cp-2),
     float_f(0x1.98647ap-3),
 };
 
-/* interval centers c, 1/c rounded, log(c) as a float pair */
+/* interval centers c, 1/c rounded, log(c) as a float pair; entry LOG_N repeats LOG_N - 1 */
 static const struct {
     float_t c, invc, logc_hi, logc_lo;
-} log_tab[LOG_N] = {
+} log_tab[LOG_N + 1] = {
     { float_f(0x1.658p-1), float_f(0x1.6ea28ep+0), float_f(-0x1.6fcf5p-2),  float_f(0x1.35f96p-27)   },
     { float_f(0x1.708p-1), float_f(0x1.63b0cep+0), float_f(-0x1.50c6f2p-2),
      float_f(0x1.772342p-29)                                                                         },
@@ -134,11 +181,9 @@ static const struct {
      float_f(0x1.f1fa42p-27)                                                                         },
     { float_f(0x1.5d4p+0), float_f(0x1.774baep-1), float_f(0x1.3e10b2p-2),
      float_f(-0x1.31fd06p-27)                                                                        },
+    { float_f(0x1.5d4p+0), float_f(0x1.774baep-1), float_f(0x1.3e10b2p-2),
+     float_f(-0x1.31fd06p-27)                                                                        },
 };
-
-/* log(2), with 16 bits in LOG_LN2_HI so k LOG_LN2_HI is exact */
-#define LOG_LN2_HI float_f(0x1.62e4p-1)
-#define LOG_LN2_LO float_f(0x1.7f7d1cp-20)
 
 #include "log_core_inc.c"
 

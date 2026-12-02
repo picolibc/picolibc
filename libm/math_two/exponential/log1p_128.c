@@ -39,6 +39,7 @@
 
 #ifdef float_t
 
+#include "log_core_128.h"
 #include "log1p_inc.c"
 
 #endif

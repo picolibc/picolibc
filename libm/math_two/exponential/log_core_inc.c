@@ -48,15 +48,6 @@
  * log_b.
  */
 
-/* a + b exactly as a float pair */
-static inline ff_t
-log_two_sum(float_t a, float_t b)
-{
-    float_t s = a + b, ap = s - b, bp = s - ap;
-
-    return (ff_t) { .hi = s, .lo = (a - ap) + (b - bp) };
-}
-
 /* a * b exactly as a float pair, for finite products away from underflow */
 static inline ff_t
 log_two_prod(float_t a, float_t b)
@@ -100,7 +91,7 @@ log1p_near(float_t r)
  * + y with y a float pair, not renormalized
  */
 static __always_inline int
-log_core(float_t x, ff_t *y)
+log_core(float_t x, ff_t *y, int maybe_subnormal)
 {
     float_t z, c, u, rh, rl, q, invc;
     ff_t    p, t;
@@ -111,7 +102,7 @@ log_core(float_t x, ff_t *y)
         fuint_t ix = f_touint(x), tmp;
 
         k = 0;
-        if (ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) {
+        if (maybe_subnormal && ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) {
             /* subnormal */
             x *= (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
             ix = f_touint(x);
@@ -122,15 +113,15 @@ log_core(float_t x, ff_t *y)
         z = f_tofloat(ix - (tmp & ((fuint_t)-1 << FLOAT_PAYLOAD_DIG)));
     }
 #else
+    (void)maybe_subnormal;
     z = name(frexp)(x, &k);
     if (z < LOG_OFF) {
         z *= 2;
         k--;
     }
 #endif
+    /* LOG_SCALE is rounded up, so j may be LOG_N, which repeats LOG_N - 1 */
     j = (int)((z - LOG_OFF) * LOG_SCALE);
-    if (j > LOG_N - 1)
-        j = LOG_N - 1;
     c = log_tab[j].c;
     u = z - c;
     invc = log_tab[j].invc;
@@ -142,7 +133,8 @@ log_core(float_t x, ff_t *y)
 #pragma GCC unroll 32
     for (i = LOG_A_N - 2; i >= 0; i--)
         q = log_a[i] + rh * q;
-    t = log_two_sum(log_tab[j].logc_hi, rh);
+    /* |log(c)| > |rh| except for c = 1, where log(c) = 0 */
+    t = f_add_f_fast(log_tab[j].logc_hi, rh);
     t.lo += log_tab[j].logc_lo + rl + rh * rh * (float_f(-0.5) + rh * q);
     *y = t;
     return k;
@@ -154,15 +146,19 @@ log_core(float_t x, ff_t *y)
  * 1, log10(x) with m = log10(e) and ks = log10(2). For k != 0, |k ks|
  * is larger than |y m|.
  */
-float_t
-name(_log_scaled)(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
+static __always_inline float_t
+log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {
     ff_t y, p;
     int  k;
 
     /* zero, negative, subnormal, infinite or NaN */
-#if FLOAT_LEN == 32 || FLOAT_LEN == 64
+#if FLOAT_LEN == 32
     if (f_touint(x) - f_touint(FLOAT_MIN) >= (fuint_t)FLOAT_EXP_MASK - f_touint(FLOAT_MIN)) {
+#elif FLOAT_LEN == 64
+    /* the low words of FLOAT_MIN and infinity are zero */
+    if ((__uint32_t)(f_touint(x) >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)
+        >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)) {
 #else
     if (isnan(x) || x < FLOAT_MIN || isinf(x)) {
 #endif
@@ -175,7 +171,7 @@ name(_log_scaled)(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t ksl
         if (isinf(x))
             return x;
     }
-    k = log_core(x, &y);
+    k = log_core(x, &y, 1);
 
     if (mhi != float_f(1.0)) {
         p = log_two_prod(y.hi, mhi);
@@ -196,20 +192,38 @@ name(_log_scaled)(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t ksl
  * x exact. Elsewhere, log(u) + e / u, with u = 1 + x rounded and e the
  * rounding error.
  */
-float_t
-name(_log1p_core)(float_t x)
+static __always_inline float_t
+log1p_core(float_t x)
 {
     ff_t    y;
     float_t u, e;
     int     k;
 
+#if FLOAT_LEN == 32
+    if ((f_touint(x) & 0x7fffffff) < f_touint(LOG_NEAR)) {
+#elif FLOAT_LEN == 64
+    /* LOG_NEAR has a zero low word */
+    if (((__uint32_t)(f_touint(x) >> 32) & 0x7fffffff) < (__uint32_t)(f_touint(LOG_NEAR) >> 32)) {
+#else
     if (name(fabs)(x) < LOG_NEAR) {
+#endif
         y = log1p_near(x);
         return y.hi + y.lo;
     }
     u = float_f(1.0) + x;
+#if FLOAT_LEN == 32
+    e = (fint_t)f_touint(x) > (fint_t)f_touint(float_f(1.0)) ? float_f(1.0) - (u - x)
+                                                             : x - (u - float_f(1.0));
+#elif FLOAT_LEN == 64
+    /* x > 1 or x in (1, 1 + 2^-20), where either form is exact */
+    e = (__int32_t)(f_touint(x) >> 32) >= (__int32_t)(f_touint(float_f(1.0)) >> 32)
+        ? float_f(1.0) - (u - x)
+        : x - (u - float_f(1.0));
+#else
     e = x > float_f(1.0) ? float_f(1.0) - (u - x) : x - (u - float_f(1.0));
-    k = log_core(u, &y);
+#endif
+    /* u >= 2^-FLOAT_MANT_DIG is not subnormal */
+    k = log_core(u, &y, 0);
     y.lo += e / u;
     if (k != 0) {
         float_t kd = (float_t)k;

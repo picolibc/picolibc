@@ -44,6 +44,7 @@
 #define LOG_LOG10_2_HI float_f(0x1.34413509f7ap-2)
 #define LOG_LOG10_2_LO float_f(-0x1.0cee0ed4ca7e906ep-54)
 
+#include "log_core_80.h"
 #include "log10_inc.c"
 
 #endif

@@ -39,6 +39,7 @@
 
 #ifdef float_t
 
+#include "log_core_64.h"
 #include "log1p_inc.c"
 
 _MATH_ALIAS_d_d(log1p) _MATH_ALIAS_d_d(logp1)

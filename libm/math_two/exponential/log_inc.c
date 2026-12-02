@@ -42,7 +42,7 @@
 float_t
 name(log)(float_t x)
 {
-    return name(_log_scaled)(x, float_f(1.0), float_f(0.0), LOG_LN2_HI, LOG_LN2_LO);
+    return log_scaled(x, float_f(1.0), float_f(0.0), LOG_LN2_HI, LOG_LN2_LO);
 }
 
 #endif

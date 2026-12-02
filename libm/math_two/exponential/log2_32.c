@@ -42,6 +42,7 @@
 #define LOG_LOG2E_HI float_f(0x1.715476p+0)
 #define LOG_LOG2E_LO float_f(0x1.4ae0cp-26)
 
+#include "log_core_32.h"
 #include "log2_inc.c"
 
 _MATH_ALIAS_f_f(log2)

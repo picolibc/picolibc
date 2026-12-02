@@ -341,10 +341,6 @@ if(MATH_TWO)
     trigonometric/atan2_fixed_32.c
     trigonometric/asin_fixed_32.c
     trigonometric/acos_fixed_32.c
-    exponential/log_core_32.c
-    exponential/log_core_64.c
-    exponential/log_core_80.c
-    exponential/log_core_128.c
     exponential/log_32.c
     exponential/log_64.c
     exponential/log_80.c

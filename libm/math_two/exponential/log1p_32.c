@@ -39,6 +39,7 @@
 
 #if defined(float_t) && !defined(__MATHF_FIXED)
 
+#include "log_core_32.h"
 #include "log1p_inc.c"
 
 _MATH_ALIAS_f_f(log1p) _MATH_ALIAS_f_f(logp1)

@@ -468,10 +468,6 @@ round_odd_ff(ff_t x)
 
 float_t           name(_ff_scalbn)(ff_t x, int expo);
 int               name(_rem_half)(float_t x, float_t *y);
-ff_t              name(_atan_ff)(float_t a, float_t b);
-float_t           name(_asin_poly)(float_t z);
-float_t           name(_log1p_core)(float_t x);
-float_t           name(_log_scaled)(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo);
 float_t           name(_lgamma_kernel)(float_t x);
 float_t           name(_ff_pown)(float_t hi, float_t lo, long long int k);
 

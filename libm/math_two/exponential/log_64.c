@@ -38,10 +38,7 @@
 
 #ifdef float_t
 
-/* log(2), with 42 bits in LOG_LN2_HI so k LOG_LN2_HI is exact */
-#define LOG_LN2_HI float_f(0x1.62e42fefa38p-1)
-#define LOG_LN2_LO float_f(0x1.ef35793c7673p-45)
-
+#include "log_core_64.h"
 #include "log_inc.c"
 
 _MATH_ALIAS_d_d(log)
