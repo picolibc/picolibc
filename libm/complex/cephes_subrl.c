@@ -30,6 +30,7 @@
  */
 
 #include "local-complex.h"
+#include "fdlibm.h"
 
 #ifdef __HAVE_LONG_DOUBLE_MATH
 /* calculate cosh and sinh */
@@ -51,35 +52,68 @@ _cchshl(long double x, long double *c, long double *s)
     }
 }
 
-/* Program to subtract nearest integer multiple of PI */
+/* Subtract the nearest integer multiple of pi from x */
 
-/* extended precision value of PI: */
-static const long double DP1 = 3.14159265358979323829596852490908531763125L;
-static const long double DP2 = 1.6667485837041756656403424829301998703007e-19L;
 #ifndef __vax__
-static const long double DP3 = 1.8830410776607851167459095484560349402753e-39L;
 #define MACHEPL 1.1e-38L
 #else
-static const long double DP3 = 0L;
 #define MACHEPL 1.1e-19L
+#endif
+
+#if __LDBL_MANT_DIG__ == 53
+/* pi/2 split into two binary64 values */
+#define PIO2_HI         0x1.921fb54442d18p+0L
+#define PIO2_LO         0x1.1a62633145c07p-54L
+#define rem_pio2l(x, y) __rem_pio2((__float64)(x), (y))
+typedef __float64 rem_t;
+#elif __LDBL_MANT_DIG__ == 64
+#include "../ld/common/e_rem_pio2l.h"
+/* pi/2 split into two 80-bit values */
+#define PIO2_HI         0x1.921fb54442d1846ap+0L
+#define PIO2_LO         -0x1.d9cceba3f91f1976p-66L
+#define rem_pio2l(x, y) __ieee754_rem_pio2l((x), (y))
+typedef long double rem_t;
+#elif __LDBL_MANT_DIG__ == 113
+#include "../ld/common/e_rem_pio2l.h"
+/* pi/2 split into two binary128 values */
+#define PIO2_HI         0x1.921fb54442d18469898cc51701b8p+0L
+#define PIO2_LO         0x1.cd129024e088a67cc74020bbea64p-115L
+#define rem_pio2l(x, y) __ieee754_rem_pio2l((x), (y))
+typedef long double rem_t;
+#else
+#error "Unsupported long double format"
 #endif
 
 long double
 _redupil(long double x)
 {
-    long double t;
-    long long   i;
+    rem_t y[2];
+    int   n;
 
-    t = x / M_PIL;
-    if (t >= 0.0L)
-        t += 0.5L;
-    else
-        t -= 0.5L;
+    /* Within (-pi/2, pi/2), x is its own remainder */
+    if (fabsl(x) < PIO2_HI)
+        return x;
 
-    i = t; /* the multiple */
-    t = i;
-    t = ((x - t * DP1) - t * DP2) - t * DP3;
-    return t;
+    if (!isfinite(x))
+        return x - x;
+
+    /* x = n * pi/2 + y[0] + y[1], with |y| <= pi/4 */
+    n = rem_pio2l(x, y);
+
+    /*
+     * For odd n, x is pi/2 + y past a multiple of pi; step to the
+     * nearer one
+     */
+    if (n & 1) {
+        if (y[0] > 0) {
+            y[0] -= PIO2_HI;
+            y[1] -= PIO2_LO;
+        } else {
+            y[0] += PIO2_HI;
+            y[1] += PIO2_LO;
+        }
+    }
+    return (long double)y[0] + (long double)y[1];
 }
 
 /* Taylor series expansion for cosh(2y) - cos(2x) */
