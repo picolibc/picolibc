@@ -1011,6 +1011,115 @@ __math_sinhf_fixed(uint32_t ix, int cosh)
         return r;
     }
 }
+/*
+ * The float nearest r 2^e, rounded to nearest even, for non-zero r,
+ * subnormal or not
+ */
+static __always_inline float
+__math_round_float(uint64_t r, int e, uint32_t sign)
+{
+    int      lz = (int)stdc_leading_zeros(r);
+    int      top = e + 63 - lz;                 /* exponent of the leading bit */
+    int      kb = top >= -126 ? 24 : top + 150; /* bits kept */
+    uint64_t m, rest;
+
+    if (top > 127)
+        return __math_oflowf(sign != 0);
+    r <<= lz;
+    if (kb <= 0) {
+        m = 0;
+        rest = kb == 0 ? r : 1;
+    } else {
+        m = r >> (64 - kb);
+        rest = r << kb;
+    }
+    if (rest > 0x8000000000000000ULL || (rest == 0x8000000000000000ULL && (m & 1)))
+        m++;
+    if (m == 0)
+        return __math_uflowf(sign != 0);
+    if (top < -126) /* subnormal, or rounded up to the smallest normal */
+        return asfloat(sign | (uint32_t)m);
+    if (m >> 24) {
+        m >>= 1;
+        if (++top > 127)
+            return __math_oflowf(sign != 0);
+    }
+    return asfloat(sign | ((uint32_t)(top + 127) << 23) | ((uint32_t)m & 0x7fffff));
+}
+
+/* x as m 2^(e - 23), m in [2^23, 2^24), for the bits a of finite non-zero |x| */
+static __always_inline uint32_t
+__math_unpackf(uint32_t a, int *e)
+{
+    if (a < 0x00800000) {
+        int s = (int)stdc_leading_zeros(a) - 8;
+
+        *e = -126 - s;
+        return a << s;
+    }
+    *e = (int)(a >> 23) - 127;
+    return (a & 0x7fffff) | 0x800000;
+}
+
+/*
+ * x y + z, correctly rounded to nearest: the exact 48-bit product and z
+ * are aligned in 64 bits, the bits shifted out of the one with the
+ * smaller exponent kept as a sticky low bit, then summed and rounded once
+ */
+static __always_inline float
+__math_fmaf_fixed(float x, float y, float z)
+{
+    uint32_t ix = asuint(x), iy = asuint(y), iz = asuint(z);
+    uint32_t ax = ix & 0x7fffffff, ay = iy & 0x7fffffff, az = iz & 0x7fffffff;
+    uint32_t sp = (ix ^ iy) & 0x80000000, sz = iz & 0x80000000;
+    uint64_t p, q;
+    int      ex, ey, ez, ep, eq, d;
+
+    if (ax > 0x7f800000 || ay > 0x7f800000)
+        return __math_quiet2f(x, y);
+    if (az > 0x7f800000)
+        return __math_quietf(z);
+    if (ax == 0x7f800000 || ay == 0x7f800000) {
+        if (ax == 0 || ay == 0)
+            return __math_invalidf(ax == 0x7f800000 ? x : y); /* inf times zero */
+        if (az == 0x7f800000 && sz != sp)
+            return __math_invalidf(z); /* inf - inf */
+        return asfloat(sp | 0x7f800000);
+    }
+    if (az == 0x7f800000)
+        return z;
+    if (ax == 0 || ay == 0) /* exact zero product */
+        return az == 0 ? asfloat(sp & sz) : z;
+    /* p = mx my 2^14, lsb at 2^ep, top bit at 60 or 61 */
+    p = (uint64_t)__math_unpackf(ax, &ex) * __math_unpackf(ay, &ey) << 14;
+    ep = ex + ey - 60;
+    if (az == 0)
+        return __math_round_float(p, ep, sp);
+    /* q = mz 2^37, lsb at 2^eq, top bit at 60 */
+    q = (uint64_t)__math_unpackf(az, &ez) << 37;
+    eq = ez - 60;
+    /* shift the one with the smaller exponent right, keeping a sticky bit */
+    d = ep - eq;
+    if (d > 0) {
+        q = d >= 64 ? q != 0 : (q >> d) | ((q << (64 - d)) != 0);
+        eq = ep;
+    } else if (d < 0) {
+        d = -d;
+        p = d >= 64 ? p != 0 : (p >> d) | ((p << (64 - d)) != 0);
+        ep = eq;
+    }
+    if (sp == sz) {
+        p += q;
+    } else if (p >= q) {
+        p -= q;
+    } else {
+        p = q - p;
+        sp = sz;
+    }
+    if (p == 0) /* exact cancellation is +0 */
+        return 0.0f;
+    return __math_round_float(p, ep, sp);
+}
 #endif
 
 #ifdef _NEED_FLOAT64
@@ -2284,6 +2393,153 @@ __math_sinh_fixed(uint64_t ix, int cosh)
             return __math_oflow(sign != 0);
         return r;
     }
+}
+/* (h:l) >> n with a sticky lsb for the bits shifted out, 0 < n */
+static __always_inline void
+__math_shr128_sticky(uint64_t *h, uint64_t *l, int n)
+{
+    uint64_t hh = *h, ll = *l, st;
+
+    if (n >= 128) {
+        st = (hh | ll) != 0;
+        hh = 0;
+        ll = st;
+    } else if (n >= 64) {
+        st = ll != 0 || (n > 64 && (hh << (128 - n)) != 0);
+        ll = (n == 64 ? hh : hh >> (n - 64)) | st;
+        hh = 0;
+    } else {
+        st = (ll << (64 - n)) != 0;
+        ll = (ll >> n) | (hh << (64 - n)) | st;
+        hh >>= n;
+    }
+    *h = hh;
+    *l = ll;
+}
+
+/*
+ * The double nearest (h:l) 2^e, rounded to nearest even, for non-zero
+ * h:l, subnormal or not
+ */
+static __always_inline __float64
+__math_round_double(uint64_t h, uint64_t l, int e, uint64_t sign)
+{
+    int      lz = h ? (int)stdc_leading_zeros(h) : 64 + (int)stdc_leading_zeros(l);
+    int      top = e + 127 - lz;                  /* exponent of the leading bit */
+    int      kb = top >= -1022 ? 53 : top + 1075; /* bits kept */
+    uint64_t m, rest;
+
+    if (top > 1023)
+        return __math_oflow(sign != 0);
+    /* normalize to h:l with the leading bit at 127 */
+    if (lz >= 64) {
+        h = l << (lz - 64);
+        l = 0;
+    } else if (lz) {
+        h = (h << lz) | (l >> (64 - lz));
+        l <<= lz;
+    }
+    if (kb <= 0) {
+        m = 0;
+        rest = kb == 0 ? h : 1;
+        if (kb == 0 && l)
+            rest |= 1;
+    } else {
+        m = h >> (64 - kb);
+        rest = (h << kb) | (l != 0);
+    }
+    if (rest > 0x8000000000000000ULL || (rest == 0x8000000000000000ULL && (m & 1)))
+        m++;
+    if (m == 0)
+        return __math_uflow(sign != 0);
+    if (top < -1022) /* subnormal, or rounded up to the smallest normal */
+        return asfloat64(sign | m);
+    if (m >> 53) {
+        m >>= 1;
+        if (++top > 1023)
+            return __math_oflow(sign != 0);
+    }
+    return asfloat64(sign | ((uint64_t)(top + 1023) << 52) | (m & 0x000fffffffffffffULL));
+}
+
+/* x as m 2^(e - 52), m in [2^52, 2^53), for the bits a of finite non-zero |x| */
+static __always_inline uint64_t
+__math_unpack64(uint64_t a, int *e)
+{
+    if (a < 0x0010000000000000ULL) {
+        int s = (int)stdc_leading_zeros(a) - 11;
+
+        *e = -1022 - s;
+        return a << s;
+    }
+    *e = (int)(a >> 52) - 1023;
+    return (a & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+}
+
+/* x y + z, correctly rounded to nearest, as fmaf in 128 bits */
+static __always_inline __float64
+__math_fma_fixed(__float64 x, __float64 y, __float64 z)
+{
+    uint64_t ix = asuint64(x), iy = asuint64(y), iz = asuint64(z);
+    uint64_t ax = ix & 0x7fffffffffffffffULL, ay = iy & 0x7fffffffffffffffULL;
+    uint64_t az = iz & 0x7fffffffffffffffULL;
+    uint64_t sp = (ix ^ iy) & 0x8000000000000000ULL, sz = iz & 0x8000000000000000ULL;
+    uint64_t mx, my, ph, pl, qh, ql;
+    int      ex, ey, ez, ep, eq, d;
+
+    if (ax > 0x7ff0000000000000ULL || ay > 0x7ff0000000000000ULL)
+        return __math_quiet2_64(x, y);
+    if (az > 0x7ff0000000000000ULL)
+        return __math_quiet64(z);
+    if (ax == 0x7ff0000000000000ULL || ay == 0x7ff0000000000000ULL) {
+        if (ax == 0 || ay == 0)
+            return __math_invalid(ax == 0x7ff0000000000000ULL ? x : y); /* inf times zero */
+        if (az == 0x7ff0000000000000ULL && sz != sp)
+            return __math_invalid(z); /* inf - inf */
+        return asfloat64(sp | 0x7ff0000000000000ULL);
+    }
+    if (az == 0x7ff0000000000000ULL)
+        return z;
+    if (ax == 0 || ay == 0) /* exact zero product */
+        return az == 0 ? asfloat64(sp & sz) : z;
+    /* p = mx my 2^19, lsb at 2^ep, top bit at 123 or 124 */
+    mx = __math_unpack64(ax, &ex);
+    my = __math_unpack64(ay, &ey);
+    ph = __mulhi64(mx, my);
+    pl = mx * my;
+    ph = (ph << 19) | (pl >> 45);
+    pl <<= 19;
+    ep = ex + ey - 104 - 19;
+    if (az == 0)
+        return __math_round_double(ph, pl, ep, sp);
+    /* q = mz 2^71, lsb at 2^eq, top bit at 123 */
+    qh = __math_unpack64(az, &ez) << 7;
+    ql = 0;
+    eq = ez - 52 - 71;
+    /* shift the one with the smaller exponent right, keeping a sticky bit */
+    d = ep - eq;
+    if (d > 0) {
+        __math_shr128_sticky(&qh, &ql, d);
+        eq = ep;
+    } else if (d < 0) {
+        __math_shr128_sticky(&ph, &pl, -d);
+        ep = eq;
+    }
+    if (sp == sz) {
+        pl += ql;
+        ph += qh + (pl < ql);
+    } else if (ph > qh || (ph == qh && pl >= ql)) {
+        ph = ph - qh - (pl < ql);
+        pl -= ql;
+    } else {
+        qh = qh - ph - (ql < pl);
+        ph = qh;
+        pl = ql - pl;
+        sp = sz;
+    }
+    if ((ph | pl) == 0) /* exact cancellation is +0 */
+        return 0.0;
+    return __math_round_double(ph, pl, ep, sp);
 }
 #endif
 #endif
