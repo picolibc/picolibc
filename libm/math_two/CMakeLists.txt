@@ -355,5 +355,6 @@ if(MATH_TWO)
     erf_64.c
     erf_80.c
     erf_128.c
+    erf_fixed_32.c
     )
 endif()

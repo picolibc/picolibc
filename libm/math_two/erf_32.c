@@ -36,7 +36,7 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#if defined(float_t)
+#if defined(float_t) && !defined(__MATHF_FIXED)
 
 #define ERF_SMALL_N   5
 #define ERF_MID_LO    float_f(0.75)
