@@ -65,8 +65,17 @@ SEEALSO
 
 #ifdef _NEED_FLOAT64
 
+/*
+ * Without double hardware, normalize subnormal arguments and round
+ * subnormal results with integer operations, so that no software
+ * multiply is linked
+ */
+#if !defined(__HAVE_HW_DOUBLE) && defined(__DOUBLE_NOROUND)
+#define SCALBN_INTEGER
+#else
 static const __float64 two54 = _F_64(1.80143985094819840000e+16), /* 0x43500000, 0x00000000 */
     twom54 = _F_64(5.55111512312578270212e-17);                   /* 0x3C900000, 0x00000000 */
+#endif
 
 __float64
 scalbn64(__float64 x, int n)
@@ -77,9 +86,22 @@ scalbn64(__float64 x, int n)
     if (k == 0) {                /* 0 or subnormal x */
         if ((lx | (hx & 0x7fffffff)) == 0)
             return x; /* +-0 */
+#ifdef SCALBN_INTEGER
+        {
+            uint64_t ux = asuint64(x);
+            int      s = (int)stdc_leading_zeros(ux << 1) - 10; /* subnormal shift */
+
+            x = asfloat64((ux << s) | (ux & 0x8000000000000000ULL));
+            GET_HIGH_WORD(hx, x);
+            hx = (hx & 0x800fffff) | 0x00100000;
+            SET_HIGH_WORD(x, hx);
+            k = 1 - s;
+        }
+#else
         x *= two54;
         GET_HIGH_WORD(hx, x);
         k = ((hx & 0x7ff00000) >> 20) - 54;
+#endif
 #if __SIZEOF_INT__ > 2
         if (n < -50000)
             return __math_uflow(hx < 0); /*underflow*/
@@ -101,9 +123,23 @@ scalbn64(__float64 x, int n)
     }
     if (k <= -54)
         return __math_uflow(hx < 0); /*underflow*/
-    k += 54;                         /* subnormal result */
+#ifdef SCALBN_INTEGER
+    {
+        /* subnormal result: shift right by 1 - k, rounding to nearest even */
+        uint64_t m = (asuint64(x) & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+        int      s = 1 - k;
+
+        m = (m >> s)
+            + (((m >> (s - 1)) & 1) & (((m & ((1ULL << (s - 1)) - 1)) != 0) | ((m >> s) & 1)));
+        if (m == 0)
+            return __math_uflow(hx < 0);
+        return asfloat64(((uint64_t)(hx & 0x80000000) << 32) | m);
+    }
+#else
+    k += 54; /* subnormal result */
     SET_HIGH_WORD(x, (hx & 0x800fffff) | (k << 20));
     return check_uflow(x * twom54);
+#endif
 }
 
 #ifdef __strong_reference

@@ -23,8 +23,17 @@
 #define OVERFLOW_INT 30000
 #endif
 
+/*
+ * Without float hardware, normalize subnormal arguments and round
+ * subnormal results with integer operations, so that no software
+ * multiply is linked
+ */
+#if !defined(__HAVE_HW_FLOAT) && defined(__FLOAT_NOROUND)
+#define SCALBNF_INTEGER
+#else
 static const float two25 = 3.355443200e+07, /* 0x4c000000 */
     twom25 = 2.9802322388e-08;              /* 0x33000000 */
+#endif
 
 float
 scalbnf(float x, int n)
@@ -38,9 +47,18 @@ scalbnf(float x, int n)
     if (k == 0) {
         if (hx == 0)
             return x;
+#ifdef SCALBNF_INTEGER
+        {
+            int s = (int)stdc_leading_zeros(hx) - 8; /* subnormal shift */
+
+            ix = (ix & 0x80000000) | (hx << s);
+            k = 1 - s;
+        }
+#else
         x *= two25;
         GET_FLOAT_WORD(ix, x);
         k = ((ix & 0x7f800000) >> 23) - 25;
+#endif
 #if __SIZEOF_INT__ > 2
         if (n < -50000)
             return __math_uflowf(ix < 0); /*underflow*/
@@ -60,9 +78,24 @@ scalbnf(float x, int n)
     }
     if (k <= -25)
         return __math_uflowf(ix < 0); /*underflow*/
-    k += 25;                          /* subnormal result */
+#ifdef SCALBNF_INTEGER
+    {
+        /* subnormal result: shift right by 1 - k, rounding to nearest even */
+        __uint32_t m = (ix & 0x007fffff) | 0x00800000;
+        int        s = 1 - k;
+
+        m = (m >> s)
+            + (((m >> (s - 1)) & 1) & (((m & ((1U << (s - 1)) - 1)) != 0) | ((m >> s) & 1)));
+        if (m == 0)
+            return __math_uflowf(ix < 0);
+        SET_FLOAT_WORD(x, (ix & 0x80000000) | m);
+        return x;
+    }
+#else
+    k += 25; /* subnormal result */
     SET_FLOAT_WORD(x, (ix & 0x807fffff) | (k << 23));
     return check_uflowf(x * twom25);
+#endif
 }
 
 #ifdef __strong_reference
