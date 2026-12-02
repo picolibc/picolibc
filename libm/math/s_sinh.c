@@ -76,7 +76,7 @@ sinh64(__float64 x)
     }
 
     /* |x| > overflowthresold, sinh(x) overflow */
-    return __math_oflow(x < 0);
+    return __math_oflow(signbit(x));
 }
 
 _MATH_ALIAS_d_d(sinh)

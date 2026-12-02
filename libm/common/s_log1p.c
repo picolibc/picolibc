@@ -142,7 +142,11 @@ log1p64(__float64 x)
     k = 1;
     if (hx < 0x3FDA827A) {      /* x < 0.41422  */
         if (ax >= 0x3ff00000) { /* x <= -1.0 */
+#ifdef __HAVE_HW_DOUBLE
             if (x == _F_64(-1.0))
+#else
+            if (asuint64(x) == asuint64(_F_64(-1.0)))
+#endif
                 return __math_divzero(1); /* log1p(-1)=-inf */
             else
                 return __math_invalid(x); /* log1p(x<-1)=NaN */
@@ -186,7 +190,11 @@ log1p64(__float64 x)
     }
     hfsq = _F_64(0.5) * f * f;
     if (hu == 0) { /* |f| < 2**-20 */
+#ifdef __HAVE_HW_DOUBLE
         if (f == zero) {
+#else
+        if ((asuint64(f) << 1) == 0) { /* f == 0 */
+#endif
             if (k == 0)
                 return zero;
             else {

@@ -26,6 +26,18 @@
 
 static const __float64 zero = _F_64(0.0);
 
+/*
+ * Without hardware float, compare with integer operations. The right
+ * side is positive, so the bits compare as signed integers.
+ */
+#ifdef __HAVE_HW_DOUBLE
+#define GT(a, b) ((a) > (b))
+#define GE(a, b) ((a) >= (b))
+#else
+#define GT(a, b) ((int64_t)asuint64(a) > (int64_t)asuint64(b))
+#define GE(a, b) ((int64_t)asuint64(a) >= (int64_t)asuint64(b))
+#endif
+
 __float64
 remainder64(__float64 x, __float64 p)
 {
@@ -57,16 +69,16 @@ remainder64(__float64 x, __float64 p)
     x = fabs64(x);
     p = fabs64(p);
     if (hp < 0x00200000) {
-        if (x + x > p) {
+        if (GT(x + x, p)) {
             x -= p;
-            if (x + x >= p)
+            if (GE(x + x, p))
                 x -= p;
         }
     } else {
         p_half = _F_64(0.5) * p;
-        if (x > p_half) {
+        if (GT(x, p_half)) {
             x -= p;
-            if (x >= p_half)
+            if (GE(x, p_half))
                 x -= p;
         }
     }
