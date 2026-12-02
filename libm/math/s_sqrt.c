@@ -99,7 +99,7 @@ sqrt64(__float64 x)
     if ((ix0 & 0x7ff00000) == 0x7ff00000) {
         if (ix0 < 0 && !isnan(x))
             return __math_invalid(x); /* sqrt(-inf)=sNaN */
-        return x + x;                 /* sqrt(NaN)=NaN, sqrt(+inf)=+inf */
+        return __math_quiet64(x);     /* sqrt(NaN)=NaN, sqrt(+inf)=+inf */
     }
     /* take care of zero */
     if (ix0 <= 0) {
