@@ -267,6 +267,31 @@ __expf_kernel(float hi, float lo, int k)
     return __math_inexactf(asfloat(asuint(y) + ((uint32_t)(k + 100) << 23)) * 0x1p-100f);
 }
 
+#ifdef _NEED_FLOAT64
+/* As __expf_kernel, for __float64 with exp's polynomial */
+static __always_inline __float64
+__exp64_kernel(__float64 hi, __float64 lo, int k)
+{
+    __float64 r = hi - lo;
+    __float64 t = r * r;
+    __float64 c = r
+        - t
+            * (0x1.555555555553ep-3
+               + t
+                   * (-0x1.6c16c16bebd93p-9
+                      + t
+                          * (0x1.1566aaf25de2cp-14
+                             + t * (-0x1.bbd41c5d26bf1p-20 + t * 0x1.6376972bea4d0p-25))));
+    __float64 y = 1.0 - ((lo - (r * c) / (2.0 - c)) - hi);
+
+    if (k >= -1021)
+        return asfloat64(asuint64(y) + ((uint64_t)(int64_t)k << 52));
+    /* Tiny result: scale in two steps so it rounds once */
+    return __math_inexact(asfloat64(asuint64(y) + ((uint64_t)(int64_t)(k + 1000) << 52))
+                          * 0x1p-1000);
+}
+#endif
+
 /* float versions of fdlibm kernel functions */
 extern float __kernel_sinf(float, float, int);
 extern float __kernel_cosf(float, float);
