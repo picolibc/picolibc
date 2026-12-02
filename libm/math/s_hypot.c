@@ -47,6 +47,29 @@
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __MATH_FIXED
+__float64
+hypot64(__float64 x, __float64 y)
+{
+    uint64_t ax = asuint64(x) & 0x7fffffffffffffffULL, ay = asuint64(y) & 0x7fffffffffffffffULL;
+
+    if (issignaling64_inline(x) || issignaling64_inline(y))
+        return __math_quiet2_64(x, y);
+    if (ax == 0x7ff0000000000000ULL || ay == 0x7ff0000000000000ULL)
+        return asfloat64(0x7ff0000000000000ULL); /* hypot(+-inf, qNaN) is +inf */
+    if (ax > 0x7ff0000000000000ULL || ay > 0x7ff0000000000000ULL)
+        return __math_quiet2_64(x, y);
+    if (ax < ay) {
+        uint64_t t = ax;
+
+        ax = ay;
+        ay = t;
+    }
+    if (ay == 0)
+        return asfloat64(ax);
+    return __math_hypot_fixed(ax, ay);
+}
+#else
 __float64
 hypot64(__float64 x, __float64 y)
 {
@@ -141,6 +164,7 @@ hypot64(__float64 x, __float64 y)
     }
     return check_oflow(w);
 }
+#endif
 
 _MATH_ALIAS_d_dd(hypot)
 
