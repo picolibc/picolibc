@@ -1256,8 +1256,19 @@ __math_log_fixed(__float64 x, uint64_t k)
     }
 
     /* d = ln(1 + z) / z - 1 as Q63 */
-    d = log_d[0];
-    for (i = 1; i < 10; i++)
+    /*
+     * An error in the coefficient of z^(n-1) is scaled by |z|^(n-1) <=
+     * 2^-5(n-1): sum the terms for n from 12 down to 8 in 32 bits
+     */
+    {
+        int32_t z32 = (int32_t)(z >> 32);
+        int32_t d32 = (int32_t)(log_d[0] >> 32);
+
+        for (i = 1; i < 5; i++)
+            d32 = (int32_t)(log_d[i] >> 32) + (int32_t)(((int64_t)d32 * z32) >> 31);
+        d = (int64_t)d32 << 32;
+    }
+    for (; i < 10; i++)
         d = log_d[i] + (__smulhi64(d, z) << 1);
     d = -(z >> 1) + (__smulhi64(z, __smulhi64(d, z) << 1) << 1);
 
