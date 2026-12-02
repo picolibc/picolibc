@@ -15,6 +15,20 @@
 
 #include "fdlibm.h"
 
+/*
+ * Where a 32x32->64 multiply is fast, refine a reciprocal square root
+ * estimate with Newton's method instead of generating the result one
+ * bit at a time.
+ */
+#if (defined(__arm__) && (defined(__thumb2__) || !defined(__thumb__))) || defined(__riscv_mul)
+#define SQRTF_NEWTON
+/* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
+static const uint16_t rsqrt_tab[24]
+    = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
+        0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
+        0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
+#endif
+
 float
 sqrtf(float x)
 {
@@ -51,6 +65,38 @@ sqrtf(float x)
         ix += ix;
     m >>= 1; /* m = [m/2] */
 
+#ifdef SQRTF_NEWTON
+    {
+        /* a = ix / 2^23 in [1, 4) as Q30, r ~ 1/sqrt(a) as Q31 */
+        uint32_t a = (uint32_t)ix << 7;
+        uint32_t rr = (uint32_t)rsqrt_tab[(a >> 27) - 8] << 16;
+        uint32_t sq;
+        int64_t  rem;
+
+        (void)s;
+        (void)r;
+        (void)t;
+        for (i = 0; i < 3; i++) {
+            uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
+            uint32_t ar2 = (uint32_t)(((uint64_t)a * r2) >> 31);
+            rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
+        }
+        /* sq = floor(sqrt(ix * 2^23)), within one or two of a * r */
+        sq = (uint32_t)(((uint64_t)a * rr) >> 38);
+        rem = ((int64_t)ix << 23) - (int64_t)sq * sq;
+        while (rem < 0) {
+            sq--;
+            rem += 2 * (int64_t)sq + 1;
+        }
+        while (rem > 2 * (int64_t)sq) {
+            rem -= 2 * (int64_t)sq + 1;
+            sq++;
+        }
+        /* q holds the result and a bit for whether the rest is over 1/2 */
+        q = (int32_t)(2 * sq + (rem > (int64_t)sq));
+        ix = rem != 0;
+    }
+#else
     /* generate sqrt(x) bit by bit */
     ix += ix;
     q = s = 0;       /* q = sqrt(x) */
@@ -66,6 +112,7 @@ sqrtf(float x)
         ix += ix;
         r >>= 1;
     }
+#endif
 
     if (ix != 0) {
         FE_DECL_ROUND(rnd);
