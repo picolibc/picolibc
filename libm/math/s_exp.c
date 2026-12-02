@@ -100,10 +100,14 @@ __math_exp2_mant(uint64_t f)
     uint64_t r = f & ((1ULL << 59) - 1);
     uint64_t c = exp2_q62[f >> 59];
     uint64_t p;
+    uint32_t r32 = (uint32_t)(r >> 32);
 
-    /* (ln 2)^n / n! as Q64 */
-    p = 0x0000ffe5fe2c4586ULL + __mulhi64(0x0000162c0223a5c8ULL, r);
-    p = 0x000a184897c363c4ULL + __mulhi64(p, r);
+    /*
+     * (ln 2)^n / n! as Q64. r^n < 2^-5n scales the error in the terms
+     * for n from 8 down to 6: sum those in 32 bits
+     */
+    p = 0x0000ffe6U + (uint32_t)(((uint64_t)0x0000162cU * r32) >> 32);
+    p = (uint64_t)(0x000a1849U + (uint32_t)(((uint64_t)(uint32_t)p * r32) >> 32)) << 32;
     p = 0x005761ff9e299cc4ULL + __mulhi64(p, r);
     p = 0x0276556df749cee5ULL + __mulhi64(p, r);
     p = 0x0e35846b82505fc6ULL + __mulhi64(p, r);
