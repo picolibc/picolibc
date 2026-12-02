@@ -63,7 +63,12 @@ static const float_t lg_stir_coef[LG_STIR_N + 1] = {
     float_f(-0x1.5ab0dap-5), float_f(0x1.301c8ap+0),
 };
 
+/* With double in hardware, evaluate in double */
+#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#include "lgamma_r_dbl_inc.c"
+#else
 #include "lgamma_r_inc.c"
+#endif
 
 _MATH_ALIAS_f_fI(lgamma)
 

@@ -41,7 +41,15 @@
 
 #define TG_TINY float_f(0x1p-25)
 #define TG_INT  float_f(0x1p23)
+/*
+ * Gamma(x) by recurrence below TG_STIR; with the format in hardware,
+ * that is cheaper than Stirling's pow and exp over the whole range
+ */
+#ifdef __HAVE_HW_FLOAT
+#define TG_STIR float_f(35.25)
+#else
 #define TG_STIR float_f(8.0)
+#endif
 /* Gamma(x) overflows above TG_MAX */
 #define TG_MAX    float_f(35.040098419940037)
 #define TG_STIR_N 8
@@ -62,7 +70,35 @@ static const float_t tg_stir_coef[TG_STIR_N + 2] = {
     float_f(0x1.41e334p+0),
 };
 
+/*
+ * Gamma(x) for x in [2, 3] = G(x - 5/2), G from Sollya, its constant
+ * term to twice the precision, split in two:
+ * fpminimax(G, 10, [|48,single...|], [-0.5; 0.5], floating, relative),
+ * G = Gamma(x + 5/2) as a degree 60 Chebyshev interpolant from MPFR
+ * relative error 2^-32.9
+ */
+#define TG_N 10
+static const float_t tg_coef[TG_N + 2] = {
+    float_f(0x1.544fa6p+0),
+    float_f(0x1.a7dee8p-25),
+    float_f(0x1.de9586p-1),
+    float_f(0x1.4f224ep-1),
+    float_f(0x1.03f6cep-2),
+    float_f(0x1.c13812p-4),
+    float_f(0x1.d0ad6ep-6),
+    float_f(0x1.54c1e8p-7),
+    float_f(0x1.a47c82p-10),
+    float_f(0x1.7bae02p-11),
+    float_f(0x1.222a5p-18),
+    float_f(0x1.d5606ap-14),
+};
+
+/* With double in hardware, evaluate in double */
+#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#include "tgamma_dbl_inc.c"
+#else
 #include "tgamma_inc.c"
+#endif
 
 _MATH_ALIAS_f_f(tgamma)
 

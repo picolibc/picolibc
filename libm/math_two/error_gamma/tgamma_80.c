@@ -73,6 +73,40 @@ static const float_t tg_stir_coef[TG_STIR_N + 2] = {
     float_f(0x1.0e7bf83bfe162e92p+41),
 };
 
+/*
+ * Gamma(x) for x in [2, 3] = G(x - 5/2), G from Sollya, its constant
+ * term to twice the precision, split in two:
+ * fpminimax(G, 21, [|128,doubleextended...|], [-0.5; 0.5], floating, relative),
+ * G = Gamma(x + 5/2) as a degree 60 Chebyshev interpolant from MPFR
+ * relative error 2^-72.6
+ */
+#define TG_N 21
+static const float_t tg_coef[TG_N + 2] = {
+    float_f(0x1.544fa6d47b38ffdcp+0),
+    float_f(-0x1.597856f5860527f4p-65),
+    float_f(0x1.de9585f1a70934b8p-1),
+    float_f(0x1.4f224d4b7e01c03ep-1),
+    float_f(0x1.03f6d2fa4f4f8a18p-2),
+    float_f(0x1.c138b89492c5852cp-4),
+    float_f(0x1.d0a9bc493529c426p-6),
+    float_f(0x1.5489cc6ba9c736b8p-7),
+    float_f(0x1.a55ed20e7bee95dp-10),
+    float_f(0x1.8b8fcdabc4efc7dep-11),
+    float_f(0x1.08875bdaaca29e8ap-18),
+    float_f(0x1.013c8f0affae7cd2p-14),
+    float_f(-0x1.ad8d5c3fda7e4a04p-17),
+    float_f(0x1.e6ccf84d9d14e39ep-18),
+    float_f(-0x1.57a1a9bbc1e6036ep-19),
+    float_f(0x1.22795435ff5ab1bap-20),
+    float_f(-0x1.c8a5a03073d0f2d6p-22),
+    float_f(0x1.70e146a562e216aep-23),
+    float_f(-0x1.27320df9b97e1342p-24),
+    float_f(0x1.cbe91964f7b18d0ap-26),
+    float_f(-0x1.68d5e7d602208a26p-27),
+    float_f(0x1.795d8dbb9494f1e8p-28),
+    float_f(-0x1.43aa6a507b25e894p-29),
+};
+
 #include "tgamma_inc.c"
 
 #endif

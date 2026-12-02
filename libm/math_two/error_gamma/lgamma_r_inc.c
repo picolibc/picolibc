@@ -51,6 +51,9 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
     int     neg = 0;
 
     *signgamp = 1;
+    /* LG_LO <= x < LG_HUGE, the usual case, skips the checks */
+    if (isgreaterequal(x, LG_LO) && isless(x, LG_HUGE))
+        goto positive;
     if (!isfinite(x))
         return x * x;
     if (x == 0) {
@@ -75,6 +78,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
         x = ax;
         neg = 1;
     }
+positive:
     if (x < LG_LO) {
         r = name(_lgamma_kernel)(x + float_f(1.0)) - name(log)(x);
     } else if (x < LG_HI) {
@@ -84,8 +88,16 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
         ff_t    p = f_to_ff(y);
 
         r = name(_lgamma_kernel)(y);
-        for (y += float_f(1.0); y < x; y += float_f(1.0))
+        for (y += float_f(1.0); y < x; y += float_f(1.0)) {
+#ifdef __HAVE_FAST_FMA_F
+            float_t hi = p.hi * y;
+
+            p.lo = fma_f(p.hi, y, -hi) + p.lo * y;
+            p.hi = hi;
+#else
             p = ff_mul_f(p, y);
+#endif
+        }
         r += name(log)(p.hi) + p.lo / p.hi;
     } else if (x < LG_HUGE) {
         float_t w, z;
@@ -94,6 +106,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
         t = float_f(1.0) / x;
         z = t * t;
         w = lg_stir_coef[LG_STIR_N];
+#pragma GCC unroll 32
         for (k = LG_STIR_N - 1; k >= 0; k--)
             w = lg_stir_coef[k] + z * w;
         r = (x - float_f(0.5)) * (name(log)(x) - float_f(1.0)) + (LG_W0 + t * w);

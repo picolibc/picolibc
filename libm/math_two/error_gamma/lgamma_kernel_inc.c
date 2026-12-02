@@ -46,19 +46,25 @@ name(_lgamma_kernel)(float_t x)
     int            i = (int)((x - LG_LO) * LG_INVW), k;
     const float_t *c;
     float_t        d, q;
-    ff_t           p;
 
     if (i >= LG_K)
         i = LG_K - 1;
     c = lg_coef[i];
     d = x - (LG_LO + ((float_t)i + float_f(0.5)) / LG_INVW);
     q = c[LG_N + 1];
+#pragma GCC unroll 32
     for (k = LG_N; k >= 2; k--)
         q = c[k] + d * q;
-    /* the constant term is c[0] + c[1] */
-    p = ff_add_f(f_mul_f(d, q), c[0]);
-    p.lo += c[1];
-    if (lg_zero[i])
-        p = ff_mul_f(p, x - (float_t)lg_zero[i]);
-    return p.hi + p.lo;
+    /*
+     * the constant term is c[0] + c[1]; the polynomial is O(1) next to
+     * the zeros too, so rounding once at the end is enough
+     */
+    q = c[0] + (d * q + c[1]);
+    if (lg_zero[i]) {
+        /* lgamma(1) = lgamma(2) = +0 exactly */
+        if (x == (float_t)lg_zero[i])
+            return float_f(0.0);
+        q *= x - (float_t)lg_zero[i];
+    }
+    return q;
 }

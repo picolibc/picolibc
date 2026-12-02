@@ -78,6 +78,55 @@ static const float_t tg_stir_coef[TG_STIR_N + 2] = {
     float_f(0x1.68950c91c4529b5dcff4b1cd5ecap+78),  float_f(-0x1.3c701b93662322a8671ff59260ffp+78),
 };
 
+/*
+ * Gamma(x) for x in [2, 3] = G(x - 5/2), G from Sollya, its constant
+ * term to twice the precision, split in two:
+ * fpminimax(G, 36, [|226,quad...|], [-0.5; 0.5], floating, relative),
+ * G = Gamma(x + 5/2) as a degree 60 Chebyshev interpolant from MPFR
+ * relative error 2^-121.4
+ */
+#define TG_N 36
+static const float_t tg_coef[TG_N + 2] = {
+    float_f(0x1.544fa6d47b38ffdb52c43d8a064bp+0),
+    float_f(-0x1.5b16122017d583cd420a7551cd7p-116),
+    float_f(0x1.de9585f1a70934b830706202933bp-1),
+    float_f(0x1.4f224d4b7e01c0419e4d11607b67p-1),
+    float_f(0x1.03f6d2fa4f4f89bc8017f32ebedcp-2),
+    float_f(0x1.c138b89492c57373b4b39c91f01bp-4),
+    float_f(0x1.d0a9bc49352b8e825957f599385ap-6),
+    float_f(0x1.5489cc6ba9e973bfe03331475a35p-7),
+    float_f(0x1.a55ed20e779907ba67bd07133edcp-10),
+    float_f(0x1.8b8fcdab80c4f746bb9cbe4460bap-11),
+    float_f(0x1.08875c39f8b5aafe1f3079845b68p-18),
+    float_f(0x1.013c8f32a46a00ee45a97555f2c3p-14),
+    float_f(-0x1.ad8d5ec643e5532c83c72a64956cp-17),
+    float_f(0x1.e6ccdb916398e8e44c12bd953c2bp-18),
+    float_f(-0x1.57a151808dc3d5dc2c7e2dc61ac6p-19),
+    float_f(0x1.227caaac5c1651bc3f0d427e0db2p-20),
+    float_f(-0x1.c8b55d767a4f89344dd57f297c37p-22),
+    float_f(0x1.706244b192c0dbead1a4bcd087fbp-23),
+    float_f(-0x1.2649eb5e11c069b4d67e5032d0fbp-24),
+    float_f(0x1.d789546f4e7e18d4cfdcef21b41bp-26),
+    float_f(-0x1.7951762703d32b960db76e3bcd0fp-27),
+    float_f(0x1.2dfaa0b4f80a599aacb3c3974ff1p-28),
+    float_f(-0x1.e3461878b5983102995b985d4385p-30),
+    float_f(0x1.82b041bb45be30e288fec2a7bb7bp-31),
+    float_f(-0x1.356384fbb61efd687018f0110dafp-32),
+    float_f(0x1.ef10effaf300d5e27c2f6498a08cp-34),
+    float_f(-0x1.8c13d40f9f117eff464cefe492ecp-35),
+    float_f(0x1.3ce039e0aae640ec5b932c6acc8bp-36),
+    float_f(-0x1.fb094b6ebb58da400951a2e563a6p-38),
+    float_f(0x1.95a66ceedb99d761ddb4010f75fcp-39),
+    float_f(-0x1.444b36fcdb6357785ad045b90643p-40),
+    float_f(0x1.03540add734e92506018fbd54e3ap-41),
+    float_f(-0x1.a31d4df7750cb394c50655a182d3p-43),
+    float_f(0x1.50b20bf73a0c3fa06a33835177b5p-44),
+    float_f(-0x1.e732ceb11125eddd3d88770e70c9p-46),
+    float_f(0x1.7ae3ce3e705662944d65ed048527p-47),
+    float_f(-0x1.f05073441d752bcfbe5848ff7dbep-48),
+    float_f(0x1.a05ec07d5040bdf1816032cb0bb8p-49),
+};
+
 #include "tgamma_inc.c"
 
 #endif

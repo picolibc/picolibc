@@ -60,6 +60,7 @@ erf_mid(float_t ax, float_t *e)
     c = erf_mid_coef[i];
     d = ax - (ERF_MID_LO + ((float_t)i + float_f(0.5)) / ERF_MID_INVW);
     q = c[ERF_MID_N + 1];
+#pragma GCC unroll 32
     for (k = ERF_MID_N; k >= 1; k--)
         q = c[k] + d * q;
     *e = c[0];
@@ -81,6 +82,7 @@ erf_tail_poly(float_t ax, float_t *t, const float_t **cp)
     c = erf_tail_coef[i];
     d = *t - ((float_t)i + float_f(0.5)) / ERF_TAIL_INVW;
     q = c[ERF_TAIL_N + 1];
+#pragma GCC unroll 32
     for (k = ERF_TAIL_N; k >= 2; k--)
         q = c[k] + d * q;
     *cp = c;
@@ -160,6 +162,7 @@ erf_small(float_t x)
     int     k;
 
     p = erf_small_coef[ERF_SMALL_N];
+#pragma GCC unroll 32
     for (k = ERF_SMALL_N - 1; k >= 0; k--)
         p = erf_small_coef[k] + z * p;
     return x * p;
@@ -214,7 +217,8 @@ name(erfc)(float_t x)
     if (x < 0) {
         if (ax >= ERF_ONE)
             return float_f(2.0) - FLOAT_MIN;
-        return float_f(2.0) - erfc_tail(ax);
+        /* only the absolute error of erfc(ax) matters here */
+        return float_f(2.0) - erf_tail(ax);
     }
     if (ax >= ERFC_MAX)
         return kernel(__math_uflow)(0);

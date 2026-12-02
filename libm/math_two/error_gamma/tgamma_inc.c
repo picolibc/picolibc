@@ -46,6 +46,7 @@ tgamma_stirling(float_t x, float_t *a)
     int     k;
 
     q = tg_stir_coef[TG_STIR_N + 1];
+#pragma GCC unroll 32
     for (k = TG_STIR_N; k >= 2; k--)
         q = tg_stir_coef[k] + t * q;
     s = ff_add_f(f_mul_f(t, q), tg_stir_coef[0]);
@@ -55,10 +56,36 @@ tgamma_stirling(float_t x, float_t *a)
     return ff_mul_f(s, *a);
 }
 
+/* p y, with an exact product when fma is fast */
+static __always_inline ff_t
+tgamma_mul(ff_t p, float_t y)
+{
+#ifdef __HAVE_FAST_FMA_F
+    float_t hi = p.hi * y;
+
+    return (ff_t) { .hi = hi, .lo = fma_f(p.hi, y, -hi) + p.lo * y };
+#else
+    return ff_mul_f(p, y);
+#endif
+}
+
+/* Gamma(y) for y in [2, 3] from the minimax polynomial tg_coef */
+static float_t
+tgamma_23(float_t y)
+{
+    float_t d = y - float_f(2.5), q = tg_coef[TG_N + 1];
+    int     k;
+
+#pragma GCC unroll 40
+    for (k = TG_N; k >= 2; k--)
+        q = tg_coef[k] + d * q;
+    return tg_coef[0] + (d * q + tg_coef[1]);
+}
+
 /*
- * Gamma(x) for 0 < x < TG_STIR: e^lgamma(x) in [1, 2) where lgamma is
- * small, Gamma(x + 1) / x below and Gamma(y) y (y + 1) ... (x - 1)
- * above, with the product in two parts
+ * Gamma(x) for 0 < x < TG_STIR: Gamma(y) / (x (x + 1) ... (y - 1))
+ * below 2 and Gamma(y) y (y + 1) ... (x - 1) above, y in [2, 3), with
+ * the product in two parts
  */
 static float_t
 tgamma_mid(float_t x)
@@ -66,12 +93,17 @@ tgamma_mid(float_t x)
     float_t y;
     ff_t    p;
 
-    if (x < float_f(1.0))
-        return name(exp)(name(_lgamma_kernel)(x + float_f(1.0))) / x;
-    y = x - (float_t)(int)(x - float_f(1.0));
-    p = f_to_ff(name(exp)(name(_lgamma_kernel)(y)));
-    for (; y < x; y += float_f(1.0))
-        p = ff_mul_f(p, y);
+    if (x < float_f(2.0)) {
+        if (x >= float_f(1.0))
+            return tgamma_23(x + float_f(1.0)) / x;
+        return tgamma_23(x + float_f(2.0)) / (x * (x + float_f(1.0)));
+    }
+    y = x - (float_t)(int)(x - float_f(2.0));
+    p = f_to_ff(tgamma_23(y));
+    for (; y + float_f(1.0) < x; y += float_f(2.0))
+        p = tgamma_mul(tgamma_mul(p, y), y + float_f(1.0));
+    if (y < x)
+        p = tgamma_mul(p, y);
     return p.hi + p.lo;
 }
 
@@ -80,6 +112,9 @@ name(tgamma)(float_t x)
 {
     float_t ax = name(fabs)(x), a, r, s;
 
+    /* TG_TINY <= x < TG_STIR, the usual case */
+    if (isgreaterequal(x, TG_TINY) && isless(x, TG_STIR) && isless(x, TG_MAX))
+        return tgamma_mid(x);
     if (isnan(x))
         return x + x;
     if (x == 0)

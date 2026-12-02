@@ -269,6 +269,11 @@ static const float_t     lg_coef[LG_K][LG_N + 2] = {
      },
 };
 
+/* With double in hardware, evaluate in double */
+#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#include "lgamma_kernel_dbl_inc.c"
+#else
 #include "lgamma_kernel_inc.c"
+#endif
 
 #endif
