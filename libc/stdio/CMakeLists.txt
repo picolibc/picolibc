@@ -246,4 +246,5 @@ if(POSIX_CONSOLE)
     )
 endif()
 
-target_include_directories(c PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+# math_config.h and local-int128.h
+target_include_directories(c PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../libm/common")

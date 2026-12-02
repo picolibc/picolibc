@@ -32,6 +32,10 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
+
+# math_config.h and local-int128.h
+inc = [inc, include_directories('../../libm/common')]
+
 srcs_stdio = [
   'asnprintf.c',
   'asprintf.c',
