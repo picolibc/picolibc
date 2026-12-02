@@ -243,6 +243,30 @@ __rem_pio2f(float x, float *y)
     return __rem_pio2f_general(x, y);
 }
 
+/*
+ * exp(hi - lo) * 2^k, for |hi - lo| at most about 0.5 ln 2 and a result
+ * in range, with expf's polynomial. exp2f and exp10f reduce their
+ * arguments to this.
+ */
+static __always_inline float
+__expf_kernel(float hi, float lo, int k)
+{
+    float r = hi - lo;
+    float t = r * r;
+    float c = r
+        - t
+            * (0x1.555556p-3f
+               + t
+                   * (-0x1.6c16c2p-9f
+                      + t * (0x1.1566aap-14f + t * (-0x1.bbd41cp-20f + t * 0x1.637698p-25f))));
+    float y = 1.0f - ((lo - (r * c) / (2.0f - c)) - hi);
+
+    if (k >= -125)
+        return asfloat(asuint(y) + ((uint32_t)k << 23));
+    /* Tiny result: scale in two steps so it rounds once */
+    return __math_inexactf(asfloat(asuint(y) + ((uint32_t)(k + 100) << 23)) * 0x1p-100f);
+}
+
 /* float versions of fdlibm kernel functions */
 extern float __kernel_sinf(float, float, int);
 extern float __kernel_cosf(float, float);

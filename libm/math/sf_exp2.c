@@ -22,10 +22,40 @@
 #include <errno.h>
 #include <math.h>
 
+/* ln 2 split so that a 12-bit value times LN2_HI is exact */
+#define LN2_HI 0x1.62ep-1f
+#define LN2_LO 0x1.0bfbe8p-15f
+
 float __no_builtin
-exp2f(float x) /* wrapper exp2f */
+exp2f(float x)
 {
-    return _powf(2.0, x);
+    uint32_t ux = asuint(x);
+    uint32_t ax = ux & 0x7fffffff;
+
+    if (ax >= 0x43000000) { /* |x| >= 128, infinite or NaN */
+        if (ax > 0x7f800000)
+            return __math_quietf(x);
+        if (ux == 0x7f800000)
+            return x; /* exp2(+inf) = +inf */
+        if (ux == 0xff800000)
+            return 0.0f; /* exp2(-inf) = 0 */
+        if (!(ux >> 31))
+            return __math_oflowf(0);
+        if (ax >= 0x43160000) /* x <= -150 */
+            return __math_uflowf(0);
+    }
+    if (ax < 0x33000000) /* |x| < 2^-25: exp2(x) rounds to 1 */
+        return 1.0f + x;
+
+    /* x = k + f, |f| <= 1/2, then f ln 2 = hi - lo with hi exact */
+    int   k = (int)(x + ((ux >> 31) ? -0.5f : 0.5f));
+    float f = x - (float)k;
+    float fa = asfloat(asuint(f) & 0xfffff000);
+    float fb = f - fa;
+    float hi = fa * LN2_HI;
+    float lo = -(fb * LN2_HI + f * LN2_LO);
+
+    return __expf_kernel(hi, lo, k);
 }
 
 _MATH_ALIAS_f_f(exp2)
