@@ -42,7 +42,7 @@
 #ifndef _GAMMA_FIXED_32_H_
 #define _GAMMA_FIXED_32_H_
 
-#include "../trigonometric/pi_fixed_32.h"
+#include "pi_fixed_32.h"
 
 /* BEGIN generated constants: gen_gamma_fixed.py in notes/size/libm-perf/erf-gen */
 
