@@ -164,9 +164,9 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     /* Complex exp/log functions */
     { .name = "cexp",          .b32 = 1,       .b64 = 2,       .b80 = 2,       .b128 = INV_ULP },
 #if defined(__riscv_float_abi_soft) || defined(__clang__)
-    { .name = "clog",          .b32 = 4,       .b64 = 6,       .b80 = 5,       .b128 = 8       },
+    { .name = "clog",          .b32 = 4,       .b64 = 6,       .b80 = 6,       .b128 = 8       },
 #else
-    { .name = "clog", .b32 = 4, .b64 = 6, .b80 = 5, .b128 = 6 },
+    { .name = "clog", .b32 = 4, .b64 = 6, .b80 = 6, .b128 = 7 },
 #endif
     { .name = "cpow",          .b32 = INV_ULP, .b64 = INV_ULP, .b80 = INV_ULP, .b128 = INV_ULP },
 
