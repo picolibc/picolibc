@@ -91,6 +91,8 @@ casinh(double complex z)
 {
     double complex w;
 
-    w = -1.0 * (double complex)I * casin(z * (double complex)I);
+    /* -i * casin(i * z) */
+    w = casin(CMPLX(-cimag(z), creal(z)));
+    w = CMPLX(cimag(w), -creal(w));
     return w;
 }

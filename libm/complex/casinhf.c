@@ -39,6 +39,8 @@ casinhf(float complex z)
 {
     float complex w;
 
-    w = -1.0f * I * casinf(z * I);
+    /* -i * casinf(i * z) */
+    w = casinf(CMPLXF(-cimagf(z), crealf(z)));
+    w = CMPLXF(cimagf(w), -crealf(w));
     return w;
 }

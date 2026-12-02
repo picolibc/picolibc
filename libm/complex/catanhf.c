@@ -39,6 +39,8 @@ catanhf(float complex z)
 {
     float complex w;
 
-    w = -1.0f * I * catanf(z * I);
+    /* -i * catanf(i * z) */
+    w = catanf(CMPLXF(-cimagf(z), crealf(z)));
+    w = CMPLXF(cimagf(w), -crealf(w));
     return w;
 }

@@ -37,7 +37,7 @@ long double complex
 casinl(long double complex z)
 {
     long double complex w;
-    long double complex ca, ct, zz, z2;
+    long double complex ct, zz, z2;
     long double         x, y;
 
     x = creall(z);
@@ -97,8 +97,8 @@ casinl(long double complex z)
     }
     */
 
-    ca = CMPLXL(x, y);
-    ct = ca * (long double complex)I;
+    /* i * z */
+    ct = CMPLXL(-y, x);
     /* sqrtl( 1 - z*z) */
     /* cmull( &ca, &ca, &zz ) */
     /*x * x  -  y * y */
@@ -110,7 +110,7 @@ casinl(long double complex z)
     zz = ct + z2;
     zz = clogl(zz);
     /* multiply by 1/i = -i */
-    w = zz * (-1.0L * (long double complex)I);
+    w = CMPLXL(cimagl(zz), -creall(zz));
     return w;
 }
 

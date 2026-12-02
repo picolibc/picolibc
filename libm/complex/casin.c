@@ -80,7 +80,7 @@ double complex
 casin(double complex z)
 {
     double complex w;
-    double complex ca, ct, zz, z2;
+    double complex ct, zz, z2;
     double         x, y;
 
     x = creal(z);
@@ -140,8 +140,8 @@ casin(double complex z)
     }
     */
 
-    ca = CMPLX(x, y);
-    ct = ca * (double complex)I;
+    /* i * z */
+    ct = CMPLX(-y, x);
     /* sqrt( 1 - z*z) */
     /* cmul( &ca, &ca, &zz ) */
     /*x * x  -  y * y */
@@ -154,6 +154,6 @@ casin(double complex z)
     zz = clog(zz);
 
     /* multiply by 1/i = -i */
-    w = zz * (-1.0 * (double complex)I);
+    w = CMPLX(cimag(zz), -creal(zz));
     return w;
 }
