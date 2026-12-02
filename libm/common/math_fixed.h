@@ -488,6 +488,48 @@ __recip32(uint32_t d)
 }
 
 /*
+ * atanhf(x) for |x| in [2^-12, 1). Below 1/4, x (1 + s/3 + ... +
+ * s^6/13) with s = x^2; otherwise ln((1 + x) / (1 - x)) / 2 with the
+ * quotient to 32 bits, from the logf core with base e^2
+ */
+static __always_inline float
+__math_atanhf_fixed(uint32_t ix)
+{
+    /* 1 / (2n + 1) as Q32, n from 6 down to 1 */
+    static const uint32_t atanh_c[6]
+        = { 0x13b13b14, 0x1745d174, 0x1c71c71c, 0x24924925, 0x33333333, 0x55555555 };
+    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t m = (ax & 0x7fffff) | 0x800000, a, b, q;
+    int      e = (int)(ax >> 23) - 127, la, lb, i;
+
+    if (e < -2) {
+        /* x as Q32, s = x^2 as Q32 */
+        uint32_t xx = e + 9 >= 0 ? m << (e + 9) : m >> -(e + 9);
+        uint32_t s = __mulhi32(xx, xx);
+        uint32_t p = atanh_c[0];
+
+        for (i = 1; i < 6; i++)
+            p = atanh_c[i] + __mulhi32(p, s);
+        p = __mulhi32(p, s);
+        return __math_u64_to_float(((uint64_t)m << 32) + (uint64_t)m * p, e - 55, sign);
+    }
+    /* (1 + x) / (1 - x) = a / b, both exact */
+    a = 1U << (23 - e);
+    b = sign ? a + m : a - m;
+    a = sign ? a - m : a + m;
+    la = (int)stdc_leading_zeros(a);
+    lb = (int)stdc_leading_zeros(b);
+    /* q = (a / b) 2^(31 + la - lb), in [2^30, 2^32) */
+    q = __mulhi32(a << la, __recip32(b << lb));
+    if (!(q >> 31)) {
+        q <<= 1;
+        la++;
+    }
+    /* log_(e^2)(q 2^(lb - la - 31)) */
+    return __math_logf_core(q, lb - la, 0x58b90bfc, 0x40000000);
+}
+
+/*
  * tan(x): reduce as for sinf and cosf, then tan(r) = sin(r) / cos(r)
  * or -cos(r) / sin(r) for odd n, dividing with a 32-bit reciprocal
  */
