@@ -795,6 +795,91 @@ __math_tanf_fixed(float x)
     rc = __recip32(c >= 0x80000000U ? 0xffffffffU : c << 1);
     return __math_u64_to_float((uint64_t)sn * rc, -60 - lz, sign);
 }
+/*
+ * hypot(x, y) for the bits of |x| and |y|, finite, |x| >= |y| > 0.
+ * Sum the squares of the mantissas in 64 bits, take the integer square
+ * root from Newton's method on 1/sqrt corrected with the exact
+ * remainder, and round, with the truncated bits as sticky.
+ */
+static __always_inline float
+__math_hypotf_fixed(uint32_t ax, uint32_t ay)
+{
+    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
+    static const uint16_t rsqrt_tab[24]
+        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
+            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
+            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
+    uint32_t ma, mb, aa, rr, q, r;
+    uint64_t s, sb, rem;
+    int      ea, eb, d, sh, i, sticky, e;
+
+    if (ax < 0x00800000) {
+        int k = (int)stdc_leading_zeros(ax) - 8;
+
+        ma = ax << k;
+        ea = 1 - k;
+    } else {
+        ma = (ax & 0x7fffff) | 0x800000;
+        ea = (int)(ax >> 23);
+    }
+    if (ay < 0x00800000) {
+        int k = (int)stdc_leading_zeros(ay) - 8;
+
+        mb = ay << k;
+        eb = 1 - k;
+    } else {
+        mb = (ay & 0x7fffff) | 0x800000;
+        eb = (int)(ay >> 23);
+    }
+    d = ea - eb;
+    if (d > 13) /* |y| / |x| < 2^-13 */
+        return asfloat(ax);
+    /* s = (ma^2 + mb^2 2^(-2d)) 2^14, the low bits of mb's part sticky */
+    s = ((uint64_t)ma * ma) << 14;
+    sb = ((uint64_t)mb * mb) << 14;
+    sticky = (sb & ((1ULL << (2 * d)) - 1)) != 0;
+    s += sb >> (2 * d);
+    /* normalize s to [2^62, 2^64) with an even shift */
+    sh = (int)stdc_leading_zeros(s) & ~1;
+    s <<= sh;
+    /* q = floor(sqrt(s)), from 1/sqrt(s / 2^62) to 29 bits */
+    aa = (uint32_t)(s >> 32);
+    rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
+    for (i = 0; i < 3; i++) {
+        uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
+        uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
+
+        rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
+    }
+    q = (uint32_t)(((uint64_t)aa * rr) >> 30); /* about sqrt(s), in [2^31, 2^32) */
+    /* correct q to floor(sqrt(s)) with the exact remainder */
+    while ((uint64_t)q * q > s)
+        q--;
+    while (q != 0xffffffff && (uint64_t)(q + 1) * (q + 1) <= s)
+        q++;
+    rem = s - (uint64_t)q * q;
+    sticky |= rem != 0;
+    /* hypot = q 2^(ea - 157 - sh/2), with q in [2^31, 2^32) */
+    e = ea - 126 - sh / 2; /* exponent of q's top bit */
+    if (e >= 128)
+        return __math_oflowf(0);
+    if (e >= -126) {
+        r = (q >> 8) + ((q >> 7) & 1 & (((q & 0x7f) != 0) | sticky | ((q >> 8) & 1)));
+        return asfloat(((uint32_t)(e + 126) << 23) + r);
+    }
+    /* subnormal result, in units of 2^-149 */
+    sh = 8 + (-126 - e);
+    if (sh > 32)
+        return 0.0f;
+    {
+        uint32_t half = 1U << (sh - 1);
+        uint32_t low = sh == 32 ? q : q & ((half << 1) - 1);
+
+        r = sh == 32 ? 0 : q >> sh;
+        r += (low > half) || (low == half && (sticky || (r & 1)));
+    }
+    return asfloat(r);
+}
 #endif
 
 #ifdef _NEED_FLOAT64
