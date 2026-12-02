@@ -1310,6 +1310,76 @@ __math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
         v = 0xc90fdaa22168c235ULL - v;
     return __math_u64_to_double(v, -62, ysign);
 }
+/*
+ * tan(x): reduce and evaluate sin(r) and cos(r) as sin and cos do,
+ * then divide with a 64-bit reciprocal: tan(r) = sin(r) / cos(r), or
+ * -cos(r) / sin(r) for odd n
+ */
+static __always_inline __float64
+__math_tan_fixed(__float64 x)
+{
+    uint64_t ux = asuint64(x);
+    uint64_t ax = ux & 0x7fffffffffffffffULL;
+    uint64_t u, w, c, sign;
+    int64_t  p;
+    int      n, e, neg, s, lz;
+
+    if (ax >= 0x7ff0000000000000ULL) {
+        if (ax == 0x7ff0000000000000ULL)
+            return __math_invalid(x);
+        return __math_quiet64(x);
+    }
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return x;
+    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
+        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
+        e = (int)(ax >> 52) - 1023 - 63;
+        neg = (int)(ux >> 63);
+        n = 0;
+    } else {
+        n = __rem_pio2_fixed(x, &u, &e, &neg);
+        e += 64;
+        if (ux >> 63) {
+            n = -n;
+            neg ^= 1;
+        }
+    }
+    sign = (uint64_t)(neg ^ (n & 1)) << 63;
+    /* r = u 2^e, w = r^2 as Q64 */
+    w = __mulhi64(u, u);
+    s = -(2 * e + 128);
+    w = s >= 64 ? 0 : w >> s;
+    /* cos(r) as Q63 */
+    p = -1441;
+    p = 440829 + __smulhi64u(p, w);
+    p = -105798954 + __smulhi64u(p, w);
+    p = 19255409662 + __smulhi64u(p, w);
+    p = -2541714075412 + __smulhi64u(p, w);
+    p = 228754266787073 + __smulhi64u(p, w);
+    p = -12810238940076078 + __smulhi64u(p, w);
+    p = 384307168202282325 + __smulhi64u(p, w);
+    p = -4611686018427387904 + __smulhi64u(p, w);
+    c = ((uint64_t)1 << 63) + (uint64_t)__smulhi64u(p, w);
+    /* |sin(r)| = u (1 + p) 2^e, normalized */
+    p = 25931;
+    p = -7053264 + __smulhi64u(p, w);
+    p = 1481185359 + __smulhi64u(p, w);
+    p = -231064915947 + __smulhi64u(p, w);
+    p = 25417140754119 + __smulhi64u(p, w);
+    p = -1830034134296583 + __smulhi64u(p, w);
+    p = 76861433640456465 + __smulhi64u(p, w);
+    p = -1537228672809129301 + __smulhi64u(p, w);
+    p = __smulhi64u(p, w);
+    u += (uint64_t)__smulhi64u(p, u) * 2;
+    lz = (int)stdc_leading_zeros(u);
+    u <<= lz;
+    e -= lz;
+    if (n & 1) /* cos / sin: c 2^-63 / (u 2^e), with 2^127 / u */
+        return __math_u64_to_double(__mulhi64(c, __recip64(u)), -126 - e, sign);
+    /* sin / cos: u 2^e / (c 2^-63), with 2^127 / (2 c) */
+    return __math_u64_to_double(
+        __mulhi64(u, __recip64(c >= ((uint64_t)1 << 63) ? ~(uint64_t)0 : c << 1)), e + 1, sign);
+}
 #endif
 #endif
 

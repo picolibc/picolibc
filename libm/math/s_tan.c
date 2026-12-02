@@ -76,6 +76,9 @@ PORTABILITY
 __float64
 tan64(__float64 x)
 {
+#ifdef __MATH_FIXED
+    return __math_tan_fixed(x);
+#else
     __float64 y[2], z = _F_64(0.0);
     __int32_t n, ix;
 
@@ -97,6 +100,7 @@ tan64(__float64 x)
         return __kernel_tan(y[0], y[1], 1 - ((n & 1) << 1)); /*   1 -- n even
                                                         -1 -- n odd */
     }
+#endif
 }
 
 _MATH_ALIAS_d_d(tan)
