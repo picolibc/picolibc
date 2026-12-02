@@ -472,6 +472,7 @@ int               name(_rem_pio2)(float_t x, float_t *y);
 float_t           name(_sin_kernel)(float_t x, float_t y, int iy);
 float_t           name(_cos_kernel)(float_t x, float_t y);
 float_t           name(_tan_kernel)(float_t x, float_t y, int iy);
+ff_t              name(_atan_ff)(float_t a, float_t b);
 float_t           name(_ff_pown)(float_t hi, float_t lo, long long int k);
 
 extern const ff_t name(_pi_ff_);

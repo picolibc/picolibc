@@ -1,0 +1,61 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#define WANT_FLOAT32
+#include "math_two.h"
+
+#ifdef float_t
+
+/* atan(t) = t + t^3 (A0 + t^2 A1 + ...) for |t| <= 7/16 */
+/*
+ * Sollya:
+ *   p = fpminimax(atan(x), [|3,5,7,9,11|], [|single,single,single,single,single|], [2^-60;7/16],
+ * floating, relative, x); relative error 2^-29.6
+ */
+#define ATAN_N 5
+static const float_t atan_coef[ATAN_N] = {
+    float_f(-0x1.555542p-2), float_f(0x1.998dfap-3),  float_f(-0x1.236f44p-3),
+    float_f(0x1.add952p-4),  float_f(-0x1.dd48b6p-5),
+};
+
+/* atan(1/2), atan(1), atan(3/2) as hi + lo */
+static const float_t atan_hi[3]
+    = { float_f(0x1.dac67p-2), float_f(0x1.921fb6p-1), float_f(0x1.f730bep-1) };
+static const float_t atan_lo[3]
+    = { float_f(0x1.586ed4p-28), float_f(-0x1.777a5cp-26), float_f(-0x1.afc12cp-26) };
+
+#include "atan_kernel_inc.c"
+
+#endif

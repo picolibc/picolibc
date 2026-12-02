@@ -74,12 +74,10 @@ picolibc_sources(
   s_truncl.c
   e_acosl.c
   e_asinl.c
-  e_atan2l.c
   e_lgammal.c
   e_remainderl.c
   e_sqrtl.c
   polevll.c
-  s_atanl.c
   s_ilogbl.c
   s_cbrtl.c
   s_fabsl.c
@@ -115,6 +113,8 @@ picolibc_sources(
 
 if(NOT MATH_TWO)
   picolibc_sources(
+    e_atan2l.c
+    s_atanl.c
     s_cosl.c
     s_sincosl.c
     s_sinl.c

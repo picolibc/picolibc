@@ -287,6 +287,18 @@ if math_two
     'cos_fixed_32.c',
     'tan_fixed_32.c',
     'sincos_fixed_32.c',
+    'atan_kernel_32.c',
+    'atan_kernel_64.c',
+    'atan_kernel_80.c',
+    'atan_kernel_128.c',
+    'atan_32.c',
+    'atan_64.c',
+    'atan_80.c',
+    'atan_128.c',
+    'atan2_32.c',
+    'atan2_64.c',
+    'atan2_80.c',
+    'atan2_128.c',
   ]
 endif
 
