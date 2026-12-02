@@ -21,11 +21,13 @@
 
 #include "fdlibm.h"
 
-static const float one = 1.0,
-                   Zero[] = {
-                       0.0,
-                       -0.0,
-                   };
+#ifndef __FLOAT_NOEXCEPT
+static const float one = 1.0;
+#endif
+static const float Zero[] = {
+    0.0,
+    -0.0,
+};
 
 float
 fmodf(float x, float y)
@@ -40,7 +42,7 @@ fmodf(float x, float y)
 
     /* purge off exception values */
     if (isnan(x) || isnan(y)) /* x or y nan, return nan */
-        return x + y;
+        return __math_quiet2f(x, y);
 
     if (isinf(x)) /* x == inf, domain error */
         return __math_invalidf(x);
@@ -116,7 +118,9 @@ fmodf(float x, float y)
         n = -126 - iy;
         hx >>= n;
         SET_FLOAT_WORD(x, hx | sx);
+#ifndef __FLOAT_NOEXCEPT
         x *= one; /* create necessary signal */
+#endif
     }
     return x; /* exact output */
 }

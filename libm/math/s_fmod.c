@@ -21,7 +21,10 @@
 
 #ifdef _NEED_FLOAT64
 
-static const __float64 one = _F_64(1.0), Zero[] = { _F_64(0.0), _F_64(-0.0) };
+#ifndef __DOUBLE_NOEXCEPT
+static const __float64 one = _F_64(1.0);
+#endif
+static const __float64 Zero[] = { _F_64(0.0), _F_64(-0.0) };
 
 __float64
 fmod64(__float64 x, __float64 y)
@@ -37,7 +40,7 @@ fmod64(__float64 x, __float64 y)
 
     /* purge off exception values */
     if (isnan(x) || isnan(y)) /* x or y nan, return nan */
-        return x + y;
+        return __math_quiet2_64(x, y);
 
     if (isinf(x)) /* x == inf, domain error */
         return __math_invalid(x);
@@ -152,7 +155,9 @@ fmod64(__float64 x, __float64 y)
             hx = sx;
         }
         INSERT_WORDS(x, hx | sx, lx);
+#ifndef __DOUBLE_NOEXCEPT
         x *= one; /* create necessary signal */
+#endif
     }
     return x; /* exact output */
 }

@@ -252,6 +252,21 @@ __math_orderf(float x)
 }
 
 /*
+ * Return x + y where x or y is NaN: a quiet NaN, raising FE_INVALID for
+ * a signaling one. Where arithmetic raises no exceptions, quiet the NaN
+ * directly instead of linking the software adder.
+ */
+static __always_inline float
+__math_quiet2f(float x, float y)
+{
+#if !defined(__FLOAT_NOEXCEPT) || !_IEEE_754_2008_SNAN
+    return x + y;
+#else
+    return __math_quietf((asuint(x) & 0x7fffffff) > 0x7f800000 ? x : y);
+#endif
+}
+
+/*
  * Convert i, which must fit in 24 bits, to float. Without hardware
  * float, build the bits instead of calling libgcc's conversion, which
  * shares an object with the software adder.
@@ -455,6 +470,17 @@ __math_order64(__float64 x)
 {
     int64_t i = (int64_t)asuint64(x);
     return i ^ (int64_t)((uint64_t)(i >> 63) >> 1);
+}
+
+/* As __math_quiet2f, for __float64 */
+static __always_inline __float64
+__math_quiet2_64(__float64 x, __float64 y)
+{
+#if !defined(__DOUBLE_NOEXCEPT) || !_IEEE_754_2008_SNAN
+    return x + y;
+#else
+    return __math_quiet64((asuint64(x) & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL ? x : y);
+#endif
 }
 
 /* As __math_exact_itof, for __float64, where any int32_t is exact */
