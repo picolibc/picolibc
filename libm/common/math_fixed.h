@@ -1064,6 +1064,13 @@ __math_mul_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, int *k)
 }
 extern int __rem_pio2_fixed(__float64 x, uint64_t *r, int *e, int *neg);
 
+/* (a * b) >> 64 for a signed a below 2^31 in magnitude, within 1 */
+static __always_inline int64_t
+__smulhi32x64(int64_t a, uint64_t b)
+{
+    return ((int64_t)(int32_t)a * (uint32_t)(b >> 32)) >> 32;
+}
+
 /* (a * b) >> 64 for signed a and unsigned b */
 static __always_inline int64_t
 __smulhi64u(int64_t a, uint64_t b)
@@ -1129,9 +1136,9 @@ __math_sin_fixed(__float64 x, int cosine)
     if (n & 1) {
         /* cos(r) - 1 */
         p = -1441;
-        p = 440829 + __smulhi64u(p, w);
-        p = -105798954 + __smulhi64u(p, w);
-        p = 19255409662 + __smulhi64u(p, w);
+        p = 440829 + __smulhi32x64(p, w);
+        p = -105798954 + __smulhi32x64(p, w);
+        p = 19255409662 + __smulhi32x64(p, w);
         p = -2541714075412 + __smulhi64u(p, w);
         p = 228754266787073 + __smulhi64u(p, w);
         p = -12810238940076078 + __smulhi64u(p, w);
@@ -1142,9 +1149,9 @@ __math_sin_fixed(__float64 x, int cosine)
     }
     /* sin(r) / r - 1 */
     p = 25931;
-    p = -7053264 + __smulhi64u(p, w);
-    p = 1481185359 + __smulhi64u(p, w);
-    p = -231064915947 + __smulhi64u(p, w);
+    p = -7053264 + __smulhi32x64(p, w);
+    p = 1481185359 + __smulhi32x64(p, w);
+    p = -231064915947 + __smulhi32x64(p, w);
     p = 25417140754119 + __smulhi64u(p, w);
     p = -1830034134296583 + __smulhi64u(p, w);
     p = 76861433640456465 + __smulhi64u(p, w);
@@ -1502,9 +1509,9 @@ __math_tan_fixed(__float64 x)
     w = s >= 64 ? 0 : w >> s;
     /* cos(r) as Q63 */
     p = -1441;
-    p = 440829 + __smulhi64u(p, w);
-    p = -105798954 + __smulhi64u(p, w);
-    p = 19255409662 + __smulhi64u(p, w);
+    p = 440829 + __smulhi32x64(p, w);
+    p = -105798954 + __smulhi32x64(p, w);
+    p = 19255409662 + __smulhi32x64(p, w);
     p = -2541714075412 + __smulhi64u(p, w);
     p = 228754266787073 + __smulhi64u(p, w);
     p = -12810238940076078 + __smulhi64u(p, w);
@@ -1513,9 +1520,9 @@ __math_tan_fixed(__float64 x)
     c = ((uint64_t)1 << 63) + (uint64_t)__smulhi64u(p, w);
     /* |sin(r)| = u (1 + p) 2^e, normalized */
     p = 25931;
-    p = -7053264 + __smulhi64u(p, w);
-    p = 1481185359 + __smulhi64u(p, w);
-    p = -231064915947 + __smulhi64u(p, w);
+    p = -7053264 + __smulhi32x64(p, w);
+    p = 1481185359 + __smulhi32x64(p, w);
+    p = -231064915947 + __smulhi32x64(p, w);
     p = 25417140754119 + __smulhi64u(p, w);
     p = -1830034134296583 + __smulhi64u(p, w);
     p = 76861433640456465 + __smulhi64u(p, w);
