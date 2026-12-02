@@ -283,5 +283,10 @@ if(MATH_TWO)
     sincos_64.c
     sincos_80.c
     sincos_128.c
+    rem_pio2_fixed_32.c
+    sin_fixed_32.c
+    cos_fixed_32.c
+    tan_fixed_32.c
+    sincos_fixed_32.c
     )
 endif()
