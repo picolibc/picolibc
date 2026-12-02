@@ -897,6 +897,93 @@ __math_fmaf_fixed(float x, float y, float z)
         return 0.0f;
     return __math_round_float(p, ep, sp);
 }
+
+/* (a * b) >> 32 for signed 64-bit a and signed 32-bit b */
+static __always_inline int64_t
+__smul64x32s(int64_t a, int32_t b)
+{
+    return (a >> 32) * b + (((int64_t)(uint32_t)a * b) >> 32);
+}
+
+/*
+ * erf(x), or erfc(x) when erfc is set, for finite non-zero x. Below 1,
+ * erf(x) = x P(x^2) from the Taylor series. Above, erfc(x) = e^(-x^2)
+ * F(x) with F(x) 2^(e+1) from a polynomial over each binade [2^e,
+ * 2^(e+1)), and erf(x) = 1 - erfc(x)
+ */
+static __always_inline float
+__math_erff_fixed(uint32_t ix, int erfc)
+{
+    /* 2/sqrt(pi) (-1)^n / (n! (2n + 1)) as Q30, n from 11 down to 0 */
+    static const int32_t erf_c[12]
+        = { -1,      16,      -176,      1768,      -16026,     129443,
+            -917870, 5609203, -28847331, 121158791, -403862635, 1211587905 };
+    /*
+     * erfc(x) e^(x^2) 2^(e+1) as Q31, polynomials in u = (m - c) / 2^22,
+     * c = 3 2^22 (9.05 2^20 for e = 3, which covers [8, 10.1])
+     */
+    static const int32_t erfc_c[4][13] = {
+        { 2,      -16,     96,     -608,     3747,    -22211,   126576,   -690678,   3590953,  -17679645, 81766556,  -351377540,
+         1381198847                                                                                                                         },
+        { 153,    -673,    2451,   -10463,   44231,   -180378,  717716,   -2784194,  10505827, -38478022, 136445709,
+         -467054157,                                                                                                             1537608181 },
+        { 1394,   -4754,   11876,  -40615,   142222,  -473910,  1560672,  -5095982,  16459394, -52563314,
+         165919524,                                                                                                  -517469804, 1593889298 },
+        { 117385, -178610, 409171, -1006259, 2409063, -5731938, 13570535, -31957258, 74847778,
+         -174336422,                                                                                      403792135, -929923764, 2129189570 },
+    };
+    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    int      e, i;
+    uint32_t m = __math_unpackf(ax, &e); /* |x| = m 2^(e - 23) */
+    uint64_t r, v;
+    int64_t  p;
+
+    if (e < 0) {
+        /* x as Q32, s = x^2 as Q32 */
+        uint32_t xx = e + 9 >= 0 ? m << (e + 9) : -(e + 9) < 32 ? m >> -(e + 9) : 0;
+        uint32_t s = __mulhi32(xx, xx);
+
+        p = (int64_t)erf_c[0] << 32;
+        for (i = 1; i < 12; i++)
+            p = ((int64_t)erf_c[i] << 32) + __smul64x32(p, s);
+        /* erf |x| = r 2^(e - 54) */
+        r = (uint64_t)m * (uint32_t)(p >> 31);
+        if (!erfc)
+            return __math_round_float(r, e - 54, sign);
+        /* erfc(x) = 1 -+ erf |x|, as Q60 */
+        v = e + 6 >= 0 ? r << (e + 6) : -(e + 6) < 64 ? r >> -(e + 6) : 0;
+        return __math_round_float(sign ? (1ULL << 60) + v : (1ULL << 60) - v, -60, 0);
+    }
+    if (e >= 2 && (!erfc || sign)) /* erf(x) rounds to +-1, erfc(x) to 2 */
+        return erfc ? 2.0f : asfloat(sign | 0x3f800000);
+    if (ax >= 0x41219999) /* erfc(x) < 2^-150 */
+        return __math_uflowf(0);
+    {
+        /* x^2 log2(e) = h 2^(2e - 61), with log2(e) as Q63 */
+        uint64_t m2 = (uint64_t)m * m;
+        uint32_t mh = (uint32_t)(m2 >> 32), ml = (uint32_t)m2;
+        uint64_t h = ((uint64_t)mh * 0xb8aa3b29U << 16) + (((uint64_t)ml * 0xb8aa3b29U) >> 16)
+            + (((uint64_t)mh * 0x5c17f0bcU) >> 16);
+        int32_t        k;
+        /* e^-x^2 = em 2^(k - 30) */
+        uint32_t       em = __math_exp2f_mant(-(int64_t)(h >> (29 - 2 * e)), &k);
+        int32_t        u = (int32_t)(m - (e < 3 ? 0xc00000 : 9489613)) * 512;
+        const int32_t *c = erfc_c[e];
+
+        p = (int64_t)c[0] << 31;
+        for (i = 1; i < 13; i++)
+            p = ((int64_t)c[i] << 31) + 2 * __smul64x32s(p, u);
+        /* erfc |x| = r 2^(k - 62 - e) */
+        r = (uint64_t)em * (uint32_t)(p >> 31);
+        if (erfc && !sign)
+            return __math_round_float(r, k - 62 - e, 0);
+        /* erf |x| = 1 - erfc |x|, erfc(-|x|) = 1 + erf |x| = 2 - erfc |x|, as Q60 */
+        v = e + 2 - k >= 64 ? 0 : r >> (e + 2 - k);
+        if (erfc)
+            return __math_round_float((2ULL << 60) - v, -60, 0);
+        return __math_round_float((1ULL << 60) - v, -60, sign);
+    }
+}
 #endif
 
 #ifdef _NEED_FLOAT64

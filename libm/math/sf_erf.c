@@ -16,6 +16,38 @@
 #include "fdlibm.h"
 #include "math_config.h"
 
+#ifdef __MATHF_FIXED
+float
+erff(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax >= 0x7f800000) { /* inf or NaN */
+        if (ax > 0x7f800000)
+            return __math_quietf(x);
+        return asfloat((ix & 0x80000000) | 0x3f800000);
+    }
+    if (ax == 0)
+        return x;
+    return __math_erff_fixed(ix, 0);
+}
+
+float
+erfcf(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax >= 0x7f800000) { /* inf or NaN */
+        if (ax > 0x7f800000)
+            return __math_quietf(x);
+        return (ix >> 31) ? 2.0f : 0.0f;
+    }
+    if (ax == 0)
+        return 1.0f;
+    return __math_erff_fixed(ix, 1);
+}
+#else
+
 #ifdef __v810__
 #define const
 #endif
@@ -230,6 +262,8 @@ erfcf(float x)
             return two - tiny;
     }
 }
+
+#endif
 
 _MATH_ALIAS_f_f(erf)
 
