@@ -67,6 +67,13 @@
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __MATH_FIXED
+__float64
+log64(__float64 x)
+{
+    return __math_log_fixed(x, 0);
+}
+#else
 static const __float64 ln2_hi = _F_64(6.93147180369123816490e-01), /* 3fe62e42 fee00000 */
     ln2_lo = _F_64(1.90821492927058770002e-10),                    /* 3dea39ef 35793c76 */
     two54 = _F_64(1.80143985094819840000e+16),                     /* 43500000 00000000 */
@@ -108,7 +115,7 @@ log64(__float64 x)
     k += (i >> 20);
     f = x - _F_64(1.0);
     if ((0x000fffff & (2 + hx)) < 3) { /* |f| < 2**-20 */
-        if ((hx | lx) == 0) { /* f == 0 */
+        if ((hx | lx) == 0) {          /* f == 0 */
             if (k == 0)
                 return zero;
             else {
@@ -147,6 +154,7 @@ log64(__float64 x)
             return dk * ln2_hi - ((s * (f - R) - dk * ln2_lo) - f);
     }
 }
+#endif
 
 _MATH_ALIAS_d_d(log)
 

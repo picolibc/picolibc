@@ -71,7 +71,12 @@ C99, POSIX, System V Interface Definition (Issue 6).
 __float64
 log264(__float64 x) /* wrapper log2 */
 {
+#ifdef __MATH_FIXED
+    /* log2(e) as Q62 */
+    return __math_log_fixed(x, 0x5c551d94ae0bf85eULL);
+#else
     return (log64(x) / _F_64(_M_LN2));
+#endif
 }
 
 _MATH_ALIAS_d_d(log2)

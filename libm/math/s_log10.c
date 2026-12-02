@@ -48,6 +48,14 @@
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __MATH_FIXED
+__float64
+log1064(__float64 x)
+{
+    /* log10(e) as Q62 */
+    return __math_log_fixed(x, 0x1bcb7b1526e50e33ULL);
+}
+#else
 static const __float64 two54 = _F_64(1.80143985094819840000e+16), /* 0x43500000, 0x00000000 */
     ivln10 = _F_64(4.34294481903251816668e-01),                   /* 0x3FDBCB7B, 0x1526E50E */
     log10_2hi = _F_64(3.01029995663611771306e-01),                /* 0x3FD34413, 0x509F6000 */
@@ -82,6 +90,7 @@ log1064(__float64 x)
     z = y * log10_2lo + ivln10 * log64(x);
     return z + y * log10_2hi;
 }
+#endif
 
 _MATH_ALIAS_d_d(log10)
 

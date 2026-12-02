@@ -774,6 +774,170 @@ __math_sin_fixed(__float64 x, int cosine)
         sign ^= 0x8000000000000000ULL;
     return __math_u64_to_double(u, e, sign);
 }
+/* (a * b) >> 64 for signed a and b */
+static __always_inline int64_t
+__smulhi64(int64_t a, int64_t b)
+{
+    uint64_t h = __mulhi64((uint64_t)a, (uint64_t)b);
+
+    if (a < 0)
+        h -= (uint64_t)b;
+    if (b < 0)
+        h -= (uint64_t)a;
+    return (int64_t)h;
+}
+
+/*
+ * log_b(x), where k is log_b(e) as Q62, or 0 for b = e. Write x = 2^e v
+ * with v in [0.75, 1.5), pick c near 1 / v from an 11-bit table so v c
+ * = 1 + z exactly, |z| <= 2^-5, and sum e ln(2), -ln(c) from a second
+ * table and ln(1 + z) = z (1 + d) from twelve terms of its series in
+ * 64.64 fixed point. Near 1, where c is 1, compute z (1 + d) with z
+ * normalized to keep the relative precision. The error before
+ * rounding is under 2^-56 relative.
+ */
+static __always_inline __float64
+__math_log_fixed(__float64 x, uint64_t k)
+{
+    static const uint16_t log_c[32]
+        = { 1024, 978,  950,  923,  898,  874,  851,  830,  809,  790,  771,
+            753,  736,  720,  705,  690,  1351, 1324, 1298, 1273, 1248, 1225,
+            1202, 1181, 1160, 1140, 1120, 1101, 1083, 1066, 1049, 1024 };
+    /* -ln(c) as Q63 */
+    static const int64_t log_t[32] = { 0LL,
+                                       423925875920989854LL,
+                                       691843485545768373LL,
+                                       957778666487493053LL,
+                                       1211044772177939622LL,
+                                       1460903085822172116LL,
+                                       1706874250231712848LL,
+                                       1937333369543840875LL,
+                                       2173698730013495745LL,
+                                       2392901127873865809LL,
+                                       2617440171564660207LL,
+                                       2835325233621679364LL,
+                                       3045941940085829532LL,
+                                       3248661573716420661LL,
+                                       3442844999392168623LL,
+                                       3641204731246064352LL,
+                                       -2556059555990706298LL,
+                                       -2369861797163440698LL,
+                                       -2186936142371106507LL,
+                                       -2007557247915987674LL,
+                                       -1824620429199193206LL,
+                                       -1653052557241306012LL,
+                                       -1478232690940697930LL,
+                                       -1315668001945608960LL,
+                                       -1150186576504249685LL,
+                                       -989776063103422596LL,
+                                       -826526278620653006LL,
+                                       -668715973488756411LL,
+                                       -516678925971128992LL,
+                                       -370750033032922910LL,
+                                       -222475138022900164LL,
+                                       0LL };
+    /* (-1)^(n+1) / n as Q63, n from 12 down to 3 */
+    static const int64_t log_d[10]
+        = { -768614336404564651LL,  838488366986797801LL,   -922337203685477581LL,
+            1024819115206086201LL,  -1152921504606846976LL, 1317624576693539401LL,
+            -1537228672809129301LL, 1844674407370955162LL,  -2305843009213693952LL,
+            3074457345618258603LL };
+    uint64_t ix = asuint64(x);
+    uint64_t m, hi, lo, a, sign;
+    int64_t  z, d;
+    uint32_t j;
+    int      e, i, lz;
+
+    if (ix - 1 >= 0x7fefffffffffffffULL) { /* zero, negative, infinite or NaN */
+        if ((ix << 1) == 0)
+            return __math_divzero(1);
+        if ((ix << 1) > 0xffe0000000000000ULL)
+            return __math_quiet64(x);
+        if (ix >> 63)
+            return __math_invalid(x);
+        return x;
+    }
+    if (ix < 0x0010000000000000ULL) { /* subnormal */
+        int s = (int)stdc_leading_zeros(ix) - 11;
+        ix <<= s;
+        e = -1022 - s;
+    } else {
+        e = (int)(ix >> 52) - 1023;
+    }
+    m = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    j = (uint32_t)(m >> 47) & 31;
+    /* z = v c - 1 as Q63, exact */
+    if (j >= 16) { /* v = m 2^-53 */
+        e++;
+        z = (int64_t)(m * log_c[j] - (1ULL << 63));
+    } else { /* v = m 2^-52 */
+        z = (int64_t)((m * log_c[j] - (1ULL << 62)) << 1);
+    }
+
+    /* d = ln(1 + z) / z - 1 as Q63 */
+    d = log_d[0];
+    for (i = 1; i < 10; i++)
+        d = log_d[i] + (__smulhi64(d, z) << 1);
+    d = -(z >> 1) + (__smulhi64(z, __smulhi64(d, z) << 1) << 1);
+
+    if (e == 0 && (j == 0 || j == 31)) {
+        /* x is near 1: ln(x) = z (1 + d), normalizing z */
+        if (z == 0)
+            return 0.0;
+        sign = (uint64_t)z & 0x8000000000000000ULL;
+        a = z < 0 ? -(uint64_t)z : (uint64_t)z;
+        lz = (int)stdc_leading_zeros(a) - 1;
+        a <<= lz;
+        a += (uint64_t)__smulhi64((int64_t)a, d) << 1;
+        e = -63 - lz;
+        if (k) {
+            a = __mulhi64(a, k);
+            e += 2;
+        }
+        return __math_u64_to_double(a, e, sign);
+    }
+
+    /* ln(x) as 64.64: e ln(2) - ln(c) + z (1 + d) */
+    {
+        uint64_t ae = (uint64_t)(e < 0 ? -e : e);
+        uint64_t x2 = __mulhi64(ae, 0xc9e3b39803f2f6afULL); /* ln(2) bits 65 to 128 */
+        int64_t  w = log_t[j] + z + (__smulhi64(z, d) << 1);
+        uint64_t wf = (uint64_t)w << 1;
+
+        lo = ae * 0xb17217f7d1cf79abULL + x2;
+        hi = __mulhi64(ae, 0xb17217f7d1cf79abULL) + (lo < x2);
+        if (e < 0) {
+            hi = ~hi + (lo == 0);
+            lo = -lo;
+        }
+        /* add w, Q63, as 64.64 */
+        lo += wf;
+        hi += (uint64_t)(w >> 63) + (lo < wf);
+    }
+    sign = hi & 0x8000000000000000ULL;
+    if (sign) {
+        hi = ~hi + (lo == 0);
+        lo = -lo;
+    }
+    if (k) {
+        /* (hi:lo k) >> 62 */
+        uint64_t l2 = __mulhi64(lo, k) + hi * k;
+        uint64_t h2 = __mulhi64(hi, k) + (l2 < hi * k);
+        hi = h2;
+        lo = l2;
+        e = -62;
+    } else {
+        e = -64;
+    }
+    if (hi) {
+        lz = (int)stdc_leading_zeros(hi);
+        a = lz ? (hi << lz) | (lo >> (64 - lz)) : hi;
+        e += 64 - lz;
+    } else {
+        a = lo;
+    }
+    return __math_u64_to_double(a, e, sign);
+}
 #endif
 #endif
 
