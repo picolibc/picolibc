@@ -190,14 +190,14 @@ issignalingf_inline(float x)
 }
 
 /*
- * Return x + x for x infinite or NaN, quieting a signaling NaN. Without
- * hardware float, arithmetic raises no exceptions, so set the quiet bit
- * directly instead of linking the software adder.
+ * Return x + x for x infinite or NaN, quieting a signaling NaN. Where
+ * arithmetic raises no exceptions, as with software float, set the
+ * quiet bit directly instead of linking the software adder.
  */
 static __always_inline float
 __math_quietf(float x)
 {
-#if defined(__HAVE_HW_FLOAT) || !_IEEE_754_2008_SNAN
+#if !defined(__FLOAT_NOEXCEPT) || !_IEEE_754_2008_SNAN
     return x + x;
 #else
     uint32_t ix = asuint(x);
@@ -205,6 +205,17 @@ __math_quietf(float x)
         ix |= 0x00400000;
     return asfloat(ix);
 #endif
+}
+
+/*
+ * Map the bits of a non-NaN float to an integer with the same order, so
+ * software float targets can compare without libgcc. -0 orders below +0.
+ */
+static __always_inline int32_t
+__math_orderf(float x)
+{
+    int32_t i = (int32_t)asuint(x);
+    return i ^ (int32_t)((uint32_t)(i >> 31) >> 1);
 }
 
 /*
@@ -366,7 +377,7 @@ issignaling64_inline(__float64 x)
 static __always_inline __float64
 __math_quiet64(__float64 x)
 {
-#if defined(__HAVE_HW_DOUBLE) || !_IEEE_754_2008_SNAN
+#if !defined(__DOUBLE_NOEXCEPT) || !_IEEE_754_2008_SNAN
     return x + x;
 #else
     uint64_t ix = asuint64(x);
@@ -374,6 +385,14 @@ __math_quiet64(__float64 x)
         ix |= 0x0008000000000000ULL;
     return asfloat64(ix);
 #endif
+}
+
+/* As __math_orderf, for __float64 */
+static __always_inline int64_t
+__math_order64(__float64 x)
+{
+    int64_t i = (int64_t)asuint64(x);
+    return i ^ (int64_t)((uint64_t)(i >> 63) >> 1);
 }
 
 /* As __math_exact_itof, for __float64, where any int32_t is exact */

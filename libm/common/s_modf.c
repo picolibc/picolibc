@@ -63,6 +63,26 @@ QUICKREF
 
 #ifdef _NEED_FLOAT64
 
+#ifndef __HAVE_HW_DOUBLE
+/*
+ * The fraction of x, which has the bits in mask set: normalize them
+ * with integer operations instead of subtracting in software. The
+ * result is always normal.
+ */
+static __float64
+modf_frac(__float64 x, uint64_t mask)
+{
+    uint64_t ix = asuint64(x);
+    uint64_t f = ix & mask;
+    int      s = (int)stdc_leading_zeros(f) - 11;
+    uint64_t e = ((ix >> 52) & 0x7ff) - (uint64_t)s;
+    return asfloat64((ix & 0x8000000000000000ULL) | e << 52 | ((f << s) & 0x000fffffffffffffULL));
+}
+#define FRAC(x, mask, ip) modf_frac(x, mask)
+#else
+#define FRAC(x, mask, ip) ((x) - (ip))
+#endif
+
 __float64
 modf64(__float64 x, __float64 *iptr)
 {
@@ -82,7 +102,7 @@ modf64(__float64 x, __float64 *iptr)
                 return x;
             } else {
                 INSERT_WORDS(*iptr, i0 & (~i), 0);
-                return x - *iptr;
+                return FRAC(x, (uint64_t)i << 32 | 0xffffffff, *iptr);
             }
         }
     } else if (j0 > 51) { /* no fraction part */
@@ -99,7 +119,7 @@ modf64(__float64 x, __float64 *iptr)
             return x;
         } else {
             INSERT_WORDS(*iptr, i0, i1 & (~i));
-            return x - *iptr;
+            return FRAC(x, i, *iptr);
         }
     }
 }

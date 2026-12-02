@@ -86,7 +86,7 @@ scalbn64(__float64 x, int n)
 #endif
     }
     if (k == 0x7ff)
-        return x + x; /* NaN or Inf */
+        return __math_quiet64(x); /* NaN or Inf */
 #if __SIZEOF_INT__ > 2
     if (n > 50000)                   /* in case integer overflow in n+k */
         return __math_oflow(hx < 0); /*overflow*/
