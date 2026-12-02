@@ -64,6 +64,7 @@ srcs_math_two_replaces = [
   'e_log10l.c', 'e_log2l.c', 'e_logl.c', 's_log1pl.c',
   's_erf.c', 'sf_erf.c', 's_erfl.c',
   's_lgamma.c', 'sf_lgamma.c', 'sr_lgamma.c', 'srf_lgamma.c', 'e_lgammal.c', 'e_lgammal_r.c',
+  's_tgamma.c', 'sf_tgamma.c', 'e_tgammal.c',
 ]
 
 foreach libdir : libdirs

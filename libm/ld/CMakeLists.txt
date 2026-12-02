@@ -45,7 +45,6 @@ picolibc_sources(
   e_logl.c
   e_powl.c
   e_sinhl.c
-  e_tgammal.c
   invtrig.c
   k_cosl.c
   k_rem_pio2l.c
@@ -121,6 +120,7 @@ if(NOT MATH_TWO)
     e_logl.c
     s_log1pl.c
     e_lgammal_r.c
+    e_tgammal.c
     e_lgammal.c
     s_erfl.c
     s_cosl.c

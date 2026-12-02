@@ -67,6 +67,7 @@ picolibc_sources(
   s_sqrt.c
   s_tanh.c
   s_tgamma.c
+  sf_acos.c
   sf_acosh.c
   sf_asinh.c
   sf_atanh.c
@@ -95,7 +96,6 @@ picolibc_sources(
   sf_sinh.c
   sf_sqrt.c
   sf_tanh.c
-  sf_tgamma.c
   sl_hypot.c
   )
 
@@ -115,7 +115,9 @@ if(NOT MATH_TWO)
     sf_log10.c
     sf_log2.c
     s_lgamma.c
+    s_tgamma.c
     sf_lgamma.c
+    sf_tgamma.c
     sr_lgamma.c
     srf_lgamma.c
     s_erf.c

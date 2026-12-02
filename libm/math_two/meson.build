@@ -367,6 +367,10 @@ if math_two
     'lgamma_64.c',
     'lgamma_80.c',
     'lgamma_128.c',
+    'tgamma_32.c',
+    'tgamma_64.c',
+    'tgamma_80.c',
+    'tgamma_128.c',
   ]
 endif
 
