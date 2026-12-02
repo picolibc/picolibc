@@ -476,6 +476,10 @@ ff_t              name(_atan_ff)(float_t a, float_t b);
 float_t           name(_asin_poly)(float_t z);
 ff_t              name(_sinpi_ff)(float_t x);
 ff_t              name(_cospi_ff)(float_t x);
+#if FLOAT_LEN == 32 && defined(__MATHF_FIXED)
+float name(_atan2_fixed)(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign);
+float name(_asin_fixed)(uint32_t ix, int acos);
+#endif
 float_t           name(_ff_pown)(float_t hi, float_t lo, long long int k);
 
 extern const ff_t name(_pi_ff_);

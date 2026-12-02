@@ -319,6 +319,12 @@ if math_two
     'acos_64.c',
     'acos_80.c',
     'acos_128.c',
+    'atan_kernel_fixed_32.c',
+    'asin_kernel_fixed_32.c',
+    'atan_fixed_32.c',
+    'atan2_fixed_32.c',
+    'asin_fixed_32.c',
+    'acos_fixed_32.c',
   ]
 endif
 
