@@ -30,22 +30,34 @@ cbrtf(float x)
     return __math_cbrtf_fixed(ix);
 }
 #else
-static const __uint32_t B1 = 709958130, /* B1 = (84+2/3-0.03306235651)*2**23 */
-    B2 = 642849266;                     /* B2 = (76+2/3-0.03306235651)*2**23 */
+static const __uint32_t B1 = 709958130; /* B1 = (84+2/3-0.03306235651)*2**23 */
 
-static const float C = 5.4285717010e-01, /* 19/35     = 0x3f0af8b0 */
-    D = -7.0530611277e-01,               /* -864/1225 = 0xbf348ef1 */
-    E = 1.4142856598e+00,                /* 99/70     = 0x3fb50750 */
-    F = 1.6071428061e+00,                /* 45/28     = 0x3fcdb6db */
-    G = 3.5714286566e-01;                /* 5/14      = 0x3eb6db6e */
+/*
+ * r^(-1/3) for r = t^3 / a in [0.9097, 1.0992], with relative error
+ * 2^-23.9, from Sollya:
+ *
+ *   prec = 200;
+ *   I = [0.9097; 1.0992];
+ *   p = fpminimax(x^(-1/3), 4, [|single...|], I, floating, relative);
+ *   dirtyinfnorm(p * x^(1/3) - 1, I);  (2^-23.9)
+ */
+static const float P0 = 0x1.df57bep0f, P1 = -0x1.defce8p0f, P2 = 0x1.99cc3p0f, P3 = -0x1.7d56fep-1f,
+                   P4 = 0x1.2423c6p-3f;
 
+/*
+ * cbrt(x) = cbrt(a) 2^q for x = a 2^(3q), a in [1, 8): estimate
+ * cbrt(a) to 24 bits, chop to 12 bits so that t^2 is exact, then one
+ * Halley step with a - t^3 computed exactly leaves y + d within 2^-12
+ * ulp of cbrt(a), y rounded. Only within 2^-8 ulp of a midpoint
+ * between floats does the result need checking: there, compare the
+ * cube of the midpoint with a exactly.
+ */
 float
 cbrtf(float x)
 {
-    __int32_t  hx;
-    float      r, s, t, w;
-    __uint32_t sign;
-    __uint32_t high;
+    __uint32_t hx, sign, mx, iy, yy, mm;
+    int        e, q, r;
+    float      a, t, s, sh, num, c, y, d;
 
     GET_FLOAT_WORD(hx, x);
     sign = hx & 0x80000000; /* sign= sign(x) */
@@ -55,38 +67,64 @@ cbrtf(float x)
     if (FLT_UWORD_IS_ZERO(hx))
         return (x); /* cbrt(0) is itself */
 
-    SET_FLOAT_WORD(x, hx);          /* x <- |x| */
-                                    /* rough cbrt to 5 bits */
-    if (FLT_UWORD_IS_SUBNORMAL(hx)) /* subnormal number */
-    {
-        SET_FLOAT_WORD(t, 0x4b800000); /* set t= 2**24 */
-        t *= x;
-        GET_FLOAT_WORD(high, t);
-        SET_FLOAT_WORD(t, high / 3 + B2);
-    } else
-        SET_FLOAT_WORD(t, hx / 3 + B1);
+    if (FLT_UWORD_IS_SUBNORMAL(hx)) {
+        int sl = (int)stdc_leading_zeros(hx) - 8;
 
-    /* new cbrt to 23 bits */
-    r = t * t / x;
-    s = C + r * t;
-    t *= G + F / (s + E + D / s);
+        mx = hx << sl;
+        e = -126 - sl;
+    } else {
+        mx = (hx & 0x7fffff) | 0x800000;
+        e = (int)(hx >> 23) - 127;
+    }
+    q = (e + 300) / 3 - 100;
+    r = e - 3 * q;
+    a = asfloat(((__uint32_t)(127 + r) << 23) | (mx & 0x7fffff));
 
-    /* chopped to 20 bits and make it larger than cbrt(x) */
-    GET_FLOAT_WORD(high, t);
-    high &= ~(__uint32_t)0xfU;
-    SET_FLOAT_WORD(t, high + 0x00000010);
+    /* rough cbrt to 5 bits */
+    t = asfloat(asuint(a) / 3 + B1);
 
-    /* one step newton iteration to 24 bits. A lot of math for one more bit. */
-    s = t * t; /* t*t is exact */
-    r = x / s;
-    w = t + t;
-    r = (r - t) / (w + r); /* r-s is exact */
-    t = t + t * r;
+    /* to 24 bits: t r^(-1/3) for r = t^3 / a */
+    s = (t * t) * (t / a);
+    t *= P0 + s * (P1 + s * (P2 + s * (P3 + s * P4)));
 
-    /* retore the sign bit */
-    GET_FLOAT_WORD(high, t);
-    SET_FLOAT_WORD(t, high | sign);
-    return (t);
+    /* chopped to 12 bits and made larger than cbrt(a): t^2 is exact */
+    t = asfloat((asuint(t) & 0xfffff000) + 0x1000);
+
+    /*
+     * Halley step, t + t (a - t^3) / (2 t^3 + a), with a - t^3 exact
+     * but for one rounding: s = t^2 = sh + sl, sh with 12 bits
+     */
+    s = t * t;
+    sh = asfloat(asuint(s) & 0xfffff000);
+    num = (a - sh * t) - (s - sh) * t;
+    c = t * num / (3 * s * t + num);
+    y = t + c;
+    d = (t - y) + c;
+
+    if (fabsf(d) >= 0x1.fcp-25f) {
+        /* y = yy 2^-23, compare (yy +- 1/2)^3 with a = mx 2^(r - 23) */
+        iy = asuint(y);
+        yy = ((iy & 0x7fffff) | 0x800000) << ((iy >> 23) - 127);
+        if (d > 0 || yy != 0x800000) {
+            int lt;
+
+            /*
+             * (mm 2^-24)^3 - a = (mm^3 - mx 2^(49 + r)) 2^-72, less
+             * than 2^56 in magnitude, so the sign of the difference
+             * mod 2^64 decides
+             */
+            mm = 2 * yy + (d > 0 ? 1 : (__uint32_t)-1);
+            lt = (int64_t)((uint64_t)mm * mm * mm - ((uint64_t)mx << (49 + r))) < 0;
+            if (d > 0 && lt)
+                iy++;
+            else if (d < 0 && !lt)
+                iy--;
+            y = asfloat(iy);
+        }
+    }
+
+    /* y 2^q with the sign of x */
+    return asfloat((asuint(y) + ((__uint32_t)q << 23)) | sign);
 }
 #endif
 

@@ -74,6 +74,34 @@ __math_isqrt64(uint64_t s)
 }
 
 /*
+ * (1 + u)^(-1/3) for u in [0, 1) as 0.32, giving Q30, with error
+ * 2^-17.6, from Sollya:
+ *
+ *   prec = 200;
+ *   U = [0; 1];
+ *   f = (1 + x)^(-1/3);
+ *   p = fpminimax(f, 5, [|30,30,30,30,30,30|], U, fixed, absolute);
+ *   dirtyinfnorm(p - f, U);
+ *
+ * with the coefficients scaled by 2^30. Times 2^(-r/3) from the table
+ * that gives a^(-1/3) for a = (1 + u) 2^r.
+ */
+static __always_inline uint32_t
+__math_cbrt_rsqrt3(uint32_t u, int r)
+{
+    /* 2^(-r/3) as Q31 */
+    static const uint32_t cbrt2_tab[3] = { 0x80000000U, 1704458901, 1352829926 };
+    int32_t               p = -18600210;
+
+    p = 77024783 + (int32_t)(((int64_t)p * u) >> 32);
+    p = -155090797 + (int32_t)(((int64_t)p * u) >> 32);
+    p = 232617935 + (int32_t)(((int64_t)p * u) >> 32);
+    p = -357464084 + (int32_t)(((int64_t)p * u) >> 32);
+    p = 1073736280 + (int32_t)(((int64_t)p * u) >> 32);
+    return (uint32_t)(((uint64_t)((uint32_t)p << 1) * cbrt2_tab[r]) >> 31);
+}
+
+/*
  * Without float hardware, exceptions or rounding modes, compute the
  * exponential functions in 32-bit fixed point instead of with the
  * software float operations
@@ -919,16 +947,12 @@ __math_tanhf_fixed(uint32_t ix)
 }
 /*
  * cbrt(x) for the bits of finite, non-zero x. Write |x| = a 2^(3q),
- * a in [1, 8), refine 1 / cbrt(a) from a table with four Newton steps
- * in 1.31 fixed point and multiply a by its square.
+ * a in [1, 8), refine 1 / cbrt(a) from the polynomial with two Newton
+ * steps in 1.31 fixed point and multiply a by its square.
  */
 static __always_inline float
 __math_cbrtf_fixed(uint32_t ix)
 {
-    /* a^(-1/3) for a in [1, 8) by halves, as Q31 */
-    static const uint32_t cbrt_tab[14]
-        = { 1993547224, 1782038911, 1638836745, 1532800503, 1449779914, 1382248444, 1325766036,
-            1277513002, 1235596770, 1198691017, 1165833489, 1136305934, 1109559331, 1085165467 };
     uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
     uint32_t m, a, y, y2;
     int      e, q, r, i;
@@ -945,8 +969,8 @@ __math_cbrtf_fixed(uint32_t ix)
     q = (e + 300) / 3 - 100;
     r = e - 3 * q;
     a = m << (r + 5); /* a as Q28, in [1, 8) */
-    y = cbrt_tab[(a >> 27) - 2];
-    for (i = 0; i < 4; i++) {
+    y = __math_cbrt_rsqrt3(m << 9, r);
+    for (i = 0; i < 2; i++) {
         uint32_t y3, ay3;
         int32_t  d;
 
@@ -958,8 +982,29 @@ __math_cbrtf_fixed(uint32_t ix)
         y += (uint32_t)(int32_t)((((int64_t)y * d) >> 31) * 0x55555555 >> 32);
     }
     y2 = (uint32_t)(((uint64_t)y * y) >> 31);
-    /* cbrt(a) = a y^2, as Q28 * Q31 */
-    return __math_u64_to_float((uint64_t)a * y2, q - 59, sign);
+    /*
+     * cbrt(a) = a y^2, as Q28 * Q31, within 2^-28 relative. Take its
+     * floor as yy, Q23 in [1, 2), and round up when the cube of the
+     * midpoint yy + 1/2 is below a, comparing (2 yy + 1)^3 with
+     * m 2^(49 + r) exactly.
+     */
+    {
+        uint64_t p = (uint64_t)a * y2, sq, lo, hi, ah;
+        uint32_t yy = (uint32_t)(p >> 36), mm;
+
+        if (yy < 0x800000)
+            yy = 0x800000;
+        else if (yy > 0xffffff)
+            yy = 0xffffff;
+        mm = 2 * yy + 1;
+        sq = (uint64_t)mm * mm;
+        lo = (uint64_t)(uint32_t)sq * mm;
+        hi = (sq >> 32) * mm + (lo >> 32);
+        ah = (uint64_t)m << (17 + r);
+        if (hi < ah)
+            yy++;
+        return asfloat(sign | ((((uint32_t)(q + 126)) << 23) + yy));
+    }
 }
 /*
  * sinh(x), or cosh(x) when cosh is 1, for 2^-12 <= |x| <= 89.4. For
@@ -2747,14 +2792,10 @@ __math_tanh_fixed(uint64_t ix)
 static __always_inline __float64
 __math_cbrt_fixed(uint64_t ix)
 {
-    /* a^(-1/3) for a in [1, 8) by halves, as Q31 */
-    static const uint32_t cbrt_tab[14]
-        = { 1993547224, 1782038911, 1638836745, 1532800503, 1449779914, 1382248444, 1325766036,
-            1277513002, 1235596770, 1198691017, 1165833489, 1136305934, 1109559331, 1085165467 };
     uint64_t ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
     uint64_t m, a, y, y2, d;
     uint32_t a32, y32;
-    int      e, q, r, i;
+    int      e, q, r;
 
     if (ax < 0x0010000000000000ULL) {
         int s = (int)stdc_leading_zeros(ax) - 11;
@@ -2769,8 +2810,8 @@ __math_cbrt_fixed(uint64_t ix)
     r = e - 3 * q;
     a = m << (r + 8); /* a as Q60, in [1, 8) */
     a32 = (uint32_t)(a >> 32);
-    y32 = cbrt_tab[(a32 >> 27) - 2];
-    for (i = 0; i < 4; i++) {
+    y32 = __math_cbrt_rsqrt3((uint32_t)(m >> 20), r);
+    {
         uint32_t y2_32 = (uint32_t)(((uint64_t)y32 * y32) >> 31);
         uint32_t y3 = (uint32_t)(((uint64_t)y2_32 * y32) >> 31);
         int32_t  d32 = (int32_t)(0x80000000U - (uint32_t)(((uint64_t)a32 * y3) >> 28));
@@ -2788,8 +2829,37 @@ __math_cbrt_fixed(uint64_t ix)
         y = (int64_t)d < 0 ? y - t : y + t;
     }
     y2 = __mulhi64(y, y) << 1;
-    /* cbrt(a) = a y^2, as Q60 * Q63 >> 64 */
-    return __math_u64_to_double(__mulhi64(a, y2), q - 59, sign);
+    /*
+     * cbrt(a) = a y^2, as Q60 * Q63 >> 64 = Q59, within 20 units. Take
+     * its floor as yy, Q52 in [1, 2), and round up when the cube of
+     * the midpoint yy + 1/2 is below a. Near the midpoint, compare
+     * (2 yy + 1)^3 with m 2^(107 + r) exactly: they differ by less
+     * than 2^112, so the sign of the difference mod 2^128 decides.
+     */
+    {
+        uint64_t p = __mulhi64(a, y2), yy = p >> 7, rem = p & 0x7f;
+        int      up = rem >= 0x40;
+
+        if (yy < 0x0010000000000000ULL) {
+            yy = 0x0010000000000000ULL;
+            rem = 0x40;
+        } else if (yy > 0x001fffffffffffffULL) {
+            yy = 0x001fffffffffffffULL;
+            rem = 0x40;
+        }
+        if (rem >= 0x40 - 24 && rem <= 0x40 + 24) {
+            uint64_t mm = 2 * yy + 1, sl, sh, ch;
+
+            /* the high word of mm^3 mod 2^128 */
+            sl = mm * mm;
+            sh = __mulhi64(mm, mm);
+            ch = __mulhi64(sl, mm) + sh * mm;
+            /* m 2^(107 + r) mod 2^128 is (m << (43 + r)) 2^64 */
+            ch -= m << (43 + r);
+            up = (int64_t)ch < 0;
+        }
+        return asfloat64(sign | (((uint64_t)(q + 1022) << 52) + yy + up));
+    }
 }
 /*
  * sinh(x), or cosh(x) when cosh is 1, for 2^-27 <= |x| <= 710.47. As for

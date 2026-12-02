@@ -54,64 +54,119 @@ cbrt64(__float64 x)
     return __math_cbrt_fixed(ix);
 }
 #else
-static const __uint32_t B1 = 715094163, /* B1 = (682-0.03306235651)*2**20 */
-    B2 = 696219795;                     /* B2 = (664-0.03306235651)*2**20 */
+static const __uint32_t B1 = 715094163; /* B1 = (682-0.03306235651)*2**20 */
 
-static const __float64 C
-    = _F_64(5.42857142857142815906e-01),    /* 19/35     = 0x3FE15F15, 0xF15F15F1 */
-    D = _F_64(-7.05306122448979611050e-01), /* -864/1225 = 0xBFE691DE, 0x2532C834 */
-    E = _F_64(1.41428571428571436819e+00),  /* 99/70     = 0x3FF6A0EA, 0x0EA0EA0F */
-    F = _F_64(1.60714285714285720630e+00),  /* 45/28     = 0x3FF9B6DB, 0x6DB6DB6E */
-    G = _F_64(3.57142857142857150787e-01);  /* 5/14      = 0x3FD6DB6D, 0xB6DB6DB7 */
+/*
+ * r^(-1/3) for r = t^3 / a in [0.9097, 1.0992], with relative error
+ * 2^-24.0, from Sollya:
+ *
+ *   prec = 200;
+ *   I = [0.9097; 1.0992];
+ *   p = fpminimax(x^(-1/3), 4, [|double...|], I, floating, relative);
+ *   dirtyinfnorm(p * x^(1/3) - 1, I);  (2^-24.0)
+ */
+static const __float64  P0 = _F_64(0x1.df62cbaf65965p0), P1 = _F_64(-0x1.df293e6a22313p0),
+                       P2 = _F_64(0x1.9a0ec1896fa0cp0), P3 = _F_64(-0x1.7dafaade7be59p-1),
+                       P4 = _F_64(0x1.247c3394bbb5ap-3);
 
+/* (a * b) >> 64 */
+static uint64_t
+cbrt_mulhi64(uint64_t a, uint64_t b)
+{
+#ifdef __SIZEOF_INT128__
+    return (uint64_t)(((unsigned __int128)a * b) >> 64);
+#else
+    uint32_t al = (uint32_t)a, ah = (uint32_t)(a >> 32), bl = (uint32_t)b, bh = (uint32_t)(b >> 32);
+    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
+    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
+
+    return (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
+#endif
+}
+
+/*
+ * cbrt(x) = cbrt(a) 2^q for x = a 2^(3q), a in [1, 8): estimate
+ * cbrt(a) to 24 bits, chop to 26 bits so that t^2 is exact, then one
+ * Halley step with a - t^3 computed exactly leaves y + d within 2^-12
+ * ulp of cbrt(a), y rounded. Only within 2^-8 ulp of a midpoint
+ * between doubles does the result need checking: there, compare the
+ * cube of the midpoint with a exactly.
+ */
 __float64
 cbrt64(__float64 x)
 {
-    __int32_t  hx;
-    __float64  r, s, t = _F_64(0.0), w;
-    __uint32_t sign;
-    __uint32_t high, low;
+    uint64_t  ix, sign, mx, iy, yy, mm, sq;
+    int       e, q, r;
+    __float64 a, t, s, sh, num, c, y, d;
 
-    GET_HIGH_WORD(hx, x);
-    sign = hx & 0x80000000; /* sign= sign(x) */
-    hx ^= sign;
-    if (hx >= 0x7ff00000)
+    ix = asuint64(x);
+    sign = ix & 0x8000000000000000ULL;
+    ix ^= sign;
+    if (ix >= 0x7ff0000000000000ULL)
         return (x + x); /* cbrt(NaN,INF) is itself */
-    GET_LOW_WORD(low, x);
-    if ((hx | low) == 0)
+    if (ix == 0)
         return (x); /* cbrt(0) is itself */
 
-    SET_HIGH_WORD(x, hx); /* x <- |x| */
-                          /* rough cbrt to 5 bits */
-    if (hx < 0x00100000)  /* subnormal number */
-    {
-        SET_HIGH_WORD(t, 0x43500000); /* set t= 2**54 */
-        t *= x;
-        GET_HIGH_WORD(high, t);
-        SET_HIGH_WORD(t, high / 3 + B2);
-    } else
-        SET_HIGH_WORD(t, hx / 3 + B1);
+    if (ix < 0x0010000000000000ULL) {
+        int sl = (int)stdc_leading_zeros(ix) - 11;
 
-    /* new cbrt to 23 bits, may be implemented in single precision */
-    r = t * t / x;
-    s = C + r * t;
-    t *= G + F / (s + E + D / s);
+        mx = ix << sl;
+        e = -1022 - sl;
+    } else {
+        mx = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+        e = (int)(ix >> 52) - 1023;
+    }
+    q = (e + 3000) / 3 - 1000;
+    r = e - 3 * q;
+    a = asfloat64(((uint64_t)(1023 + r) << 52) | (mx & 0x000fffffffffffffULL));
 
-    /* chopped to 20 bits and make it larger than cbrt(x) */
-    GET_HIGH_WORD(high, t);
-    INSERT_WORDS(t, high + 0x00000001, 0);
+    /* rough cbrt to 5 bits */
+    t = asfloat64((uint64_t)((__uint32_t)(asuint64(a) >> 32) / 3 + B1) << 32);
 
-    /* one step newton iteration to 53 bits with error less than 0.667 ulps */
-    s = t * t; /* t*t is exact */
-    r = x / s;
-    w = t + t;
-    r = (r - t) / (w + r); /* r-s is exact */
-    t = t + t * r;
+    /* to 24 bits: t r^(-1/3) for r = t^3 / a */
+    s = (t * t) * (t / a);
+    t *= P0 + s * (P1 + s * (P2 + s * (P3 + s * P4)));
 
-    /* retore the sign bit */
-    GET_HIGH_WORD(high, t);
-    SET_HIGH_WORD(t, high | sign);
-    return (t);
+    /* chopped to 26 bits and made larger than cbrt(a): t^2 is exact */
+    t = asfloat64((asuint64(t) & ~(uint64_t)0x7ffffff) + 0x8000000);
+
+    /*
+     * Halley step, t + t (a - t^3) / (2 t^3 + a), with a - t^3 exact
+     * but for one rounding: s = t^2 = sh + sl, sh with 27 bits
+     */
+    s = t * t;
+    sh = asfloat64(asuint64(s) & ~(uint64_t)0x3ffffff);
+    num = (a - sh * t) - (s - sh) * t;
+    c = t * num / (3 * s * t + num);
+    y = t + c;
+    d = (t - y) + c;
+
+    if (_NAME_64(fabs)(d) >= _F_64(0x1.fcp-54)) {
+        /* y = yy 2^-52, compare (yy +- 1/2)^3 with a = mx 2^(r - 52) */
+        iy = asuint64(y);
+        yy = ((iy & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << ((int)(iy >> 52) - 1023);
+        if (d > 0 || yy != 0x0010000000000000ULL) {
+            int lt;
+
+            /*
+             * (mm 2^-53)^3 - a = (mm^3 - mx 2^(107 + r)) 2^-159, less
+             * than 2^112 in magnitude, so the sign of the high word of
+             * the difference mod 2^128 decides; mx 2^(107 + r) has a
+             * zero low word
+             */
+            mm = 2 * yy + (d > 0 ? 1 : (uint64_t)-1);
+            sq = mm * mm;
+            lt = (int64_t)(cbrt_mulhi64(sq, mm) + cbrt_mulhi64(mm, mm) * mm - (mx << (43 + r))) < 0;
+            if (d > 0 && lt)
+                iy++;
+            else if (d < 0 && !lt)
+                iy--;
+            y = asfloat64(iy);
+        }
+    }
+
+    /* y 2^q with the sign of x */
+    return asfloat64((asuint64(y) + ((uint64_t)(int64_t)q << 52)) | sign);
 }
 #endif
 
