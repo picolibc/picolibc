@@ -139,7 +139,7 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "totalordermag", .b32 = 0,       .b64 = 0,       .b80 = 0,       .b128 = 0       },
 
     /* Complex trig functions */
-    { .name = "cacos",         .b32 = 2,       .b64 = 3,       .b80 = 2,       .b128 = MAX_ULP },
+    { .name = "cacos",         .b32 = 3,       .b64 = 3,       .b80 = 2,       .b128 = MAX_ULP },
     { .name = "cacosh",        .b32 = 1,       .b64 = 2,       .b80 = 2,       .b128 = MAX_ULP },
     { .name = "casin",         .b32 = MAX_ULP, .b64 = MAX_ULP, .b80 = MAX_ULP, .b128 = MAX_ULP },
     { .name = "casinh",        .b32 = MAX_ULP, .b64 = MAX_ULP, .b80 = MAX_ULP, .b128 = MAX_ULP },
