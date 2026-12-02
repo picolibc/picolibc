@@ -1460,6 +1460,306 @@ __math_asin_fixed(uint64_t ix, int acos)
         return __math_u64_to_double(0x6487ed5110b4611aULL - v, -62, sign);
     }
 }
+typedef struct {
+    uint64_t hi, lo;
+} __u128;
+
+static __always_inline __u128
+__u128_add(__u128 a, __u128 b)
+{
+    __u128 r;
+
+    r.lo = a.lo + b.lo;
+    r.hi = a.hi + b.hi + (r.lo < a.lo);
+    return r;
+}
+
+static __always_inline __u128
+__u128_neg(__u128 a)
+{
+    __u128 r;
+
+    r.lo = -a.lo;
+    r.hi = ~a.hi + (a.lo == 0);
+    return r;
+}
+
+/* (a * b) >> 126 for signed a and b as Q126, |a b| < 2 */
+static __always_inline __u128
+__s128_mulq126(__u128 a, __u128 b)
+{
+    int      neg = (int)((a.hi ^ b.hi) >> 63);
+    __u128   r, t;
+    uint64_t m;
+
+    if (a.hi >> 63)
+        a = __u128_neg(a);
+    if (b.hi >> 63)
+        b = __u128_neg(b);
+    /* top 128 bits of a b, then shift left by 2 */
+    r.hi = __mulhi64(a.hi, b.hi);
+    r.lo = a.hi * b.hi;
+    m = __mulhi64(a.hi, b.lo);
+    t.hi = 0;
+    t.lo = m;
+    r = __u128_add(r, t);
+    t.lo = __mulhi64(a.lo, b.hi);
+    r = __u128_add(r, t);
+    r.hi = (r.hi << 2) | (r.lo >> 62);
+    r.lo <<= 2;
+    return neg ? __u128_neg(r) : r;
+}
+
+/*
+ * log2(x) for positive finite non-zero x with bits ix, as a signed
+ * 128-bit value times 2^-sh. Write x = 2^e v, v c = 1 + z exactly with
+ * |z| <= 2^-5 and c from an 11-bit table, and sum e, -log2(c) and
+ * log2(e) z (1 - z/2 + z^2/3 - ...) to fifteen terms, in 12.116 fixed
+ * point, or 2.126 near 1 where only the last term remains, keeping
+ * 2^-72 relative precision there.
+ */
+static __always_inline int
+__math_log2_q(uint64_t ix, __u128 *l)
+{
+    static const uint16_t pow_c[32]
+        = { 1024, 978,  950,  923,  898,  874,  851,  830,  809,  790,  771,
+            753,  736,  720,  705,  690,  1351, 1324, 1298, 1273, 1248, 1225,
+            1202, 1181, 1160, 1140, 1120, 1101, 1083, 1066, 1049, 1024 };
+    /* -log2(c) as Q116 */
+    static const __u128 pow_t[32] = {
+        { 0x0000000000000000ULL, 0x0000000000000000ULL },
+        { 0x00010f9a634663adULL, 0xccbd61136d37f123ULL },
+        { 0x0001bb4102f92539ULL, 0x3c664ed16b688a2cULL },
+        { 0x000265a27c8d25d6ULL, 0xd57e540628d87e56ULL },
+        { 0x000307e6099b8b54ULL, 0xd719978fbbfee732ULL },
+        { 0x0003a7faa87495abULL, 0x8f49b9239d5e3329ULL },
+        { 0x00044591b9de451aULL, 0x55c2b07d3a4bca49ULL },
+        { 0x0004d93894473208ULL, 0x33c2077fc2f4b557ULL },
+        { 0x000570a825a84d77ULL, 0x0d330890c82455ceULL },
+        { 0x0005fd18b96385a2ULL, 0x0a0968271aaa9878ULL },
+        { 0x00068cf497f2c7ebULL, 0x0ebb2591bacc9f01ULL },
+        { 0x0007188d1b72877fULL, 0x68753608ceafe15aULL },
+        { 0x00079f7d7f94e2acULL, 0xd3bed456b24ed10fULL },
+        { 0x0008215ea5cd3e4cULL, 0x4c79b39ffeebc293ULL },
+        { 0x00089dc7ba2213adULL, 0xd4992a7c312567deULL },
+        { 0x00091cddc901de61ULL, 0x9a3288a7d1dafc5eULL },
+        { 0xfff99a5ec6625813ULL, 0x42b98d0710f538e0ULL },
+        { 0xfffa11aa14eb954eULL, 0xea27240b048ce68dULL },
+        { 0xfffa86dcb6827551ULL, 0xa6bb8ad2770ed29bULL },
+        { 0xfffaf9c99ee58905ULL, 0x104ded813f75d002ULL },
+        { 0xfffb6efe153c7e31ULL, 0x9f6e91ad16ecff10ULL },
+        { 0xfffbdce9dcc96187ULL, 0x1a7610e40bd6ab5dULL },
+        { 0xfffc4ceb04eb3f4bULL, 0x280000dc4de02437ULL },
+        { 0xfffcb5122341a04fULL, 0x11c02aa81a505756ULL },
+        { 0xfffd1f17a5621fb0ULL, 0x1ac7fc60a5103093ULL },
+        { 0xfffd85dd724caeb3ULL, 0x81fe991e0a9b8d68ULL },
+        { 0xfffdee74ee64b0c3ULL, 0x8d3b087205eb55afULL },
+        { 0xfffe539041e3d199ULL, 0xa5ff389880e914afULL },
+        { 0xfffeb4f8ae1fa894ULL, 0xfd1bc8e8b57e5b78ULL },
+        { 0xffff12774574f862ULL, 0x83853ddb664fa6daULL },
+        { 0xffff7176a49cbc09ULL, 0xd3d6b60c1654a7b8ULL },
+        { 0x0000000000000000ULL, 0x0000000000000000ULL }
+    };
+    /* (-1)^n / (n + 1) as Q126, n from 14 down to 0 */
+    static const __u128 pow_q[15] = {
+        { 0x0444444444444444ULL, 0x4444444444444444ULL },
+        { 0xfb6db6db6db6db6dULL, 0xb6db6db6db6db6dbULL },
+        { 0x04ec4ec4ec4ec4ecULL, 0x4ec4ec4ec4ec4ec5ULL },
+        { 0xfaaaaaaaaaaaaaaaULL, 0xaaaaaaaaaaaaaaabULL },
+        { 0x05d1745d1745d174ULL, 0x5d1745d1745d1746ULL },
+        { 0xf999999999999999ULL, 0x999999999999999aULL },
+        { 0x071c71c71c71c71cULL, 0x71c71c71c71c71c7ULL },
+        { 0xf800000000000000ULL, 0x0000000000000000ULL },
+        { 0x0924924924924924ULL, 0x9249249249249249ULL },
+        { 0xf555555555555555ULL, 0x5555555555555555ULL },
+        { 0x0cccccccccccccccULL, 0xcccccccccccccccdULL },
+        { 0xf000000000000000ULL, 0x0000000000000000ULL },
+        { 0x1555555555555555ULL, 0x5555555555555555ULL },
+        { 0xe000000000000000ULL, 0x0000000000000000ULL },
+        { 0x4000000000000000ULL, 0x0000000000000000ULL }
+    };
+    static const __u128 log2e = { 0x5c551d94ae0bf85dULL, 0xdf43ff68348e9f44ULL };
+    uint64_t            m;
+    uint32_t            j;
+    int64_t             z;
+    int                 e, i;
+    __u128              zz, q;
+
+    if (ix < 0x0010000000000000ULL) { /* subnormal */
+        int s = (int)stdc_leading_zeros(ix) - 11;
+
+        ix <<= s;
+        e = -1022 - s;
+    } else {
+        e = (int)(ix >> 52) - 1023;
+    }
+    m = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    j = (uint32_t)(m >> 47) & 31;
+    /* z = v c - 1 as Q63, exact */
+    if (j >= 16) {
+        e++;
+        z = (int64_t)(m * pow_c[j] - (1ULL << 63));
+    } else {
+        z = (int64_t)((m * pow_c[j] - (1ULL << 62)) << 1);
+    }
+    /* z as Q126 */
+    zz.hi = (uint64_t)(z >> 1);
+    zz.lo = (uint64_t)z << 63;
+    q = pow_q[0];
+    for (i = 1; i < 15; i++)
+        q = __u128_add(pow_q[i], __s128_mulq126(q, zz));
+    /* log2(1 + z) as Q126 */
+    q = __s128_mulq126(__s128_mulq126(q, zz), log2e);
+    if (e == 0 && (j == 0 || j == 31)) {
+        *l = q;
+        return 126;
+    }
+    /* to Q116, arithmetic shift */
+    q.lo = (q.lo >> 10) | (q.hi << 54);
+    q.hi = (uint64_t)((int64_t)q.hi >> 10);
+    q = __u128_add(q, pow_t[j]);
+    zz.hi = (uint64_t)((int64_t)e << 52);
+    zz.lo = 0;
+    *l = __u128_add(q, zz);
+    return 116;
+}
+
+/* 0 if iy is not an integer, 1 if odd, 2 if even */
+static __always_inline int
+__math_checkint64(uint64_t iy)
+{
+    int e = (int)(iy >> 52 & 0x7ff);
+
+    if (e < 0x3ff)
+        return 0;
+    if (e > 0x3ff + 52)
+        return 2;
+    if (iy & ((1ULL << (0x3ff + 52 - e)) - 1))
+        return 0;
+    if (iy & (1ULL << (0x3ff + 52 - e)))
+        return 1;
+    return 2;
+}
+
+/*
+ * pow(x, y) as 2^(y log2(x)), with log2(x) from __math_log2_q so that
+ * y log2(x) is accurate to 2^-62 wherever the result is finite and not
+ * zero, then the fixed point exp2 code
+ */
+static __always_inline __float64
+__math_pow_fixed(__float64 x, __float64 y)
+{
+    uint64_t ix = asuint64(x), iy = asuint64(y), sign = 0;
+    uint64_t lh, ll, my, ph, pl, t;
+    int      sh, ey, s, neg;
+    __u128   l;
+
+    /* x is zero, subnormal, negative, infinite or NaN or y is zero, infinite or NaN */
+    if (ix - 0x0010000000000000ULL >= 0x7ff0000000000000ULL - 0x0010000000000000ULL
+        || 2 * iy - 1 >= 2 * 0x7ff0000000000000ULL - 1) {
+        if (2 * iy - 1 >= 2 * 0x7ff0000000000000ULL - 1) {
+            /* x^0 and 1^y are 1, unless the other is a signaling NaN */
+            if (2 * iy == 0)
+                return issignaling64_inline(x) ? __math_quiet64(x) : 1.0;
+            if (ix == 0x3ff0000000000000ULL)
+                return issignaling64_inline(y) ? __math_quiet64(y) : 1.0;
+            if (2 * ix > 2 * 0x7ff0000000000000ULL || 2 * iy > 2 * 0x7ff0000000000000ULL)
+                return __math_quiet2_64(x, y);
+            if (2 * ix == 2 * 0x3ff0000000000000ULL)
+                return 1.0;
+            if ((2 * ix < 2 * 0x3ff0000000000000ULL) == !(iy >> 63))
+                return 0.0; /* |x| < 1 and y = inf or |x| > 1 and y = -inf */
+            return asfloat64(0x7ff0000000000000ULL);
+        }
+        if (2 * ix - 1 >= 2 * 0x7ff0000000000000ULL - 1) {
+            /* x is zero, infinite or NaN */
+            if (2 * ix > 2 * 0x7ff0000000000000ULL)
+                return __math_quiet64(x);
+            if ((ix >> 63) && __math_checkint64(iy) == 1)
+                sign = 0x8000000000000000ULL;
+            if ((2 * ix == 0) == !(iy >> 63))
+                return asfloat64(sign); /* 0^y, y > 0 or inf^y, y < 0 */
+            if (2 * ix == 0)
+                return __math_divzero(sign >> 63);
+            return asfloat64(sign | 0x7ff0000000000000ULL);
+        }
+        if (ix >> 63) {
+            /* Finite x < 0 */
+            int yint = __math_checkint64(iy);
+
+            if (yint == 0)
+                return __math_invalid(x);
+            if (yint == 1)
+                sign = 0x8000000000000000ULL;
+            ix &= 0x7fffffffffffffffULL;
+        }
+    }
+
+    sh = __math_log2_q(ix, &l);
+    if ((l.hi | l.lo) == 0)
+        return asfloat64(sign | 0x3ff0000000000000ULL);
+    neg = (int)(l.hi >> 63) ^ (int)(iy >> 63);
+    if (l.hi >> 63)
+        l = __u128_neg(l);
+    lh = l.hi;
+    ll = l.lo;
+    /* normalize |l| to keep its precision in the product */
+    {
+        int lz = lh ? (int)stdc_leading_zeros(lh) : 64 + (int)stdc_leading_zeros(ll);
+
+        if (lz >= 64) {
+            lh = ll << (lz - 64);
+            ll = 0;
+        } else if (lz) {
+            lh = (lh << lz) | (ll >> (64 - lz));
+            ll <<= lz;
+        }
+        sh += lz;
+    }
+
+    /* |t| = |y log2(x)| = p 2^(ey - 1075 + 64 - sh), p = my |l| >> 64 */
+    ey = (int)(iy >> 52 & 0x7ff);
+    my = iy & 0x000fffffffffffffULL;
+    if (ey)
+        my |= 0x0010000000000000ULL;
+    else
+        ey = 1;
+    ph = __mulhi64(my, lh);
+    pl = my * lh;
+    t = __mulhi64(my, ll);
+    pl += t;
+    ph += pl < t;
+    /* As 64.64 fixed point, shift left by s */
+    s = ey - 947 - sh;
+    if (s > 0) {
+        if (s >= 64 || (ph >> (64 - s)) != 0)
+            ph = ~(uint64_t)0; /* far out of range */
+        else {
+            ph = (ph << s) | (pl >> (64 - s));
+            pl <<= s;
+        }
+    } else if (s < 0) {
+        s = -s;
+        if (s >= 128) {
+            ph = pl = 0;
+        } else if (s >= 64) {
+            pl = ph >> (s - 64);
+            ph = 0;
+        } else {
+            pl = (pl >> s) | (ph << (64 - s));
+            ph >>= s;
+        }
+    }
+    if (neg) {
+        if (ph >= 1100)
+            return __math_uflow(sign >> 63);
+        ph = ~ph + (pl == 0);
+        pl = -pl;
+    } else if (ph >= 1024) {
+        return __math_oflow(sign >> 63);
+    }
+    return asfloat64(asuint64(__math_exp2_fixed((int)ph, pl)) | sign);
+}
 #endif
 #endif
 
