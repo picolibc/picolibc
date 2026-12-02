@@ -44,19 +44,19 @@ double name(_lgamma_kernel_dbl)(double x);
 double
 name(_lgamma_kernel_dbl)(double x)
 {
-    int            i = (int)((x - (double)LG_LO) * (double)LG_INVW), k;
-    const float_t *c;
-    double         d, q;
+    int           i = (int)((x - (double)LG_LO) * (double)LG_INVW), k;
+    const double *c;
+    double        d, q;
 
     if (i >= LG_K)
         i = LG_K - 1;
     c = lg_coef[i];
     d = x - ((double)LG_LO + ((double)i + 0.5) / (double)LG_INVW);
-    q = (double)c[LG_N + 1];
+    q = c[LG_N + 1];
 #pragma GCC unroll 32
     for (k = LG_N; k >= 2; k--)
-        q = (double)c[k] + d * q;
-    q = d * q + ((double)c[0] + (double)c[1]);
+        q = c[k] + d * q;
+    q = d * q + (c[0] + c[1]);
     if (lg_zero[i]) {
         /* lgamma(1) = lgamma(2) = +0 exactly */
         if (x == (double)lg_zero[i])

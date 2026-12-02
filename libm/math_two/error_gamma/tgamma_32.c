@@ -63,12 +63,17 @@
  * e^W(x) as a degree 60 Chebyshev interpolant from MPFR
  * relative error 2^-38.4
  */
-static const float_t tg_stir_coef[TG_STIR_N + 2] = {
-    float_f(0x1.40d932p+1),  float_f(-0x1.3344p-32),  float_f(0x1.abcc42p-3),
-    float_f(0x1.1d3862p-7),  float_f(-0x1.bad984p-8), float_f(0x1.d178eep-12),
-    float_f(-0x1.cae9a4p-7), float_f(0x1.2166ccp-3),  float_f(-0x1.518a36p-1),
-    float_f(0x1.41e334p+0),
-};
+/* the double table, with double in hardware, holds the same values */
+#define TG_STIR_COEF_LIST                                                         \
+    float_f(0x1.40d932p+1), float_f(-0x1.3344p-32), float_f(0x1.abcc42p-3),       \
+        float_f(0x1.1d3862p-7), float_f(-0x1.bad984p-8), float_f(0x1.d178eep-12), \
+        float_f(-0x1.cae9a4p-7), float_f(0x1.2166ccp-3), float_f(-0x1.518a36p-1), \
+        float_f(0x1.41e334p+0),
+#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+static const double tg_stir_coef[TG_STIR_N + 2] = { TG_STIR_COEF_LIST };
+#else
+static const float_t tg_stir_coef[TG_STIR_N + 2] = { TG_STIR_COEF_LIST };
+#endif
 
 /*
  * Gamma(x) for x in [2, 3] = G(x - 5/2), G from Sollya, its constant
@@ -78,20 +83,17 @@ static const float_t tg_stir_coef[TG_STIR_N + 2] = {
  * relative error 2^-32.9
  */
 #define TG_N 10
-static const float_t tg_coef[TG_N + 2] = {
-    float_f(0x1.544fa6p+0),
-    float_f(0x1.a7dee8p-25),
-    float_f(0x1.de9586p-1),
-    float_f(0x1.4f224ep-1),
-    float_f(0x1.03f6cep-2),
-    float_f(0x1.c13812p-4),
-    float_f(0x1.d0ad6ep-6),
-    float_f(0x1.54c1e8p-7),
-    float_f(0x1.a47c82p-10),
-    float_f(0x1.7bae02p-11),
-    float_f(0x1.222a5p-18),
-    float_f(0x1.d5606ap-14),
-};
+/* the double table, with double in hardware, holds the same values */
+#define TG_COEF_LIST                                                              \
+    float_f(0x1.544fa6p+0), float_f(0x1.a7dee8p-25), float_f(0x1.de9586p-1),      \
+        float_f(0x1.4f224ep-1), float_f(0x1.03f6cep-2), float_f(0x1.c13812p-4),   \
+        float_f(0x1.d0ad6ep-6), float_f(0x1.54c1e8p-7), float_f(0x1.a47c82p-10),  \
+        float_f(0x1.7bae02p-11), float_f(0x1.222a5p-18), float_f(0x1.d5606ap-14),
+#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+static const double tg_coef[TG_N + 2] = { TG_COEF_LIST };
+#else
+static const float_t tg_coef[TG_N + 2] = { TG_COEF_LIST };
+#endif
 
 /* With double in hardware, evaluate in double */
 #if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8

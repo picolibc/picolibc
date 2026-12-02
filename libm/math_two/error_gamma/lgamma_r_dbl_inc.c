@@ -35,7 +35,7 @@
 
 /*
  * The 32-bit lgamma_r evaluated in double, for targets with double in
- * hardware: the same per-format constants and steps as
+ * hardware: the same per-format constants, stored as double, and steps as
  * lgamma_r_inc.c, with no double-word arithmetic. float's log is
  * accurate enough for the float result where its argument is exact or
  * the term is not the whole result.
@@ -98,10 +98,10 @@ positive:
 
         t = 1.0 / xd;
         z = t * t;
-        w = (double)lg_stir_coef[LG_STIR_N];
+        w = lg_stir_coef[LG_STIR_N];
 #pragma GCC unroll 32
         for (k = LG_STIR_N - 1; k >= 0; k--)
-            w = (double)lg_stir_coef[k] + z * w;
+            w = lg_stir_coef[k] + z * w;
         r = (xd - 0.5) * ((double)name(log)((float_t)xd) - 1.0) + ((double)LG_W0 + t * w);
     } else {
         r = xd * (log(xd) - 1.0);

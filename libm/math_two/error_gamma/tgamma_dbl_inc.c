@@ -35,7 +35,7 @@
 
 /*
  * The 32-bit tgamma evaluated in double, for targets with double in
- * hardware: the same per-format constants as tgamma_inc.c, with no
+ * hardware: the same per-format constants, stored as double, as tgamma_inc.c, with no
  * double-word arithmetic. Gamma(y) / (x (x + 1) ... (y - 1)) below 2
  * and Gamma(y) y (y + 1) ... (x - 1) above, y in [2, 3), covers all of
  * float's range; for large negative x, the reflection divides by
@@ -45,13 +45,13 @@
 static double
 tgamma_23(double y)
 {
-    double d = y - 2.5, q = (double)tg_coef[TG_N + 1];
+    double d = y - 2.5, q = tg_coef[TG_N + 1];
     int    k;
 
 #pragma GCC unroll 40
     for (k = TG_N; k >= 2; k--)
-        q = (double)tg_coef[k] + d * q;
-    return d * q + ((double)tg_coef[0] + (double)tg_coef[1]);
+        q = tg_coef[k] + d * q;
+    return d * q + (tg_coef[0] + tg_coef[1]);
 }
 
 static double
@@ -112,11 +112,11 @@ name(tgamma)(float_t x)
             double t = 1.0 / ax, q;
             int    k;
 
-            q = (double)tg_stir_coef[TG_STIR_N + 1];
+            q = tg_stir_coef[TG_STIR_N + 1];
 #pragma GCC unroll 32
             for (k = TG_STIR_N; k >= 2; k--)
-                q = (double)tg_stir_coef[k] + t * q;
-            q = t * q + ((double)tg_stir_coef[0] + (double)tg_stir_coef[1]);
+                q = tg_stir_coef[k] + t * q;
+            q = t * q + (tg_stir_coef[0] + tg_stir_coef[1]);
             r = s * exp(ax - (ax - 0.5) * log(ax)) / q;
         }
         f = (float_t)r;
