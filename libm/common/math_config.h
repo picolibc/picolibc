@@ -287,15 +287,17 @@ __math_exact_itof(int32_t i)
 }
 
 /*
- * Convert a 64-bit integer to float. 32-bit targets with float in
- * hardware usually convert 64-bit integers with libgcc's software
- * code, which also pulls in the software float adder. Instead, shift
+ * Convert a 64-bit integer to float. 32-bit targets usually convert
+ * 64-bit integers with libgcc's software code, which pulls in the
+ * software float adder with float in hardware, and on Thumb-1 targets
+ * the software double adder and multiplier. Instead, shift
  * the value to fit in 32 bits, setting the low bit when any bits
  * shifted out are set. With 31 bits, rounding that to odd first
  * rounds the same as converting directly, in any rounding mode. Then
- * convert with the 32-bit hardware conversion and scale by the shift.
+ * convert with the 32-bit conversion and scale by the shift.
  */
-#if defined(__HAVE_HW_FLOAT) && __SIZEOF_LONG__ < 8 && !defined(__i386__) && !defined(__hexagon__)
+#if (defined(__HAVE_HW_FLOAT) || (defined(__thumb__) && !defined(__thumb2__))) \
+    && __SIZEOF_LONG__ < 8 && !defined(__i386__) && !defined(__hexagon__)
 static __always_inline float
 int64_to_float(int64_t i)
 {
