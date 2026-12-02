@@ -43,6 +43,10 @@
 void __no_builtin
 sincos64(__float64 x, __float64 *sinx, __float64 *cosx)
 {
+#ifdef __MATH_FIXED
+    *sinx = sin64(x);
+    *cosx = cos64(x);
+#else
     int32_t ix;
 
     /* High word of x. */
@@ -88,6 +92,7 @@ sincos64(__float64 x, __float64 *sinx, __float64 *cosx)
             break;
         }
     }
+#endif
 }
 
 _MATH_ALIAS_v_dDD(sincos)

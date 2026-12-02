@@ -87,6 +87,9 @@ QUICKREF
 __float64
 sin64(__float64 x)
 {
+#ifdef __MATH_FIXED
+    return __math_sin_fixed(x, 0);
+#else
     __float64 y[2], z = _F_64(0.0);
     __int32_t n, ix;
 
@@ -116,6 +119,7 @@ sin64(__float64 x)
             return -__kernel_cos(y[0], y[1]);
         }
     }
+#endif
 }
 
 #ifdef __strong_reference

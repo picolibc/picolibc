@@ -681,6 +681,99 @@ __math_mul_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, int *k)
     *k = (int)fi;
     return ff;
 }
+extern int __rem_pio2_fixed(__float64 x, uint64_t *r, int *e, int *neg);
+
+/* (a * b) >> 64 for signed a and unsigned b */
+static __always_inline int64_t
+__smulhi64u(int64_t a, uint64_t b)
+{
+    uint64_t h = __mulhi64((uint64_t)a, b);
+
+    if (a < 0)
+        h -= b;
+    return (int64_t)h;
+}
+
+/* The double nearest a * 2^e, with sign, for non-zero a */
+static __always_inline __float64
+__math_u64_to_double(uint64_t a, int e, uint64_t sign)
+{
+    int lz = (int)stdc_leading_zeros(a);
+
+    a <<= lz;
+    return asfloat64(sign | (((uint64_t)(e - lz + 63 + 1022) << 52) + (a >> 11) + ((a >> 10) & 1)));
+}
+
+/*
+ * sin(x), or cos(x) when cosine is 1. Reduce x to r = x - n pi/2,
+ * |r| <= pi/4, as a normalized 64-bit value and evaluate the Taylor
+ * series of sin(r) / r - 1 or cos(r) - 1 in w = r^2 with 64-bit fixed
+ * point. The error before rounding is under 2^-60 relative.
+ */
+static __always_inline __float64
+__math_sin_fixed(__float64 x, int cosine)
+{
+    uint64_t ux = asuint64(x);
+    uint64_t ax = ux & 0x7fffffffffffffffULL;
+    uint64_t u, w, sign;
+    int64_t  p;
+    int      n, e, neg, s;
+
+    if (ax >= 0x7ff0000000000000ULL) {
+        if (ax == 0x7ff0000000000000ULL)
+            return __math_invalid(x);
+        return __math_quiet64(x);
+    }
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return cosine ? 1.0 : x;
+    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
+        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
+        e = (int)(ax >> 52) - 1023 - 63;
+        neg = (int)(ux >> 63);
+        n = 0;
+    } else {
+        n = __rem_pio2_fixed(x, &u, &e, &neg);
+        e += 64;
+        if (ux >> 63) {
+            n = -n;
+            neg ^= 1;
+        }
+    }
+    /* r = u 2^e, w = r^2 as Q64 */
+    w = __mulhi64(u, u);
+    s = -(2 * e + 128);
+    w = s >= 64 ? 0 : w >> s;
+    n += cosine;
+    sign = (uint64_t)(n & 2) << 62;
+    if (n & 1) {
+        /* cos(r) - 1 */
+        p = -1441;
+        p = 440829 + __smulhi64u(p, w);
+        p = -105798954 + __smulhi64u(p, w);
+        p = 19255409662 + __smulhi64u(p, w);
+        p = -2541714075412 + __smulhi64u(p, w);
+        p = 228754266787073 + __smulhi64u(p, w);
+        p = -12810238940076078 + __smulhi64u(p, w);
+        p = 384307168202282325 + __smulhi64u(p, w);
+        p = -4611686018427387904 + __smulhi64u(p, w);
+        p = __smulhi64u(p, w);
+        return __math_u64_to_double(((uint64_t)1 << 63) + (uint64_t)p, -63, sign);
+    }
+    /* sin(r) / r - 1 */
+    p = 25931;
+    p = -7053264 + __smulhi64u(p, w);
+    p = 1481185359 + __smulhi64u(p, w);
+    p = -231064915947 + __smulhi64u(p, w);
+    p = 25417140754119 + __smulhi64u(p, w);
+    p = -1830034134296583 + __smulhi64u(p, w);
+    p = 76861433640456465 + __smulhi64u(p, w);
+    p = -1537228672809129301 + __smulhi64u(p, w);
+    p = __smulhi64u(p, w);
+    u += (uint64_t)__smulhi64u(p, u) * 2;
+    if (neg)
+        sign ^= 0x8000000000000000ULL;
+    return __math_u64_to_double(u, e, sign);
+}
 #endif
 #endif
 

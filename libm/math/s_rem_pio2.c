@@ -56,11 +56,11 @@ mul64hi(uint64_t a, uint64_t b)
 }
 
 /*
- * Reduce finite |x| > 2^19 with integer arithmetic, returning n mod 8
- * with y[0] + y[1] = |x| - n pi/2
+ * Reduce finite |x| >= pi/4 with integer arithmetic, returning n mod 8
+ * with |x| - n pi/2 = (-1)^neg h:l 2^(e - 64), h:l normalized
  */
-static int
-__rem_pio2_large(__float64 x, __float64 *y)
+static __always_inline int
+rem_pio2_q(__float64 x, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
 {
     uint64_t        ux = asuint64(x);
     int             e = (int)((ux >> 52) & 0x7ff) - 1023;
@@ -115,7 +115,9 @@ __rem_pio2_large(__float64 x, __float64 *y)
     a = ((((uint64_t)g[k] << 32) | g[k - 1]) << lz) | (((uint64_t)g[k - 2] << lz) >> 32);
     b = ((((uint64_t)g[k - 2] << 32) | g[k - 3]) << lz) | (((uint64_t)g[k - 4] << lz) >> 32);
     if (a == 0) {
-        y[0] = y[1] = 0;
+        *rh = *rl = 0;
+        *re = 0;
+        *rneg = 0;
         return n;
     }
 
@@ -136,8 +138,39 @@ __rem_pio2_large(__float64 x, __float64 *y)
         l <<= 1;
         e--;
     }
-    ux = ((uint64_t)(e + 1150 - 1) << 52) + (h >> 11);
-    y[0] = asfloat64(ux);
+    *rh = h;
+    *rl = l;
+    *re = e;
+    *rneg = neg;
+    return n;
+}
+
+#ifdef __MATH_FIXED
+int
+__rem_pio2_fixed(__float64 x, uint64_t *r, int *e, int *neg)
+{
+    uint64_t l;
+
+    return rem_pio2_q(x, r, &l, e, neg);
+}
+#endif
+
+/*
+ * Reduce finite |x| > 2^19 with integer arithmetic, returning n mod 8
+ * with y[0] + y[1] = |x| - n pi/2
+ */
+static int
+__rem_pio2_large(__float64 x, __float64 *y)
+{
+    uint64_t h, l;
+    int      e, neg, lz;
+    int      n = rem_pio2_q(x, &h, &l, &e, &neg);
+
+    if (h == 0) {
+        y[0] = y[1] = 0;
+        return n;
+    }
+    y[0] = asfloat64(((uint64_t)(e + 1150 - 1) << 52) + (h >> 11));
     l = ((h & 0x7ff) << 53) | (l >> 11);
     if (l == 0) {
         y[1] = 0;
