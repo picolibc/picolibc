@@ -107,6 +107,35 @@ fmod64(__float64 x, __float64 y)
 
     /* fix point fmod */
     n = ix - iy;
+#if defined(__ARM_FEATURE_IDIV) || defined(__riscv_div)
+    {
+        /*
+         * With a 32-bit hardware divide, compute X * 2^n mod Y eight
+         * bits at a time. The quotient of the top bits of r and Y is
+         * within one of the quotient, so one step corrects it.
+         */
+        uint64_t yy = ((uint64_t)(__uint32_t)hy << 32) | ly;
+        uint64_t r = ((uint64_t)(__uint32_t)hx << 32) | lx;
+        uint32_t yt = (uint32_t)(yy >> 29);
+
+        (void)hz;
+        (void)lz;
+        if (r >= yy)
+            r -= yy;
+        while (n > 0) {
+            int s = n < 8 ? n : 8;
+            r <<= s;
+            r -= (uint64_t)((uint32_t)(r >> 29) / yt) * yy;
+            if ((int64_t)r < 0)
+                r += yy;
+            else if (r >= yy)
+                r -= yy;
+            n -= s;
+        }
+        hx = (__int32_t)(r >> 32);
+        lx = (__uint32_t)r;
+    }
+#else
     while (n--) {
         hz = hx - hy;
         lz = lx - ly;
@@ -130,6 +159,8 @@ fmod64(__float64 x, __float64 y)
         hx = hz;
         lx = lz;
     }
+
+#endif
 
     /* convert back to floating value and restore the sign */
     if ((hx | lx) == 0) /* return sign(x)*0 */
