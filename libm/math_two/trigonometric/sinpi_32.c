@@ -37,7 +37,7 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__MATHF_FIXED)
 #include "trig.h"
 #include "sinpi_kernel_32.h"
 #include "cospi_kernel_32.h"

@@ -75,6 +75,7 @@ picolibc_sources(
   trigonometric/cospi_64.c
   trigonometric/cospi_80.c
   trigonometric/cospi_128.c
+  trigonometric/cospi_fixed_32.c
   narrowing/dadd_32.c
   narrowing/dadd_64.c
   narrowing/ddiv_32.c
@@ -229,10 +230,12 @@ picolibc_sources(
   trigonometric/sinpi_64.c
   trigonometric/sinpi_80.c
   trigonometric/sinpi_128.c
+  trigonometric/sinpi_fixed_32.c
   trigonometric/tanpi_32.c
   trigonometric/tanpi_64.c
   trigonometric/tanpi_80.c
   trigonometric/tanpi_128.c
+  trigonometric/tanpi_fixed_32.c
   comparison/totalorder_32.c
   comparison/totalorder_64.c
   comparison/totalorder_80.c
