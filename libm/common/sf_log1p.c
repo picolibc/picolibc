@@ -17,6 +17,26 @@
 #include "fdlibm.h"
 #include "math_config.h"
 
+#ifdef __MATHF_FIXED
+float
+log1pf(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ix >= 0xbf800000) { /* x <= -1 or negative NaN */
+        if (ix == 0xbf800000)
+            return __math_divzerof(1); /* log1p(-1)=-inf */
+        if (ax > 0x7f800000)
+            return __math_quietf(x);
+        return __math_invalidf(x); /* log1p(x<-1)=NaN */
+    }
+    if (ax >= 0x7f800000) /* inf or NaN */
+        return __math_quietf(x);
+    if (ax < 0x33800000) /* |x| < 2^-24 */
+        return x;
+    return __math_log1pf_fixed(ix);
+}
+#else
 static const float ln2_hi = 6.9313812256e-01, /* 0x3f317180 */
     ln2_lo = 9.0580006145e-06,                /* 0x3717f7d1 */
     Lp1 = 6.6666668653e-01,                   /* 3F2AAAAB */
@@ -108,6 +128,7 @@ log1pf(float x)
     else
         return k * ln2_hi - ((hfsq - (s * (hfsq + R) + (k * ln2_lo + c))) - f);
 }
+#endif
 
 #ifdef __strong_reference
 #if defined(__GNUCLIKE_PRAGMA_DIAGNOSTIC) && !defined(__clang__)

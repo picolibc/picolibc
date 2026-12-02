@@ -372,64 +372,15 @@ __math_u64_to_float(uint64_t a, int e, uint32_t sign)
                       + (uint32_t)((a >> 39) & 1)));
 }
 
-/*
- * log_b(x), where k is log_b(2)
- * as Q32 or 0 for b = 2, and g is log_b(e) as Q31 or 0 for b = e.
- * Write x = 2^e v with v in [0.75, 1.5), and v c = 1 + z where c is
- * from a table indexed by the top bits of the mantissa, so |z| < 2^-5.
- * Then log2(x) = e - log2(c) + log2(1 + z), with log(1 + z) = z (1 + d)
- * from its Taylor series. For x near 1, where c is 1, compute z (1 + d)
- * in floating point to keep the relative precision. The error before
- * rounding is under 2^-30 relative.
- */
+/* log_b(m 2^(e - 31)), m in [2^31, 2^32), in sf_log.c */
+HIDDEN float __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g);
+
+/* log_b(x), with k and g as for __math_logf_core */
 static __always_inline float
 __math_logf_fixed(float x, uint32_t k, uint32_t g)
 {
-    /* c, about 1 / v, as Q31 */
-    static const uint32_t log_c[32]
-        = { 0x80000000, 0x7a44c6b0, 0x76b981db, 0x73615a24, 0x70381c0e, 0x6d3a06d4, 0x6a63bd82,
-            0x67b23a54, 0x6522c3f3, 0x62b2e43e, 0x60606060, 0x5e293206, 0x5c0b8170, 0x5a05a05a,
-            0x58160581, 0x563b48c2, 0xa8e83f57, 0xa57eb503, 0xa237c32b, 0x9f1165e7, 0x9c09c09c,
-            0x991f1a51, 0x964fda6c, 0x939a85c4, 0x90fdbc09, 0x8e78356d, 0x8c08c08c, 0x89ae408a,
-            0x8767ab5f, 0x85340853, 0x83126e98, 0x80000000 };
-    /* -log2(c) as Q48 */
-    static const int64_t log_t[32] = { 0LL,
-                                       18602453297653LL,
-                                       30546918923489LL,
-                                       42150066986887LL,
-                                       53430863295773LL,
-                                       64406735495561LL,
-                                       75093735251993LL,
-                                       85506679077388LL,
-                                       95659271732751LL,
-                                       105564215127133LL,
-                                       115233304309462LL,
-                                       124677510148611LL,
-                                       133907056449022LL,
-                                       142931484529633LL,
-                                       151759713903390LL,
-                                       160400094089300LL,
-                                       -112614523414315LL,
-                                       -104326836791621LL,
-                                       -96204914919112LL,
-                                       -88242256787747LL,
-                                       -80432736253984LL,
-                                       -72770573927012LL,
-                                       -65250311778670LL,
-                                       -57866789225275LL,
-                                       -50615122355930LL,
-                                       -43490684298701LL,
-                                       -36489087530231LL,
-                                       -29606167679409LL,
-                                       -22837968361579LL,
-                                       -16180728225041LL,
-                                       -9630867760607LL,
-                                       0LL };
-    int                  e, q = 23;
-    uint32_t             m, j, sign;
-    int64_t              z, y, v;
-    int32_t              z32, d;
-    uint32_t             ix = asuint(x);
+    uint32_t ix = asuint(x);
+    int      e;
 
     if (ix - 1 >= 0x7f7fffff) { /* zero, negative, infinite or NaN */
         if ((ix << 1) == 0)
@@ -442,58 +393,13 @@ __math_logf_fixed(float x, uint32_t k, uint32_t g)
     }
     if (ix < 0x00800000) { /* subnormal */
         int s = (int)stdc_leading_zeros(ix) - 8;
+
         ix <<= s;
         e = -126 - s;
     } else {
         e = (int)(ix >> 23) - 127;
     }
-    m = (ix & 0x007fffff) | 0x00800000;
-    j = (m >> 18) & 31;
-    if (j >= 16) { /* v = m 2^-24 in [0.75, 1) */
-        e++;
-        q = 24;
-    }
-
-    /* z as Q(q + 31), exact */
-    z = (int64_t)((uint64_t)m * log_c[j]) - ((int64_t)1 << (q + 31));
-
-    /* d = log(1 + z) / z - 1 as Q32 */
-    z32 = (int32_t)(z >> (q - 1));
-    d = 0x33333333 + __smulhi32(-0x2aaaaaab, z32);
-    d = -0x40000000 + __smulhi32(d, z32);
-    d = 0x55555555 + __smulhi32(d, z32);
-    /* -z/2 + z (z d), as -1/2 + z d overflows */
-    d = -(z32 >> 1) + __smulhi32(z32, __smulhi32(d, z32));
-
-    if (e == 0 && (j == 0 || j == 31)) {
-        /* x is near 1: log_b(x) = z (1 + d) g, normalizing z */
-        uint64_t a;
-        int      lz;
-
-        if (z == 0)
-            return 0.0f;
-        sign = z < 0 ? 0x80000000 : 0;
-        a = z < 0 ? -(uint64_t)z : (uint64_t)z;
-        lz = (int)stdc_leading_zeros(a);
-        a = (a << lz) >> 1;
-        a += __smul64x32((int64_t)a, (uint32_t)d) - (d < 0 ? (int64_t)a : 0);
-        e = 1 - lz - (q + 31);
-        if (g) {
-            a = (uint64_t)__smul64x32((int64_t)(a >> 1), g);
-            e += 2;
-        }
-        return __math_u64_to_float(a, e, sign);
-    }
-
-    /* log2(1 + z) as Q48 */
-    z >>= q - 17;
-    y = z + __smul64x32(z, (uint32_t)d) - (d < 0 ? z : 0);
-    y = __smul64x32(y, 0xb8aa3b29) * 2; /* log2(e) as Q31 */
-    v = ((int64_t)e << 48) + log_t[j] + y;
-    if (k)
-        v = __smul64x32(v, k);
-    sign = v < 0 ? 0x80000000 : 0;
-    return __math_u64_to_float(v < 0 ? -(uint64_t)v : (uint64_t)v, -48, sign);
+    return __math_logf_core(((ix & 0x007fffff) | 0x00800000) << 8, e, k, g);
 }
 extern int __rem_pio2f_fixed(float x, int64_t *r);
 
@@ -930,6 +836,57 @@ __math_expm1f_fixed(uint32_t ix)
 
         return __math_u64_to_float(v < 0 ? (uint64_t)-v : (uint64_t)v, -32, v < 0 ? 0x80000000 : 0);
     }
+}
+/*
+ * log1p(x) for 2^-24 <= |x|, x > -1, finite. For |x| < 2^-5, x (1 + d)
+ * from the series of log(1 + x) / x - 1 in 1.31 fixed point; otherwise
+ * 1 + x, exact in 25.39 fixed point, rounded to 32 bits for the logf
+ * code.
+ */
+static __always_inline float
+__math_log1pf_fixed(uint32_t ix)
+{
+    /* (-1)^n / (n + 1) as Q31, n from 8 down to 1 */
+    static const int32_t log1p_c[8] = { 238609294, -268435456, 306783378, -357913941,
+                                        429496730, -536870912, 715827883, -1073741824 };
+    uint32_t             ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t             m = (ax & 0x7fffff) | 0x800000;
+    int                  e = (int)(ax >> 23) - 127, i;
+
+    if (e < -5) {
+        /* x as Q31 */
+        int32_t  xx = (int32_t)(e + 8 >= 0 ? m << (e + 8) : m >> -(e + 8));
+        int32_t  p = log1p_c[0];
+        uint64_t a;
+
+        if (sign)
+            xx = -xx;
+        for (i = 1; i < 8; i++)
+            p = log1p_c[i] + (int32_t)(((int64_t)p * xx) >> 31);
+        p = (int32_t)(((int64_t)p * xx) >> 31);
+        /* |x| (1 + p) */
+        a = ((uint64_t)m << 31) + (uint64_t)((int64_t)m * p);
+        return __math_u64_to_float(a, e - 54, sign);
+    }
+    if (e >= 24) { /* log1p(x) is log(x) to within 2^-5 ulp */
+        m <<= 8;
+    } else {
+        /* w = 1 + x as Q39, rounded to 32 bits */
+        uint64_t mx = (uint64_t)m << (e + 16);
+        uint64_t w = sign ? (1ULL << 39) - mx : (1ULL << 39) + mx;
+        int      lz = (int)stdc_leading_zeros(w);
+        uint64_t r;
+
+        w <<= lz;
+        r = (w >> 32) + ((w >> 31) & 1);
+        e = 24 - lz;
+        if (r >> 32) {
+            r >>= 1;
+            e++;
+        }
+        m = (uint32_t)r;
+    }
+    return __math_logf_core(m, e, 0xb17217f8, 0);
 }
 #endif
 
