@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT80
-#include "math_two.h"
-
-#ifdef float_t
+/* 80-bit cospi constants, included by the 80-bit sinpi, cospi and tanpi */
 
 /* cos(pi x) = 1 - pi^2/2 x^2 + x^4 (C0 + x^2 C1 + ...) for |x| <= 1/4 */
 /*
@@ -56,7 +53,3 @@ static const float_t cospi_coef[COSPI_N] = {
 /* pi^2/2 as hi + lo */
 #define COSPI_C2_HI float_f(0x1.3bd3cc9be45de5a4p2)
 #define COSPI_C2_LO float_f(0x1.5b89b36602306b1cp-63)
-
-#include "cospi_kernel_inc.c"
-
-#endif

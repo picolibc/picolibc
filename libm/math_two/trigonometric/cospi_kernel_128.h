@@ -33,28 +33,25 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT128
-#include "math_two.h"
+/* 128-bit cospi constants, included by the 128-bit sinpi, cospi and tanpi */
 
-#ifdef float_t
-
-/* sin(pi x) = pi x + x^3 (S0 + x^2 S1 + ...) for |x| <= 1/4 */
+/* cos(pi x) = 1 - pi^2/2 x^2 + x^4 (C0 + x^2 C1 + ...) for |x| <= 1/4 */
 /*
  * Sollya:
- *   p = fpminimax(sin(pi*x), [|3,5,7,9,11,13,15,17,19,21,23,25|],
- * [|quad,quad,quad,quad,quad,quad,quad,quad,quad,quad,quad,quad|], [2^-60;1/4], floating, relative,
- * pi*x); relative error 2^-123.6
+ *   p = fpminimax(cos(pi*x), [|4,6,8,10,12,14,16,18,20,22,24|],
+ * [|quad,quad,quad,quad,quad,quad,quad,quad,quad,quad,quad|], [2^-60;1/4], floating, relative, 1 -
+ * pi^2/2*x^2); relative error 2^-121.8
  */
-#define SINPI_N 12
-static const float_t sinpi_coef[SINPI_N] = {
-    float_f(-0x1.4abbce625be52beabb8e5ee255e4p2),   float_f(0x1.466bc6775aae1d247e68449e0457p1),
-    float_f(-0x1.32d2cce62bd85be65ee17f559e22p-1),  float_f(0x1.50783487ee781b907ac5ffa5dcc3p-4),
-    float_f(-0x1.e3074fde8871f623baeb7871e41ep-8),  float_f(0x1.e8f434d018d63322d75b85126be8p-12),
-    float_f(-0x1.6fadb9f1557429c6daf387009021p-16), float_f(0x1.aaec32af92ff43eda2df68f1dd67p-21),
-    float_f(-0x1.8a40421173cc8104fe19658d26c1p-26), float_f(0x1.2877012dec9c90a52a87e39c330bp-31),
-    float_f(-0x1.72141300e8b25328363334c50b09p-37), float_f(0x1.833235e5a57f2385b770fa5c629bp-43),
+#define COSPI_N 11
+static const float_t cospi_coef[COSPI_N] = {
+    float_f(0x1.03c1f081b5ac3b353301e00fadd4p2),   float_f(-0x1.55d3c7e3cbff9fc54fadbecfb276p0),
+    float_f(0x1.e1f506891babaf464e85712d4864p-3),  float_f(-0x1.a6d1f2a204a8ba9a7a6a5398aa48p-6),
+    float_f(0x1.f9d38a3763cc28d889a28e87c5b5p-10), float_f(-0x1.b6e24f44b128e37c2be5e83a5a32p-14),
+    float_f(0x1.20c62c2f2d5f1d80bdd37ca74fb3p-18), float_f(-0x1.2a0c591a9cc5f0f83588a0655113p-23),
+    float_f(0x1.ef6e2f317939f0d7f285a8fde928p-29), float_f(-0x1.52ac9854f0579835beb82f5923cep-34),
+    float_f(0x1.8133ce17f562ddc4e6b499c93401p-40),
 };
 
-#include "sinpi_kernel_inc.c"
-
-#endif
+/* pi^2/2 as hi + lo */
+#define COSPI_C2_HI float_f(0x1.3bd3cc9be45de5a4adc4d9b30118p2)
+#define COSPI_C2_LO float_f(0x1.ac708566a3fe0d0a228668221025p-113)

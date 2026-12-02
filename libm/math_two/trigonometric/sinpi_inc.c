@@ -33,17 +33,21 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define _ISOC23_SOURCE
-#include "math_two.h"
+/*
+ * Included by the per-format file after math_two.h, trig.h and the
+ * per-format sinpi_kernel and cospi_kernel constants
+ */
 
 #ifdef float_t
+
+#include "pi_reduce_inc.c"
 
 float_t
 name(sinpi)(float_t x)
 {
-    ff_t      r;
+    float_t   ax = name(fabs)(x), r;
     __int32_t ix;
-    int       n;
+    int       k, neg;
 
     GET_EXP(ix, x);
 
@@ -54,46 +58,24 @@ name(sinpi)(float_t x)
     if (x == 0)
         return x;
 
-    /* check for integers and return zero immediately */
-    if (_isint_float_f(x))
+    /* sin(pi (k/2 + r)) is sin, cos, -sin, -cos (pi r) for k mod 4 */
+    k = pi_reduce(ax, &r);
+    if (r == 0 && !(k & 1))
         return name(copysign)(float_f(0.0), x);
+    neg = ((k & 2) != 0) != (x < 0);
+#ifdef TRIG_DOUBLE_32
+    {
+        double v = (k & 1) ? pi_double_cos((double)r) : pi_double_sin((double)r);
 
-    /* |x| < 0.25 */
-    if (ix < EXP_ONE_QUARTER) {
-        n = 0;
-    } else {
-#ifdef __lm32__
-        /*
-         * Work around lm32 gcc 14.2 placing address-taken
-         * parameters in misaligned stack slots by passing an aligned
-         * local instead. Remove once picolibc CI uses the fixed
-         * compiler from picolibc-ci-tools v19.
-         */
-        {
-            float_t lm32_x = x;
-            n = name(_rem_half)(lm32_x, &lm32_x);
-            x = lm32_x;
-        }
+        return (float)(neg ? -v : v);
+    }
 #else
-        n = name(_rem_half)(x, &x);
-#endif
-    }
+    {
+        ff_t v = (k & 1) ? name(_cospi_ff)(r) : name(_sinpi_ff)(r);
 
-    switch (n) {
-    case 0:
-        r = name(_sinpi_ff)(x);
-        break;
-    case 1:
-        r = name(_cospi_ff)(x);
-        break;
-    case 2:
-        r = name(_sinpi_ff)(x);
-        return -r.hi - r.lo;
-    default:
-        r = name(_cospi_ff)(x);
-        return -r.hi - r.lo;
+        return neg ? -v.hi - v.lo : v.hi + v.lo;
     }
-    return r.hi + r.lo;
+#endif
 }
 
 #endif

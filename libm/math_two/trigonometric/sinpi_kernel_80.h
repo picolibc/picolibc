@@ -33,28 +33,23 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT32
-#include "math_two.h"
+/* 80-bit sinpi constants, included by the 80-bit sinpi, cospi and tanpi */
 
-#ifdef float_t
-
-/* cos(pi x) = 1 - pi^2/2 x^2 + x^4 (C0 + x^2 C1 + ...) for |x| <= 1/4 */
+/* sin(pi x) = pi x + x^3 (S0 + x^2 S1 + ...) for |x| <= 1/4 */
 /*
  * Sollya:
- *   p = fpminimax(cos(pi*x), [|4,6,8|], [|single,single,single|], [2^-60;1/4], floating, relative,
- * 1 - pi^2/2*x^2); relative error 2^-33.0
+ *   p = fpminimax(sin(pi*x), [|3,5,7,9,11,13,15|],
+ * [|doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
+ * [2^-60;1/4], floating, relative, pi*x); relative error 2^-68.7
  */
-#define COSPI_N 3
-static const float_t cospi_coef[COSPI_N] = {
-    float_f(0x1.03c1e8p2),
-    float_f(-0x1.55c9eap0),
-    float_f(0x1.dacf7p-3),
+#define SINPI_N 7
+static const float_t sinpi_coef[SINPI_N] = {
+    float_f(-0x1.4abbce625be52bc4p2),  float_f(0x1.466bc6775aada3eep1),
+    float_f(-0x1.32d2cce62ad6173cp-1), float_f(0x1.50783485e2e01ec8p-4),
+    float_f(-0x1.e3074b6c9d70760cp-8), float_f(0x1.e8eee373f0bbe6p-12),
+    float_f(-0x1.6c60354179fa822p-16),
 };
 
-/* pi^2/2 as hi + lo */
-#define COSPI_C2_HI float_f(0x1.3bd3ccp2)
-#define COSPI_C2_LO float_f(0x1.37c8bcp-23)
-
-#include "cospi_kernel_inc.c"
-
-#endif
+/* pi as hi + lo */
+#define SINPI_PI_HI float_f(0x1.921fb54442d1846ap1)
+#define SINPI_PI_LO float_f(-0x1.d9cceba3f91f1976p-65)

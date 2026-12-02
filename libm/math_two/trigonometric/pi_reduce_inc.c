@@ -33,25 +33,65 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT32
-#include "math_two.h"
-
-#ifdef float_t
-
-/* sin(pi x) = pi x + x^3 (S0 + x^2 S1 + ...) for |x| <= 1/4 */
 /*
- * Sollya:
- *   p = fpminimax(sin(pi*x), [|3,5,7,9|], [|single,single,single,single|], [2^-60;1/4], floating,
- * relative, pi*x); relative error 2^-33.1
+ * Argument reduction and double evaluation shared by sinpi, cospi
+ * and tanpi, included after the per-format constants.
  */
-#define SINPI_N 4
-static const float_t sinpi_coef[SINPI_N] = {
-    float_f(-0x1.4abbcep2),
-    float_f(0x1.466b84p1),
-    float_f(-0x1.32b5ap-1),
-    float_f(0x1.46c086p-4),
-};
 
 #include "sinpi_kernel_inc.c"
+#include "cospi_kernel_inc.c"
 
+/*
+ * ax = k/2 + r, |r| <= 1/4, for finite ax >= 0, returning k; only
+ * the low two bits of k are meaningful for large ax. Below 2^30, k
+ * comes from the integer part of 2 ax and its fraction, all exact in
+ * any rounding mode. Above, a float is an even integer and the
+ * larger formats use _rem_half.
+ */
+TRIG_INLINE int
+pi_reduce(float_t ax, float_t *r)
+{
+    if (ax < float_f(0x1p30)) {
+        float_t t = ax * float_f(2.0);
+        int32_t k = (int32_t)t;
+
+        if (t - (float_t)k > float_f(0.5))
+            k++;
+        *r = ax - (float_t)k * float_f(0.5);
+        return k;
+    }
+#if FLOAT_MANT_DIG <= 31
+    *r = float_f(0.0);
+    return 0;
+#else
+    return name(_rem_half)(ax, r);
+#endif
+}
+
+#ifdef TRIG_DOUBLE_32
+/* sin(pi r) in double for |r| <= 1/4 */
+TRIG_INLINE double
+pi_double_sin(double r)
+{
+    double z = r * r, p = (double)sinpi_coef[SINPI_N - 1];
+    int    i;
+
+#pragma GCC unroll 8
+    for (i = SINPI_N - 2; i >= 0; i--)
+        p = (double)sinpi_coef[i] + z * p;
+    return ((double)SINPI_PI_HI + (double)SINPI_PI_LO) * r + r * z * p;
+}
+
+/* cos(pi r) in double for |r| <= 1/4 */
+TRIG_INLINE double
+pi_double_cos(double r)
+{
+    double z = r * r, p = (double)cospi_coef[COSPI_N - 1];
+    int    i;
+
+#pragma GCC unroll 8
+    for (i = COSPI_N - 2; i >= 0; i--)
+        p = (double)cospi_coef[i] + z * p;
+    return (1.0 - ((double)COSPI_C2_HI + (double)COSPI_C2_LO) * z) + z * z * p;
+}
 #endif

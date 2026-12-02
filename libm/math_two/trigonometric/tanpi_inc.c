@@ -33,21 +33,21 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define _ISOC23_SOURCE
-#include "math_two.h"
+/*
+ * Included by the per-format file after math_two.h, trig.h and the
+ * per-format sinpi_kernel and cospi_kernel constants
+ */
 
 #ifdef float_t
+
+#include "pi_reduce_inc.c"
 
 float_t
 name(tanpi)(float_t x)
 {
-    ff_t    num, den;
-    float_t q, r;
-#ifndef __HAVE_FAST_FMA_F
-    ff_t p;
-#endif
+    float_t   ax = name(fabs)(x), r;
     __int32_t ix;
-    int       n;
+    int       k, neg;
 
     GET_EXP(ix, x);
 
@@ -58,54 +58,57 @@ name(tanpi)(float_t x)
     if (x == 0)
         return x;
 
-    /* check for integers and return zero immediately */
-    int isint = _isint_float_f(x);
-    if (isint)
-        /* -0 for odd XOR negative */
-        return (isint == 1) != (signbit(x) != 0) ? float_f(-0.0) : float_f(0.0);
+    /*
+     * tan(pi (k/2 + r)) is tan (pi r) for even k and -1 / tan(pi r)
+     * for odd k
+     */
+    k = pi_reduce(ax, &r);
+    if (r == 0) {
+        /* Integers: -0 for odd XOR negative */
+        if (!(k & 1))
+            return (((k >> 1) & 1) != 0) != (x < 0) ? float_f(-0.0) : float_f(0.0);
+        /* Half-integers: infinity, negative when x - 1/2 is odd */
+        return kernel(__math_divzero)((x < 0 ? (k & 3) == 1 : (k & 3) == 3));
+    }
+    neg = x < 0;
+#ifdef TRIG_DOUBLE_32
+    {
+        double s = pi_double_sin((double)r), c = pi_double_cos((double)r);
+        double v = (k & 1) ? -c / s : s / c;
 
-    /* overflow for 0.5 values */
-    if (_isint_float_f(x * 2) == 1)
-        return kernel(__math_divzero)(_isint_float_f(x - float_f(0.5)) & 1);
-
-    /* |x| < 0.25 */
-    if (ix < EXP_ONE_QUARTER) {
-        n = 0;
-    } else {
-#ifdef __lm32__
-        /*
-         * Work around lm32 gcc 14.2 placing address-taken
-         * parameters in misaligned stack slots by passing an aligned
-         * local instead. Remove once picolibc CI uses the fixed
-         * compiler from picolibc-ci-tools v19.
-         */
-        {
-            float_t lm32_x = x;
-            n = name(_rem_half)(lm32_x, &lm32_x);
-            x = lm32_x;
-        }
+        return (float)(neg ? -v : v);
+    }
 #else
-        n = name(_rem_half)(x, &x);
+    {
+        ff_t    num, den;
+        float_t q, rc;
+#ifndef __HAVE_FAST_FMA_F
+        ff_t p;
+#endif
+
+        /* sin / cos, or -cos / sin for odd k, divided to twice the precision */
+        if (k & 1) {
+            num = name(_cospi_ff)(r);
+            den = name(_sinpi_ff)(r);
+            num.hi = -num.hi;
+            num.lo = -num.lo;
+        } else {
+            num = name(_sinpi_ff)(r);
+            den = name(_cospi_ff)(r);
+        }
+        if (neg) {
+            num.hi = -num.hi;
+            num.lo = -num.lo;
+        }
+        rc = float_f(1.0) / den.hi;
+        q = num.hi * rc;
+#ifdef __HAVE_FAST_FMA_F
+        return q + (fma_f(-q, den.hi, num.hi) + num.lo - q * den.lo) * rc;
+#else
+        p = f_mul_f(q, den.hi);
+        return q + (((num.hi - p.hi) - p.lo) + num.lo - q * den.lo) * rc;
 #endif
     }
-
-    /* sin / cos, or -cos / sin for odd n, divided to twice the precision */
-    if (n & 1) {
-        num = name(_cospi_ff)(x);
-        den = name(_sinpi_ff)(x);
-        num.hi = -num.hi;
-        num.lo = -num.lo;
-    } else {
-        num = name(_sinpi_ff)(x);
-        den = name(_cospi_ff)(x);
-    }
-    r = float_f(1.0) / den.hi;
-    q = num.hi * r;
-#ifdef __HAVE_FAST_FMA_F
-    return q + (fma_f(-q, den.hi, num.hi) + num.lo - q * den.lo) * r;
-#else
-    p = f_mul_f(q, den.hi);
-    return q + (((num.hi - p.hi) - p.lo) + num.lo - q * den.lo) * r;
 #endif
 }
 

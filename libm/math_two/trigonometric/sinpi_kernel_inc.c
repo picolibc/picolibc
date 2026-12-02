@@ -38,10 +38,10 @@
  * plus x^3 P(x^2) with P the minimax polynomial sinpi_coef in the
  * per-format file
  */
-ff_t
+TRIG_INLINE ff_t
 name(_sinpi_ff)(float_t x)
 {
-    ff_t    pi = name(_pi_ff_);
+    ff_t    pi = { .hi = SINPI_PI_HI, .lo = SINPI_PI_LO };
     ff_t    p = f_mul_f(pi.hi, x);
     float_t z = x * x, r = sinpi_coef[SINPI_N - 1];
     int     i;

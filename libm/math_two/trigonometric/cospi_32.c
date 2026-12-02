@@ -33,9 +33,15 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "cospi_inc.c"
+#include "math_two.h"
 
 #ifdef float_t
+#include "trig.h"
+#include "sinpi_kernel_32.h"
+#include "cospi_kernel_32.h"
+#include "cospi_inc.c"
+
 _MATH_ALIAS_f_f(cospi)
 #endif

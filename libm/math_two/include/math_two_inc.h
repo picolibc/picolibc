@@ -470,8 +470,6 @@ float_t           name(_ff_scalbn)(ff_t x, int expo);
 int               name(_rem_half)(float_t x, float_t *y);
 ff_t              name(_atan_ff)(float_t a, float_t b);
 float_t           name(_asin_poly)(float_t z);
-ff_t              name(_sinpi_ff)(float_t x);
-ff_t              name(_cospi_ff)(float_t x);
 #if FLOAT_LEN == 32 && defined(__MATHF_FIXED)
 float name(_atan2_fixed)(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign);
 float name(_asin_fixed)(uint32_t ix, int acos);

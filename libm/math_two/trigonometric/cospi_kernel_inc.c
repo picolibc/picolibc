@@ -38,7 +38,7 @@
  * the product exact, plus x^4 Q(x^2) with Q the minimax polynomial
  * cospi_coef in the per-format file
  */
-ff_t
+TRIG_INLINE ff_t
 name(_cospi_ff)(float_t x)
 {
     ff_t    z = f_mul_f(x, x);
