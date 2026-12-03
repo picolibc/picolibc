@@ -133,11 +133,18 @@ trig_fixed_sin(uint64_t a, uint32_t w, uint32_t sign)
     return __math_u64_to_float(a, -61, sign);
 }
 
-/* cos(r) with sign */
+/*
+ * cos(r) with sign: 1 + p for -1/2 < p <= 0, so 2^32 (1 + p) is 2^32
+ * or fits in 32 bits with the top bit set, rounded to nearest from bit 7
+ */
 static inline float
 trig_fixed_cos(uint32_t w, uint32_t sign)
 {
-    return __math_u64_to_float(((uint64_t)1 << 32) + (int64_t)trig_fixed_cos_poly(w), -32, sign);
+    uint32_t u = (uint32_t)trig_fixed_cos_poly(w);
+
+    if (u == 0)
+        return asfloat(sign | 0x3f800000);
+    return asfloat(sign | ((125u << 23) + (u >> 8) + ((u >> 7) & 1)));
 }
 
 #endif /* _TRIG_FIXED_32_H_ */

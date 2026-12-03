@@ -47,12 +47,13 @@ name(exp10)(float x)
 {
     uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
 
-    if (ax >= 0x42380000) { /* |x| >= 46, inf or NaN */
+    if (ax > 0x421a209a) { /* |x| > log10(FLT_MAX), inf or NaN */
         if (ax > 0x7f800000)
             return asfloat(ix | 0x00400000);
-        if (ix >> 31)
+        if (!(ix >> 31))
+            return ax == 0x7f800000 ? x : __math_oflowf(0);
+        if (ax >= 0x42380000) /* x <= -46 */
             return ax == 0x7f800000 ? 0.0f : __math_uflowf(0);
-        return ax == 0x7f800000 ? x : __math_oflowf(0);
     }
     if (ax < 0x31800000) /* |x| < 2^-28: 10^x rounds to 1 */
         return 1.0f;

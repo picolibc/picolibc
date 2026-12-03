@@ -62,8 +62,16 @@ name(expm1)(float x)
     int64_t  v;
     int      k, i;
 
-    if (ax >= 0x7f800000)
-        return ax > 0x7f800000 ? asfloat(ix | 0x00400000) : sign ? -1.0f : x;
+    if (ax >= 0x41900000) { /* |x| >= 18, inf or NaN */
+        if (ax > 0x7f800000)
+            return asfloat(ix | 0x00400000);
+        if (sign) /* e^x under 2^-25: rounds to -1 */
+            return -1.0f;
+        if (ax >= 0x7f800000)
+            return x;
+        if (ax > 0x42b17217)
+            return __math_oflowf(0);
+    }
     if (ax < 0x33000000) /* |x| < 2^-25 */
         return x;
     if (ax <= 0x3e800000) {
@@ -79,12 +87,6 @@ name(expm1)(float x)
         p = (int32_t)(((int64_t)p * xx) >> 31);
         return __math_u64_to_float(((uint64_t)mx << 31) + (uint64_t)((int64_t)mx * p), e - 54,
                                    sign);
-    }
-    if (sign) {
-        if (ax >= 0x41900000) /* x <= -18 */
-            return -1.0f;
-    } else if (ax > 0x42b17217) {
-        return __math_oflowf(0);
     }
     {
         uint32_t mm = exp2_fixed(__math_mulf_q32(ix, 0x5c551d94ae0bf85eULL, 0), &k);

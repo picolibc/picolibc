@@ -73,8 +73,9 @@ exp2_fixed(int64_t t, int *k)
 }
 
 /*
- * 2^(t / 2^32) as a float, rounded to nearest, for t from -151 * 2^32
- * to 128 * 2^32, with overflow and underflow
+ * 2^(t / 2^32) as a float, rounded to nearest, with underflow, for t
+ * below 128 * 2^32, where the result is finite; the callers check for
+ * overflow on x
  */
 static __always_inline float
 exp_fixed_result(int64_t t)
@@ -82,10 +83,6 @@ exp_fixed_result(int64_t t)
     uint32_t m;
     int      k, s;
 
-    if (t >= ((int64_t)128 << 32))
-        return __math_oflowf(0);
-    if (t < -((int64_t)151 << 32))
-        return __math_uflowf(0);
     m = exp2_fixed(t, &k);
     if (k >= -126)
         return asfloat(((uint32_t)(k + 126) << 23) + ((m + 0x40) >> 7));
