@@ -33,15 +33,18 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _ISOC23_SOURCE
 #define WANT_FLOAT64
+#include "math_two.h"
+
+#if defined(float_t) && !defined(__MATH_FIXED)
 
 #define NAME       log10p1
 #define INVLOGN_HI float_f(0x1.bcb7b1526e50ep-2)
 #define INVLOGN_LO float_f(0x1.95355baaafad3p-57)
-/* log_N(e) as Q62, for the fixed point code */
-#define LOGN_FIXED_K64 0x1bcb7b1526e50e33ULL
+
 #include "lognp1_inc.c"
 
-#ifdef float_t
 _MATH_ALIAS_d_d(log10p1)
+
 #endif

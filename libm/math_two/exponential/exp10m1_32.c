@@ -33,20 +33,18 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _ISOC23_SOURCE
 #define WANT_FLOAT32
+#include "math_two.h"
+
+#if defined(float_t) && !defined(__MATHF_FIXED) && !defined(__HAVE_HW_DOUBLE)
 
 #define LOG_N_HI float_f(0x1.26bb1cp1)
 #define LOG_N_LO float_f(-0x1.12aabap-25)
 #define FUNC     exp10m1
-/* for the fixed point code: log(N) as Q30, log2(N) scaled by 2^62, and |x| bounds */
-#define ENM1_LNQ30     0x935d8dde
-#define ENM1_LOG2N_Q62 0xd49a784bcd1b8afeULL
-#define ENM1_SMALL     0x3dde5bd9 /* |x log(N)| <= 1/4 */
-#define ENM1_NEG       0x40f0d2f1 /* N^x < 2^-25 */
-#define ENM1_OFLOW     0x421a209b /* N^x > 2^128 */
 
 #include "expnm1_inc.c"
 
-#ifdef float_t
 _MATH_ALIAS_f_f(exp10m1)
+
 #endif

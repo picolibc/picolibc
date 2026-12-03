@@ -33,15 +33,18 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _ISOC23_SOURCE
 #define WANT_FLOAT32
+#include "math_two.h"
 
-#define NAME         log2p1
-#define INVLOGN_HI   float_f(0x1.715476p+0)
-#define INVLOGN_LO   float_f(0x1.4ae0cp-26)
-#define LOGN_FIXED_K 0          /* log_N(2) as Q32, or 0 for N = 2 */
-#define LOGN_FIXED_G 0xb8aa3b29 /* log_N(e) as Q31 */
+#if defined(float_t) && !defined(__MATHF_FIXED) && !defined(__HAVE_HW_DOUBLE)
+
+#define NAME       log2p1
+#define INVLOGN_HI float_f(0x1.715476p+0)
+#define INVLOGN_LO float_f(0x1.4ae0cp-26)
+
 #include "lognp1_inc.c"
 
-#ifdef float_t
 _MATH_ALIAS_f_f(log2p1)
+
 #endif

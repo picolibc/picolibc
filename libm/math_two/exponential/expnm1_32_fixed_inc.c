@@ -1,0 +1,104 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#define _ISOC23_SOURCE
+#include "math_two.h"
+
+#ifdef float_t
+
+/* N^x - 1 for float in fixed point: p = log(N) x exactly in 64 bits */
+
+#include "exp_32_fixed.h"
+
+/* (e^y - 1) / y - 1 for |y| <= 1/4, as for the fixed point expm1f, scaled by 2^31 */
+static const int32_t enm1_c[6] = { 427012, 2988195, 17895652, 89478325, 357913942, 1073741825 };
+
+/*
+ * N^x - 1 in fixed point: y = x log(N) exactly in 64 bits; for |y| <=
+ * 1/4, y (1 + p(y)) with p as for expm1f; above, 2^(x log2(N)) - 1 from
+ * the exp2 code
+ */
+float_t
+name(FUNC)(float_t x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t mx = (ax & 0x7fffff) | 0x800000;
+    int      e = (int)(ax >> 23) - 127, k, i;
+    uint64_t y;
+
+    if (ax >= 0x7f800000 || (sign && ax > ENM1_NEG) || (!sign && ax > ENM1_OFLOW)) {
+        if (ax > 0x7f800000)
+            return __math_quietf(x);
+        if (sign) /* N^x under 2^-25: rounds to -1 */
+            return -1.0f;
+        if (ax == 0x7f800000)
+            return x;
+        return __math_oflowf(0);
+    }
+    if (ax == 0)
+        return x;
+    if (ax < 0x00800000) { /* subnormal */
+        mx = ax;
+        e = -126;
+    }
+    /* |y| = mx ENM1_LNQ30 2^(e - 53) */
+    y = (uint64_t)mx * ENM1_LNQ30;
+    if (ax < 0x30800000) /* |x| < 2^-30: x log(N), perhaps subnormal */
+        return __math_round_float(y, e - 53, sign, 0);
+    if (ax <= ENM1_SMALL) {
+        /* y as Q31 for the polynomial, then |y| (1 + p) */
+        int32_t yy = (int32_t)(y >> (22 - e)), p = enm1_c[0];
+
+        if (sign)
+            yy = -yy;
+        for (i = 1; i < 6; i++)
+            p = enm1_c[i] + (int32_t)(((int64_t)p * yy) >> 31);
+        p = (int32_t)(((int64_t)p * yy) >> 31);
+        y += (uint64_t)((((int64_t)(y >> 24)) * p) >> 7);
+        return __math_u64_to_float(y, e - 53, sign);
+    }
+    {
+        uint32_t mm = exp2_fixed(__math_mulf_q32(ix, ENM1_LOG2N_Q62, 0), &k);
+        int64_t  v;
+
+        if (k > 28) /* 1 is under 2^-5 ulp: N^x - 1 rounds as N^x */
+            return __math_u64_to_float(mm, k - 30, 0);
+        /* N^x - 1 as Q32 */
+        v = (int64_t)(k + 2 >= 0 ? (uint64_t)mm << (k + 2) : mm >> -(k + 2)) - ((int64_t)1 << 32);
+        return __math_u64_to_float(v < 0 ? (uint64_t)-v : (uint64_t)v, -32, v < 0 ? 0x80000000 : 0);
+    }
+}
+
+#endif

@@ -51,66 +51,11 @@
 
 /*
  * log_N(1 + x) = log1p(x) / log(N), with 1 / log(N) as INVLOGN_HI +
- * INVLOGN_LO, rounded once: the float code with double hardware takes
- * log1p in double; the fixed point code takes the fixed point log
- * core with base N; elsewhere log1p comes as a pair from log_core
- * on 1 + x, exactly the pair u.hi + u.lo, plus e - e^2/2 for e = u.lo / u.hi.
+ * INVLOGN_LO, rounded once: log1p comes as a pair from log_core on 1 +
+ * x, exactly the pair u.hi + u.lo, plus e - e^2/2 for e = u.lo / u.hi.
  */
 
-#if FLOAT_LEN == 32 && defined(__MATHF_FIXED)
-
-float_t
-name(NAME)(float_t x)
-{
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
-
-    if (ix >= 0xbf800000) { /* x <= -1 or negative NaN */
-        if (ix == 0xbf800000)
-            return __math_divzerof(1);
-        if (ax > 0x7f800000)
-            return __math_quietf(x);
-        return __math_invalidf(x);
-    }
-    if (ax >= 0x7f800000 || ax == 0) /* inf, NaN or zero */
-        return __math_quietf(x);
-    if (ax < 0x33800000) { /* |x| < 2^-24: x log_N(e), the x^2 term below rounding */
-        uint32_t m = (ax & 0x7fffff) | 0x800000;
-        int      e = (int)(ax >> 23) - 127;
-
-        if (ax < 0x00800000) { /* subnormal */
-            m = ax;
-            e = -126;
-        }
-        /* perhaps subnormal */
-        return __math_round_float((uint64_t)m * LOGN_FIXED_G, e - 23 - 31, ix & 0x80000000, 0);
-    }
-    return __math_logbp1f_fixed(ix, LOGN_FIXED_K, LOGN_FIXED_G);
-}
-
-#elif FLOAT_LEN == 64 && defined(__MATH_FIXED)
-
-float_t
-name(NAME)(float_t x)
-{
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
-
-    if (ix >= 0xbff0000000000000ULL) { /* x <= -1 or negative NaN */
-        if (ix == 0xbff0000000000000ULL)
-            return __math_divzero(1);
-        if (ax > 0x7ff0000000000000ULL)
-            return __math_quiet64(x);
-        return __math_invalid(x);
-    }
-    if (ax >= 0x7ff0000000000000ULL || ax == 0) /* inf, NaN or zero */
-        return __math_quiet64(x);
-    return __math_logbp1(ix, LOGN_FIXED_K64);
-}
-
-#else
-
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE)
-#include "log_core_32.h"
-#elif FLOAT_LEN == 32
+#if FLOAT_LEN == 32
 #include "log_core_32.h"
 #elif FLOAT_LEN == 64
 #include "log_core_64.h"
@@ -132,18 +77,6 @@ name(NAME)(float_t x)
             return kernel(__math_invalid)(x);
         return x;
     }
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE)
-    {
-        double d = (double)x, y;
-
-        /* 1 + x is exact in double but for |x| < 2^-29, where log1p is x - x^2/2 */
-        if (fabs(d) < 0x1p-29)
-            y = d - d * d * 0.5;
-        else
-            y = log_dbl(asuint64(1.0 + d));
-        return (float_t)(y * ((double)INVLOGN_HI + (double)INVLOGN_LO));
-    }
-#else
     /*
      * Where log_N(1 + x) is subnormal or nearly, it is x / log(N); form
      * the product scaled up so that its low part is exact
@@ -181,9 +114,6 @@ name(NAME)(float_t x)
         p = f_mul_f(y.hi, INVLOGN_HI);
         return p.hi + (p.lo + (y.lo * INVLOGN_HI + y.hi * INVLOGN_LO));
     }
-#endif
 }
-
-#endif
 
 #endif
