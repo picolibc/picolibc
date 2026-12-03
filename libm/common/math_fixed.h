@@ -196,6 +196,13 @@ __smul64x32(int64_t a, uint32_t b)
     return (int64_t)(a >> 32) * b + (int64_t)(((uint64_t)(uint32_t)a * b) >> 32);
 }
 
+/* (a * b) >> 32 for unsigned 64-bit a and 32-bit b */
+static __always_inline uint64_t
+__umul64x32hi(uint64_t a, uint32_t b)
+{
+    return (a >> 32) * b + (((a & 0xffffffff) * b) >> 32);
+}
+
 /* The float nearest a * 2^e, with sign, for non-zero a */
 static __always_inline float
 __math_u64_to_float(uint64_t a, int e, uint32_t sign)
@@ -208,8 +215,20 @@ __math_u64_to_float(uint64_t a, int e, uint32_t sign)
                       + (uint32_t)((a >> 39) & 1)));
 }
 
+/* The float nearest v * 2^e for signed v, zero for zero v */
+static __always_inline float
+__math_i64_to_float(int64_t v, int e)
+{
+    if (v == 0)
+        return 0.0f;
+    return __math_u64_to_float(v < 0 ? -(uint64_t)v : (uint64_t)v, e, v < 0 ? 0x80000000 : 0);
+}
+
 /* log_b(m 2^(e - 31)), m in [2^31, 2^32), in sf_log.c */
-HIDDEN float __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g);
+HIDDEN float   __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g);
+
+/* ln(m 2^(e - 63)), m in [2^63, 2^64), as v 2^*re, in log_fixed_32.c */
+HIDDEN int64_t __math_lnf_fixed(uint64_t m, int e, int *re);
 
 /* log_b(x), with k and g as for __math_logf_core */
 static __always_inline float
