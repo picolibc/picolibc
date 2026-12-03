@@ -99,7 +99,46 @@ static const double lg_gam[LG_GAM_N + 1] = {
 #include "../trigonometric/pi_reduce_inc.c"
 #include "lgamma_r_dbl_inc.c"
 #else
-#include "lgamma_r_inc.c"
+
+/*
+ * For -LG_NEG_N - 1 < x < 0, Gamma(y) for y in [1, 2] = 1 + (y - 1) Q(y -
+ * 1.5), Q from Sollya, the first LG_GAM_M coefficients as float pairs:
+ * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20|],
+ * [|48,48,48,48,48,48,48,48,48,48,48,48,48,48,single,single,single,single,single,single,single|],
+ * [-0.5; 0.5], floating, absolute), F = (Gamma(x + 1.5) - 1) / (x + 0.5)
+ * as a degree 60 Chebyshev interpolant from MPFR
+ * absolute error 2^-51.3
+ */
+#define LG_GAM_N 20
+#define LG_GAM_M 14
+static const ff_t lg_gam_ff[LG_GAM_M] = {
+    { float_f(-0x1.d203b8p-3), float_f(0x1.b4ef6cp-28)  },
+    { float_f(0x1.0a1f2cp-1),  float_f(0x1.611dccp-26)  },
+    { float_f(-0x1.ade5f6p-3), float_f(-0x1.d7e9p-28)   },
+    { float_f(0x1.a4512cp-3),  float_f(0x1.b8b14p-32)   },
+    { float_f(-0x1.f05562p-4), float_f(-0x1.8bf0ep-30)  },
+    { float_f(0x1.659924p-4),  float_f(0x1.e83004p-29)  },
+    { float_f(-0x1.d61f26p-5), float_f(0x1.1e827p-30)   },
+    { float_f(0x1.3d9ea2p-5),  float_f(-0x1.c25e5p-32)  },
+    { float_f(-0x1.a7d4f2p-6), float_f(0x1.d57ffp-31)   },
+    { float_f(0x1.1b511ep-6),  float_f(0x1.999fccp-31)  },
+    { float_f(-0x1.7a22p-7),   float_f(0x1.32658cp-32)  },
+    { float_f(0x1.f8a73p-8),   float_f(0x1.70708p-35)   },
+    { float_f(-0x1.509322p-8), float_f(-0x1.6bb798p-34) },
+    { float_f(0x1.bf6e16p-9),  float_f(0x1.5518fp-35)   },
+};
+static const float_t lg_gam_f[LG_GAM_N + 1 - LG_GAM_M] = {
+    float_f(-0x1.2a4f1ep-9),  float_f(0x1.9ce0fp-10),   float_f(-0x1.13ac04p-10),
+    float_f(0x1.0f82e2p-11),  float_f(-0x1.658d2ap-12), float_f(0x1.2238a6p-11),
+    float_f(-0x1.877754p-12),
+};
+
+#include "../exponential/log_core_32.h"
+#include "../trigonometric/trig.h"
+#include "../trigonometric/sinpi_kernel_32.h"
+#include "../trigonometric/cospi_kernel_32.h"
+#include "../trigonometric/pi_reduce_inc.c"
+#include "lgamma_r_flt_inc.c"
 #endif
 
 _MATH_ALIAS_f_fI(lgamma)
