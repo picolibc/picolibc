@@ -37,16 +37,38 @@
  * erf(x) and erfc(x), with the minimax polynomials from the
  * per-format file:
  *
- * |x| < ERF_MID_LO: erf(x) = x + x P(x^2), erfc(x) = 1 - erf(x)
+ * |x| < ERF_MID_LO: erf(x) = x + x P(x^2), erfc(x) = 1 - erf(x) for x < 0
+ *
+ * 0 <= x < ERF_TAIL_LO: erfc(x) = e^-x^2 H(x - c), H(x) = e^(x^2) erfc(x)
+ * in ERFC_H_K intervals of width 1/ERFC_H_INVW centered at c
  *
  * ERF_MID_LO <= |x| < ERF_TAIL_LO: in ERF_MID_K intervals of width
  * 1/ERF_MID_INVW centered at c, erf(x) = E + Q(x - c) with E = erf(c)
- * rounded and Q small, erfc(x) = (1 - E) - Q(x - c)
+ * rounded and Q small, erfc(x) = (1 + E) + Q(|x| - c) for x < 0
  *
  * ERF_TAIL_LO <= |x|: in ERF_TAIL_K intervals of t = 1/x of width
  * 1/ERF_TAIL_INVW centered at c, erfc(x) = e^-x^2 G(t - c) / x, erf(x) =
- * 1 - erfc(x), with x^2 = h + l exactly and e^-x^2 = e^-h (1 - l)
+ * 1 - erfc(x), with x^2 = h + l exactly and e^-x^2 from the exp core
  */
+
+/* the exp core for erfc's tail, in double for float with double hardware */
+#if FLOAT_LEN == 32
+#include "exp_core_32.h"
+#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#include "exp_dbl_inc.h"
+#else
+#include "exp_core_inc.h"
+#endif
+#elif FLOAT_LEN == 64
+#include "exp_core_64.h"
+#include "exp_core_inc.h"
+#elif FLOAT_LEN == 80
+#include "exp_core_80.h"
+#include "exp_core_inc.h"
+#else
+#include "exp_core_128.h"
+#include "exp_core_inc.h"
+#endif
 
 static float_t
 erf_mid(float_t ax, float_t *e)
@@ -104,11 +126,11 @@ erf_tail(float_t ax)
 }
 
 /*
- * erfc(ax) for ax >= ERF_TAIL_LO, finite: erfc(x) = e^-h (G(t) / ax) e^-l
- * with x^2 = h + l, carrying the low parts of G(t), the quotient and the
- * final product so that only e^-h and that product round. With fast
- * fma, h = x^2 rounded and the low parts come from fma; without, h = z^2
- * for z, ax to half its bits, and the products are split in halves.
+ * erfc(ax) for ax >= ERF_TAIL_LO, finite: erfc(x) = e^-x^2 G(t) / ax.
+ * With double hardware, the float version evaluates it in double.
+ * Elsewhere e^-(h + l), x^2 = h + l exactly, comes from the exp core as
+ * a pair times 2^k, G(t) / ax as a pair, and their product rounds once
+ * in exp_scale, subnormal results included.
  */
 static float_t
 erfc_tail(float_t ax)
@@ -117,40 +139,70 @@ erfc_tail(float_t ax)
     const float_t *c;
 
     q = erf_tail_poly(ax, &t, &c);
-#ifdef __HAVE_FAST_FMA_F
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
     {
-        /* g + gl = G(t), x^2 = h + l */
-        float_t gt = c[1] + q, g = c[0] + gt, gl = (c[0] - g) + gt;
-        float_t r = g / ax, rl, h = ax * ax, l = fma_f(ax, ax, -h), e, p;
+        double d = ax;
 
-        /* (g + gl) / ax e^-l = r + rl */
-        rl = (fma_f(-r, ax, g) + gl) / ax;
-        rl -= r * l;
-        e = name(exp)(-h);
-        p = e * r;
-        return p + (fma_f(e, r, -p) + e * rl);
+        return (float_t)(expd(-d * d) * (((double)c[0] + (double)c[1] + (double)q) / d));
     }
 #else
     {
-        /* ax = z + zl, each to half the bits, so z^2 and the products below are exact */
-        float_t k = (float_t)SPLIT_VAL + float_f(1.0);
-        float_t s = k * ax, z = s - (s - ax), zl = ax - z;
-        float_t gt = c[1] + q, g = c[0] + gt, gl = (c[0] - g) + gt;
-        /* (g + gl) / ax = r + rl, r to half the bits */
-        float_t r = g / ax, rl, e, eh, el, p;
+        float_t gt = c[1] + q, g = c[0] + gt, gl = (c[0] - g) + gt, th, tl;
+        ff_t    r = ff_div_ff_fast((ff_t) { .hi = g, .lo = gl }, f_to_ff(ax));
+        ff_t    x2 = f_mul_f(ax, ax), u, e;
+        int32_t n = exp_reduce_exact(-x2.hi, &th, &tl);
 
-        s = k * r;
-        r = s - (s - r);
-        rl = (((g - r * z) - r * zl) + gl) / ax;
-        /* times e^-l = 1 + expm1(-l), l = x^2 - z^2 */
-        rl += (r + rl) * name(expm1)((z - ax) * (z + ax));
-        e = name(exp)(-(z * z));
-        /* e (r + rl) with e r exact */
-        s = k * e;
-        eh = s - (s - e);
-        el = e - eh;
-        p = eh * r;
-        return p + (el * r + e * rl);
+        u = f_add_f(th, tl - x2.lo);
+        e = exp_kernel_ff(u.hi, u.lo, (int)(n & (EXP_N - 1)));
+        return exp_scale(ff_mul_ff_fast(e, r), exp_k(n), 0);
+    }
+#endif
+}
+
+/*
+ * erfc(ax) for 0 <= ax < ERF_TAIL_LO: e^-x^2 H(x - c), H(x) = e^(x^2)
+ * erfc(x) from the per-format intervals, keeping the relative precision
+ * that 1 - erf(x) loses as erfc(x) gets small. As for the tail, the
+ * float version evaluates in double with double hardware; elsewhere H
+ * carries its constant and linear terms as a pair and the product with
+ * e^-x^2 from the exp core rounds once.
+ */
+static float_t
+erfc_h(float_t ax)
+{
+    int            i = (int)(ax * ERFC_H_INVW), k;
+    const float_t *c;
+    float_t        d, q;
+
+    if (i >= ERFC_H_K)
+        i = ERFC_H_K - 1;
+    c = erfc_h_coef[i];
+    d = ax - ((float_t)i + float_f(0.5)) / ERFC_H_INVW;
+    q = c[ERFC_H_N + 1];
+#pragma GCC unroll 32
+    for (k = ERFC_H_N; k >= 3; k--)
+        q = c[k] + d * q;
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+    {
+        double dd = d, h = (double)c[0] + (double)c[1] + dd * ((double)c[2] + dd * (double)q),
+               x = ax;
+
+        return (float_t)(expd(-x * x) * h);
+    }
+#else
+    {
+        /* H = c0 + c1 d + d^2 q, c0 + c1 d exactly as a pair */
+        ff_t    p = f_mul_f(c[2], d), h = f_add_f(c[0], p.hi), x2 = f_mul_f(ax, ax), u, e;
+        float_t th, tl;
+        int32_t n;
+
+        h.lo += c[1] + p.lo + d * (d * q);
+        /* both pairs carry a large low part; normalize one for the product */
+        h = f_add_f_fast(h.hi, h.lo);
+        n = exp_reduce_exact(-x2.hi, &th, &tl);
+        u = f_add_f(th, tl - x2.lo);
+        e = exp_kernel_ff(u.hi, u.lo, (int)(n & (EXP_N - 1)));
+        return exp_scale(ff_mul_ff_fast(e, h), exp_k(n), 0);
     }
 #endif
 }
@@ -202,17 +254,23 @@ name(erfc)(float_t x)
         return x + x;
     if (isinf(x))
         return x < 0 ? float_f(2.0) : float_f(0.0);
+    if (ax < ERF_TAIL_LO && x >= 0)
+        return erfc_h(ax);
     if (ax < ERF_MID_LO) {
+        /* (1 - x) - r with 1 - x exactly as a pair: x < 0, so no cancellation */
+        ff_t u = f_add_f(float_f(1.0), -x);
+
         r = erf_small(x);
-        if (ax < float_f(0.25))
-            return float_f(1.0) - (x + r);
-        return float_f(0.5) - (r + (x - float_f(0.5)));
+        return u.hi + (u.lo - r);
     }
     if (ax < ERF_TAIL_LO) {
         r = erf_mid(ax, &e);
-        if (x < 0)
-            return (float_f(1.0) + e) + r;
-        return (float_f(1.0) - e) - r;
+        {
+            /* x < 0: (1 + e) + r with 1 + e exactly as a pair */
+            ff_t u = f_add_f(float_f(1.0), e);
+
+            return u.hi + (u.lo + r);
+        }
     }
     if (x < 0) {
         if (ax >= ERF_ONE)

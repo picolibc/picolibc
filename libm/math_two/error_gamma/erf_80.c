@@ -684,6 +684,94 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      },
 };
 
+/* erfc(x) for 0 <= x < ERF_TAIL_LO: e^-x^2 H(x - c) in ERFC_H_K intervals of width 1/ERFC_H_INVW */
+#define ERFC_H_INVW float_f(2.0)
+#define ERFC_H_K    4
+#define ERFC_H_N    17
+
+/*
+ * e^(x^2) erfc(x) = H(x - c) for each interval, H from Sollya with its
+ * constant term to twice the precision, split in two
+ */
+static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
+    /*
+     * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17|],
+     * [|128,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
+     * [-0.25; 0.25], floating, relative), F = e^(x + 0.25)^2 erfc(x +
+     * 0.25) as a degree 60 Chebyshev interpolant from MPFR
+     * relative error 2^-71.78125
+     */
+    {
+     float_f(0x1.8a6adcda2ea91e4cp-1),   float_f(0x1.ab2221701a075a2p-69),
+     float_f(-0x1.7c857b9b3c19131p-1),                                      float_f(0x1.2b497df35fa2d982p-1),
+     float_f(-0x1.97997ad330407a8ap-2), float_f(0x1.f0ac9d31f335be6cp-3),
+     float_f(-0x1.146985bd8e493368p-3), float_f(0x1.1d0c27d70a35dd1ap-4),
+     float_f(-0x1.132db7b9e87345ccp-5), float_f(0x1.f54ce1c02a13a052p-7),
+     float_f(-0x1.b1819f5462fcb3a6p-8), float_f(0x1.65b08aa854b5e302p-9),
+     float_f(-0x1.1ac29489c3a3dfa8p-10), float_f(0x1.adcb4f42ec146cc2p-12),
+     float_f(-0x1.3af441ff1400e6bep-13), float_f(0x1.be06770010c5efb2p-15),
+     float_f(-0x1.31f8be13b2b3e324p-16), float_f(0x1.a3c465250930e99ap-18),
+     float_f(-0x1.12e76e85084bbd3p-19),
+     },
+    /*
+     * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17|],
+     * [|128,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
+     * [-0.25; 0.25], floating, relative), F = e^(x + 0.75)^2 erfc(x +
+     * 0.75) as a degree 60 Chebyshev interpolant from MPFR
+     * relative error 2^-70.9375
+     */
+    {
+     float_f(0x1.038d54ea3d83385p-1),                                  float_f(-0x1.096df0b378c5df88p-66),
+     float_f(-0x1.78cdd551ee519b7ep-2),                                       float_f(0x1.d90093ae109278p-3),
+     float_f(-0x1.09e77d40e0238fc8p-3), float_f(0x1.1192f5bd6877cfdcp-4),
+     float_f(-0x1.054d68295b2df11ep-5), float_f(0x1.d43a7c7a65fcd59ap-7),
+     float_f(-0x1.8c97dd4e8abebe62p-8), float_f(0x1.3f81897d0e0fc786p-9),
+     float_f(-0x1.ec0cf5095706874p-11), float_f(0x1.6b982be800eef46cp-12),
+     float_f(-0x1.02b14fcda7e65b4p-13),  float_f(0x1.637261f4c1ee14fcp-15),
+     float_f(-0x1.d8cb7cbb00ab5308p-17),  float_f(0x1.30d6eb0b2eb16354p-18),
+     float_f(-0x1.79ccad1086c9a2bep-20), float_f(0x1.de04ccd0d06a8722p-22),
+     float_f(-0x1.9943adc53518f6eap-23),
+     },
+    /*
+     * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17|],
+     * [|128,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
+     * [-0.25; 0.25], floating, relative), F = e^(x + 1.25)^2 erfc(x +
+     * 1.25) as a degree 60 Chebyshev interpolant from MPFR
+     * relative error 2^-75.09375
+     */
+    {
+     float_f(0x1.78a692138767a00ap-2), float_f(0x1.e635805ec21ccfdp-69),
+     float_f(-0x1.abaacdbfa8b068a4p-3),                                                                     float_f(0x1.b56f45eef7e57a8ep-4),
+     float_f(-0x1.9b635ac624ad4a32p-5),  float_f(0x1.68a25a6641f25ceap-6),
+     float_f(-0x1.299636d6c58aef8cp-7), float_f(0x1.d1b695aabbe1f75ap-9),
+     float_f(-0x1.5b8bc94c5d7ea136p-10), float_f(0x1.f0fe6fb628c42306p-12),
+     float_f(-0x1.55c07d2920ab2b34p-13), float_f(0x1.c5703565fe815b14p-15),
+     float_f(-0x1.22fc3af6581ecc3ep-16), float_f(0x1.6a18e237c4e1a1c6p-18),
+     float_f(-0x1.b5c2058d0dbceecep-20), float_f(0x1.016d3d1ff9a14064p-21),
+     float_f(-0x1.25b539d6a2838fc2p-23), float_f(0x1.5220b2f7979b4d1ep-25),
+     float_f(-0x1.c68620b714dd254ep-27),
+     },
+    /*
+     * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17|],
+     * [|128,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
+     * [-0.25; 0.25], floating, relative), F = e^(x + 1.75)^2 erfc(x +
+     * 1.75) as a degree 60 Chebyshev interpolant from MPFR
+     * relative error 2^-73.125
+     */
+    {
+     float_f(0x1.23cfc2f1dc7e0276p-2), float_f(0x1.03e5a74ac819021p-69),
+     float_f(-0x1.0c3d53844644779cp-3), float_f(0x1.c8d0cef0f810ce6cp-5),
+     float_f(-0x1.6cb52fe48945f538p-6),                                 float_f(0x1.13648a11ffe73406p-7),
+     float_f(-0x1.8bf716a8eaaaf82ep-9),  float_f(0x1.106bd5c0433a984ep-10),
+     float_f(-0x1.6838884aebb04028p-12), float_f(0x1.cb4c687e3b2a214ap-14),
+     float_f(-0x1.1b29127f0158fe14p-15), float_f(0x1.5273f351c5c03136p-17),
+     float_f(-0x1.88fbb676020c5774p-19),  float_f(0x1.bc101ea0df8623a4p-21),
+     float_f(-0x1.e8970526d825588cp-23), float_f(0x1.06ef98ac50f0b458p-24),
+     float_f(-0x1.388cee3b6f960402p-26), float_f(0x1.1f48ac296b8ffebcp-28),
+     float_f(0x1.be95fad5ec86d7c8p-28),
+     },
+};
+
 #include "erf_inc.c"
 
 #endif
