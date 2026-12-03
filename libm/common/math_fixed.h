@@ -1401,45 +1401,21 @@ __math_u64_to_double_sub(uint64_t a, int e, uint64_t sign)
 }
 
 /*
- * sin(x), or cos(x) when cosine is 1. Reduce x to r = x - n pi/2,
- * |r| <= pi/4, as a normalized 64-bit value and evaluate the Taylor
- * series of sin(r) / r - 1 or cos(r) - 1 in w = r^2 with 64-bit fixed
- * point. The error before rounding is under 2^-60 relative.
+ * sin(r + n pi/2) for r = u 2^e, u normalized to 64 bits, negative if
+ * neg, |r| <= pi/4 (or u = 0 and e = -64): the Taylor series of sin(r) /
+ * r - 1 or cos(r) - 1 in w = r^2 with 64-bit fixed point
  */
 static __always_inline __float64
-__math_sin_fixed(__float64 x, int cosine)
+__math_sin_kernel_fixed(uint64_t u, int e, int neg, int n)
 {
-    uint64_t ux = asuint64(x);
-    uint64_t ax = ux & 0x7fffffffffffffffULL;
-    uint64_t u, w, sign;
+    uint64_t w, sign;
     int64_t  p;
-    int      n, e, neg, s;
+    int      s;
 
-    if (ax >= 0x7ff0000000000000ULL) {
-        if (ax == 0x7ff0000000000000ULL)
-            return __math_invalid(x);
-        return __math_quiet64(x);
-    }
-    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
-        return cosine ? 1.0 : x;
-    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
-        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
-        e = (int)(ax >> 52) - 1023 - 63;
-        neg = (int)(ux >> 63);
-        n = 0;
-    } else {
-        n = __rem_pio2_fixed(x, &u, &e, &neg);
-        e += 64;
-        if (ux >> 63) {
-            n = -n;
-            neg ^= 1;
-        }
-    }
     /* r = u 2^e, w = r^2 as Q64 */
     w = __mulhi64(u, u);
     s = -(2 * e + 128);
     w = s >= 64 ? 0 : w >> s;
-    n += cosine;
     sign = (uint64_t)(n & 2) << 62;
     if (n & 1) {
         /* cos(r) - 1 */
@@ -1469,6 +1445,42 @@ __math_sin_fixed(__float64 x, int cosine)
     if (neg)
         sign ^= 0x8000000000000000ULL;
     return __math_u64_to_double(u, e, sign);
+}
+
+/*
+ * sin(x), or cos(x) when cosine is 1. Reduce x to r = x - n pi/2,
+ * |r| <= pi/4, as a normalized 64-bit value and evaluate the Taylor
+ * series. The error before rounding is under 2^-60 relative.
+ */
+static __always_inline __float64
+__math_sin_fixed(__float64 x, int cosine)
+{
+    uint64_t ux = asuint64(x);
+    uint64_t ax = ux & 0x7fffffffffffffffULL;
+    uint64_t u;
+    int      n, e, neg;
+
+    if (ax >= 0x7ff0000000000000ULL) {
+        if (ax == 0x7ff0000000000000ULL)
+            return __math_invalid(x);
+        return __math_quiet64(x);
+    }
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return cosine ? 1.0 : x;
+    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
+        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
+        e = (int)(ax >> 52) - 1023 - 63;
+        neg = (int)(ux >> 63);
+        n = 0;
+    } else {
+        n = __rem_pio2_fixed(x, &u, &e, &neg);
+        e += 64;
+        if (ux >> 63) {
+            n = -n;
+            neg ^= 1;
+        }
+    }
+    return __math_sin_kernel_fixed(u, e, neg, n + cosine);
 }
 
 /* sin(x) and cos(x), sharing the reduction */
@@ -2135,39 +2147,18 @@ __math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
     return __math_u64_to_double(v, -62, ysign);
 }
 /*
- * tan(x): reduce and evaluate sin(r) and cos(r) as sin and cos do,
- * then divide with a 64-bit reciprocal: tan(r) = sin(r) / cos(r), or
- * -cos(r) / sin(r) for odd n
+ * tan(r + n pi/2) for r = u 2^e, u normalized to 64 bits, negative if
+ * neg, 0 < |r| <= pi/4: sin(r) and cos(r) as for sin and cos, then
+ * sin(r) / cos(r), or -cos(r) / sin(r) for odd n, with a 64-bit
+ * reciprocal
  */
 static __always_inline __float64
-__math_tan_fixed(__float64 x)
+__math_tan_kernel_fixed(uint64_t u, int e, int neg, int n)
 {
-    uint64_t ux = asuint64(x);
-    uint64_t ax = ux & 0x7fffffffffffffffULL;
-    uint64_t u, w, c, sign;
+    uint64_t w, c, sign;
     int64_t  p;
-    int      n, e, neg, s, lz;
+    int      s, lz;
 
-    if (ax >= 0x7ff0000000000000ULL) {
-        if (ax == 0x7ff0000000000000ULL)
-            return __math_invalid(x);
-        return __math_quiet64(x);
-    }
-    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
-        return x;
-    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
-        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
-        e = (int)(ax >> 52) - 1023 - 63;
-        neg = (int)(ux >> 63);
-        n = 0;
-    } else {
-        n = __rem_pio2_fixed(x, &u, &e, &neg);
-        e += 64;
-        if (ux >> 63) {
-            n = -n;
-            neg ^= 1;
-        }
-    }
     sign = (uint64_t)(neg ^ (n & 1)) << 63;
     /* r = u 2^e, w = r^2 as Q64 */
     w = __mulhi64(u, u);
@@ -2203,6 +2194,42 @@ __math_tan_fixed(__float64 x)
     /* sin / cos: u 2^e / (c 2^-63), with 2^127 / (2 c) */
     return __math_u64_to_double(
         __mulhi64(u, __recip64(c >= ((uint64_t)1 << 63) ? ~(uint64_t)0 : c << 1)), e + 1, sign);
+}
+
+/*
+ * tan(x): reduce and evaluate sin(r) and cos(r) as sin and cos do,
+ * then divide with a 64-bit reciprocal: tan(r) = sin(r) / cos(r), or
+ * -cos(r) / sin(r) for odd n
+ */
+static __always_inline __float64
+__math_tan_fixed(__float64 x)
+{
+    uint64_t ux = asuint64(x);
+    uint64_t ax = ux & 0x7fffffffffffffffULL;
+    uint64_t u;
+    int      n, e, neg;
+
+    if (ax >= 0x7ff0000000000000ULL) {
+        if (ax == 0x7ff0000000000000ULL)
+            return __math_invalid(x);
+        return __math_quiet64(x);
+    }
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return x;
+    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
+        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
+        e = (int)(ax >> 52) - 1023 - 63;
+        neg = (int)(ux >> 63);
+        n = 0;
+    } else {
+        n = __rem_pio2_fixed(x, &u, &e, &neg);
+        e += 64;
+        if (ux >> 63) {
+            n = -n;
+            neg ^= 1;
+        }
+    }
+    return __math_tan_kernel_fixed(u, e, neg, n);
 }
 /*
  * asin(x), or acos(x) when acos is 1, for the bits of x, 2^-27 <= |x| <
