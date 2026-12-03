@@ -49,6 +49,8 @@
 #define TG_NEG_N 18
 /* |Gamma(x)| underflows to zero for x below -TG_UFLOW */
 #define TG_UFLOW float_f(200.0)
+/* Gamma near 4.5 needs only its first TG_GAM_PAIRS coefficients as pairs */
+#define TG_GAM_PAIRS 3
 /* Euler's constant */
 #define TG_EULER float_f(0.5772156649015328606065120900824024310422)
 

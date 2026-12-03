@@ -54,7 +54,7 @@
  * pair; the log and Stirling's series come from gamma_ff_inc.c.
  */
 ff_t name(_lgamma_kernel_ff)(float_t xh, float_t xl);
-ff_t name(_gamma_ff)(float_t x, int *neg);
+ff_t name(_gamma_ff)(float_t x, int *neg, int m);
 ff_t name(_gamma_log_ff)(float_t xh, float_t xl);
 ff_t name(_gamma_stirling_ff)(float_t x);
 
@@ -128,7 +128,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
                 }
             }
 #endif
-            q = name(_gamma_ff)(x, &neg);
+            q = name(_gamma_ff)(x, &neg, 0);
             if (neg)
                 *signgamp = -1;
             sq = q.hi - float_f(1.0);

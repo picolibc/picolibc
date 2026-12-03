@@ -44,7 +44,7 @@
  * and the log core for the format.
  */
 
-ff_t name(_gamma_ff)(float_t x, int *neg);
+ff_t name(_gamma_ff)(float_t x, int *neg, int m);
 ff_t name(_gamma_log_ff)(float_t xh, float_t xl);
 ff_t name(_gamma_stirling_ff)(float_t x);
 
@@ -106,6 +106,8 @@ name(_gamma_stirling_ff)(float_t x)
 
 /*
  * |Gamma(x)| as a float pair, setting *neg where Gamma(x) is negative,
+ * with the first m coefficients of Gamma near GAM_Y0F + 1/2 as pairs
+ * (all of them for m = 0),
  * for x not a non-positive integer and small enough in magnitude for
  * the product, by the recurrence Gamma(x + 1) = x Gamma(x) from
  * Gamma(y), y = GAM_Y0F + 1/2 + s, s = x - n - 1/2 with n = floor(x):
@@ -117,7 +119,7 @@ name(_gamma_stirling_ff)(float_t x)
  *   and the positive ones s + 1/2 + j from s as an exact pair
  */
 ff_t
-name(_gamma_ff)(float_t x, int *neg)
+name(_gamma_ff)(float_t x, int *neg, int m)
 {
     int     n = (int)x, k, j;
     ff_t    s, q, p, f;
@@ -126,7 +128,7 @@ name(_gamma_ff)(float_t x, int *neg)
     if ((float_t)n > x)
         n--;
     s = f_add_f(x, -((float_t)n + float_f(0.5)));
-    q = gam_poly(s);
+    q = gam_poly(s, m > 0 && m < LG_GAM_M ? m : LG_GAM_M);
     *neg = 0;
     if (n >= GAM_Y0F) {
         for (k = 1; k <= n - GAM_Y0F; k++)

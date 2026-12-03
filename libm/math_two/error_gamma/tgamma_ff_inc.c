@@ -48,7 +48,7 @@
  * TG_PROD, TG_NEG_N, TG_UFLOW and TG_EULER, Euler's constant, and the exp core, trig and sinpi and
  * cospi kernels for the format.
  */
-ff_t name(_gamma_ff)(float_t x, int *neg);
+ff_t name(_gamma_ff)(float_t x, int *neg, int m);
 ff_t name(_gamma_stirling_ff)(float_t x);
 
 /*
@@ -80,7 +80,7 @@ name(tgamma)(float_t x)
 
     /* TG_TINY <= x < TG_PROD, the usual case */
     if (isgreaterequal(x, TG_TINY) && isless(x, TG_PROD)) {
-        g = name(_gamma_ff)(x, &neg);
+        g = name(_gamma_ff)(x, &neg, TG_GAM_PAIRS);
         return g.hi + g.lo;
     }
     if (isnan(x))
@@ -108,7 +108,7 @@ name(tgamma)(float_t x)
         if (x > -TG_NEG_N - 1) {
             if (x == (float_t)(int)x)
                 return kernel(__math_invalid)(x);
-            g = name(_gamma_ff)(x, &neg);
+            g = name(_gamma_ff)(x, &neg, TG_GAM_PAIRS);
             r = g.hi + g.lo;
             return neg ? -r : r;
         }
