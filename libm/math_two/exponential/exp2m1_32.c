@@ -38,6 +38,12 @@
 #define LOG_N_HI float_f(0x1.62e43p-1)
 #define LOG_N_LO float_f(-0x1.05c61p-29)
 #define FUNC     exp2m1
+/* for the fixed point code: log(N) as Q30, log2(N) scaled by 2^62, and |x| bounds */
+#define ENM1_LNQ30     0x2c5c85fe
+#define ENM1_LOG2N_Q62 0x4000000000000000ULL
+#define ENM1_SMALL     0x3eb8aa3b /* |x log(N)| <= 1/4 */
+#define ENM1_NEG       0x41c80000 /* N^x < 2^-25 */
+#define ENM1_OFLOW     0x43000000 /* N^x > 2^128 */
 
 #include "expnm1_inc.c"
 
