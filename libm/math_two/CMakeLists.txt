@@ -349,14 +349,17 @@ if(MATH_TWO)
     hyperbolic/tanh_80.c
     hyperbolic/tanh_128.c
     hyperbolic/asinh_32.c
+    hyperbolic/asinh_32_64.c
     hyperbolic/asinh_64.c
     hyperbolic/asinh_80.c
     hyperbolic/asinh_128.c
     hyperbolic/acosh_32.c
+    hyperbolic/acosh_32_64.c
     hyperbolic/acosh_64.c
     hyperbolic/acosh_80.c
     hyperbolic/acosh_128.c
     hyperbolic/atanh_32.c
+    hyperbolic/atanh_32_64.c
     hyperbolic/atanh_64.c
     hyperbolic/atanh_80.c
     hyperbolic/atanh_128.c

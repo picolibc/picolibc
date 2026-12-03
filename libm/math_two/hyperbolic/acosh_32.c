@@ -36,7 +36,8 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED)
+#if defined(float_t) && !defined(__MATHF_FIXED)               \
+    && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
 
 #define AH_TINY float_f(0x1p-14)
 #define AH_BIG  float_f(0x1p14)

@@ -33,41 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef _AH_COMMON
-#define _AH_COMMON
-
-/*
- * Included by the per-format file after math_two.h and its log core,
- * with AH_TINY, below which the result is x, and AH_BIG, above which
- * log(2 |x|) is the result to within rounding and x^2 stays far from
- * overflow below it. With double hardware, the float version takes
- * its logs in double from the 32-bit log core; elsewhere everything is
- * a float pair, with log_ff and log1p_ff.
- */
-
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-/* log1p(t) in double for t >= 0 */
-static __always_inline double
-ah_log1p_dbl(double t)
-{
-    if (t < 0x1p-20)
-        return t - t * t * (0.5 - t * (1.0 / 3.0));
-    return log_dbl(asuint64(1.0 + t));
-}
-#else
-#include "../exponential/log_ff_inc.c"
-
-/* log(2 a) as a pair, for large a */
-static __always_inline ff_t
-ah_log2a(float_t a)
-{
-    ff_t y = log_ff(f_to_ff(a)), t = f_add_f(y.hi, LOG_LN2_HI);
-
-    t.lo += y.lo + LOG_LN2_LO;
-    return t;
-}
-#endif
-#endif
+#include "ah_inc.h"
 
 /*
  * asinh(x) = log1p(|x| + x^2 / (1 + sqrt(1 + x^2))) below 2,
@@ -83,17 +49,6 @@ name(asinh)(float_t x)
             return x + x;
         return kernel(__math_inexact)(x);
     }
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-    {
-        double d = a, y;
-
-        if (d < 2.0)
-            y = ah_log1p_dbl(d + d * d / (1.0 + sqrt(1.0 + d * d)));
-        else
-            y = log_dbl(asuint64(d + sqrt(d * d + 1.0)));
-        r = (float_t)y;
-    }
-#else
     {
         ff_t y, w, s;
 
@@ -121,6 +76,5 @@ name(asinh)(float_t x)
         }
         r = y.hi + y.lo;
     }
-#endif
     return signbit(x) ? -r : r;
 }
