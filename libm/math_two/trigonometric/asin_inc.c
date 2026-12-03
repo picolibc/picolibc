@@ -37,6 +37,8 @@
 
 #ifdef float_t
 
+#include "itrig_pi.h"
+
 #if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
 #include "asin_kernel_double_inc.h"
 
@@ -46,7 +48,7 @@
  * - x) / 2).
  */
 float_t
-name(asin)(float_t x)
+ITRIG_NAME(asin)(float_t x)
 {
     float_t  a = name(fabs)(x);
     uint32_t ia = asuint(a);
@@ -55,8 +57,12 @@ name(asin)(float_t x)
     /* one test for tiny arguments, |x| >= 1 and NaN */
     if (ia - 0x39800000 >= 0x3f800000 - 0x39800000) {
         if (ia < 0x39800000)
-            /* in float, exact for zero and raising underflow for tiny results */
+        /* in float, exact for zero and raising underflow for tiny results */
+#ifdef ITRIG_PI_SCALE
+            return ITRIG_RET_D((double)x);
+#else
             return x + x * (x * x) * asin_coef[0];
+#endif
         if (ia > 0x7f800000) /* NaN */
             return x + x;
         if (ia > 0x3f800000)
@@ -64,12 +70,12 @@ name(asin)(float_t x)
     }
     if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */
         z = xd * xd;
-        return (float_t)(xd + xd * z * asin_poly_double(z));
+        return ITRIG_RET_D(xd + xd * z * asin_poly_double(z));
     }
     z = (1.0 - (double)a) * 0.5;
     s = sqrt(z);
     r = 0.5 * ((double)ITRIG_PI_HI + (double)ITRIG_PI_LO) - 2.0 * (s + s * z * asin_poly_double(z));
-    return (float_t)(signbit(x) ? -r : r);
+    return ITRIG_RET_D(signbit(x) ? -r : r);
 }
 
 #else
@@ -82,7 +88,7 @@ name(asin)(float_t x)
  * sqrt((1 - x) / 2), carrying the rounding error of s along.
  */
 float_t
-name(asin)(float_t x)
+ITRIG_NAME(asin)(float_t x)
 {
     float_t a = name(fabs)(x), z, s, ss, c, r, hi, lo;
     ff_t    pio2 = { .hi = float_f(0.5) * ITRIG_PI_HI, .lo = float_f(0.5) * ITRIG_PI_LO };
@@ -104,7 +110,7 @@ name(asin)(float_t x)
         z = small ? x * x : (float_f(1.0) - a) * float_f(0.5);
         r = asin_poly(z);
         if (small) /* exact for zero, keeping its sign */
-            return x + x * z * r;
+            return ITRIG_RET(x, x * z * r);
         s = name(sqrt)(z);
         ss = s + s;
 #ifdef __HAVE_FAST_FMA_F
@@ -119,8 +125,8 @@ name(asin)(float_t x)
         lo = ((pio2.hi - hi) - ss) + (pio2.lo - float_f(2.0) * (c + s * z * r));
     }
     if (signbit(x))
-        return -hi - lo;
-    return hi + lo;
+        return ITRIG_RET(-hi, -lo);
+    return ITRIG_RET(hi, lo);
 }
 
 #endif

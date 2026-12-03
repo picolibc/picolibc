@@ -151,13 +151,17 @@ atan_ff_b(float_t a, float_t b, bool has_b)
     lo = t.hi * z * r;
     /*
      * Above 19/16, |t| is under 0.27 of atan(c), so adding it in the
-     * low part costs little accuracy; t has a low part only from b
+     * low part costs little accuracy; t has a low part only from b.
+     * atanpi and atan2pi, which divide the pair by pi, sum it exactly
+     * as below.
      */
+#ifndef ITRIG_PI_SCALE
     if (k >= 2) {
         if (has_b)
             lo += t.lo - t.lo * z;
         return (ff_t) { .hi = atan_hi[k], .lo = t.hi + (lo + atan_lo[k]) };
     }
+#endif
     lo += t.lo - t.lo * z;
     /*
      * The result is hi + lo with lo small but not normalized: callers

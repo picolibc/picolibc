@@ -36,6 +36,11 @@
 #ifndef _ASIN_KERNEL_FIXED_32_H_
 #define _ASIN_KERNEL_FIXED_32_H_
 
+/* the rounding of the result; asinpi and friends divide by pi first */
+#ifndef ITRIG_FIXED_ROUND
+#define ITRIG_FIXED_ROUND(v, e, sign) __math_u64_to_float(v, e, sign)
+#endif
+
 /*
  * asin(sqrt(s/4)) / sqrt(s/4) - 1 = s (c0 + c1 s + ...) for s in [0, 1],
  * as Q32
@@ -77,10 +82,10 @@ name(_asin_fixed)(uint32_t ix, int acos)
         /* asin(x) = x (1 + p) = a64 2^(e - 55) */
         a64 = ((uint64_t)m << 32) + (uint64_t)m * p;
         if (!acos)
-            return __math_u64_to_float(a64, e - 55, sign);
+            return ITRIG_FIXED_ROUND(a64, e - 55, sign);
         v = e + 7 >= 0 ? a64 << (e + 7) : a64 >> -(e + 7);
         v = sign ? 0x6487ed5110b4611aULL + v : 0x6487ed5110b4611aULL - v;
-        return __math_u64_to_float(v, -62, 0);
+        return ITRIG_FIXED_ROUND(v, -62, 0);
     }
     {
         uint32_t n = 0x1000000 - m; /* z = n 2^-25 */
@@ -106,12 +111,12 @@ name(_asin_fixed)(uint32_t ix, int acos)
         /* asin(w) = a64 2^(h - 62) */
         a64 = ((uint64_t)sq << 32) + (uint64_t)sq * p;
         if (acos && !sign)
-            return __math_u64_to_float(a64, h - 61, 0);
+            return ITRIG_FIXED_ROUND(a64, h - 61, 0);
         /* 2 asin(w) as Q62 */
         v = a64 >> -(h + 1);
         if (acos)
-            return __math_u64_to_float(0xc90fdaa22168c235ULL - v, -62, 0);
-        return __math_u64_to_float(0x6487ed5110b4611aULL - v, -62, sign);
+            return ITRIG_FIXED_ROUND(0xc90fdaa22168c235ULL - v, -62, 0);
+        return ITRIG_FIXED_ROUND(0x6487ed5110b4611aULL - v, -62, sign);
     }
 }
 
