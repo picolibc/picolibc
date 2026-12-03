@@ -33,10 +33,22 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _ISOC23_SOURCE
 #define WANT_FLOAT32
+#include "math_two.h"
 
-#include "atan2pi_inc.c"
+#if defined(float_t) && !defined(__MATHF_FIXED)               \
+    && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
 
-#ifdef float_t
+/* atan2pi: atan2 divided by pi before it is rounded */
+#define ITRIG_PI_SCALE
+/* |y/x| beyond 2^(p+2) is pi/2 or y/x; outside 2^+-60, scale before dividing */
+#define ATAN2_BIG      float_f(0x1p26)
+#define ATAN2_SAFE_MIN float_f(0x1p-60)
+#define ATAN2_SAFE_MAX float_f(0x1p60)
+#include "atan_kernel_32.h"
+#include "atan2_inc.c"
+
 _MATH_ALIAS_f_ff(atan2pi)
+
 #endif

@@ -37,8 +37,10 @@
 #include "math_two.h"
 
 #if defined(float_t) && !defined(__MATH_FIXED)
+
 #include "atan_kernel_64.h"
 #include "atan_inc.c"
 
 _MATH_ALIAS_d_d(atan)
+
 #endif

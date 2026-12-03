@@ -48,19 +48,31 @@ picolibc_sources(
   trigonometric/rem_half_80.c
   trigonometric/rem_half_128.c
   trigonometric/acospi_32.c
+  trigonometric/acospi_32_64.c
+  trigonometric/acospi_32_fixed.c
   trigonometric/acospi_64.c
+  trigonometric/acospi_64_fixed.c
   trigonometric/acospi_80.c
   trigonometric/acospi_128.c
   trigonometric/asinpi_32.c
+  trigonometric/asinpi_32_64.c
+  trigonometric/asinpi_32_fixed.c
   trigonometric/asinpi_64.c
+  trigonometric/asinpi_64_fixed.c
   trigonometric/asinpi_80.c
   trigonometric/asinpi_128.c
   trigonometric/atanpi_32.c
+  trigonometric/atanpi_32_64.c
+  trigonometric/atanpi_32_fixed.c
   trigonometric/atanpi_64.c
+  trigonometric/atanpi_64_fixed.c
   trigonometric/atanpi_80.c
   trigonometric/atanpi_128.c
   trigonometric/atan2pi_32.c
+  trigonometric/atan2pi_32_64.c
+  trigonometric/atan2pi_32_fixed.c
   trigonometric/atan2pi_64.c
+  trigonometric/atan2pi_64_fixed.c
   trigonometric/atan2pi_80.c
   trigonometric/atan2pi_128.c
   manipulation/canonicalize_32.c
@@ -401,18 +413,22 @@ if(MATH_TWO)
     trigonometric/sincos_32_fixed.c
     trigonometric/sincos_64_fixed.c
     trigonometric/atan_32.c
+  trigonometric/atan_32_64.c
     trigonometric/atan_64.c
     trigonometric/atan_80.c
     trigonometric/atan_128.c
     trigonometric/atan2_32.c
+  trigonometric/atan2_32_64.c
     trigonometric/atan2_64.c
     trigonometric/atan2_80.c
     trigonometric/atan2_128.c
     trigonometric/asin_32.c
+  trigonometric/asin_32_64.c
     trigonometric/asin_64.c
     trigonometric/asin_80.c
     trigonometric/asin_128.c
     trigonometric/acos_32.c
+  trigonometric/acos_32_64.c
     trigonometric/acos_64.c
     trigonometric/acos_80.c
     trigonometric/acos_128.c

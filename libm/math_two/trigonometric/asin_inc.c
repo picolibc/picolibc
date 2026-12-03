@@ -39,47 +39,6 @@
 
 #include "itrig_pi.h"
 
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-#include "asin_kernel_double_inc.h"
-
-/*
- * asin(x) in double: x + x^3 R(x^2) below 1/2, with R the polynomial
- * from the per-format file; above, pi/2 - 2 asin(s) with s = sqrt((1
- * - x) / 2).
- */
-float_t
-ITRIG_NAME(asin)(float_t x)
-{
-    float_t  a = name(fabs)(x);
-    uint32_t ia = asuint(a);
-    double   xd = x, z, s, r;
-
-    /* one test for tiny arguments, |x| >= 1 and NaN */
-    if (ia - 0x39800000 >= 0x3f800000 - 0x39800000) {
-        if (ia < 0x39800000)
-        /* in float, exact for zero and raising underflow for tiny results */
-#ifdef ITRIG_PI_SCALE
-            return ITRIG_RET_D((double)x);
-#else
-            return x + x * (x * x) * asin_coef[0];
-#endif
-        if (ia > 0x7f800000) /* NaN */
-            return x + x;
-        if (ia > 0x3f800000)
-            return kernel(__math_invalid)(x);
-    }
-    if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */
-        z = xd * xd;
-        return ITRIG_RET_D(xd + xd * z * asin_poly_double(z));
-    }
-    z = (1.0 - (double)a) * 0.5;
-    s = sqrt(z);
-    r = 0.5 * ((double)ITRIG_PI_HI + (double)ITRIG_PI_LO) - 2.0 * (s + s * z * asin_poly_double(z));
-    return ITRIG_RET_D(signbit(x) ? -r : r);
-}
-
-#else
-
 #include "asin_kernel_inc.h"
 
 /*
@@ -128,7 +87,5 @@ ITRIG_NAME(asin)(float_t x)
         return ITRIG_RET(-hi, -lo);
     return ITRIG_RET(hi, lo);
 }
-
-#endif
 
 #endif

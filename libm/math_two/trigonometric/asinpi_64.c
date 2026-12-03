@@ -33,10 +33,17 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _ISOC23_SOURCE
 #define WANT_FLOAT64
+#include "math_two.h"
 
-#include "asinpi_inc.c"
+#if defined(float_t) && !defined(__MATH_FIXED)
 
-#ifdef float_t
+/* asinpi: asin divided by pi before it is rounded */
+#define ITRIG_PI_SCALE
+#include "asin_kernel_64.h"
+#include "asin_inc.c"
+
 _MATH_ALIAS_d_d(asinpi)
+
 #endif

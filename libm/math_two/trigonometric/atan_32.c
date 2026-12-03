@@ -36,9 +36,12 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED)
+#if defined(float_t) && !defined(__MATHF_FIXED)               \
+    && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
+
 #include "atan_kernel_32.h"
 #include "atan_inc.c"
 
 _MATH_ALIAS_f_f(atan)
+
 #endif

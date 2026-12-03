@@ -39,36 +39,6 @@
 
 #include "itrig_pi.h"
 
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-#include "atan_kernel_double_inc.h"
-
-float_t
-ITRIG_NAME(atan)(float_t x)
-{
-    float_t  a = name(fabs)(x);
-    uint32_t ia = asuint(a);
-    double   r;
-
-    /* one test for zero, tiny, infinite and NaN arguments */
-    if (ia - 0x39800000 >= 0x7f800000 - 0x39800000) {
-        if (ia > 0x7f800000) /* NaN */
-            return x + x;
-        if (ia < 0x39800000)
-        /* in float, so that tiny results raise underflow as they should */
-#ifdef ITRIG_PI_SCALE
-            return ITRIG_RET_D((double)x);
-#else
-            return x + x * (x * x) * atan_coef[0];
-#endif
-        r = 0.5 * ((double)ITRIG_PI_HI + (double)ITRIG_PI_LO);
-    } else {
-        r = atan_double((double)a);
-    }
-    return ITRIG_RET_D(signbit(x) ? -r : r);
-}
-
-#else
-
 #include "atan_kernel_inc.h"
 
 float_t
@@ -92,7 +62,5 @@ ITRIG_NAME(atan)(float_t x)
         return ITRIG_RET(-r.hi, -r.lo);
     return ITRIG_RET(r.hi, r.lo);
 }
-
-#endif
 
 #endif

@@ -33,6 +33,15 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _ISOC23_SOURCE
 #define WANT_FLOAT80
+#include "math_two.h"
 
-#include "atanpi_inc.c"
+#if defined(float_t)
+
+/* atanpi: atan divided by pi before it is rounded */
+#define ITRIG_PI_SCALE
+#include "atan_kernel_80.h"
+#include "atan_inc.c"
+
+#endif

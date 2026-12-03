@@ -37,8 +37,10 @@
 #include "math_two.h"
 
 #if defined(float_t) && !defined(__MATH_FIXED)
+
 #include "asin_kernel_64.h"
 #include "asin_inc.c"
 
 _MATH_ALIAS_d_d(asin)
+
 #endif

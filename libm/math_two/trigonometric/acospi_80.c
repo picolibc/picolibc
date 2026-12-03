@@ -33,6 +33,15 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _ISOC23_SOURCE
 #define WANT_FLOAT80
+#include "math_two.h"
 
-#include "acospi_inc.c"
+#if defined(float_t)
+
+/* acospi: acos divided by pi before it is rounded */
+#define ITRIG_PI_SCALE
+#include "asin_kernel_80.h"
+#include "acos_inc.c"
+
+#endif

@@ -39,53 +39,6 @@
 
 #include "itrig_pi.h"
 
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-#include "atan_kernel_double_inc.h"
-
-/*
- * atan2(y, x) in double: atan(|y| / |x|), then pi minus that for
- * negative x, with the sign of y. The double quotient is accurate
- * enough and cannot overflow or underflow for float arguments.
- */
-float_t
-ITRIG_NAME(atan2)(float_t y, float_t x)
-{
-    float_t ax = name(fabs)(x), ay = name(fabs)(y);
-    double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, r;
-    int     xneg = signbit(x) != 0;
-
-    if (isnan(x) || isnan(y))
-        return x + y;
-
-    if (isinf(ax) || isinf(ay) || ay == 0 || ax == 0) {
-        if (ay == 0 || (isinf(ax) && !isinf(ay))) {
-            /* 0 or pi */
-            if (!xneg)
-                return name(copysign)(float_f(0.0), y);
-            r = pi;
-        } else if (isinf(ax)) {
-            /* pi/4 or 3pi/4 */
-            r = xneg ? 0.75 * pi : 0.25 * pi;
-        } else {
-            r = 0.5 * pi;
-        }
-    } else {
-        r = atan_double((double)ay / (double)ax);
-        if (xneg) {
-            r = pi - r;
-        } else if (r < (double)FLOAT_MIN && !ITRIG_PI_DEFINED) {
-            /* q - q^2 in float raises underflow for the tiny result */
-            float_t q = (float_t)r;
-
-            q = kernel(check_uflow)(q - q * q);
-            return signbit(y) ? -q : q;
-        }
-    }
-    return ITRIG_RET_D(signbit(y) ? -r : r);
-}
-
-#else
-
 #include "atan_kernel_inc.h"
 
 /*
@@ -204,7 +157,5 @@ done:
         return ITRIG_RET(-z.hi, -z.lo);
     return ITRIG_RET(z.hi, z.lo);
 }
-
-#endif
 
 #endif

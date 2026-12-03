@@ -39,36 +39,6 @@
 
 #include "itrig_pi.h"
 
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-#include "asin_kernel_double_inc.h"
-
-/*
- * acos(x) in double: pi/2 - asin(x) below 1/2; above, 2 asin(s) with
- * s = sqrt((1 - |x|) / 2), and pi minus that for negative x.
- */
-float_t
-ITRIG_NAME(acos)(float_t x)
-{
-    float_t a = name(fabs)(x);
-    double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, xd = x, z, s, r;
-
-    if (asuint(a) > 0x3f800000) {
-        if (isnan(x))
-            return x + x;
-        return kernel(__math_invalid)(x);
-    }
-    if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */
-        z = xd * xd;
-        return ITRIG_RET_D(0.5 * pi - (xd + xd * z * asin_poly_double(z)));
-    }
-    z = (1.0 - (double)a) * 0.5;
-    s = sqrt(z);
-    r = 2.0 * (s + s * z * asin_poly_double(z));
-    return ITRIG_RET_D(signbit(x) ? pi - r : r);
-}
-
-#else
-
 #include "asin_kernel_inc.h"
 
 /*
@@ -124,7 +94,5 @@ ITRIG_NAME(acos)(float_t x)
     h = pi.hi - ss;
     return ITRIG_RET(h, ((pi.hi - h) - ss) + (pi.lo - float_f(2.0) * (c + s * z * r)));
 }
-
-#endif
 
 #endif
