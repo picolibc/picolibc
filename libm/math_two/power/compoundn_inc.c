@@ -66,7 +66,7 @@ name(compoundn)(float_t x, long long int k)
     /* |k| normalized, keeping the product's precision */
     uk = k < 0 ? -(uint64_t)k : (uint64_t)k;
     z = (int)stdc_leading_zeros(uk);
-    return __math_pow_l_fixed(l, sh, uk << z, 1075 - z, k < 0, 0);
+    return __math_pow_l(l, sh, uk << z, 1075 - z, k < 0, 0);
 }
 
 _MATH_ALIAS_d_dk(compoundn)

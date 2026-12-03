@@ -62,11 +62,11 @@ name(pown)(float_t x, long long int k)
         return asfloat64(sign | (k > 0 ? 0x7ff0000000000000ULL : 0));
     if (k == 1)
         return x;
-    sh = __math_log2_q(ax, &l);
+    sh = __math_log2_l(ax, &l);
     /* |k| normalized, keeping the product's precision */
     uk = k < 0 ? -(uint64_t)k : (uint64_t)k;
     z = (int)stdc_leading_zeros(uk);
-    return __math_pow_l_fixed(l, sh, uk << z, 1075 - z, k < 0, sign);
+    return __math_pow_l(l, sh, uk << z, 1075 - z, k < 0, sign);
 }
 
 _MATH_ALIAS_d_dk(pown)

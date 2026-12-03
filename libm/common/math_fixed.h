@@ -1764,8 +1764,18 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
     return __math_u64_to_double(a, e, sign);
 }
 
-/* ln(x) + c, c as Q63, in s_log.c */
-HIDDEN __float64 __math_log_c(__float64 x, int64_t c);
+/* log_b(x) + c, as __math_log_fixed, out of line in log_core_fixed_64.c */
+HIDDEN __float64 __math_log_kc(__float64 x, uint64_t k, int64_t c);
+
+/* ln(x) + c, c as Q63 */
+static __always_inline __float64
+__math_log_c(__float64 x, int64_t c)
+{
+    return __math_log_kc(x, 0, c);
+}
+
+/* log_b(1 + x), as __math_logbp1_fixed, out of line in log_core_fixed_64.c */
+HIDDEN __float64 __math_logbp1(uint64_t ix, uint64_t k);
 
 /*
  * log_b(1 + x) for finite x > -1, x != 0, where k is log_b(e) as Q62,
@@ -1806,7 +1816,7 @@ __math_logbp1_fixed(uint64_t ix, uint64_t k)
         uint32_t t = 0x80000000U / (uint32_t)(m >> 37);
 
         c = e - 47 >= 32 ? 0 : (int64_t)(t >> (e - 47));
-        return k ? __math_log_fixed(asfloat64(ax), k, c) : __math_log_c(asfloat64(ax), c);
+        return __math_log_kc(asfloat64(ax), k, c);
     }
     /* 1 + x = s 2^(e - 52), rounded to q 2^(e - 52 + sh) */
     s = 1ULL << (52 - e);
@@ -1829,14 +1839,14 @@ __math_logbp1_fixed(uint64_t ix, uint64_t k)
         q = s << -sh;
     }
     s = ((uint64_t)(e + sh + 1022) << 52) + q;
-    return k ? __math_log_fixed(asfloat64(s), k, c) : __math_log_c(asfloat64(s), c);
+    return __math_log_kc(asfloat64(s), k, c);
 }
 
 /* log1p(x) for finite x > -1, |x| >= 2^-54 */
 static __always_inline __float64
 __math_log1p_fixed(uint64_t ix)
 {
-    return __math_logbp1_fixed(ix, 0);
+    return __math_logbp1(ix, 0);
 }
 /* 2^127 / b for b in [2^63, 2^64), within 2^-60 relative, from below */
 static __always_inline uint64_t
@@ -2536,6 +2546,11 @@ __math_log2_q(uint64_t ix, __u128 *l)
     return 116;
 }
 
+/* __math_log2_q, __math_log2p1_q126 and __math_pow_l_fixed, out of line in pow_core_fixed_64.c */
+HIDDEN int       __math_log2_l(uint64_t ix, __u128 *l);
+HIDDEN __u128    __math_log2p1_l(__u128 zz, int64_t z);
+HIDDEN __float64 __math_pow_l(__u128 l, int sh, uint64_t my, int ey, int yneg, uint64_t sign);
+
 /* 0 if iy is not an integer, 1 if odd, 2 if even */
 static __always_inline int
 __math_checkint64(uint64_t iy)
@@ -2723,7 +2738,7 @@ __math_log2p1_q(uint64_t ix, __u128 *l)
         r.lo = sh >= 64 ? 0 : m << sh;
         if (ix >> 63)
             r = __u128_neg(r);
-        *l = __math_log2p1_q126(r, (int64_t)((r.hi << 1) | (r.lo >> 63)));
+        *l = __math_log2p1_l(r, (int64_t)((r.hi << 1) | (r.lo >> 63)));
         return 126;
     }
     if (e > 52) {
@@ -2752,7 +2767,7 @@ __math_log2p1_q(uint64_t ix, __u128 *l)
         }
         q = ((uint64_t)(e + sh + 1022) << 52) + q;
     }
-    sh = __math_log2_q(q, l);
+    sh = __math_log2_l(q, l);
     if (num) {
         /* c = num 2^zn / den = cm 2^(zn + zd - zm - 63), then c log2(e) = cm 2^(zn + zd - zm - 61)
          */
@@ -2873,14 +2888,14 @@ __math_pow_fixed(__float64 x, __float64 y)
         }
     }
 
-    sh = __math_log2_q(ix, &l);
+    sh = __math_log2_l(ix, &l);
     ey = (int)(iy >> 52 & 0x7ff);
     my = iy & 0x000fffffffffffffULL;
     if (ey)
         my |= 0x0010000000000000ULL;
     else
         ey = 1;
-    return __math_pow_l_fixed(l, sh, my, ey, (int)(iy >> 63), sign);
+    return __math_pow_l(l, sh, my, ey, (int)(iy >> 63), sign);
 }
 /*
  * b^x - 1 for x with bits ix, x != 0, where b^x is finite and above
@@ -2973,11 +2988,15 @@ __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t 
     return __math_u64_to_double(lo, -64, sign);
 }
 
+/* b^x - 1, as __math_expbm1_fixed, out of line in expbm1_core_fixed_64.c */
+HIDDEN __float64 __math_expbm1(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t l,
+                               int ls);
+
 /* expm1(x) for 2^-54 <= |x| < 709.78 */
 static __always_inline __float64
 __math_expm1_fixed(uint64_t ix)
 {
-    return __math_expbm1_fixed(ix, 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, 0, 0);
+    return __math_expbm1(ix, 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, 0, 0);
 }
 /*
  * hypot(x, y) for the bits of |x| and |y|, finite, |x| >= |y| > 0. Sum

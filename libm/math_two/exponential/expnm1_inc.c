@@ -173,7 +173,7 @@ name(FUNC)(float_t x)
     }
     if (ax == 0)
         return x;
-    return __math_expbm1_fixed(ix, ENM1_C_HI, ENM1_C_LO, ENM1_C_SH, ENM1_L, ENM1_LS);
+    return __math_expbm1(ix, ENM1_C_HI, ENM1_C_LO, ENM1_C_SH, ENM1_L, ENM1_LS);
 }
 
 #else

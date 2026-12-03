@@ -59,10 +59,10 @@ name(rootn)(float_t x, long long int y)
     }
     if (y == 1)
         return x;
-    sh = __math_log2_q(ax, &l);
+    sh = __math_log2_l(ax, &l);
     if (y != -1)
         l = __s128_div_u64(l, y < 0 ? -(uint64_t)y : (uint64_t)y);
-    return __math_pow_l_fixed(l, sh, 0x0010000000000000ULL, 1023, y < 0, sign);
+    return __math_pow_l(l, sh, 0x0010000000000000ULL, 1023, y < 0, sign);
 }
 
 _MATH_ALIAS_d_dk(rootn)

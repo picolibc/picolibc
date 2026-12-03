@@ -266,6 +266,9 @@ picolibc_sources(
   exponential/log_tab_lo_64.c
   exponential/log_tab_80.c
   exponential/log_tab_128.c
+  exponential/log_core_fixed_64.c
+  exponential/expbm1_core_fixed_64.c
+  power/pow_core_fixed_64.c
 )
 
 if(MATH_TWO)
@@ -407,7 +410,6 @@ if(MATH_TWO)
     exponential/log10_fixed_64.c
     exponential/log1p_fixed_32.c
     exponential/log1p_fixed_64.c
-    exponential/log_c_64.c
     error_gamma/erf_32.c
     error_gamma/erf_64.c
     error_gamma/erf_80.c

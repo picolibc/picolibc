@@ -43,7 +43,7 @@ __float64
 name(log10)(__float64 x)
 {
     /* log10(e) as Q62 */
-    return __math_log_fixed(x, 0x1bcb7b1526e50e33ULL, 0);
+    return __math_log_kc(x, 0x1bcb7b1526e50e33ULL, 0);
 }
 
 _MATH_ALIAS_d_d(log10)

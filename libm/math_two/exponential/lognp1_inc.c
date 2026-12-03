@@ -103,7 +103,7 @@ name(NAME)(float_t x)
     }
     if (ax >= 0x7ff0000000000000ULL || ax == 0) /* inf, NaN or zero */
         return __math_quiet64(x);
-    return __math_logbp1_fixed(ix, LOGN_FIXED_K64);
+    return __math_logbp1(ix, LOGN_FIXED_K64);
 }
 
 #else

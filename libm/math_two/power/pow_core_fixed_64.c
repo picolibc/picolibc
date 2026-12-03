@@ -39,13 +39,25 @@
 #if defined(float_t) && defined(__MATH_FIXED)
 
 /*
- * ln(x) + c for the fixed point double functions (log1p, asinh, acosh,
- * atanh) that share the legacy fixed point log core
+ * The 64-bit fixed point log2, log2(1 + z) and 2^(y log2(x)) of pow,
+ * shared by pow, pown, rootn and compoundn
  */
-HIDDEN __float64
-__math_log_c(__float64 x, int64_t c)
+HIDDEN int
+__math_log2_l(uint64_t ix, __u128 *l)
 {
-    return __math_log_fixed(x, 0, c);
+    return __math_log2_q(ix, l);
+}
+
+HIDDEN __u128
+__math_log2p1_l(__u128 zz, int64_t z)
+{
+    return __math_log2p1_q126(zz, z);
+}
+
+HIDDEN __float64
+__math_pow_l(__u128 l, int sh, uint64_t my, int ey, int yneg, uint64_t sign)
+{
+    return __math_pow_l_fixed(l, sh, my, ey, yneg, sign);
 }
 
 #endif
