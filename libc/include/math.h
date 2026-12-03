@@ -1159,8 +1159,8 @@ int(isnan)(double __x) __picolibc_export;
  * compute regardless of the target hardware, so that each path can be
  * tested anywhere: in double (float and double as hardware), in float
  * (double as software) or in fixed point (neither as hardware). The
- * fixed point code needs float operations to have neither exceptions nor
- * rounding modes, as on soft float targets.
+ * fixed point code needs float and double operations to have neither
+ * exceptions nor rounding modes, as on soft float targets.
  */
 #if defined(__MATH_FLOAT_PATH_DOUBLE)
 #ifndef __HAVE_HW_FLOAT
@@ -1186,6 +1186,13 @@ int(isnan)(double __x) __picolibc_export;
 #endif
 #ifndef __FLOAT_NOROUND
 #define __FLOAT_NOROUND
+#endif
+/* and so do double operations, selecting the 64-bit fixed point code */
+#ifndef __DOUBLE_NOEXCEPT
+#define __DOUBLE_NOEXCEPT
+#endif
+#ifndef __DOUBLE_NOROUND
+#define __DOUBLE_NOROUND
 #endif
 #endif
 #endif

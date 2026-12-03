@@ -235,10 +235,11 @@ those control the compilation of the individual functions.
 math-float-path selects how the math_two (math-two=true) float
 functions compute, overriding the choice made from the target's
 floating point hardware: `double` evaluates them in double, `float` in
-float with double treated as software, and `fixed` in 32-bit fixed
-point, where float operations have neither exceptions nor rounding
-modes. Each choice works on any target, which lets a native build test
-the float-only and fixed point code exhaustively.
+float with double treated as software, and `fixed` in fixed point,
+both float and double functions, where float and double operations
+have neither exceptions nor rounding modes, as on soft float targets.
+Each choice works on any target, which lets a native build test the
+float-only and fixed point code exhaustively.
 
 ## Building for embedded RISC-V and ARM systems
 
