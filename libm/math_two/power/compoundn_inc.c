@@ -71,6 +71,24 @@ name(compoundn)(float_t x, long long int k)
 
 _MATH_ALIAS_d_dk(compoundn)
 
+#elif defined(float_t) && FLOAT_LEN == 32 && defined(__MATHF_FIXED)
+
+/* in double, which has no float tables to share, rounded once more */
+float
+name(compoundn)(float x, long long int k)
+{
+    double r = compoundn((double)x, k);
+    float  f = (float)r;
+
+    if (isinf(f) && !isinf(r))
+        return __math_oflowf(f < 0);
+    if (f == 0 && r != 0)
+        return __math_uflowf(r < 0);
+    return f;
+}
+
+_MATH_ALIAS_f_fk(compoundn)
+
 #elif defined(float_t)
 
 float_t
@@ -98,8 +116,7 @@ name(compoundn)(float_t x, long long int k)
     if (k == 1)
         return kernel(__math_check_oflow)(x + 1);
 
-    ff_t xx = f_add_f(x, 1);
-    return name(_ff_pown)(xx.hi, xx.lo, k);
+    return name(_ff_pown)(x, 1, name(_ff_from_ll)(k), 0);
 }
 
 #endif

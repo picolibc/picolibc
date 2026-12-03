@@ -71,6 +71,24 @@ name(pown)(float_t x, long long int k)
 
 _MATH_ALIAS_d_dk(pown)
 
+#elif defined(float_t) && FLOAT_LEN == 32 && defined(__MATHF_FIXED)
+
+/* in double, which has no float tables to share, rounded once more */
+float
+name(pown)(float x, long long int k)
+{
+    double r = pown((double)x, k);
+    float  f = (float)r;
+
+    if (isinf(f) && !isinf(r))
+        return __math_oflowf(f < 0);
+    if (f == 0 && r != 0)
+        return __math_uflowf(r < 0);
+    return f;
+}
+
+_MATH_ALIAS_f_fk(pown)
+
 #elif defined(float_t)
 
 float_t
@@ -102,7 +120,7 @@ name(pown)(float_t x, long long int k)
     if (k == 1)
         return x;
 
-    return name(_ff_pown)(x, 0, k);
+    return name(_ff_pown)(x, 0, name(_ff_from_ll)(k), signbit(x) && (k & 1));
 }
 
 #endif

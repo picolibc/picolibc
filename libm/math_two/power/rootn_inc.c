@@ -67,15 +67,25 @@ name(rootn)(float_t x, long long int y)
 
 _MATH_ALIAS_d_dk(rootn)
 
-#elif defined(float_t)
+#elif defined(float_t) && FLOAT_LEN == 32 && defined(__MATHF_FIXED)
 
-#if defined(WANT_FLOAT32)
-#define y_to_float(y) int64_to_float(y)
-#elif defined(WANT_FLOAT64)
-#define y_to_float(y) int64_to_float64(y)
-#else
-#define y_to_float(y) ((float_t)(y))
-#endif
+/* in double, which has no float tables to share, rounded once more */
+float
+name(rootn)(float x, long long int k)
+{
+    double r = rootn((double)x, k);
+    float  f = (float)r;
+
+    if (isinf(f) && !isinf(r))
+        return __math_oflowf(f < 0);
+    if (f == 0 && r != 0)
+        return __math_uflowf(r < 0);
+    return f;
+}
+
+_MATH_ALIAS_f_fk(rootn)
+
+#elif defined(float_t)
 
 float_t
 name(rootn)(float_t x, long long int y)
@@ -135,19 +145,8 @@ name(rootn)(float_t x, long long int y)
     if (y == -1)
         return kernel(__math_check_oflow)(1 / x);
 
-    float_t ret;
-    float_t abs_x = name(fabs)(x);
-
-    if (y >= 4 * FLOAT_MAX_EXP || y <= -4 * FLOAT_MAX_EXP) {
-        ret = name(pow)(abs_x, float_f(1.0) / y_to_float(y));
-    } else {
-        /* y fits in 32 bits here */
-        ff_t    quo = ff_div_f(f_to_ff(1), (float_t)(int32_t)y);
-        float_t ret_h = name(pow)(abs_x, quo.hi);
-        float_t ret_l = name(pow)(abs_x, quo.lo);
-        ret = ret_h * ret_l;
-    }
-    return name(copysign)(ret, x);
+    /* exp(log|x| / y), 1 / y as a pair */
+    return name(_ff_pown)(x, 0, ff_div_ff(f_to_ff(1), name(_ff_from_ll)(y)), signbit(x) != 0);
 }
 
 #if defined(WANT_FLOAT32)
