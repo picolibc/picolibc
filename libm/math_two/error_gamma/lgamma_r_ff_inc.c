@@ -42,76 +42,27 @@
  * 0 < x < LG_LO: lgamma(x + 1) - log(x), x + 1 as a float pair
  * LG_STIR <= x: Stirling, x (log(x) - 1) + log(2 pi) / 2 - (log(x) - 1) / 2
  *   + W(1/x)
- * -LG_NEG_N - 1 < x < 0: log(G), G = |Gamma(x)| from lg_neg_g in the
- *   per-format file by the recurrence Gamma(x + 1) = x Gamma(x), as a
+ * -LG_NEG_N - 1 < x < 0: log(G), G = |Gamma(x)| from _gamma_ff
+ *   (gamma_ff_inc.c) by the recurrence Gamma(x + 1) = x Gamma(x), as a
  *   float pair; near the zeros of lgamma G is near 1 and log(G) =
  *   log1p(G - 1) keeps the relative precision of G - 1. With LG_ZERO_K,
  *   x within lg_zeros[].w of a zero z uses (x - z) P(x - z) instead, z as
  *   three floats so that x - z is exact
  * x <= -LG_NEG_N - 1: log(pi / |x sin(pi x)|) - lgamma(-x)
  *
- * The per-format file defines LG_NEG_N, LG_W0_LO and LG_LNPI_HI/LO (the
- * rest of LG_W0 and log(pi) as a pair), and LG_SPLIT_MAX and
- * LG_SPLIT_SCALE, which keep x in Stirling's product small enough to
- * split without fma.
+ * The per-format file defines LG_NEG_N and LG_LNPI_HI/LO, log(pi) as a
+ * pair; the log and Stirling's series come from gamma_ff_inc.c.
  */
 ff_t name(_lgamma_kernel_ff)(float_t xh, float_t xl);
+ff_t name(_gamma_ff)(float_t x, int *neg);
+ff_t name(_gamma_log_ff)(float_t xh, float_t xl);
+ff_t name(_gamma_stirling_ff)(float_t x);
 
 /* a - b for float pairs that do not nearly cancel */
 static __always_inline ff_t
 lg_sub(ff_t a, ff_t b)
 {
     return ff_add_ff_fast(a, (ff_t) { .hi = -b.hi, .lo = -b.lo });
-}
-
-/* log(xh + xl) for xh positive and finite, xl small */
-static __noinline ff_t
-lg_log(float_t xh, float_t xl)
-{
-    ff_t y;
-    int  k = log_core(xh, &y, 1);
-
-    y.lo += xl / xh;
-    if (k != 0) {
-        float_t kd = (float_t)k;
-        ff_t    p = f_add_f_fast(kd * LOG_LN2_HI, y.hi);
-
-        y.hi = p.hi;
-        y.lo += p.lo + kd * LOG_LN2_LO;
-    }
-    return y;
-}
-
-/* lgamma(x) for x >= LG_STIR by Stirling's series */
-static __noinline ff_t
-lg_stirling(float_t x)
-{
-    ff_t    l = lg_log(x, float_f(0.0)), p, s;
-    float_t t, z, w;
-    int     k;
-
-    /* log(x) >= 2, so log(x) - 1 is exact */
-    l.hi -= float_f(1.0);
-    t = float_f(1.0) / x;
-    z = t * t;
-    w = lg_stir_coef[LG_STIR_N];
-#pragma GCC unroll 32
-    for (k = LG_STIR_N - 1; k >= 0; k--)
-        w = lg_stir_coef[k] + z * w;
-    /* overflow; the log's pair is not normalized, so test the sum */
-    if (isinf((l.hi + l.lo) * x))
-        return f_to_ff((l.hi + l.lo) * x);
-    if (x > LG_SPLIT_MAX) {
-        /* keep x small enough to split without fma */
-        p = ff_mul_f_fast(l, x * LG_SPLIT_SCALE);
-        p.hi /= LG_SPLIT_SCALE;
-        p.lo /= LG_SPLIT_SCALE;
-    } else {
-        p = ff_mul_f_fast(l, x);
-    }
-    s = f_add_f(p.hi, LG_W0 - float_f(0.5) * l.hi);
-    s.lo += p.lo + (LG_W0_LO - float_f(0.5) * l.lo + t * w);
-    return s;
 }
 
 float_t
@@ -136,16 +87,16 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
     if (ax < LG_TINY) {
         if (x < 0)
             *signgamp = -1;
-        r = lg_log(ax, float_f(0.0));
+        r = name(_gamma_log_ff)(ax, float_f(0.0));
         return -r.hi - r.lo;
     }
     if (x > 0) {
         if (x < LG_LO) {
             /* lgamma(x + 1) - log(x) */
             r = f_add_f(float_f(1.0), x);
-            r = lg_sub(name(_lgamma_kernel_ff)(r.hi, r.lo), lg_log(x, float_f(0.0)));
+            r = lg_sub(name(_lgamma_kernel_ff)(r.hi, r.lo), name(_gamma_log_ff)(x, float_f(0.0)));
         } else {
-            r = lg_stirling(x);
+            r = name(_gamma_stirling_ff)(x);
         }
     } else {
         if (ax >= LG_INT || x == (float_t)(fint_t)x) /* an integer */
@@ -153,9 +104,11 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
         if (x > -LG_NEG_N - 1) {
             ff_t    q;
             float_t sq;
-            int     n = (int)-x;
+            int     neg;
 
 #ifdef LG_ZERO_K
+            int n = (int)-x;
+
             if (n >= LG_ZERO_N0 && n < LG_ZERO_N0 + LG_ZERO_K) {
                 const struct lg_zero_ent *z = lg_zeros[n - LG_ZERO_N0];
                 int                       k;
@@ -175,14 +128,16 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
                 }
             }
 #endif
-            q = lg_neg_g(x, n, signgamp);
+            q = name(_gamma_ff)(x, &neg);
+            if (neg)
+                *signgamp = -1;
             sq = q.hi - float_f(1.0);
             if (name(fabs)(sq) < LOG_NEAR) {
                 /* log1p(sq + q.lo), sq exact */
                 r = log1p_near(sq);
                 r.lo += q.lo / q.hi;
             } else {
-                r = lg_log(q.hi, q.lo);
+                r = name(_gamma_log_ff)(q.hi, q.lo);
             }
         } else {
             /* log(pi / |x sin(pi x)|) - lgamma(-x), sin(pi x) = -sin(pi ax) */
@@ -193,9 +148,9 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
             if (((k & 2) == 0) == (s.hi > 0))
                 *signgamp = -1;
             s = ff_mul_f_fast(s, ax);
-            l = lg_log(name(fabs)(s.hi), s.hi < 0 ? -s.lo : s.lo);
+            l = name(_gamma_log_ff)(name(fabs)(s.hi), s.hi < 0 ? -s.lo : s.lo);
             l = lg_sub((ff_t) { .hi = LG_LNPI_HI, .lo = LG_LNPI_LO }, l);
-            r = lg_sub(l, lg_stirling(ax));
+            r = lg_sub(l, name(_gamma_stirling_ff)(ax));
         }
     }
     ax = r.hi + r.lo;

@@ -51,6 +51,9 @@
 /* the kernel covers [LG_LO, LG_STIR) */
 #define LG_KHI LG_STIR
 
+/* With double in hardware, evaluate in double */
+#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+
 /*
  * W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2) = t
  * P(t^2), P from Sollya:
@@ -60,18 +63,10 @@
  * log(2 pi)/2), in x = t^2 as a degree 60 Chebyshev interpolant from MPFR
  * relative error 2^-25.0
  */
-/* the double table, with double in hardware, holds the same values */
-#define LG_STIR_COEF_LIST                                                     \
-    float_f(0x1.555556p-4), float_f(-0x1.6c5deap-9), float_f(0x1.50313ap-10), \
-        float_f(-0x1.5ab0dap-5), float_f(0x1.301c8ap+0),
-#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-static const double lg_stir_coef[LG_STIR_N + 1] = { LG_STIR_COEF_LIST };
-#else
-static const float_t lg_stir_coef[LG_STIR_N + 1] = { LG_STIR_COEF_LIST };
-#endif
-
-/* With double in hardware, evaluate in double */
-#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+static const double lg_stir_coef[LG_STIR_N + 1] = {
+    float_f(0x1.555556p-4),  float_f(-0x1.6c5deap-9), float_f(0x1.50313ap-10),
+    float_f(-0x1.5ab0dap-5), float_f(0x1.301c8ap+0),
+};
 
 /*
  * For -LG_NEG_N - 1 < x < 0, Gamma(y) for y in [1, 2] = P(y - 1.5), P from
@@ -100,89 +95,12 @@ static const double lg_gam[LG_GAM_N + 1] = {
 #include "lgamma_r_dbl_inc.c"
 #else
 
-/*
- * For -LG_NEG_N - 1 < x < 0, Gamma(y) for y in [1, 2] = 1 + (y - 1) Q(y -
- * 1.5), Q from Sollya, the first LG_GAM_M coefficients as float pairs:
- * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20|],
- * [|48,48,48,48,48,48,48,48,48,48,48,48,48,48,single,single,single,single,single,single,single|],
- * [-0.5; 0.5], floating, absolute), F = (Gamma(x + 1.5) - 1) / (x + 0.5)
- * as a degree 60 Chebyshev interpolant from MPFR
- * absolute error 2^-51.3
- */
-#define LG_GAM_N       20
-#define LG_GAM_M       14
-static const ff_t lg_gam_ff[LG_GAM_M] = {
-    { float_f(-0x1.d203b8p-3), float_f(0x1.b4ef6cp-28)  },
-    { float_f(0x1.0a1f2cp-1),  float_f(0x1.611dccp-26)  },
-    { float_f(-0x1.ade5f6p-3), float_f(-0x1.d7e9p-28)   },
-    { float_f(0x1.a4512cp-3),  float_f(0x1.b8b14p-32)   },
-    { float_f(-0x1.f05562p-4), float_f(-0x1.8bf0ep-30)  },
-    { float_f(0x1.659924p-4),  float_f(0x1.e83004p-29)  },
-    { float_f(-0x1.d61f26p-5), float_f(0x1.1e827p-30)   },
-    { float_f(0x1.3d9ea2p-5),  float_f(-0x1.c25e5p-32)  },
-    { float_f(-0x1.a7d4f2p-6), float_f(0x1.d57ffp-31)   },
-    { float_f(0x1.1b511ep-6),  float_f(0x1.999fccp-31)  },
-    { float_f(-0x1.7a22p-7),   float_f(0x1.32658cp-32)  },
-    { float_f(0x1.f8a73p-8),   float_f(0x1.70708p-35)   },
-    { float_f(-0x1.509322p-8), float_f(-0x1.6bb798p-34) },
-    { float_f(0x1.bf6e16p-9),  float_f(0x1.5518fp-35)   },
-};
-static const float_t lg_gam_f[LG_GAM_N + 1 - LG_GAM_M] = {
-    float_f(-0x1.2a4f1ep-9),  float_f(0x1.9ce0fp-10),   float_f(-0x1.13ac04p-10),
-    float_f(0x1.0f82e2p-11),  float_f(-0x1.658d2ap-12), float_f(0x1.2238a6p-11),
-    float_f(-0x1.877754p-12),
-};
-
 /* x in (-LG_NEG_N - 1, 0) uses the product */
-#define LG_NEG_N       9
+#define LG_NEG_N   9
 
-/* the rest of LG_W0 = log(2 pi) / 2 - 1/2 and of log(pi) */
-#define LG_W0_LO       float_f(-0x1.e6d052p-27)
-#define LG_LNPI_HI     float_f(0x1.250d04p+0)
-#define LG_LNPI_LO     float_f(0x1.1cf438p-25)
-
-/* Stirling's product splits x / 2^24 above 2^100 */
-#define LG_SPLIT_MAX   float_f(0x1p100)
-#define LG_SPLIT_SCALE float_f(0x1p-24)
-
-/*
- * |Gamma(x)| for -n - 1 < x < -n as a float pair, setting *signgamp
- * negative where Gamma(x) is: Gamma(y) / |x (x + 1) ... (x + n + 1)|
- * with y = x + n + 2 in (1, 2)
- */
-static __always_inline ff_t
-lg_neg_g(float_t x, int n, int *signgamp)
-{
-    ff_t    p, t, q, l;
-    float_t sq;
-    int     k;
-
-    /* x (x + 1) ... (x + n), the factors exact, then times x + n + 1 */
-    p = f_to_ff(x);
-    for (k = 1; k <= n; k++)
-        p = ff_mul_f_fast(p, x + (float_t)k);
-    /* t = y - 1 = x + n + 1, exact but for n = 0 */
-    t = f_add_f(x, (float_t)(n + 1));
-    p = ff_mul_ff_fast(p, t);
-    if (p.hi < 0) {
-        *signgamp = -1;
-        p.hi = -p.hi;
-        p.lo = -p.lo;
-    }
-    /* Q(t - 1/2), the leading coefficients as float pairs */
-    sq = t.hi - float_f(0.5);
-    q.hi = lg_gam_f[LG_GAM_N - LG_GAM_M];
-    for (k = LG_GAM_N - LG_GAM_M - 1; k >= 0; k--)
-        q.hi = lg_gam_f[k] + sq * q.hi;
-    q.lo = float_f(0.0);
-    for (k = LG_GAM_M - 1; k >= 0; k--)
-        q = ff_add_ff_fast(lg_gam_ff[k], ff_mul_f_fast(q, sq));
-    /* G = (1 + t Q) / |p| */
-    q = ff_mul_ff_fast(q, t);
-    l = f_add_f_fast(float_f(1.0), q.hi);
-    l.lo += q.lo;
-    return ff_div_ff_fast(l, p);
-}
+/* log(pi) as a pair */
+#define LG_LNPI_HI float_f(0x1.250d04p+0)
+#define LG_LNPI_LO float_f(0x1.1cf438p-25)
 
 #include "../exponential/log_core_32.h"
 #include "../trigonometric/trig.h"
