@@ -37,7 +37,8 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED)
+#if defined(float_t) && !defined(__MATHF_FIXED)               \
+    && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
 
 #define TG_TINY float_f(0x1p-25)
 #define TG_INT  float_f(0x1p23)
@@ -84,24 +85,19 @@
         float_f(0x1.7bae02p-11), float_f(0x1.222a5p-18), float_f(0x1.d5606ap-14),
 
 /* With double in hardware, evaluate in double */
-#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-static const double tg_stir_coef[TG_STIR_N + 2] = { TG_STIR_COEF_LIST };
-static const double tg_coef[TG_N + 2] = { TG_COEF_LIST };
-#include "tgamma_dbl_inc.c"
-#else
 /*
  * Without, carry float pairs: the product below TG_PROD, where it stays
  * small enough to split without fma, Stirling's series and exp above
  */
-#define TG_PROD      float_f(24.0)
+#define TG_PROD float_f(24.0)
 /* the product for x in (-TG_NEG_N - 1, 0) */
-#define TG_NEG_N     9
+#define TG_NEG_N 9
 /* |Gamma(x)| underflows to zero for x below -TG_UFLOW */
-#define TG_UFLOW     float_f(50.0)
+#define TG_UFLOW float_f(50.0)
 /* Q needs only its first TG_GAM_PAIRS coefficients as pairs */
 #define TG_GAM_PAIRS 3
 /* Euler's constant */
-#define TG_EULER     float_f(0.5772156649015328606065120900824024310422)
+#define TG_EULER float_f(0.5772156649015328606065120900824024310422)
 #include "exp_core_32.h"
 #include "exp_core_inc.h"
 #include "../trigonometric/trig.h"
@@ -109,7 +105,6 @@ static const double tg_coef[TG_N + 2] = { TG_COEF_LIST };
 #include "../trigonometric/cospi_kernel_32.h"
 #include "../trigonometric/pi_reduce_inc.c"
 #include "tgamma_ff_inc.c"
-#endif
 
 _MATH_ALIAS_f_f(tgamma)
 

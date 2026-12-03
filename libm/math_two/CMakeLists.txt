@@ -476,10 +476,12 @@ if(MATH_TWO)
     error_gamma/gamma_ff_80.c
     error_gamma/gamma_ff_128.c
     error_gamma/lgamma_kernel_32.c
+  error_gamma/lgamma_kernel_32_64.c
     error_gamma/lgamma_kernel_64.c
     error_gamma/lgamma_kernel_80.c
     error_gamma/lgamma_kernel_128.c
     error_gamma/lgamma_r_32.c
+  error_gamma/lgamma_r_32_64.c
     error_gamma/lgamma_r_64.c
     error_gamma/lgamma_r_80.c
     error_gamma/lgamma_r_128.c
@@ -488,6 +490,7 @@ if(MATH_TWO)
     error_gamma/lgamma_80.c
     error_gamma/lgamma_128.c
     error_gamma/tgamma_32.c
+  error_gamma/tgamma_32_64.c
     error_gamma/tgamma_64.c
     error_gamma/tgamma_80.c
     error_gamma/tgamma_128.c
