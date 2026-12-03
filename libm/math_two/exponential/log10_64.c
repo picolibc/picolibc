@@ -36,7 +36,7 @@
 #define WANT_FLOAT64
 #include "math_two.h"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__MATH_FIXED)
 
 /* log10(e), and log10(2) with 42 bits in LOG_LOG10_2_HI */
 #define LOG_LOG10E_HI  float_f(0x1.bcb7b1526e50ep-2)

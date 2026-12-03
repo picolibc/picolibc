@@ -36,7 +36,7 @@
 #define WANT_FLOAT64
 #include "math_two.h"
 
-#if defined(float_t)
+#if defined(float_t) && !defined(__MATH_FIXED)
 
 /*
  * sinh(x) = x + x^3 (s1 + s2 x^2 + ...) for |x| <= 1/2

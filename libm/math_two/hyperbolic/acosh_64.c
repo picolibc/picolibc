@@ -36,37 +36,13 @@
 #define WANT_FLOAT64
 #include "math_two.h"
 
-#ifdef float_t
-
-#ifdef __MATH_FIXED
-
-/* without double hardware, exceptions or rounding modes, in fixed point */
-double
-name(acosh)(double x)
-{
-    uint64_t ix = asuint64(x);
-
-    if ((ix & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL) /* NaN */
-        return __math_quiet64(x);
-    if (ix <= 0x3ff0000000000000ULL || ix >= 0x7ff0000000000000ULL) {
-        if (ix == 0x3ff0000000000000ULL)
-            return 0.0;
-        if (ix == 0x7ff0000000000000ULL)
-            return x;
-        return __math_invalid(x); /* x < 1 */
-    }
-    return __math_acosh_fixed(ix);
-}
-
-#else
+#if defined(float_t) && !defined(__MATH_FIXED)
 
 #define AH_TINY float_f(0x1p-28)
 #define AH_BIG  float_f(0x1p29)
 
 #include "../exponential/log_core_64.h"
 #include "acosh_inc.c"
-
-#endif
 
 _MATH_ALIAS_d_d(acosh)
 

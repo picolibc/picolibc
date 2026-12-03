@@ -37,7 +37,7 @@
 #define WANT_FLOAT64
 #include "math_two.h"
 
-#if defined(float_t)
+#if defined(float_t) && !defined(__MATH_FIXED)
 
 /* log10(2)/32 in pieces of 37, 37 and 53 bits, from MPFR */
 #define EXP10_LG2N1   float_f(0x1.34413509fp-7)

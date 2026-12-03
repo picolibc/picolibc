@@ -37,7 +37,7 @@
 #define WANT_FLOAT64
 #include "math_two.h"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__MATH_FIXED)
 #include "trig.h"
 #include "sin_kernel_64.h"
 #include "cos_kernel_64.h"

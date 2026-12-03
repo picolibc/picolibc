@@ -37,7 +37,7 @@
 #define WANT_FLOAT64
 #include "math_two.h"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__MATH_FIXED)
 
 #include "log_core_64.h"
 #include "log1p_inc.c"

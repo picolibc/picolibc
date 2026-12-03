@@ -268,15 +268,25 @@ picolibc_sources(
 if(MATH_TWO)
   picolibc_sources(
     exponential/exp_fixed_32.c
+    exponential/exp_fixed_64.c
     exponential/exp2_fixed_32.c
+    exponential/exp2_fixed_64.c
     exponential/exp10_fixed_32.c
+    exponential/exp10_fixed_64.c
     exponential/expm1_fixed_32.c
+    exponential/expm1_fixed_64.c
     hyperbolic/sinh_fixed_32.c
+    hyperbolic/sinh_fixed_64.c
     hyperbolic/asinh_fixed_32.c
+    hyperbolic/asinh_fixed_64.c
     hyperbolic/acosh_fixed_32.c
+    hyperbolic/acosh_fixed_64.c
     hyperbolic/atanh_fixed_32.c
+    hyperbolic/atanh_fixed_64.c
     hyperbolic/cosh_fixed_32.c
+    hyperbolic/cosh_fixed_64.c
     hyperbolic/tanh_fixed_32.c
+    hyperbolic/tanh_fixed_64.c
     exponential/exp_32.c
     exponential/exp_64.c
     exponential/exp_80.c
@@ -339,9 +349,13 @@ if(MATH_TWO)
     trigonometric/sincos_128.c
     trigonometric/rem_pio2_fixed_32.c
     trigonometric/sin_fixed_32.c
+    trigonometric/sin_fixed_64.c
     trigonometric/cos_fixed_32.c
+    trigonometric/cos_fixed_64.c
     trigonometric/tan_fixed_32.c
+    trigonometric/tan_fixed_64.c
     trigonometric/sincos_fixed_32.c
+    trigonometric/sincos_fixed_64.c
     trigonometric/atan_32.c
     trigonometric/atan_64.c
     trigonometric/atan_80.c
@@ -359,9 +373,13 @@ if(MATH_TWO)
     trigonometric/acos_80.c
     trigonometric/acos_128.c
     trigonometric/atan_fixed_32.c
+    trigonometric/atan_fixed_64.c
     trigonometric/atan2_fixed_32.c
+    trigonometric/atan2_fixed_64.c
     trigonometric/asin_fixed_32.c
+    trigonometric/asin_fixed_64.c
     trigonometric/acos_fixed_32.c
+    trigonometric/acos_fixed_64.c
     exponential/log_32.c
     exponential/log_64.c
     exponential/log_80.c
@@ -379,9 +397,13 @@ if(MATH_TWO)
     exponential/log1p_80.c
     exponential/log1p_128.c
     exponential/log_fixed_32.c
+    exponential/log_fixed_64.c
     exponential/log2_fixed_32.c
+    exponential/log2_fixed_64.c
     exponential/log10_fixed_32.c
+    exponential/log10_fixed_64.c
     exponential/log1p_fixed_32.c
+    exponential/log1p_fixed_64.c
     exponential/log_c_64.c
     error_gamma/erf_32.c
     error_gamma/erf_64.c
