@@ -205,6 +205,13 @@ static const struct {
 #endif
 };
 
+/* math-float-path=fixed computes in integers, raising no exceptions */
+#ifdef __MATH_FLOAT_PATH_FIXED
+#define TEST_LIBM_CASE(expr, expect)
+#else
+#define TEST_LIBM_CASE(expr, expect) TEST_CASE(expr, expect)
+#endif
+
 #define NUM_EXCEPTS (sizeof(excepts) / sizeof(excepts[0]))
 
 int
@@ -223,15 +230,15 @@ main(void)
     if (math_errhandling & MATH_ERREXCEPT) {
 #if FE_DIVBYZERO
         TEST_CASE(one / zero, FE_DIVBYZERO);
-        TEST_CASE(test_log(zero), FE_DIVBYZERO);
+        TEST_LIBM_CASE(test_log(zero), FE_DIVBYZERO);
 #endif
 #if FE_OVERFLOW
         TEST_CASE(huge * huge, FE_OVERFLOW);
-        TEST_CASE(test_pow(two, huge), FE_OVERFLOW);
+        TEST_LIBM_CASE(test_pow(two, huge), FE_OVERFLOW);
 #endif
 #if FE_UNDERFLOW
         TEST_CASE(tiny * tiny, FE_UNDERFLOW);
-        TEST_CASE(test_pow(two, -huge), FE_UNDERFLOW);
+        TEST_LIBM_CASE(test_pow(two, -huge), FE_UNDERFLOW);
 #endif
 #if FE_INVALID
         TEST_CASE(zero * inf, FE_INVALID);
@@ -240,9 +247,9 @@ main(void)
         TEST_CASE(inf - inf, FE_INVALID);
         TEST_CASE(zero / zero, FE_INVALID);
         TEST_CASE(inf / inf, FE_INVALID);
-        TEST_CASE(test_remainder(one, zero), FE_INVALID);
-        TEST_CASE(test_remainder(inf, two), FE_INVALID);
-        TEST_CASE(test_sqrt(-two), FE_INVALID);
+        TEST_LIBM_CASE(test_remainder(one, zero), FE_INVALID);
+        TEST_LIBM_CASE(test_remainder(inf, two), FE_INVALID);
+        TEST_LIBM_CASE(test_sqrt(-two), FE_INVALID);
 #endif
     }
 

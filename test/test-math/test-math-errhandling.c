@@ -300,6 +300,11 @@ e_to_str(int e)
 #define EXCEPTION_TEST MATH_ERREXCEPT
 #endif
 #define DOUBLE_EXCEPTION_TEST EXCEPTION_TEST
+/* as for float below: math-float-path=fixed on double hardware */
+#undef EXCEPTION_SKIP
+#ifdef __MATH_FLOAT_PATH_FIXED
+#define EXCEPTION_SKIP 1
+#endif
 
 #if __SIZEOF_DOUBLE__ == 4
 #define BIG     3e38
