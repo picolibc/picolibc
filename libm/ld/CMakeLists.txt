@@ -33,8 +33,6 @@
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 picolibc_sources(
-  e_acoshl.c
-  e_atanhl.c
   e_fmodl.c
   e_hypotl.c
   e_lgammal_r.c
@@ -49,7 +47,6 @@ picolibc_sources(
   k_rem_pio2l.c
   k_sinl.c
   k_tanl.c
-  s_asinhl.c
   s_ceill.c
   s_copysignl.c
   s_exp2l.c
@@ -110,6 +107,9 @@ picolibc_sources(
 
 if(NOT MATH_TWO)
   picolibc_sources(
+    e_acoshl.c
+    e_atanhl.c
+    s_asinhl.c
     e_acosl.c
     e_asinl.c
     e_atan2l.c
