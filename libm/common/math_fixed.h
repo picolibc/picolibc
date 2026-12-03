@@ -1401,6 +1401,25 @@ __math_u64_to_double_sub(uint64_t a, int e, uint64_t sign)
 }
 
 /*
+ * The double nearest a 2^e, or a 2^e / pi when pi is set, perhaps
+ * subnormal, for the inverse trig functions and their pi versions
+ */
+static __always_inline __float64
+__math_u64_to_double_pi(int pi, uint64_t a, int e, uint64_t sign)
+{
+    if (pi) {
+        /* 1/pi as Q65 */
+        uint64_t h = __mulhi64(a, 0xa2f9836e4e44152aULL), l = a * 0xa2f9836e4e44152aULL;
+        int      lz = (int)stdc_leading_zeros(h);
+
+        if (lz)
+            h = (h << lz) | (l >> (64 - lz));
+        return __math_u64_to_double_sub(h, e - 1 - lz, sign);
+    }
+    return __math_u64_to_double(a, e, sign);
+}
+
+/*
  * sin(r + n pi/2) for r = u 2^e, u normalized to 64 bits, negative if
  * neg, |r| <= pi/4 (or u = 0 and e = -64): the Taylor series of sin(r) /
  * r - 1 or cos(r) - 1 in w = r^2 with 64-bit fixed point
@@ -2075,7 +2094,7 @@ __math_atan_series(uint64_t s)
  * 2^-58 relative.
  */
 static __always_inline __float64
-__math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
+__math_atan2_pi_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign, int pi)
 {
     /* atan(j/16) as Q64 */
     static const uint64_t atan_t[17]
@@ -2123,7 +2142,8 @@ __math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
 
         t += (uint64_t)__smulhi64u(__math_atan_series(s), t) * 2;
         if (!sw && !xneg)
-            return __math_u64_to_double_sub(t, -63 - d, ysign);
+            return pi ? __math_u64_to_double_pi(pi, t, -63 - d, ysign)
+                      : __math_u64_to_double_sub(t, -63 - d, ysign);
         v = d + 1 >= 64 ? 0 : t >> (d + 1);
     } else {
         /* u = (t - c) / (1 + t c) as Q62 */
@@ -2138,13 +2158,19 @@ __math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
         u += (uint64_t)__smulhi64u(__math_atan_series(s), u) * 2;
         v = (atan_t[j] >> 2) + u;
         if (!sw && !xneg)
-            return __math_u64_to_double(v, -62, ysign);
+            return __math_u64_to_double_pi(pi, v, -62, ysign);
     }
     if (sw)
         v = 0x6487ed5110b4611aULL - v;
     if (xneg)
         v = 0xc90fdaa22168c235ULL - v;
-    return __math_u64_to_double(v, -62, ysign);
+    return __math_u64_to_double_pi(pi, v, -62, ysign);
+}
+
+static __always_inline __float64
+__math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
+{
+    return __math_atan2_pi_fixed(ay, ax, xneg, ysign, 0);
 }
 /*
  * tan(r + n pi/2) for r = u 2^e, u normalized to 64 bits, negative if
@@ -2237,7 +2263,7 @@ __math_tan_fixed(__float64 x)
  * square root good to 2^-57 from Newton's method on 1/sqrt.
  */
 static __always_inline __float64
-__math_asin_fixed(uint64_t ix, int acos)
+__math_asin_pi_fixed(uint64_t ix, int acos, int pi)
 {
     /* asin(sqrt(s/4)) / sqrt(s/4) - 1 = s (c1 + c2 s + ...), as Q63 */
     static const int64_t asin_c[14]
@@ -2267,10 +2293,10 @@ __math_asin_fixed(uint64_t ix, int acos)
         /* asin(x) = x (1 + p) */
         m += (uint64_t)__smulhi64u(p, m) * 2;
         if (!acos)
-            return __math_u64_to_double(m, e - 62, sign);
+            return __math_u64_to_double_pi(pi, m, e - 62, sign);
         v = m >> -e; /* as Q62 */
         v = sign ? 0x6487ed5110b4611aULL + v : 0x6487ed5110b4611aULL - v;
-        return __math_u64_to_double(v, -62, 0);
+        return __math_u64_to_double_pi(pi, v, -62, 0);
     }
     {
         /* z = (1 - |x|) / 2 = n 2^-54 */
@@ -2303,13 +2329,19 @@ __math_asin_fixed(uint64_t ix, int acos)
         /* asin(sqrt(z)) = w (1 + p) 2^(h - 61) */
         w += (uint64_t)__smulhi64u(p, w) * 2;
         if (acos && !sign)
-            return __math_u64_to_double(w, h - 60, 0);
+            return __math_u64_to_double_pi(pi, w, h - 60, 0);
         /* 2 asin(sqrt(z)) as Q62 */
         v = h + 2 >= 0 ? w << (h + 2) : w >> -(h + 2);
         if (acos)
-            return __math_u64_to_double(0xc90fdaa22168c235ULL - v, -62, 0);
-        return __math_u64_to_double(0x6487ed5110b4611aULL - v, -62, sign);
+            return __math_u64_to_double_pi(pi, 0xc90fdaa22168c235ULL - v, -62, 0);
+        return __math_u64_to_double_pi(pi, 0x6487ed5110b4611aULL - v, -62, sign);
     }
+}
+
+static __always_inline __float64
+__math_asin_fixed(uint64_t ix, int acos)
+{
+    return __math_asin_pi_fixed(ix, acos, 0);
 }
 typedef struct {
     uint64_t hi, lo;

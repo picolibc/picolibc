@@ -66,6 +66,27 @@ name(acospi)(float x)
     return name(_asin_fixed)(ix, 1);
 }
 
+#elif defined(float_t) && FLOAT_LEN == 64 && defined(__MATH_FIXED)
+
+__float64
+name(acospi)(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x3ff0000000000000ULL) {
+        if (ix == 0x3ff0000000000000ULL)
+            return 0.0;
+        if (ix == 0xbff0000000000000ULL)
+            return 1.0;
+        if (ax > 0x7ff0000000000000ULL)
+            return __math_quiet64(x);
+        return __math_invalid(x); /* acospi(|x|>1) is NaN */
+    }
+    if (ax < 0x3c80000000000000ULL) /* |x| < 2^-55: 1/2 */
+        return 0.5;
+    return __math_asin_pi_fixed(ix, 1, 1);
+}
+
 #elif defined(float_t)
 
 #if FLOAT_LEN == 32

@@ -34,7 +34,8 @@
  */
 
 /*
- * Shared pieces of the 64-bit fixed point sinpi, cospi and tanpi for
+ * Shared pieces of the 64-bit fixed point sinpi, cospi, tanpi and the
+ * inverse pi trig functions for
  * targets doing double arithmetic in software without exceptions or
  * rounding modes. Included after math_two.h with WANT_FLOAT64.
  */
@@ -118,6 +119,23 @@ pi_fixed64_reduce(uint64_t ax, uint64_t *u, int *e, int *neg)
     *e = ex - 52 - lz;
     *u = pi_fixed64_mul(a << lz, e);
     return k;
+}
+
+/* x / pi for |x| < 2^-27 with bits ax, non-zero, perhaps subnormal */
+static __always_inline __float64
+pi_fixed64_inv_tiny(uint64_t ax, uint64_t sign)
+{
+    int      lz = (int)stdc_leading_zeros(ax) - 11, e;
+    uint64_t m;
+
+    if (lz > 0) { /* subnormal */
+        m = ax << (lz + 11);
+        e = -1074 - lz - 11;
+    } else {
+        m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
+        e = (int)(ax >> 52) - 1023 - 63;
+    }
+    return __math_u64_to_double_pi(1, m, e, sign);
 }
 
 #endif /* _PI_FIXED_64_H_ */
