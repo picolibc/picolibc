@@ -43,6 +43,12 @@
  */
 double name(_lgamma_kernel_dbl)(double x);
 
+/* x in (-LG_NEG_N - 1, 0) uses Gamma(y) for y in (1, 2) and the product */
+#define LG_NEG_N 9
+
+/* log(2 pi) / 2 - 1/2 to double; LG_W0 is only float */
+#define LG_W0_DBL 0.4189385332046727417803297364056176398614
+
 /* log(x) for finite x > 0, x normal as a double, out of line for size */
 static __noinline double
 lg_log(double x)
@@ -98,6 +104,29 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
     if (x < 0) {
         if (ax >= (double)LG_INT) /* an integer */
             return kernel(__math_divzero)(0);
+        if (x > -LG_NEG_N - 1) {
+            /*
+             * x in (-n - 1, -n): Gamma(x) = Gamma(y) / (x (x + 1) ... (x + n
+             * + 1)) with y = x + n + 2 in (1, 2), the factors exact in
+             * double. Near the zeros of lgamma, G = |Gamma(x)| is near 1,
+             * where log keeps the relative precision of G - 1, so Gamma(y)
+             * and the product are carried to double precision.
+             */
+            double p = xd, g;
+            int    n = (int)-x, k;
+
+            if ((double)-n == xd)
+                return kernel(__math_divzero)(0);
+            for (k = 1; k <= n + 1; k++)
+                p *= xd + (double)k;
+            t = (xd + (double)(n + 2)) - 1.5;
+            g = lg_gam[LG_GAM_N];
+            for (k = LG_GAM_N - 1; k >= 0; k--)
+                g = lg_gam[k] + t * g;
+            if (p < 0)
+                *signgamp = -1;
+            return (float_t)lg_log(g / fabs(p));
+        }
         /* sin(pi x) = -sin(pi ax) */
         t = lg_sinpi(name(fabs)(x));
         if (t == 0)
@@ -132,7 +161,7 @@ positive:
 #pragma GCC unroll 32
         for (k = LG_STIR_N - 1; k >= 0; k--)
             w = lg_stir_coef[k] + z * w;
-        r = (xd - 0.5) * (lg_log(xd) - 1.0) + ((double)LG_W0 + t * w);
+        r = (xd - 0.5) * (lg_log(xd) - 1.0) + (LG_W0_DBL + t * w);
     } else {
         r = xd * (lg_log(xd) - 1.0);
     }
