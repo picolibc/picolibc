@@ -72,6 +72,11 @@ static const float_t lg_stir_coef[LG_STIR_N + 1] = { LG_STIR_COEF_LIST };
 
 /* With double in hardware, evaluate in double */
 #if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#include "../exponential/log_core_32.h"
+#include "../trigonometric/trig.h"
+#include "../trigonometric/sinpi_kernel_32.h"
+#include "../trigonometric/cospi_kernel_32.h"
+#include "../trigonometric/pi_reduce_inc.c"
 #include "lgamma_r_dbl_inc.c"
 #else
 #include "lgamma_r_inc.c"

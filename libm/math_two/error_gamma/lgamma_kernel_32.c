@@ -55,7 +55,6 @@ static const signed char lg_zero[LG_K + LG_MID_K] = { 1, 1, 0, 0, 2, 2, 0, 0, 0,
  * precision, split in two, and with lgamma(x) computed by Sollya as
  * Stirling's series for lgamma(x + 30) less log(x (x + 1) ... (x + 29))
  */
-/* the double table, with double in hardware, holds the same values */
 #define LG_COEF_LIST                                                                        \
     /*                                                                                      \
      * [0.75, 1.0]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],                                \
@@ -242,11 +241,7 @@ static const signed char lg_zero[LG_K + LG_MID_K] = { 1, 1, 0, 0, 2, 2, 0, 0, 0,
             float_f(0x1.b872bap-18),  float_f(0x1.ee60ccp-17), float_f(-0x1.e5c782p-14),    \
             float_f(-0x1.03ba6ap-14), float_f(0x1.8d1efep-13), float_f(0x1.a83ee4p-14),     \
         },
-#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-static const double lg_coef[LG_K + LG_MID_K][LG_N + 2] = { LG_COEF_LIST };
-#else
 static const float_t lg_coef[LG_K + LG_MID_K][LG_N + 2] = { LG_COEF_LIST };
-#endif
 
 /* With double in hardware, evaluate in double */
 #if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
