@@ -50,28 +50,6 @@ name(fma)(float_t x, float_t y, float_t z)
     return (float_t)fmal((long double)x, (long double)y, (long double)z);
 }
 
-#elif FLOAT_MANT_DIG == 24 && defined(__MATHF_FIXED)
-
-/* Compute with integer arithmetic */
-float_t
-name(fma)(float_t x, float_t y, float_t z)
-{
-    return __math_fmaf_fixed(x, y, z);
-}
-
-_MATH_ALIAS_f_fff(fma)
-
-#elif FLOAT_MANT_DIG == 53 && defined(__MATH_FIXED)
-
-/* Compute with integer arithmetic */
-float_t
-name(fma)(float_t x, float_t y, float_t z)
-{
-    return __math_fma_fixed(x, y, z);
-}
-
-_MATH_ALIAS_d_ddd(fma)
-
 #elif __FLT_EVAL_METHOD__ == 1 && FLOAT_MANT_DIG < DBL_MANT_DIG
 
 /* Compute using doubles */

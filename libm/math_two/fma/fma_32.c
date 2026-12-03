@@ -34,4 +34,8 @@
  */
 
 #define WANT_FLOAT32
+#include "math_two.h"
+
+#ifndef __MATHF_FIXED
 #include "fma_inc.c"
+#endif

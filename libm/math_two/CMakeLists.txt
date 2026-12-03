@@ -140,7 +140,9 @@ picolibc_sources(
   narrowing/fdiv_80.c
   narrowing/fdiv_128.c
   fma/fma_32.c
+  fma/fma_32_fixed.c
   fma/fma_64.c
+  fma/fma_64_fixed.c
   fma/fma_80.c
   fma/fma_128.c
   max_min/fmaximum_32.c
