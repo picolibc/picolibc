@@ -5253,10 +5253,16 @@ makemathname(has_oflow)(void)
     return except != 0;
 }
 
+#ifndef EXCEPTION_SKIP
+#define EXCEPTION_SKIP 0
+#endif
+
 static bool
 makemathname(check_except)(void)
 {
     bool result = true;
+    if (EXCEPTION_SKIP)
+        return result;
     if (FE_INVALID != 0) {
         if (EXCEPTION_TEST) {
             if (!makemathname(has_invalid)()) {
@@ -5375,7 +5381,7 @@ makemathname(run_tests)(void)
                        e_to_str(makemathname(tests)[t].except));
                 record_exception_error();
             }
-        } else {
+        } else if (!EXCEPTION_SKIP) {
             if (except) {
 #if defined(__clang__) && MATH_ERREXCEPT && !EXCEPTION_TEST
                 if (except == FE_INEXACT) {

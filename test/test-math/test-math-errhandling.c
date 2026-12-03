@@ -362,6 +362,18 @@ e_to_str(int e)
 #define FLOAT_T        float
 #define HAS_DENORM()   float_has_denorm()
 #define TEST_FLOAT
+#ifdef __FLOAT_NOEXCEPT
+#undef EXCEPTION_TEST
+#define EXCEPTION_TEST 0
+#endif
+/*
+ * With math-float-path=fixed on float hardware, the hardware raises
+ * exceptions that the fixed point code does not: check neither way
+ */
+#undef EXCEPTION_SKIP
+#ifdef __MATH_FLOAT_PATH_FIXED
+#define EXCEPTION_SKIP 1
+#endif
 #define makemathname(s)   scat(s, f)
 #define makemathname_r(s) scat(s, f_r)
 #define PI_VAL            ((float)M_PI)
