@@ -38,6 +38,12 @@
 
 #ifdef float_t
 
+#if FLOAT_LEN == 64 && !defined(LOG1P_TINY)
+/* without a log1p_tiny from the core, log1p_core handles |x| < 2^-54 */
+#define LOG1P_TINY float_f(0x1p-54)
+#define log1p_tiny log1p_core
+#endif
+
 float_t
 name(log1p)(float_t x)
 {
@@ -49,13 +55,14 @@ name(log1p)(float_t x)
     if (ix >= f_touint(float_f(-1.0)) || ax - 1 >= (fuint_t)FLOAT_EXP_MASK - 1) {
 #elif FLOAT_LEN == 64
     /*
-     * On the high word: -1, zero and infinity have zero low words; the
-     * subnormals this also catches go on to log1p_core
+     * On the high word: -1, LOG1P_TINY and infinity have zero low words;
+     * this also catches |x| < LOG1P_TINY
      */
     __uint32_t hx = (__uint32_t)(f_touint(x) >> 32), ahx = hx & 0x7fffffff;
 
     if (hx >= (__uint32_t)(f_touint(float_f(-1.0)) >> 32)
-        || ahx - 1 >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - 1) {
+        || ahx - (__uint32_t)(f_touint(LOG1P_TINY) >> 32)
+            >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - (__uint32_t)(f_touint(LOG1P_TINY) >> 32)) {
 #else
     if (isnan(x) || x <= float_f(-1.0) || isinf(x) || x == 0) {
 #endif
@@ -67,6 +74,9 @@ name(log1p)(float_t x)
             return kernel(__math_invalid)(x);
         if (x == 0 || isinf(x))
             return x;
+#if FLOAT_LEN == 64
+        return log1p_tiny(x);
+#endif
     }
     return log1p_core(x);
 }
