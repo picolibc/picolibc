@@ -361,6 +361,7 @@ if math_two
     'exponential/log_c_64.c',
     'exponential/log_tab_32.c',
     'exponential/log_tab_64.c',
+    'exponential/log_tab_lo_64.c',
     'exponential/log_tab_80.c',
     'exponential/log_tab_128.c',
     'error_gamma/erf_32.c',
