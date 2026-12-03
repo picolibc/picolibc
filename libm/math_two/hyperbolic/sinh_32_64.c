@@ -33,6 +33,12 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define WANT_FLOAT32
+#include "math_two.h"
+
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE)
+#include "exp_core_32.h"
+
 #include "exp_dbl_inc.h"
 
 /*
@@ -45,7 +51,6 @@ name(sinh)(float_t x)
     uint32_t ix = asuint(x), sign = ix >> 31;
     double   t;
 
-    (void)sinh_poly; /* not needed: t / (t + 1) keeps small results accurate */
     ix &= 0x7fffffff;
     if (ix >= 0x42800000) {
         if (ix > 0x7f800000)
@@ -61,3 +66,7 @@ name(sinh)(float_t x)
     t = 0.5 * (t + t / (t + 1.0));
     return sign ? -(float_t)t : (float_t)t;
 }
+
+_MATH_ALIAS_f_f(sinh)
+
+#endif

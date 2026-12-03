@@ -33,6 +33,23 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _GNU_SOURCE
+#define WANT_FLOAT32
+#include "math_two.h"
+
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE)
+
+/* log10(2)/32 in pieces of 11, 11 and 24 bits, from MPFR */
+#define EXP10_LG2N1   float_f(0x1.344p-7)
+#define EXP10_LG2N2   float_f(0x1.35p-23)
+#define EXP10_LG2N3   float_f(0x1.3ef3fep-36)
+#define EXP10_INVLG2N float_f(0x1.a934fp+6) /* 32 log2(10) */
+/* ln(10) as hi + lo */
+#define EXP10_LN10_HI float_f(0x1.26bb1cp+1)
+#define EXP10_LN10_LO float_f(-0x1.12aabap-25)
+
+#include "exp_core_32.h"
+
 #include "exp_dbl_inc.h"
 
 /* log10(2)/32 and ln(10) as doubles: the pieces sum exactly */
@@ -88,3 +105,7 @@ name(exp10)(float_t x)
         return expd_float(n, r);
     }
 }
+
+_MATH_ALIAS_f_f(exp10)
+
+#endif

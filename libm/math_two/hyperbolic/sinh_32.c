@@ -36,7 +36,7 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED)
+#if defined(float_t) && !defined(__MATHF_FIXED) && !defined(__HAVE_HW_DOUBLE)
 
 /*
  * sinh(x) = x + x^3 (s1 + s2 x^2 + ...) for |x| <= 1/2
@@ -56,11 +56,7 @@ static const float_t sinh_poly[SINH_POLY_N] = {
 
 #include "exp_core_32.h"
 
-#ifdef __HAVE_HW_DOUBLE
-#include "sinh_dbl_inc.c"
-#else
 #include "sinh_inc.c"
-#endif
 
 _MATH_ALIAS_f_f(sinh)
 

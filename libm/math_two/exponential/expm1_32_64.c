@@ -33,33 +33,38 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define WANT_FLOAT32
+#include "math_two.h"
+
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE)
+
+#include "exp_core_32.h"
+
 #include "exp_dbl_inc.h"
 
-/* exp(x) evaluated in double; |x| >= 64 checks the limits */
-/* the limits, out of line to keep the main path a leaf */
-static __noinline float_t
-exp_slow(float_t x)
+/* exp(x) - 1 evaluated in double; |x| >= 64 checks the limits */
+float_t
+name(expm1)(float_t x)
 {
     uint32_t ix = asuint(x) & 0x7fffffff;
 
-    if (ix > 0x7f800000)
-        return x + x;
-    if (x > float_f(200.0))
-        return isinf(x) ? x : kernel(__math_oflow)(0);
-    if (x < float_f(-200.0))
-        return isinf(x) ? float_f(0.0) : kernel(__math_uflow)(0);
-    return expd_round(expd((double)x), 0);
-}
-
-float_t
-name(exp)(float_t x)
-{
-    if ((asuint(x) & 0x7fffffff) >= 0x42800000)
-        return exp_slow(x);
-    {
-        double  r;
-        int32_t n = expd_reduce((double)x, &r);
-
-        return expd_float(n, r);
+    if (ix >= 0x42800000) {
+        if (ix > 0x7f800000)
+            return x + x;
+        if (x < 0)
+            return float_f(-1.0) + FLOAT_MIN;
+        if (x > float_f(200.0))
+            return isinf(x) ? x : kernel(__math_oflow)(0);
+        return expd_round(expm1d((double)x), 0);
     }
+    if (ix < 0x37800000) { /* |x| < 2^-16: x + x^2/2, raising underflow in float */
+        if (ix == 0)
+            return x;
+        return x + x * x * float_f(0.5);
+    }
+    return (float_t)expm1d((double)x);
 }
+
+_MATH_ALIAS_f_f(expm1)
+
+#endif

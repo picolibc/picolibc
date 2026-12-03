@@ -33,23 +33,72 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define WANT_FLOAT32
+#include "math_two.h"
+
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE)
+
+/* ln(2) as hi + lo, from MPFR */
+#define EXP2_LN2_HI float_f(0x1.62e43p-1)
+#define EXP2_LN2_LO float_f(-0x1.05c61p-29)
+
+#include "exp_core_32.h"
+
 #include "exp_dbl_inc.h"
 
-/* (e + 1/e) / 2 with e = exp(|x|), evaluated in double; |x| >= 64 checks the limits */
-float_t
-name(cosh)(float_t x)
+/* ln(2): the pair sums exactly */
+#define EXPD_LN2 ((double)EXP2_LN2_HI + (double)EXP2_LN2_LO)
+
+/* x = n/32 + r/ln(2), returning n */
+static __always_inline int32_t
+exp2d_reduce(double x, double *r)
+{
+    double  kd;
+    int32_t n = expd_rint(x * 32.0, &kd);
+
+    *r = (x - kd * 0.03125) * EXPD_LN2;
+    return n;
+}
+
+/* 2^x = 2^(n/32) exp(r) evaluated in double; |x| >= 64 checks the limits */
+static __always_inline double
+exp2d(double x)
+{
+    double  r;
+    int32_t n = exp2d_reduce(x, &r);
+    double  s = expd_scale(n);
+
+    return s + s * expd_poly(r);
+}
+
+/* the limits, out of line to keep the main path a leaf */
+static __noinline float_t
+exp2_slow(float_t x)
 {
     uint32_t ix = asuint(x) & 0x7fffffff;
-    double   e;
 
-    if (ix >= 0x42800000) {
-        if (ix > 0x7f800000)
-            return x + x;
-        if (ix >= 0x42c80000)
-            return isinf(x) ? name(fabs)(x) : kernel(__math_oflow)(0);
-        e = expd((double)name(fabs)(x));
-        return expd_round(0.5 * (e + 1.0 / e), 0);
-    }
-    e = expd((double)name(fabs)(x));
-    return (float_t)(0.5 * (e + 1.0 / e));
+    if (ix > 0x7f800000)
+        return x + x;
+    if (x > float_f(300.0))
+        return isinf(x) ? x : kernel(__math_oflow)(0);
+    if (x < float_f(-300.0))
+        return isinf(x) ? float_f(0.0) : kernel(__math_uflow)(0);
+    return expd_round(exp2d((double)x), 0);
 }
+
+float_t
+name(exp2)(float_t x)
+{
+    if ((asuint(x) & 0x7fffffff) >= 0x42800000)
+        return exp2_slow(x);
+    {
+        double  r;
+        int32_t n = exp2d_reduce((double)x, &r);
+
+        return expd_float(n, r);
+    }
+}
+
+_MATH_ALIAS_f_f(exp2)
+
+#endif

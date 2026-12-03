@@ -36,7 +36,7 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED)
+#if defined(float_t) && !defined(__MATHF_FIXED) && !defined(__HAVE_HW_DOUBLE)
 
 /* ln(2) as hi + lo, from MPFR */
 #define EXP2_LN2_HI float_f(0x1.62e43p-1)
@@ -44,11 +44,7 @@
 
 #include "exp_core_32.h"
 
-#ifdef __HAVE_HW_DOUBLE
-#include "exp2_dbl_inc.c"
-#else
 #include "exp2_inc.c"
-#endif
 
 _MATH_ALIAS_f_f(exp2)
 

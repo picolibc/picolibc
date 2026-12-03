@@ -33,6 +33,13 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define WANT_FLOAT32
+#include "math_two.h"
+
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE)
+
+#include "exp_core_32.h"
+
 #include "exp_dbl_inc.h"
 
 /* t / (t + 2) with t = expm1(2|x|), evaluated in double, until the result is 1, from 16 on */
@@ -60,3 +67,7 @@ name(tanh)(float_t x)
     t = t / (t + 2.0);
     return sign ? -(float_t)t : (float_t)t;
 }
+
+_MATH_ALIAS_f_f(tanh)
+
+#endif

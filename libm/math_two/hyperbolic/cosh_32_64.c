@@ -33,27 +33,34 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define WANT_FLOAT32
+#include "math_two.h"
+
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE)
+
+#include "exp_core_32.h"
+
 #include "exp_dbl_inc.h"
 
-/* exp(x) - 1 evaluated in double; |x| >= 64 checks the limits */
+/* (e + 1/e) / 2 with e = exp(|x|), evaluated in double; |x| >= 64 checks the limits */
 float_t
-name(expm1)(float_t x)
+name(cosh)(float_t x)
 {
     uint32_t ix = asuint(x) & 0x7fffffff;
+    double   e;
 
     if (ix >= 0x42800000) {
         if (ix > 0x7f800000)
             return x + x;
-        if (x < 0)
-            return float_f(-1.0) + FLOAT_MIN;
-        if (x > float_f(200.0))
-            return isinf(x) ? x : kernel(__math_oflow)(0);
-        return expd_round(expm1d((double)x), 0);
+        if (ix >= 0x42c80000)
+            return isinf(x) ? name(fabs)(x) : kernel(__math_oflow)(0);
+        e = expd((double)name(fabs)(x));
+        return expd_round(0.5 * (e + 1.0 / e), 0);
     }
-    if (ix < 0x37800000) { /* |x| < 2^-16: x + x^2/2, raising underflow in float */
-        if (ix == 0)
-            return x;
-        return x + x * x * float_f(0.5);
-    }
-    return (float_t)expm1d((double)x);
+    e = expd((double)name(fabs)(x));
+    return (float_t)(0.5 * (e + 1.0 / e));
 }
+
+_MATH_ALIAS_f_f(cosh)
+
+#endif

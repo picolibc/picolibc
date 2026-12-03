@@ -37,7 +37,7 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED)
+#if defined(float_t) && !defined(__MATHF_FIXED) && !defined(__HAVE_HW_DOUBLE)
 
 /* log10(2)/32 in pieces of 11, 11 and 24 bits, from MPFR */
 #define EXP10_LG2N1   float_f(0x1.344p-7)
@@ -50,11 +50,7 @@
 
 #include "exp_core_32.h"
 
-#ifdef __HAVE_HW_DOUBLE
-#include "exp10_dbl_inc.c"
-#else
 #include "exp10_inc.c"
-#endif
 
 _MATH_ALIAS_f_f(exp10)
 
