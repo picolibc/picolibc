@@ -38,6 +38,8 @@
 #define NAME       log2p1
 #define INVLOGN_HI float_f(0x1.71547652b82fep+0)
 #define INVLOGN_LO float_f(0x1.777d0ffda0d24p-56)
+/* log_N(e) as Q62, for the fixed point code */
+#define LOGN_FIXED_K64 0x5c551d94ae0bf85eULL
 #include "lognp1_inc.c"
 
 #ifdef float_t

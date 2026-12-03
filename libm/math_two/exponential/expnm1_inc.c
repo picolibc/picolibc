@@ -154,6 +154,28 @@ name(FUNC)(float_t x)
     }
 }
 
+#elif FLOAT_LEN == 64 && defined(__MATH_FIXED)
+
+/* N^x - 1 in 64-bit fixed point, with the expm1 code generalized to base N */
+float_t
+name(FUNC)(float_t x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x7ff0000000000000ULL || ((ix >> 63) ? ax >= ENM1_NEG64 : ax > ENM1_OFLOW64)) {
+        if (ax > 0x7ff0000000000000ULL)
+            return __math_quiet64(x);
+        if (ix >> 63) /* N^x under 2^-55: rounds to -1 */
+            return -1.0;
+        if (ax == 0x7ff0000000000000ULL)
+            return x;
+        return __math_oflow(0);
+    }
+    if (ax == 0)
+        return x;
+    return __math_expbm1_fixed(ix, ENM1_C_HI, ENM1_C_LO, ENM1_C_SH, ENM1_L, ENM1_LS);
+}
+
 #else
 
 #if FLOAT_LEN == 32

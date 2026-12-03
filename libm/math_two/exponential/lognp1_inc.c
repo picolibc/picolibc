@@ -52,8 +52,8 @@
 /*
  * log_N(1 + x) = log1p(x) / log(N), with 1 / log(N) as INVLOGN_HI +
  * INVLOGN_LO, rounded once: the float code with double hardware takes
- * log1p in double; the fixed point float code takes the fixed point
- * log core with base N; elsewhere log1p comes as a pair from log_core
+ * log1p in double; the fixed point code takes the fixed point log
+ * core with base N; elsewhere log1p comes as a pair from log_core
  * on 1 + x, exactly the pair u.hi + u.lo, plus e - e^2/2 for e = u.lo / u.hi.
  */
 
@@ -85,6 +85,25 @@ name(NAME)(float_t x)
         return __math_round_float((uint64_t)m * LOGN_FIXED_G, e - 23 - 31, ix & 0x80000000, 0);
     }
     return __math_logbp1f_fixed(ix, LOGN_FIXED_K, LOGN_FIXED_G);
+}
+
+#elif FLOAT_LEN == 64 && defined(__MATH_FIXED)
+
+float_t
+name(NAME)(float_t x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ix >= 0xbff0000000000000ULL) { /* x <= -1 or negative NaN */
+        if (ix == 0xbff0000000000000ULL)
+            return __math_divzero(1);
+        if (ax > 0x7ff0000000000000ULL)
+            return __math_quiet64(x);
+        return __math_invalid(x);
+    }
+    if (ax >= 0x7ff0000000000000ULL || ax == 0) /* inf, NaN or zero */
+        return __math_quiet64(x);
+    return __math_logbp1_fixed(ix, LOGN_FIXED_K64);
 }
 
 #else
