@@ -389,6 +389,18 @@ ff_div_ff_fast(ff_t x, ff_t y)
     return f_add_f_fast(th, ((x.hi - r.hi) + (x.lo - r.lo)) / y.hi);
 }
 
+#define ff_sqrt_ff_fast name(ff_sqrt_ff_fast_)
+
+/* sqrt(x) for x.hi positive and finite, as hi + lo */
+static math_two_inline ff_t
+ff_sqrt_ff_fast(ff_t x)
+{
+    float_t s = name(sqrt)(x.hi);
+    ff_t    p = f_mul_f_fast(s, s);
+
+    return (ff_t) { .hi = s, .lo = (((x.hi - p.hi) - p.lo) + x.lo) / (s + s) };
+}
+
 /*
  * Floating point environment handling for float_t. FENV_SAVE saves the
  * environment and selects round to nearest; FENV_RESTORE puts it back,
