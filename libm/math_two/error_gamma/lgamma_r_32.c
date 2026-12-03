@@ -48,6 +48,8 @@
 #define LG_STIR   float_f(8.0)
 #define LG_W0     float_f(0.4189385332046727417803297364056176398614) /* log(2 pi) / 2 - 1/2 */
 #define LG_STIR_N 4
+/* the kernel covers [LG_LO, LG_STIR) */
+#define LG_KHI LG_STIR
 
 /*
  * W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2) = t

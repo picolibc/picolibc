@@ -38,19 +38,32 @@
  * intervals of width 1/LG_INVW centered at c, with the constant terms
  * to twice the precision, times x - 1 or x - 2 for
  * the intervals next to those zeros of lgamma so that the result keeps
- * its relative accuracy there.
+ * its relative accuracy there. With LG_MID_K, LG_MID_K more intervals of
+ * width 1/LG_MID_INVW continue from LG_HI.
  */
 float_t
 name(_lgamma_kernel)(float_t x)
 {
-    int            i = (int)((x - LG_LO) * LG_INVW), k;
+    int            i, k;
     const float_t *c;
     float_t        d, q;
 
-    if (i >= LG_K)
-        i = LG_K - 1;
+#ifdef LG_MID_K
+    if (x >= LG_HI) {
+        i = (int)((x - LG_HI) * LG_MID_INVW);
+        if (i >= LG_MID_K)
+            i = LG_MID_K - 1;
+        d = x - (LG_HI + ((float_t)i + float_f(0.5)) / LG_MID_INVW);
+        i += LG_K;
+    } else
+#endif
+    {
+        i = (int)((x - LG_LO) * LG_INVW);
+        if (i >= LG_K)
+            i = LG_K - 1;
+        d = x - (LG_LO + ((float_t)i + float_f(0.5)) / LG_INVW);
+    }
     c = lg_coef[i];
-    d = x - (LG_LO + ((float_t)i + float_f(0.5)) / LG_INVW);
     q = c[LG_N + 1];
 #pragma GCC unroll 32
     for (k = LG_N; k >= 2; k--)

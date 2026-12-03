@@ -43,8 +43,11 @@
 #define LG_INVW float_f(4.0)
 #define LG_K    10
 #define LG_N    10
+/* LG_MID_K intervals of width 1/LG_MID_INVW from LG_HI, to LG_STIR */
+#define LG_MID_INVW float_f(1.0)
+#define LG_MID_K    5
 
-static const signed char lg_zero[LG_K] = { 1, 1, 0, 0, 2, 2, 0, 0, 0, 0 };
+static const signed char lg_zero[LG_K + LG_MID_K] = { 1, 1, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 /*
  * lgamma(x) = P(x - c), or (x - z) P(x - c) for the zero z = 1 or 2 at an
@@ -178,11 +181,71 @@ static const signed char lg_zero[LG_K] = { 1, 1, 0, 0, 2, 2, 0, 0, 0, 0 };
             float_f(0x1.819814p-3),   float_f(-0x1.7ef316p-6), float_f(0x1.1a8028p-8),      \
             float_f(-0x1.3460b6p-10), float_f(-0x1.f89b2p-13), float_f(0x1.206b8ep-6),      \
             float_f(0x1.2b3672p-5),   float_f(-0x1.d9f4f2p-2), float_f(-0x1.f1db24p-1),     \
+        }, /*                                                                               \
+            * [3.25, 4.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],                        \
+            * [|48,single,single,single,single,single,single,single,single,single,single|], \
+            * [-0.5; 0.5], floating, relative), F = lgamma(x + 3.75) on [3.25,              \
+            * 4.25] as a degree 60 Chebyshev interpolant from MPFR                          \
+            * relative error 2^-28.7                                                        \
+            */                                                                              \
+        {                                                                                   \
+            float_f(0x1.7c9ff2p+0),   float_f(0x1.d7512p-28),  float_f(0x1.2ebac6p+0),      \
+            float_f(0x1.38ab0cp-3),   float_f(-0x1.f97cc8p-7), float_f(0x1.2fdd2ap-9),      \
+            float_f(-0x1.9ce41ap-12), float_f(0x1.e5f90ap-14), float_f(-0x1.06312ap-13),    \
+            float_f(-0x1.4644b8p-13), float_f(0x1.7172c4p-13), float_f(0x1.12cb0cp-12),     \
+        }, /*                                                                               \
+            * [4.25, 5.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],                        \
+            * [|48,single,single,single,single,single,single,single,single,single,single|], \
+            * [-0.5; 0.5], floating, relative), F = lgamma(x + 4.75) on [4.25,              \
+            * 5.25] as a degree 60 Chebyshev interpolant from MPFR                          \
+            * relative error 2^-30.2                                                        \
+            */                                                                              \
+        {                                                                                   \
+            float_f(0x1.677f44p+1),   float_f(0x1.5758bcp-24), float_f(0x1.72ff0ap+0),      \
+            float_f(0x1.dfb35ap-4),   float_f(-0x1.2a573cp-7), float_f(0x1.14b8d8p-10),     \
+            float_f(-0x1.14440cp-13), float_f(0x1.3b5226p-15), float_f(-0x1.38635p-14),     \
+            float_f(-0x1.2ad188p-14), float_f(0x1.e68edcp-14), float_f(0x1.ef1dd2p-14),     \
+        }, /*                                                                               \
+            * [5.25, 6.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],                        \
+            * [|48,single,single,single,single,single,single,single,single,single,single|], \
+            * [-0.5; 0.5], floating, relative), F = lgamma(x + 5.75) on [5.25,              \
+            * 6.25] as a degree 60 Chebyshev interpolant from MPFR                          \
+            * relative error 2^-30.1                                                        \
+            */                                                                              \
+        {                                                                                   \
+            float_f(0x1.177846p+2),   float_f(0x1.141204p-23),  float_f(0x1.a8e416p+0),     \
+            float_f(0x1.84ee22p-4),   float_f(-0x1.889ffep-8),  float_f(0x1.297cc4p-11),    \
+            float_f(-0x1.789928p-14), float_f(-0x1.9108f2p-17), float_f(0x1.fef2ecp-14),    \
+            float_f(0x1.8eb336p-14),  float_f(-0x1.a64ff2p-13), float_f(-0x1.4666acp-13),   \
+        }, /*                                                                               \
+            * [6.25, 7.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],                        \
+            * [|48,single,single,single,single,single,single,single,single,single,single|], \
+            * [-0.5; 0.5], floating, relative), F = lgamma(x + 6.75) on [6.25,              \
+            * 7.25] as a degree 60 Chebyshev interpolant from MPFR                          \
+            * relative error 2^-31.9                                                        \
+            */                                                                              \
+        {                                                                                   \
+            float_f(0x1.876b2ap+2),   float_f(0x1.f2bfd8p-24), float_f(0x1.d569a8p+0),      \
+            float_f(0x1.46fcb6p-4),   float_f(-0x1.15e97p-8),  float_f(0x1.60d72p-12),      \
+            float_f(-0x1.70b21ep-16), float_f(0x1.527b3ep-17), float_f(-0x1.95cb52p-15),    \
+            float_f(-0x1.0899e2p-15), float_f(0x1.499b22p-14), float_f(0x1.b0180cp-15),     \
+        }, /*                                                                               \
+            * [7.25, 8.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],                        \
+            * [|48,single,single,single,single,single,single,single,single,single,single|], \
+            * [-0.5; 0.5], floating, relative), F = lgamma(x + 7.75) on [7.25,              \
+            * 8.25] as a degree 60 Chebyshev interpolant from MPFR                          \
+            * relative error 2^-31.1                                                        \
+            */                                                                              \
+        {                                                                                   \
+            float_f(0x1.00d08ep+3),   float_f(0x1.038b3p-24),  float_f(0x1.fb56b2p+0),      \
+            float_f(0x1.1a09b8p-4),   float_f(-0x1.9deaeap-9), float_f(0x1.c4012ap-13),     \
+            float_f(0x1.b872bap-18),  float_f(0x1.ee60ccp-17), float_f(-0x1.e5c782p-14),    \
+            float_f(-0x1.03ba6ap-14), float_f(0x1.8d1efep-13), float_f(0x1.a83ee4p-14),     \
         },
 #if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-static const double lg_coef[LG_K][LG_N + 2] = { LG_COEF_LIST };
+static const double lg_coef[LG_K + LG_MID_K][LG_N + 2] = { LG_COEF_LIST };
 #else
-static const float_t lg_coef[LG_K][LG_N + 2] = { LG_COEF_LIST };
+static const float_t lg_coef[LG_K + LG_MID_K][LG_N + 2] = { LG_COEF_LIST };
 #endif
 
 /* With double in hardware, evaluate in double */

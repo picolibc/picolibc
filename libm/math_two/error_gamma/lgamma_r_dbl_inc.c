@@ -42,6 +42,14 @@
  */
 double name(_lgamma_kernel_dbl)(double x);
 
+/* the per-format file defines LG_KHI as LG_STIR where the kernel reaches it */
+#ifdef LG_KHI
+#define LG_PRODUCT 0
+#else
+#define LG_KHI     LG_HI
+#define LG_PRODUCT 1
+#endif
+
 float_t
 _name(name(lgamma), _r)(float_t x, int *signgamp)
 {
@@ -83,8 +91,9 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
 positive:
     if (xd < (double)LG_LO) {
         r = name(_lgamma_kernel_dbl)(xd + 1.0) - (double)name(log)((float_t)xd);
-    } else if (xd < (double)LG_HI) {
+    } else if (xd < (double)LG_KHI) {
         r = name(_lgamma_kernel_dbl)(xd);
+#if LG_PRODUCT
     } else if (xd < (double)LG_STIR) {
         double y = xd - (double)(int)(xd - ((double)LG_HI - 1.0)), p = y;
 
@@ -92,6 +101,7 @@ positive:
         for (y += 1.0; y < xd; y += 1.0)
             p *= y;
         r += (double)name(log)((float_t)p);
+#endif
     } else if (xd < (double)LG_HUGE) {
         double w, z;
         int    k;
