@@ -227,7 +227,7 @@ __math_i64_to_float(int64_t v, int e)
 /* log_b(m 2^(e - 31)), m in [2^31, 2^32), in sf_log.c */
 HIDDEN float   __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g);
 
-/* ln(m 2^(e - 63)), m in [2^63, 2^64), as v 2^*re, in log_fixed_32.c */
+/* ln(m 2^(e - 63)), m in [2^63, 2^64), as v 2^*re, in log_32_fixed.c */
 HIDDEN int64_t __math_lnf_fixed(uint64_t m, int e, int *re);
 
 /* log_b(x), with k and g as for __math_logf_core */
@@ -1301,7 +1301,7 @@ __mulhi64(uint64_t a, uint64_t b)
 #endif
 }
 
-/* 2^(f / 2^64) as Q62, in [2^62, 2^63), in exp2_mant_fixed_64.c */
+/* 2^(f / 2^64) as Q62, in [2^62, 2^63), in exp2_mant_64_fixed.c */
 HIDDEN uint64_t __math_exp2_mant(uint64_t f);
 
 /* 2^(k + f / 2^64) as a double, rounded to nearest, for a result which does not overflow */
@@ -1354,7 +1354,7 @@ __math_mul_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, int *k)
     *k = (int)fi;
     return ff;
 }
-/* |x| - n pi/2 as u 2^e, in rem_pio2_fixed_64.c */
+/* |x| - n pi/2 as u 2^e, in rem_pio2_64_fixed.c */
 extern int __rem_pio2_fixed(__float64 x, uint64_t *r, int *e, int *neg);
 
 /* (a * b) >> 64 for a signed a below 2^31 in magnitude, within 1 */
@@ -1765,7 +1765,7 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
     return __math_u64_to_double(a, e, sign);
 }
 
-/* log_b(x) + c, as __math_log_fixed, out of line in log_core_fixed_64.c */
+/* log_b(x) + c, as __math_log_fixed, out of line in log_core_64_fixed.c */
 HIDDEN __float64 __math_log_kc(__float64 x, uint64_t k, int64_t c);
 
 /* ln(x) + c, c as Q63 */
@@ -1775,7 +1775,7 @@ __math_log_c(__float64 x, int64_t c)
     return __math_log_kc(x, 0, c);
 }
 
-/* log_b(1 + x), as __math_logbp1_fixed, out of line in log_core_fixed_64.c */
+/* log_b(1 + x), as __math_logbp1_fixed, out of line in log_core_64_fixed.c */
 HIDDEN __float64 __math_logbp1(uint64_t ix, uint64_t k);
 
 /*
@@ -2547,7 +2547,7 @@ __math_log2_q(uint64_t ix, __u128 *l)
     return 116;
 }
 
-/* __math_log2_q, __math_log2p1_q126 and __math_pow_l_fixed, out of line in pow_core_fixed_64.c */
+/* __math_log2_q, __math_log2p1_q126 and __math_pow_l_fixed, out of line in pow_core_64_fixed.c */
 HIDDEN int       __math_log2_l(uint64_t ix, __u128 *l);
 HIDDEN __u128    __math_log2p1_l(__u128 zz, int64_t z);
 HIDDEN __float64 __math_pow_l(__u128 l, int sh, uint64_t my, int ey, int yneg, uint64_t sign);
@@ -2989,7 +2989,7 @@ __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t 
     return __math_u64_to_double(lo, -64, sign);
 }
 
-/* b^x - 1, as __math_expbm1_fixed, out of line in expbm1_core_fixed_64.c */
+/* b^x - 1, as __math_expbm1_fixed, out of line in expbm1_core_64_fixed.c */
 HIDDEN __float64 __math_expbm1(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t l,
                                int ls);
 

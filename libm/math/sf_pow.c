@@ -16,7 +16,7 @@
 #include "fdlibm.h"
 #include "math_config.h"
 
-/* without float hardware, exceptions or rounding modes, powf is in math_two/power/pow_fixed_32.c */
+/* without float hardware, exceptions or rounding modes, powf is in math_two/power/pow_32_fixed.c */
 #ifndef __MATHF_FIXED
 
 #if __OBSOLETE_MATH_FLOAT

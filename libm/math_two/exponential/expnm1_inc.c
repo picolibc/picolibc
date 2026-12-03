@@ -93,7 +93,7 @@ name(FUNC)(float_t x)
 
 #elif FLOAT_LEN == 32 && defined(__MATHF_FIXED)
 
-#include "exp_fixed_32.h"
+#include "exp_32_fixed.h"
 
 /* (e^y - 1) / y - 1 for |y| <= 1/4, as for the fixed point expm1f, scaled by 2^31 */
 static const int32_t enm1_c[6] = { 427012, 2988195, 17895652, 89478325, 357913942, 1073741825 };

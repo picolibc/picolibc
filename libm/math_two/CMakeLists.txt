@@ -75,8 +75,8 @@ picolibc_sources(
   trigonometric/cospi_64.c
   trigonometric/cospi_80.c
   trigonometric/cospi_128.c
-  trigonometric/cospi_fixed_32.c
-  trigonometric/cospi_fixed_64.c
+  trigonometric/cospi_32_fixed.c
+  trigonometric/cospi_64_fixed.c
   narrowing/dadd_32.c
   narrowing/dadd_64.c
   narrowing/ddiv_32.c
@@ -231,14 +231,14 @@ picolibc_sources(
   trigonometric/sinpi_64.c
   trigonometric/sinpi_80.c
   trigonometric/sinpi_128.c
-  trigonometric/sinpi_fixed_32.c
-  trigonometric/sinpi_fixed_64.c
+  trigonometric/sinpi_32_fixed.c
+  trigonometric/sinpi_64_fixed.c
   trigonometric/tanpi_32.c
   trigonometric/tanpi_64.c
   trigonometric/tanpi_80.c
   trigonometric/tanpi_128.c
-  trigonometric/tanpi_fixed_32.c
-  trigonometric/tanpi_fixed_64.c
+  trigonometric/tanpi_32_fixed.c
+  trigonometric/tanpi_64_fixed.c
   comparison/totalorder_32.c
   comparison/totalorder_64.c
   comparison/totalorder_80.c
@@ -256,7 +256,7 @@ picolibc_sources(
   nearest_integer/ufromfpx_80.c
   nearest_integer/ufromfpx_128.c
   # the exponential and log cores, which the C23 functions above share
-  exponential/exp_core_fixed_32.c
+  exponential/exp_core_32_fixed.c
   exponential/exp_core_32.c
   exponential/exp_core_64.c
   exponential/exp_core_80.c
@@ -266,41 +266,41 @@ picolibc_sources(
   exponential/log_tab_lo_64.c
   exponential/log_tab_80.c
   exponential/log_tab_128.c
-  exponential/log_core_fixed_64.c
-  exponential/expbm1_core_fixed_64.c
-  power/pow_core_fixed_64.c
-  exponential/exp2_mant_fixed_64.c
-  trigonometric/rem_pio2_fixed_64.c
-  power/pow_fixed_32.c
-  power/pow_fixed_64.c
-  power/hypot_fixed_32.c
-  power/hypot_fixed_64.c
-  power/cbrt_fixed_32.c
-  power/cbrt_fixed_64.c
+  exponential/log_core_64_fixed.c
+  exponential/expbm1_core_64_fixed.c
+  power/pow_core_64_fixed.c
+  exponential/exp2_mant_64_fixed.c
+  trigonometric/rem_pio2_64_fixed.c
+  power/pow_32_fixed.c
+  power/pow_64_fixed.c
+  power/hypot_32_fixed.c
+  power/hypot_64_fixed.c
+  power/cbrt_32_fixed.c
+  power/cbrt_64_fixed.c
 )
 
 if(MATH_TWO)
   picolibc_sources(
-    exponential/exp_fixed_32.c
-    exponential/exp_fixed_64.c
-    exponential/exp2_fixed_32.c
-    exponential/exp2_fixed_64.c
-    exponential/exp10_fixed_32.c
-    exponential/exp10_fixed_64.c
-    exponential/expm1_fixed_32.c
-    exponential/expm1_fixed_64.c
-    hyperbolic/sinh_fixed_32.c
-    hyperbolic/sinh_fixed_64.c
-    hyperbolic/asinh_fixed_32.c
-    hyperbolic/asinh_fixed_64.c
-    hyperbolic/acosh_fixed_32.c
-    hyperbolic/acosh_fixed_64.c
-    hyperbolic/atanh_fixed_32.c
-    hyperbolic/atanh_fixed_64.c
-    hyperbolic/cosh_fixed_32.c
-    hyperbolic/cosh_fixed_64.c
-    hyperbolic/tanh_fixed_32.c
-    hyperbolic/tanh_fixed_64.c
+    exponential/exp_32_fixed.c
+    exponential/exp_64_fixed.c
+    exponential/exp2_32_fixed.c
+    exponential/exp2_64_fixed.c
+    exponential/exp10_32_fixed.c
+    exponential/exp10_64_fixed.c
+    exponential/expm1_32_fixed.c
+    exponential/expm1_64_fixed.c
+    hyperbolic/sinh_32_fixed.c
+    hyperbolic/sinh_64_fixed.c
+    hyperbolic/asinh_32_fixed.c
+    hyperbolic/asinh_64_fixed.c
+    hyperbolic/acosh_32_fixed.c
+    hyperbolic/acosh_64_fixed.c
+    hyperbolic/atanh_32_fixed.c
+    hyperbolic/atanh_64_fixed.c
+    hyperbolic/cosh_32_fixed.c
+    hyperbolic/cosh_64_fixed.c
+    hyperbolic/tanh_32_fixed.c
+    hyperbolic/tanh_64_fixed.c
     exponential/exp_32.c
     exponential/exp_64.c
     exponential/exp_80.c
@@ -361,15 +361,15 @@ if(MATH_TWO)
     trigonometric/sincos_64.c
     trigonometric/sincos_80.c
     trigonometric/sincos_128.c
-    trigonometric/rem_pio2_fixed_32.c
-    trigonometric/sin_fixed_32.c
-    trigonometric/sin_fixed_64.c
-    trigonometric/cos_fixed_32.c
-    trigonometric/cos_fixed_64.c
-    trigonometric/tan_fixed_32.c
-    trigonometric/tan_fixed_64.c
-    trigonometric/sincos_fixed_32.c
-    trigonometric/sincos_fixed_64.c
+    trigonometric/rem_pio2_32_fixed.c
+    trigonometric/sin_32_fixed.c
+    trigonometric/sin_64_fixed.c
+    trigonometric/cos_32_fixed.c
+    trigonometric/cos_64_fixed.c
+    trigonometric/tan_32_fixed.c
+    trigonometric/tan_64_fixed.c
+    trigonometric/sincos_32_fixed.c
+    trigonometric/sincos_64_fixed.c
     trigonometric/atan_32.c
     trigonometric/atan_64.c
     trigonometric/atan_80.c
@@ -386,14 +386,14 @@ if(MATH_TWO)
     trigonometric/acos_64.c
     trigonometric/acos_80.c
     trigonometric/acos_128.c
-    trigonometric/atan_fixed_32.c
-    trigonometric/atan_fixed_64.c
-    trigonometric/atan2_fixed_32.c
-    trigonometric/atan2_fixed_64.c
-    trigonometric/asin_fixed_32.c
-    trigonometric/asin_fixed_64.c
-    trigonometric/acos_fixed_32.c
-    trigonometric/acos_fixed_64.c
+    trigonometric/atan_32_fixed.c
+    trigonometric/atan_64_fixed.c
+    trigonometric/atan2_32_fixed.c
+    trigonometric/atan2_64_fixed.c
+    trigonometric/asin_32_fixed.c
+    trigonometric/asin_64_fixed.c
+    trigonometric/acos_32_fixed.c
+    trigonometric/acos_64_fixed.c
     exponential/log_32.c
     exponential/log_64.c
     exponential/log_80.c
@@ -410,19 +410,19 @@ if(MATH_TWO)
     exponential/log1p_64.c
     exponential/log1p_80.c
     exponential/log1p_128.c
-    exponential/log_fixed_32.c
-    exponential/log_fixed_64.c
-    exponential/log2_fixed_32.c
-    exponential/log2_fixed_64.c
-    exponential/log10_fixed_32.c
-    exponential/log10_fixed_64.c
-    exponential/log1p_fixed_32.c
-    exponential/log1p_fixed_64.c
+    exponential/log_32_fixed.c
+    exponential/log_64_fixed.c
+    exponential/log2_32_fixed.c
+    exponential/log2_64_fixed.c
+    exponential/log10_32_fixed.c
+    exponential/log10_64_fixed.c
+    exponential/log1p_32_fixed.c
+    exponential/log1p_64_fixed.c
     error_gamma/erf_32.c
     error_gamma/erf_64.c
     error_gamma/erf_80.c
     error_gamma/erf_128.c
-    error_gamma/erf_fixed_32.c
+    error_gamma/erf_32_fixed.c
     error_gamma/gamma_ff_32.c
     error_gamma/gamma_ff_64.c
     error_gamma/gamma_ff_80.c
@@ -443,7 +443,7 @@ if(MATH_TWO)
     error_gamma/tgamma_64.c
     error_gamma/tgamma_80.c
     error_gamma/tgamma_128.c
-    error_gamma/lgamma_r_fixed_32.c
-    error_gamma/tgamma_fixed_32.c
+    error_gamma/lgamma_r_32_fixed.c
+    error_gamma/tgamma_32_fixed.c
     )
 endif()

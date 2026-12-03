@@ -22,7 +22,7 @@
 
 #ifdef _NEED_FLOAT64
 
-#include "rem_pio2_fixed_64.h"
+#include "rem_pio2_64_fixed.h"
 
 /*
  * Reduce finite |x| > 2^19 with integer arithmetic, returning n mod 8

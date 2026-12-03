@@ -45,7 +45,7 @@
 #if defined(float_t) && FLOAT_LEN == 32 && defined(__MATHF_FIXED)
 
 #include "itrig_pi.h"
-#include "atan_kernel_fixed_32.h"
+#include "atan_kernel_32_fixed.h"
 
 float
 name(atan2pi)(float y, float x)

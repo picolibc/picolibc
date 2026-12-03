@@ -59,7 +59,7 @@
 
 #include "fdlibm.h"
 
-/* without double hardware, exceptions or rounding modes, pow is in math_two/power/pow_fixed_64.c */
+/* without double hardware, exceptions or rounding modes, pow is in math_two/power/pow_64_fixed.c */
 #ifndef __MATH_FIXED
 
 #if __OBSOLETE_MATH_DOUBLE

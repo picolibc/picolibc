@@ -45,7 +45,7 @@
 #if defined(float_t) && FLOAT_LEN == 32 && defined(__MATHF_FIXED)
 
 #include "itrig_pi.h"
-#include "asin_kernel_fixed_32.h"
+#include "asin_kernel_32_fixed.h"
 
 float
 name(acospi)(float x)

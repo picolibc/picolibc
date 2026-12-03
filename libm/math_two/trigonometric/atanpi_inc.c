@@ -45,7 +45,7 @@
 #if defined(float_t) && FLOAT_LEN == 32 && defined(__MATHF_FIXED)
 
 #include "itrig_pi.h"
-#include "atan_kernel_fixed_32.h"
+#include "atan_kernel_32_fixed.h"
 
 float
 name(atanpi)(float x)
@@ -73,7 +73,7 @@ name(atanpi)(float x)
 
 #elif defined(float_t) && FLOAT_LEN == 64 && defined(__MATH_FIXED)
 
-#include "pi_fixed_64.h"
+#include "pi_64_fixed.h"
 
 __float64
 name(atanpi)(__float64 x)

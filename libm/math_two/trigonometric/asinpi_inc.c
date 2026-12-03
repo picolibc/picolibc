@@ -45,7 +45,7 @@
 #if defined(float_t) && FLOAT_LEN == 32 && defined(__MATHF_FIXED)
 
 #include "itrig_pi.h"
-#include "asin_kernel_fixed_32.h"
+#include "asin_kernel_32_fixed.h"
 
 float
 name(asinpi)(float x)
@@ -76,7 +76,7 @@ name(asinpi)(float x)
 
 #elif defined(float_t) && FLOAT_LEN == 64 && defined(__MATH_FIXED)
 
-#include "pi_fixed_64.h"
+#include "pi_64_fixed.h"
 
 __float64
 name(asinpi)(__float64 x)
