@@ -156,6 +156,35 @@ log_tab_finish(fuint_t iz, fuint_t tmp, int k, float_t mhi, float_t mlo, float_t
     return log_tab_far(iz, tmp, k, 0, float_f(0.0), mhi, mlo, kshi, kslo);
 }
 
+/*
+ * For positive finite x, return k and set *y so that log(x) = k log(2)
+ * + y with y a float pair, not renormalized, as log_core_inc.c does.
+ * Away from 1, r = z invc - 1 is carried as the exact pair (z invc - 1)
+ * + the rounding error of z invc, so y is within about 2^-65 of log(z).
+ */
+static __always_inline int
+log_core(float_t x, ff_t *y, int maybe_subnormal)
+{
+    fuint_t iz, tmp;
+    int     k = log_reduce(x, &iz, &tmp, maybe_subnormal);
+
+    if (log_z_near(iz)) {
+        *y = log1p_near(f_tofloat(iz) - float_f(1.0)); /* exact */
+    } else {
+        float_t z = f_tofloat(iz);
+        int     i = (int)(tmp >> (52 - LOG_TBITS)) & ((1 << LOG_TBITS) - 1);
+        float_t invc = name(_log_tab)[i].invc, logc = name(_log_tab)[i].logc;
+        float_t p = z * invc, pl = __builtin_fma(z, invc, -p);
+        /* p is within 2^-8 of 1, so p - 1 is exact */
+        float_t r = p - float_f(1.0), hi = logc + r;
+
+        /* |logc| > |r| away from 1 */
+        y->hi = hi;
+        y->lo = (logc - hi + r) + (pl - pl * r) + log_tab_poly(r);
+    }
+    return k;
+}
+
 static __always_inline float_t
 log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {
