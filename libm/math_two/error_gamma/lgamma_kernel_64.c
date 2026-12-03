@@ -362,6 +362,6 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      },
 };
 
-#include "lgamma_kernel_inc.c"
+#include "lgamma_kernel_ff_inc.c"
 
 #endif
