@@ -99,6 +99,25 @@ static const int32_t lgk_c[6][LGK_N] = {
 };
 
 /*
+ * 1/Gamma(1.5 + u) for u in [-1/2, 1/2], highest degree first, the
+ * coefficients of u^12 and up as Q49, the rest as Q62, from Sollya:
+ *
+ *   fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
+ * [|62,62,62,62,62,62,62,62,62,62,62,62,49,49,49,49|], [-0.5;0.5], fixed, absolute), F = 1/Gamma(x
+ * + 1.5) as a degree 44 Chebyshev interpolant from MPFR
+ *
+ * absolute error 2^-60.796875
+ */
+#define LGR_N32 4
+static const int32_t lgr_c32[LGR_N32] = { 9455385, -50678731, 32699780, 1214034607 };
+#define LGR_N64 12
+static const int64_t lgr_c64[LGR_N64] = {
+    -64087869660593LL,    116929899338788LL,      702625532985780LL,     -5122339145000776LL,
+    9780147540643922LL,   30496608446675992LL,    -194406405181231168LL, 235043156807570208LL,
+    807515565305119744LL, -2428764896855922688LL, -189883987923080800LL, 5203730428379116544LL
+};
+
+/*
  * W(t) = t (LG_SW0 + LG_SW1 t^2) as Q32 for Stirling above 35, from Sollya:
  *
  *   fpminimax(F, [|0,1|], [|32,32|], [2^-80;0.000816326530612245], fixed, absolute),
@@ -170,7 +189,7 @@ gfx_q32(uint32_t ax)
     int      e = (int)(ax >> 23) - 127;
     uint32_t m = (ax & 0x7fffff) | 0x800000;
 
-    if (ax < 0x00800000 || e < -41)
+    if (ax < 0x00800000 || e < -40)
         return 0;
     return e >= -9 ? (int64_t)m << (e + 9) : (int64_t)(m >> -(e + 9));
 }
