@@ -33,11 +33,12 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "fdlibm.h"
-#include "math_config.h"
+#define WANT_FLOAT64
+#include "math_two.h"
 
-#if defined(_NEED_FLOAT64) && defined(__MATH_FIXED)
-/* Used by expm1, pow and tanh as well, with or without the old double code */
+#if defined(float_t) && defined(__MATH_FIXED)
+
+/* 2^f for the 64-bit fixed point exp, exp2, exp10, expm1, pow and tanh */
 /*
  * 2^(f / 2^64) as Q62, in [2^62, 2^63). With 2^(j/32) from the table
  * and eight terms of the Taylor series of 2^r - 1, r < 1/32, it is

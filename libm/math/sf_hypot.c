@@ -15,29 +15,7 @@
 
 #include "fdlibm.h"
 
-#ifdef __MATHF_FIXED
-float
-hypotf(float x, float y)
-{
-    uint32_t ax = asuint(x) & 0x7fffffff, ay = asuint(y) & 0x7fffffff;
-
-    if (issignalingf_inline(x) || issignalingf_inline(y))
-        return __math_quiet2f(x, y);
-    if (ax == 0x7f800000 || ay == 0x7f800000)
-        return asfloat(0x7f800000); /* hypot(+-inf, qNaN) is +inf */
-    if (ax > 0x7f800000 || ay > 0x7f800000)
-        return __math_quiet2f(x, y);
-    if (ax < ay) {
-        uint32_t t = ax;
-
-        ax = ay;
-        ay = t;
-    }
-    if (ay == 0)
-        return asfloat(ax);
-    return __math_hypotf_fixed(ax, ay);
-}
-#else
+#ifndef __MATHF_FIXED
 float
 hypotf(float x, float y)
 {
@@ -115,6 +93,5 @@ hypotf(float x, float y)
     }
     return check_oflowf(w);
 }
-#endif
-
 _MATH_ALIAS_f_ff(hypot)
+#endif

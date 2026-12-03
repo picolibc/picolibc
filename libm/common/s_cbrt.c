@@ -43,17 +43,7 @@ PORTABILITY
 /* cbrt(x)
  * Return cube root of x
  */
-#ifdef __MATH_FIXED
-__float64
-cbrt64(__float64 x)
-{
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
-
-    if (ax >= 0x7ff0000000000000ULL || ax == 0) /* cbrt(NaN,INF,0) is itself */
-        return __math_quiet64(x);
-    return __math_cbrt_fixed(ix);
-}
-#else
+#ifndef __MATH_FIXED
 static const __uint32_t B1 = 715094163; /* B1 = (682-0.03306235651)*2**20 */
 
 /*
@@ -188,8 +178,7 @@ cbrt64(__float64 x)
 
     return asfloat64(asuint64(y) | sign);
 }
-#endif
-
 _MATH_ALIAS_d_d(cbrt)
+#endif
 
 #endif /* _NEED_FLOAT64 */

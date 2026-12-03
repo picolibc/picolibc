@@ -1301,7 +1301,7 @@ __mulhi64(uint64_t a, uint64_t b)
 #endif
 }
 
-/* 2^(f / 2^64) as Q62, in [2^62, 2^63), in s_exp.c */
+/* 2^(f / 2^64) as Q62, in [2^62, 2^63), in exp2_mant_fixed_64.c */
 HIDDEN uint64_t __math_exp2_mant(uint64_t f);
 
 /* 2^(k + f / 2^64) as a double, rounded to nearest, for a result which does not overflow */
@@ -1354,6 +1354,7 @@ __math_mul_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, int *k)
     *k = (int)fi;
     return ff;
 }
+/* |x| - n pi/2 as u 2^e, in rem_pio2_fixed_64.c */
 extern int __rem_pio2_fixed(__float64 x, uint64_t *r, int *e, int *neg);
 
 /* (a * b) >> 64 for a signed a below 2^31 in magnitude, within 1 */

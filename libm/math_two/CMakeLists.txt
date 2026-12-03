@@ -269,6 +269,14 @@ picolibc_sources(
   exponential/log_core_fixed_64.c
   exponential/expbm1_core_fixed_64.c
   power/pow_core_fixed_64.c
+  exponential/exp2_mant_fixed_64.c
+  trigonometric/rem_pio2_fixed_64.c
+  power/pow_fixed_32.c
+  power/pow_fixed_64.c
+  power/hypot_fixed_32.c
+  power/hypot_fixed_64.c
+  power/cbrt_fixed_32.c
+  power/cbrt_fixed_64.c
 )
 
 if(MATH_TWO)
