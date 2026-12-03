@@ -36,48 +36,15 @@
 #define _ISOC23_SOURCE
 #include "math_two.h"
 
-#if defined(float_t) && !(FLOAT_LEN == 32 && defined(__MATHF_FIXED))
+#ifdef float_t
 
 /*
  * The non-fixed point pown, rootn and compoundn: base^m = exp(m log(base))
  * for base = |x| or 1 + x (log1p) and m as a pair, the integer k or 1/n.
- * With double hardware the float version computes in double; elsewhere
  * log(base) is a pair from the log core, the product m log(base) a pair
  * good to about twice the precision and its exp a pair from the exp
  * core times 2^k, rounded once.
  */
-
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-
-#include "../exponential/log_core_32.h"
-#include "exp_core_32.h"
-#include "exp_dbl_inc.h"
-
-float_t
-name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
-{
-    double l, t, d = (double)x;
-    float  r;
-
-    if (log1p && fabs(d) < 0x1p-29)
-        l = d - d * d * 0.5;
-    else
-        l = log_dbl(asuint64(log1p ? 1.0 + d : fabs(d)));
-    t = l * ((double)m.hi + (double)m.lo);
-    /* beyond the range of float results */
-    if (t > 128.0)
-        return __math_oflowf(neg);
-    if (t < -160.0)
-        return __math_uflowf(neg);
-    r = (float)expd(t);
-    if (isinf(r))
-        return __math_oflowf(neg);
-    if (r == 0)
-        return __math_uflowf(neg);
-    return neg ? -r : r;
-}
-
-#else
 
 #if FLOAT_LEN == 32
 #include "../exponential/log_core_32.h"
@@ -123,8 +90,6 @@ name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
     t = f_add_f(th, tl + t.lo);
     return exp_scale(exp_kernel_ff(t.hi, t.lo, (int)(n & (EXP_N - 1))), exp_k(n), neg);
 }
-
-#endif
 
 /* k as a pair: exact for the double and long double formats */
 ff_t

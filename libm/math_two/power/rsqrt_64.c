@@ -33,5 +33,10 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _ISOC23_SOURCE
 #define WANT_FLOAT64
+#include "math_two.h"
+
+#ifndef __MATH_FIXED
 #include "rsqrt_inc.c"
+#endif

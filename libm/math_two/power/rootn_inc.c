@@ -36,56 +36,7 @@
 #define _ISOC23_SOURCE
 #include "math_two.h"
 
-#if defined(float_t) && FLOAT_LEN == 64 && defined(__MATH_FIXED)
-
-/* 2^(log2|x| / n) with the fixed point pow code */
-float_t
-name(rootn)(float_t x, long long int y)
-{
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
-    __u128   l;
-    int      sh;
-
-    if (y == 0 || (sign && ax <= 0x7ff0000000000000ULL && ax != 0 && (y & 1) == 0))
-        return __math_invalid(0);
-    if (ax > 0x7ff0000000000000ULL)
-        return __math_quiet64(x);
-    if (ax == 0x7ff0000000000000ULL) /* x or 1/x */
-        return y > 0 ? x : asfloat64(sign);
-    if (ax == 0) {
-        if (y < 0)
-            return __math_divzero((y & 1) != 0 && sign != 0);
-        return (y & 1) ? x : 0.0;
-    }
-    if (y == 1)
-        return x;
-    sh = __math_log2_l(ax, &l);
-    if (y != -1)
-        l = __s128_div_u64(l, y < 0 ? -(uint64_t)y : (uint64_t)y);
-    return __math_pow_l(l, sh, 0x0010000000000000ULL, 1023, y < 0, sign);
-}
-
-_MATH_ALIAS_d_dk(rootn)
-
-#elif defined(float_t) && FLOAT_LEN == 32 && defined(__MATHF_FIXED)
-
-/* in double, which has no float tables to share, rounded once more */
-float
-name(rootn)(float x, long long int k)
-{
-    double r = rootn((double)x, k);
-    float  f = (float)r;
-
-    if (isinf(f) && !isinf(r))
-        return __math_oflowf(f < 0);
-    if (f == 0 && r != 0)
-        return __math_uflowf(r < 0);
-    return f;
-}
-
-_MATH_ALIAS_f_fk(rootn)
-
-#elif defined(float_t)
+#ifdef float_t
 
 float_t
 name(rootn)(float_t x, long long int y)

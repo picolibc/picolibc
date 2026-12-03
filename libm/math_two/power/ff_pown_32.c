@@ -32,5 +32,11 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
+#define _ISOC23_SOURCE
 #define WANT_FLOAT32
+#include "math_two.h"
+
+#if !defined(__MATHF_FIXED) && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
 #include "ff_pown_inc.c"
+#endif

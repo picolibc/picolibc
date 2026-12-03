@@ -32,9 +32,15 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
+#define _ISOC23_SOURCE
 #define WANT_FLOAT64
+#include "math_two.h"
+
+#ifndef __MATH_FIXED
 #include "pown_inc.c"
 
-#if defined(float_t) && !defined(__MATH_FIXED)
+#ifdef float_t
 _MATH_ALIAS_d_dk(pown)
+#endif
 #endif

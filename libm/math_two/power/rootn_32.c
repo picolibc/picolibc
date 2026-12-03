@@ -33,5 +33,10 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _ISOC23_SOURCE
 #define WANT_FLOAT32
+#include "math_two.h"
+
+#ifndef __MATHF_FIXED
 #include "rootn_inc.c"
+#endif

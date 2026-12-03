@@ -68,7 +68,9 @@ picolibc_sources(
   manipulation/canonicalize_80.c
   manipulation/canonicalize_128.c
   power/compoundn_32.c
+  power/compoundn_32_fixed.c
   power/compoundn_64.c
+  power/compoundn_64_fixed.c
   power/compoundn_80.c
   power/compoundn_128.c
   trigonometric/cospi_32.c
@@ -180,6 +182,7 @@ picolibc_sources(
   narrowing/ffma_80.c
   narrowing/ffma_128.c
   power/ff_pown_32.c
+  power/ff_pown_32_64.c
   power/ff_pown_64.c
   power/ff_pown_80.c
   power/ff_pown_128.c
@@ -212,7 +215,9 @@ picolibc_sources(
   exponential/log2p1_80.c
   exponential/log2p1_128.c
   power/pown_32.c
+  power/pown_32_fixed.c
   power/pown_64.c
+  power/pown_64_fixed.c
   power/pown_80.c
   power/pown_128.c
   power/powr_32.c
@@ -220,7 +225,9 @@ picolibc_sources(
   power/powr_80.c
   power/powr_128.c
   power/rootn_32.c
+  power/rootn_32_fixed.c
   power/rootn_64.c
+  power/rootn_64_fixed.c
   power/rootn_80.c
   power/rootn_128.c
   nearest_integer/roundeven_32.c
@@ -229,6 +236,7 @@ picolibc_sources(
   nearest_integer/roundeven_128.c
   power/rsqrt_32.c
   power/rsqrt_64.c
+  power/rsqrt_64_fixed.c
   power/rsqrt_80.c
   power/rsqrt_128.c
   manipulation/setpayload_32.c
