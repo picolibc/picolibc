@@ -2087,7 +2087,8 @@ __math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
         uint64_t c62 = (uint64_t)j << 58;
         uint64_t num = t62 - c62;
         uint64_t den = (1ULL << 62) + (__mulhi64(t62, c62) << 2);
-        uint64_t u = __mulhi64(num, __recip64(den << 1));
+        /* |y| = |x| makes t = c = 1 and den 2, out of the reciprocal's range */
+        uint64_t u = num == 0 ? 0 : __mulhi64(num, __recip64(den << 1));
         uint64_t s = __mulhi64(u, u) << 4;
 
         u += (uint64_t)__smulhi64u(__math_atan_series(s), u) * 2;
