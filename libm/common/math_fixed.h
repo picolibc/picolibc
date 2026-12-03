@@ -881,7 +881,7 @@ __math_expm1f_fixed(uint32_t ix)
  * code.
  */
 static __always_inline float
-__math_log1pf_fixed(uint32_t ix)
+__math_logbp1f_fixed(uint32_t ix, uint32_t k, uint32_t g)
 {
     /* (-1)^n / (n + 1) as Q31, n from 8 down to 1 */
     static const int32_t log1p_c[8] = { 238609294, -268435456, 306783378, -357913941,
@@ -903,7 +903,15 @@ __math_log1pf_fixed(uint32_t ix)
         p = (int32_t)(((int64_t)p * xx) >> 31);
         /* |x| (1 + p) */
         a = ((uint64_t)m << 31) + (uint64_t)((int64_t)m * p);
-        return __math_u64_to_float(a, e - 54, sign);
+        e -= 54;
+        if (g) {
+            /* times log_b(e), as __math_logf_core does near 1 */
+            int lz = (int)stdc_leading_zeros(a);
+
+            a = (uint64_t)__smul64x32((int64_t)(((a << lz) >> 1) >> 1), g);
+            e += 2 + 1 - lz;
+        }
+        return __math_u64_to_float(a, e, sign);
     }
     if (e >= 24) { /* log1p(x) is log(x) to within 2^-5 ulp */
         m <<= 8;
@@ -923,7 +931,14 @@ __math_log1pf_fixed(uint32_t ix)
         }
         m = (uint32_t)r;
     }
-    return __math_logf_core(m, e, 0xb17217f8, 0);
+    return __math_logf_core(m, e, k, g);
+}
+
+/* log1p(x) for x > -1, |x| >= 2^-24, finite */
+static __always_inline float
+__math_log1pf_fixed(uint32_t ix)
+{
+    return __math_logbp1f_fixed(ix, 0xb17217f8, 0);
 }
 /*
  * tanh(|x|) with x's sign, for 2^-12 <= |x| < 9. For |x| < 0.3, x (1 + p)

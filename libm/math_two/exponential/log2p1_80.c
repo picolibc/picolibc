@@ -35,6 +35,7 @@
 
 #define WANT_FLOAT80
 
-#define NAME    log2p1
-#define INVLOGN float_f(0x1.71547652b82fe178p0)
+#define NAME       log2p1
+#define INVLOGN_HI float_f(0x1.71547652b82fe178p+0)
+#define INVLOGN_LO float_f(-0x1.05e004be5b8b05dcp-65)
 #include "lognp1_inc.c"
