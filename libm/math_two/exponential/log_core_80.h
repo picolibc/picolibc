@@ -51,6 +51,7 @@
  *
  * relative error 2^-72.1
  */
+#ifndef LOG_TAB_DEFINE
 #define LOG_A_N 8
 static const float_t log_a[LOG_A_N] = {
     float_f(0x1.5555555555554ep-2),   float_f(-0x1.ffffffffffffe7d8p-3),
@@ -58,6 +59,7 @@ static const float_t log_a[LOG_A_N] = {
     float_f(0x1.2492478f18c59f94p-3), float_f(-0x1.fffffc8066743c62p-4),
     float_f(0x1.c756f3ce0403871ap-4), float_f(-0x1.99d3a2cb02d198acp-4),
 };
+#endif
 
 /*
  * log(1 + r) = r - r^2/2 + r^3 (B0 + B1 r^1 + B2 r^2 + ...), from Sollya:
@@ -68,6 +70,7 @@ static const float_t log_a[LOG_A_N] = {
  *
  * relative error 2^-74.5
  */
+#ifndef LOG_TAB_DEFINE
 #define LOG_B_N 10
 static const float_t log_b[LOG_B_N] = {
     float_f(0x1.55555555555555d2p-2), float_f(-0x1.00000000000000eep-2),
@@ -76,80 +79,19 @@ static const float_t log_b[LOG_B_N] = {
     float_f(0x1.c71c31f9a1754eecp-4), float_f(-0x1.9999541a3b4663d2p-4),
     float_f(0x1.7545ad085eb06a7ep-4), float_f(-0x1.563ce119678dff44p-4),
 };
+#endif
 
-/* interval centers c, 1/c rounded, log(c) as a float pair; entry LOG_N repeats LOG_N - 1 */
-static const struct {
+/* interval centers c, 1/c rounded, log(c) as a float pair; entry LOG_N repeats LOG_N - 1, in
+ * log_tab_80.c */
+extern const struct log_entry {
     float_t c, invc, logc_hi, logc_lo;
-} log_tab[LOG_N + 1] = {
-    { float_f(0x1.658p-1), float_f(0x1.6ea28d118b474016p+0), float_f(-0x1.6fcf4f65034fccf6p-2),
-     float_f(-0x1.40dc31851671dbep-67)                                                                          },
-    { float_f(0x1.708p-1), float_f(0x1.63b0cda236e1c7bap+0), float_f(-0x1.50c6f1d11b97c652p-2),
-     float_f(-0x1.7d83d3ecf9d01b32p-72)                                                                         },
-    { float_f(0x1.7b8p-1), float_f(0x1.596179c29d2cdbeap+0), float_f(-0x1.32a84565120a7c94p-2),
-     float_f(-0x1.39af5d628938aadap-71)                                                                         },
-    { float_f(0x1.868p-1), float_f(0x1.4fa6d7aeb597c3bp+0),  float_f(-0x1.1565eed455fc314ap-2),
-     float_f(-0x1.024aa2ed7811ebd2p-68)                                                                         },
-    { float_f(0x1.918p-1), float_f(0x1.4674aeb4717e90bcp+0), float_f(-0x1.f1e75fadf9bde754p-3),
-     float_f(0x1.2ec1fb6733735f08p-68)                                                                          },
-    { float_f(0x1.9c8p-1), float_f(0x1.3dc013dc013dc014p+0), float_f(-0x1.ba8c90ae4ad1974p-3),
-     float_f(0x1.7779a4bd42c6456p-69)                                                                           },
-    { float_f(0x1.a78p-1), float_f(0x1.357f3e9078e5b47p+0),  float_f(-0x1.84a6b759f512ebfep-3),
-     float_f(-0x1.52079f70615d9c7ep-68)                                                                         },
-    { float_f(0x1.b28p-1), float_f(0x1.2da963ddd3cfafep+0),  float_f(-0x1.5022b292f6a4503p-3),
-     float_f(0x1.92bb490f8b621f38p-73)                                                                          },
-    { float_f(0x1.bd8p-1), float_f(0x1.263697210aa178f6p+0), float_f(-0x1.1ceed09853751f1ep-3),
-     float_f(-0x1.b9b541c53a6ee716p-70)                                                                         },
-    { float_f(0x1.c88p-1), float_f(0x1.1f1faf3f16b6419cp+0), float_f(-0x1.d5f55659210e239cp-4),
-     float_f(-0x1.830a8d2a3ea0793ep-69)                                                                         },
-    { float_f(0x1.d38p-1), float_f(0x1.185e2fa401185e3p+0),  float_f(-0x1.746e100226ed92eap-4),
-     float_f(0x1.c3c43a4c5cdadadap-69)                                                                          },
-    { float_f(0x1.de8p-1), float_f(0x1.11ec346e36091858p+0), float_f(-0x1.152b799bb3cc89aep-4),
-     float_f(0x1.c0c20a43fb2e2ef2p-73)                                                                          },
-    { float_f(0x1.e98p-1), float_f(0x1.0bc4614657568dbap+0), float_f(-0x1.70265a550e77720ep-5),
-     float_f(-0x1.c054631997f0ab7ap-70)                                                                         },
-    { float_f(0x1.f48p-1), float_f(0x1.05e1d27a3ee9c01p+0),  float_f(-0x1.74321d3d006d29a4p-6),
-     float_f(-0x1.fd28ef08171a53cp-73)                                                                          },
-    { float_f(0x1p+0),     float_f(0x1p+0),                  float_f(0x0p+0),                   float_f(0x0p+0) },
-    { float_f(0x1.054p+0), float_f(0x1.f5b60468d989ebeap-1), float_f(0x1.4c99e04901decc66p-6),
-     float_f(-0x1.0505ada0d6578a62p-73)                                                                         },
-    { float_f(0x1.0acp+0), float_f(0x1.eb5dcf88ff47bcd2p-1), float_f(0x1.50f92f60f996cfbp-5),
-     float_f(0x1.523ffc60b9e56254p-70)                                                                          },
-    { float_f(0x1.104p+0), float_f(0x1.e1709a3611655192p-1), float_f(0x1.f829b0e7833004dp-5),
-     float_f(-0x1.c0fb0e10dd605152p-71)                                                                         },
-    { float_f(0x1.15cp+0), float_f(0x1.d7e80937882e15a8p-1), float_f(0x1.4e01108a35ae5cfep-4),
-     float_f(-0x1.a74a36dd6c299a32p-73)                                                                         },
-    { float_f(0x1.1b4p+0), float_f(0x1.cebe3fb7b2460b4cp-1), float_f(0x1.9e52097f9c9afd66p-4),
-     float_f(-0x1.5a45f609428c94ccp-70)                                                                         },
-    { float_f(0x1.20cp+0), float_f(0x1.c5edd33a4aea801cp-1), float_f(0x1.ed1794e83780baf2p-4),
-     float_f(0x1.6c5f6f846c703e8p-71)                                                                           },
-    { float_f(0x1.264p+0), float_f(0x1.bd71c0eca46e7db8p-1), float_f(0x1.1d304f8c352c95dap-3),
-     float_f(-0x1.f4510425ad033a02p-68)                                                                         },
-    { float_f(0x1.2bcp+0), float_f(0x1.b5456423040e84cep-1), float_f(0x1.431da010508241bcp-3),
-     float_f(0x1.b701c85b5005f4cap-71)                                                                          },
-    { float_f(0x1.314p+0), float_f(0x1.ad646ddd321c1852p-1), float_f(0x1.685a659eefb8355ap-3),
-     float_f(0x1.3efcdebba2ee1716p-69)                                                                          },
-    { float_f(0x1.36cp+0), float_f(0x1.a5cadd31a27f4778p-1), float_f(0x1.8cecee74ad2d22fap-3),
-     float_f(0x1.5bd644b401abe19ep-68)                                                                          },
-    { float_f(0x1.3c4p+0), float_f(0x1.9e74f8832302a17ep-1), float_f(0x1.b0db33d620ff70a2p-3),
-     float_f(-0x1.c551be70bd2f05cap-70)                                                                         },
-    { float_f(0x1.41cp+0), float_f(0x1.975f4768d3a4801ap-1), float_f(0x1.d42adfec35d147fep-3),
-     float_f(0x1.3fdec6c09f17f6ap-73)                                                                           },
-    { float_f(0x1.474p+0), float_f(0x1.90868d336f4761fap-1), float_f(0x1.f6e15321531b2b44p-3),
-     float_f(0x1.4ec4e2e06a614a34p-70)                                                                          },
-    { float_f(0x1.4ccp+0), float_f(0x1.89e7c3fdb1245a04p-1), float_f(0x1.0c81d4860a8690c2p-2),
-     float_f(0x1.ff1746768ba1d2b8p-67)                                                                          },
-    { float_f(0x1.524p+0), float_f(0x1.8380183801838018p-1), float_f(0x1.1d4b5e796a2454b8p-2),
-     float_f(-0x1.734229ee737cc3f2p-68)                                                                         },
-    { float_f(0x1.57cp+0), float_f(0x1.7d4ce4a19b16e67ep-1), float_f(0x1.2dcf96f8fd216946p-2),
-     float_f(-0x1.c730d8c89e60c4b4p-67)                                                                         },
-    { float_f(0x1.5d4p+0), float_f(0x1.774baea317a3a46p-1),  float_f(0x1.3e10b167017cef3cp-2),
-     float_f(0x1.45429c6fe190e6e6p-68)                                                                          },
-    { float_f(0x1.5d4p+0), float_f(0x1.774baea317a3a46p-1),  float_f(0x1.3e10b167017cef3cp-2),
-     float_f(0x1.45429c6fe190e6e6p-68)                                                                          },
-};
+} name(_log_tab)[LOG_N + 1];
+#define log_tab name(_log_tab)
 
 /* log(2), with 49 bits in LOG_LN2_HI so k LOG_LN2_HI is exact */
 #define LOG_LN2_HI float_f(0x1.62e42fefa39fp-1)
 #define LOG_LN2_LO float_f(-0x1.950d871319ff0342p-54)
 
+#ifndef LOG_TAB_DEFINE
 #include "log_core_inc.c"
+#endif

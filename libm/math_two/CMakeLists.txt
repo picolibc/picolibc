@@ -362,6 +362,10 @@ if(MATH_TWO)
     exponential/log10_fixed_32.c
     exponential/log1p_fixed_32.c
     exponential/log_c_64.c
+    exponential/log_tab_32.c
+    exponential/log_tab_64.c
+    exponential/log_tab_80.c
+    exponential/log_tab_128.c
     error_gamma/erf_32.c
     error_gamma/erf_64.c
     error_gamma/erf_80.c
