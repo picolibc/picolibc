@@ -35,6 +35,6 @@
 #define WANT_FLOAT64
 #include "compoundn_inc.c"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__MATH_FIXED)
 _MATH_ALIAS_d_dk(compoundn)
 #endif

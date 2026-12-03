@@ -2394,6 +2394,58 @@ __s128_mulq126(__u128 a, __u128 b)
 }
 
 /*
+ * log2(1 + z) as Q126 for z as Q126 in zz and z, its top as Q63, |z|
+ * <= 2^-5: log2(e) z (1 - z/2 + z^2/3 - ...) to fifteen terms
+ */
+static __always_inline __u128
+__math_log2p1_q126(__u128 zz, int64_t z)
+{
+    /* log2(e) (-1)^n / (n + 1) as Q126, n from 14 down to 0 */
+    static const __u128 pow_q[15] = {
+        { 0x0627cec5a533ff7dULL, 0xb98d1106f26fe87cULL },
+        { 0xf967a275614849b0ULL, 0x26e8db788e881932ULL },
+        { 0x071a3d5a34c5d807ULL, 0x388f13a58de39619ULL },
+        { 0xf84e3d88f17f00a2ULL, 0xd80faab750f41d65ULL },
+        { 0x0864d424ca011694ULL, 0x2b91d166906a0e7bULL },
+        { 0xf6c449d7883200c3ULL, 0x69ac667594582346ULL },
+        { 0x0a42589ebe01547cULL, 0x354071b63eba8379ULL },
+        { 0xf4755c4d6a3e80f4ULL, 0x44178012f96e2c17ULL },
+        { 0x0d30bb153d6f6c9fULL, 0xb22e490ee2efcd9cULL },
+        { 0xf09c7b11e2fe0145ULL, 0xb01f556ea1e83acaULL },
+        { 0x12776c50ef9bfe79ULL, 0x2ca73314d74fb974ULL },
+        { 0xe8eab89ad47d01e8ULL, 0x882f0025f2dc582fULL },
+        { 0x1ec709dc3a03fd74ULL, 0x9fc15522bc2f8a6cULL },
+        { 0xd1d57135a8fa03d1ULL, 0x105e004be5b8b05eULL },
+        { 0x5c551d94ae0bf85dULL, 0xdf43ff68348e9f44ULL },
+    };
+    __u128 q;
+    int    i;
+
+    /*
+     * |z| <= 2^-5 scales the error in the coefficient of z^n by 2^-5n:
+     * sum the terms from z^14 down in 32 bits, from z^11 in 64 bits and
+     * only from z^4 in 128 bits
+     */
+    {
+        int32_t z32 = (int32_t)(z >> 32);
+        int32_t q32 = (int32_t)((int64_t)pow_q[0].hi >> 31);
+        int64_t q64;
+
+        for (i = 1; i < 3; i++)
+            q32 = (int32_t)((int64_t)pow_q[i].hi >> 31) + (int32_t)(((int64_t)q32 * z32) >> 31);
+        q64 = (int64_t)q32 << 32;
+        for (; i < 10; i++)
+            q64 = (int64_t)((pow_q[i].hi << 1) | (pow_q[i].lo >> 63)) + 2 * __smulhi64(q64, z);
+        q.hi = (uint64_t)(q64 >> 1);
+        q.lo = (uint64_t)q64 << 63;
+        for (; i < 15; i++)
+            q = __u128_add(pow_q[i], __s128_mulq126(q, zz));
+    }
+    q = __s128_mulq126(q, zz);
+    return q;
+}
+
+/*
  * log2(x) for positive finite non-zero x with bits ix, as a signed
  * 128-bit value times 2^-sh. Write x = 2^e v, v c = 1 + z exactly with
  * |z| <= 2^-5 and c from an 11-bit table, and sum e, -log2(c) and
@@ -2443,28 +2495,10 @@ __math_log2_q(uint64_t ix, __u128 *l)
         { 0xffff7176a49cbc09ULL, 0xd3d6b60c1654a7b8ULL },
         { 0x0000000000000000ULL, 0x0000000000000000ULL }
     };
-    /* log2(e) (-1)^n / (n + 1) as Q126, n from 14 down to 0 */
-    static const __u128 pow_q[15] = {
-        { 0x0627cec5a533ff7dULL, 0xb98d1106f26fe87cULL },
-        { 0xf967a275614849b0ULL, 0x26e8db788e881932ULL },
-        { 0x071a3d5a34c5d807ULL, 0x388f13a58de39619ULL },
-        { 0xf84e3d88f17f00a2ULL, 0xd80faab750f41d65ULL },
-        { 0x0864d424ca011694ULL, 0x2b91d166906a0e7bULL },
-        { 0xf6c449d7883200c3ULL, 0x69ac667594582346ULL },
-        { 0x0a42589ebe01547cULL, 0x354071b63eba8379ULL },
-        { 0xf4755c4d6a3e80f4ULL, 0x44178012f96e2c17ULL },
-        { 0x0d30bb153d6f6c9fULL, 0xb22e490ee2efcd9cULL },
-        { 0xf09c7b11e2fe0145ULL, 0xb01f556ea1e83acaULL },
-        { 0x12776c50ef9bfe79ULL, 0x2ca73314d74fb974ULL },
-        { 0xe8eab89ad47d01e8ULL, 0x882f0025f2dc582fULL },
-        { 0x1ec709dc3a03fd74ULL, 0x9fc15522bc2f8a6cULL },
-        { 0xd1d57135a8fa03d1ULL, 0x105e004be5b8b05eULL },
-        { 0x5c551d94ae0bf85dULL, 0xdf43ff68348e9f44ULL },
-    };
     uint64_t m;
     uint32_t j;
     int64_t  z;
-    int      e, i;
+    int      e;
     __u128   zz, q;
 
     if (ix < 0x0010000000000000ULL) { /* subnormal */
@@ -2487,28 +2521,7 @@ __math_log2_q(uint64_t ix, __u128 *l)
     /* z as Q126 */
     zz.hi = (uint64_t)(z >> 1);
     zz.lo = (uint64_t)z << 63;
-    /*
-     * |z| <= 2^-5 scales the error in the coefficient of z^n by 2^-5n:
-     * sum the terms from z^14 down in 32 bits, from z^11 in 64 bits and
-     * only from z^4 in 128 bits
-     */
-    {
-        int32_t z32 = (int32_t)(z >> 32);
-        int32_t q32 = (int32_t)((int64_t)pow_q[0].hi >> 31);
-        int64_t q64;
-
-        for (i = 1; i < 3; i++)
-            q32 = (int32_t)((int64_t)pow_q[i].hi >> 31) + (int32_t)(((int64_t)q32 * z32) >> 31);
-        q64 = (int64_t)q32 << 32;
-        for (; i < 10; i++)
-            q64 = (int64_t)((pow_q[i].hi << 1) | (pow_q[i].lo >> 63)) + 2 * __smulhi64(q64, z);
-        q.hi = (uint64_t)(q64 >> 1);
-        q.lo = (uint64_t)q64 << 63;
-        for (; i < 15; i++)
-            q = __u128_add(pow_q[i], __s128_mulq126(q, zz));
-    }
-    /* log2(1 + z) as Q126 */
-    q = __s128_mulq126(q, zz);
+    q = __math_log2p1_q126(zz, z);
     if (e == 0 && (j == 0 || j == 31)) {
         *l = q;
         return 126;
@@ -2541,6 +2554,272 @@ __math_checkint64(uint64_t iy)
 }
 
 /*
+ * 2^(y l 2^-sh) with sign, for l a signed 128-bit log2 and y = my
+ * 2^(ey - 1075), negative if yneg, with y l accurate to 2^-62 wherever
+ * the result is finite and not zero: the fixed point exp2 code
+ */
+static __always_inline __float64
+__math_pow_l_fixed(__u128 l, int sh, uint64_t my, int ey, int yneg, uint64_t sign)
+{
+    uint64_t lh, ll, ph, pl, t;
+    int      s, neg;
+
+    if ((l.hi | l.lo) == 0)
+        return asfloat64(sign | 0x3ff0000000000000ULL);
+    neg = (int)(l.hi >> 63) ^ yneg;
+    if (l.hi >> 63)
+        l = __u128_neg(l);
+    lh = l.hi;
+    ll = l.lo;
+    /* normalize |l| to keep its precision in the product */
+    {
+        int lz = lh ? (int)stdc_leading_zeros(lh) : 64 + (int)stdc_leading_zeros(ll);
+
+        if (lz >= 64) {
+            lh = ll << (lz - 64);
+            ll = 0;
+        } else if (lz) {
+            lh = (lh << lz) | (ll >> (64 - lz));
+            ll <<= lz;
+        }
+        sh += lz;
+    }
+
+    /* |t| = |y log2(x)| = p 2^(ey - 1075 + 64 - sh), p = my |l| >> 64 */
+    ph = __mulhi64(my, lh);
+    pl = my * lh;
+    t = __mulhi64(my, ll);
+    pl += t;
+    ph += pl < t;
+    /* As 64.64 fixed point, shift left by s */
+    s = ey - 947 - sh;
+    if (s > 0) {
+        if (s >= 64 || (ph >> (64 - s)) != 0)
+            ph = ~(uint64_t)0; /* far out of range */
+        else {
+            ph = (ph << s) | (pl >> (64 - s));
+            pl <<= s;
+        }
+    } else if (s < 0) {
+        s = -s;
+        if (s >= 128) {
+            ph = pl = 0;
+        } else if (s >= 64) {
+            pl = ph >> (s - 64);
+            ph = 0;
+        } else {
+            pl = (pl >> s) | (ph << (64 - s));
+            ph >>= s;
+        }
+    }
+    if (neg) {
+        if (ph >= 1100)
+            return __math_uflow(sign >> 63);
+        ph = ~ph + (pl == 0);
+        pl = -pl;
+    } else if (ph >= 1024) {
+        return __math_oflow(sign >> 63);
+    }
+    return asfloat64(asuint64(__math_exp2_fixed((int)ph, pl)) | sign);
+}
+
+/* l + v 2^sh for signed v, |sh| < 128 */
+static __always_inline __u128
+__s128_add_shift(__u128 l, int64_t v, int sh)
+{
+    uint64_t sgn = (uint64_t)(v >> 63);
+    __u128   a;
+
+    if (sh >= 64) {
+        a.hi = (uint64_t)v << (sh - 64);
+        a.lo = 0;
+    } else if (sh > 0) {
+        a.hi = (uint64_t)(v >> (64 - sh));
+        a.lo = (uint64_t)v << sh;
+    } else {
+        a.hi = sgn;
+        a.lo = sh <= -64 ? sgn : (uint64_t)(v >> -sh);
+    }
+    return __u128_add(l, a);
+}
+
+/*
+ * l / n for signed l and n >= 2: exactly, in 32-bit pieces, below 2^32;
+ * above, where the quotient is tiny, with a 64-bit reciprocal
+ */
+static __always_inline __u128
+__s128_div_u64(__u128 l, uint64_t n)
+{
+    int      neg = (int)(l.hi >> 63), i, z;
+    uint64_t r, rc;
+    __u128   q;
+
+    if (neg)
+        l = __u128_neg(l);
+    if (n < 0x100000000ULL) {
+        uint32_t p[4]
+            = { (uint32_t)(l.hi >> 32), (uint32_t)l.hi, (uint32_t)(l.lo >> 32), (uint32_t)l.lo };
+
+        r = 0;
+        for (i = 0; i < 4; i++) {
+            uint64_t c = (r << 32) | p[i];
+
+            p[i] = (uint32_t)(c / n);
+            r = c % n;
+        }
+        q.hi = ((uint64_t)p[0] << 32) | p[1];
+        q.lo = ((uint64_t)p[2] << 32) | p[3];
+    } else {
+        /* l / n = l rc 2^(z - 127) with rc = 2^127 / (n 2^z) */
+        uint64_t t, h, m;
+
+        z = (int)stdc_leading_zeros(n);
+        rc = __recip64(n << z);
+        /* the top 128 bits of l rc, times 2^(z - 63) */
+        t = __mulhi64(l.lo, rc);
+        m = l.hi * rc + t;
+        h = __mulhi64(l.hi, rc) + (m < t);
+        q.lo = (m >> (63 - z)) | (h << (z + 1));
+        q.hi = h >> (63 - z);
+    }
+    return neg ? __u128_neg(q) : q;
+}
+
+/*
+ * log2(1 + x) for finite x > -1, x != 0, with bits ix, as a signed
+ * 128-bit value times 2^-sh, for compoundn: below 2^-73, x log2(e);
+ * to 2^-5, the series on x exactly as Q126; above, log2(u) + log2(e) c
+ * for u = 1 + x rounded and c = (1 + x - u) / u
+ */
+static __always_inline int
+__math_log2p1_q(uint64_t ix, __u128 *l)
+{
+    /* log2(e) as Q126 */
+    const uint64_t k_hi = 0x5c551d94ae0bf85dULL, k_lo = 0xdf43ff68348e9f44ULL;
+    uint64_t       ax = ix & 0x7fffffffffffffffULL, m, s, num, den, q, t;
+    int            e = (int)(ax >> 52) - 1023, sh, lb, zn, zd;
+    __u128         r;
+
+    if (ax < 0x0010000000000000ULL) { /* subnormal */
+        sh = (int)stdc_leading_zeros(ax) - 11;
+        m = ax << sh;
+        e = -1022 - sh;
+    } else {
+        m = (ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    }
+    if (e < -73) {
+        /* x log2(e) = (m 2^11) 2^(e - 63) log2(e): the top of the product */
+        m <<= 11;
+        t = __mulhi64(m, k_lo);
+        r.lo = m * k_hi + t;
+        r.hi = __mulhi64(m, k_hi) + (r.lo < t);
+        *l = (ix >> 63) ? __u128_neg(r) : r;
+        return 125 - e;
+    }
+    if (e < -5) {
+        /* x as Q126, exact */
+        sh = 74 + e;
+        r.hi = sh >= 64 ? m << (sh - 64) : m >> (64 - sh);
+        r.lo = sh >= 64 ? 0 : m << sh;
+        if (ix >> 63)
+            r = __u128_neg(r);
+        *l = __math_log2p1_q126(r, (int64_t)((r.hi << 1) | (r.lo >> 63)));
+        return 126;
+    }
+    if (e > 52) {
+        /* 1 + x rounds to x; c = 1 / x */
+        num = 1;
+        den = m;
+        zn = 52 - e; /* c = 2^(52 - e) / m */
+        q = ax;
+    } else {
+        /* 1 + x = s 2^(e - 52), rounded to q 2^(e - 52 + sh) */
+        int64_t rr;
+
+        s = 1ULL << (52 - e);
+        s = (ix >> 63) ? s - m : s + m;
+        lb = 63 - (int)stdc_leading_zeros(s);
+        sh = lb - 52;
+        num = 0;
+        den = s;
+        zn = 0;
+        if (sh > 0) {
+            q = (s + (1ULL << (sh - 1))) >> sh;
+            rr = (int64_t)(s - (q << sh));
+            num = (uint64_t)rr;
+        } else {
+            q = s << -sh;
+        }
+        q = ((uint64_t)(e + sh + 1022) << 52) + q;
+    }
+    sh = __math_log2_q(q, l);
+    if (num) {
+        /* c = num 2^zn / den = cm 2^(zn + zd - zm - 63), then c log2(e) = cm 2^(zn + zd - zm - 61)
+         */
+        int      cneg = (int)(num >> 63);
+        uint64_t an = cneg ? -num : num, cm;
+        int      zm = (int)stdc_leading_zeros(an);
+
+        zd = (int)stdc_leading_zeros(den);
+        cm = __mulhi64(an << zm, __recip64(den << zd));
+        cm = __mulhi64(cm, k_hi);
+        *l = __s128_add_shift(*l, cneg ? -(int64_t)cm : (int64_t)cm, sh + zn + zd - zm - 61);
+    }
+    return sh;
+}
+
+/*
+ * 1/sqrt(x) for positive finite non-zero x with bits ix: x = A 2^2n, A
+ * in [1, 4), and 1/sqrt(A) from the 29-bit Newton steps of
+ * __math_isqrt64 followed by two in 64 bits, to about 2^-62
+ */
+static __always_inline __float64
+__math_rsqrt_fixed(uint64_t ix)
+{
+    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
+    static const uint16_t rsqrt_tab[24]
+        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
+            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
+            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
+    uint64_t m, a, r;
+    uint32_t aa, rr;
+    int      e, i;
+
+    if (ix < 0x0010000000000000ULL) { /* subnormal */
+        int s = (int)stdc_leading_zeros(ix) - 11;
+
+        m = ix << s;
+        e = -1022 - s;
+    } else {
+        m = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+        e = (int)(ix >> 52) - 1023;
+    }
+    /* x = m 2^(e - 52), with the exponent made even */
+    e -= 52;
+    if (e & 1) {
+        m <<= 1;
+        e--;
+    }
+    a = m << 10; /* A as Q62, x = A 2^(e + 52) */
+    aa = (uint32_t)(a >> 32);
+    rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
+    for (i = 0; i < 3; i++) {
+        uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
+        uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
+
+        rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
+    }
+    /* r += r (1 - A r^2) / 2, r as Q63 */
+    r = (uint64_t)rr << 32;
+    for (i = 0; i < 2; i++) {
+        int64_t d = (int64_t)((1ULL << 60) - __mulhi64(a, __mulhi64(r, r)));
+
+        r += (uint64_t)__smulhi64u(d, r) << 3;
+    }
+    return __math_u64_to_double(r, -63 - (e + 52) / 2, 0);
+}
+
+/*
  * pow(x, y) as 2^(y log2(x)), with log2(x) from __math_log2_q so that
  * y log2(x) is accurate to 2^-62 wherever the result is finite and not
  * zero, then the fixed point exp2 code
@@ -2549,8 +2828,8 @@ static __always_inline __float64
 __math_pow_fixed(__float64 x, __float64 y)
 {
     uint64_t ix = asuint64(x), iy = asuint64(y), sign = 0;
-    uint64_t lh, ll, my, ph, pl, t;
-    int      sh, ey, s, neg;
+    uint64_t my;
+    int      sh, ey;
     __u128   l;
 
     /* x is zero, subnormal, negative, infinite or NaN or y is zero, infinite or NaN */
@@ -2595,69 +2874,13 @@ __math_pow_fixed(__float64 x, __float64 y)
     }
 
     sh = __math_log2_q(ix, &l);
-    if ((l.hi | l.lo) == 0)
-        return asfloat64(sign | 0x3ff0000000000000ULL);
-    neg = (int)(l.hi >> 63) ^ (int)(iy >> 63);
-    if (l.hi >> 63)
-        l = __u128_neg(l);
-    lh = l.hi;
-    ll = l.lo;
-    /* normalize |l| to keep its precision in the product */
-    {
-        int lz = lh ? (int)stdc_leading_zeros(lh) : 64 + (int)stdc_leading_zeros(ll);
-
-        if (lz >= 64) {
-            lh = ll << (lz - 64);
-            ll = 0;
-        } else if (lz) {
-            lh = (lh << lz) | (ll >> (64 - lz));
-            ll <<= lz;
-        }
-        sh += lz;
-    }
-
-    /* |t| = |y log2(x)| = p 2^(ey - 1075 + 64 - sh), p = my |l| >> 64 */
     ey = (int)(iy >> 52 & 0x7ff);
     my = iy & 0x000fffffffffffffULL;
     if (ey)
         my |= 0x0010000000000000ULL;
     else
         ey = 1;
-    ph = __mulhi64(my, lh);
-    pl = my * lh;
-    t = __mulhi64(my, ll);
-    pl += t;
-    ph += pl < t;
-    /* As 64.64 fixed point, shift left by s */
-    s = ey - 947 - sh;
-    if (s > 0) {
-        if (s >= 64 || (ph >> (64 - s)) != 0)
-            ph = ~(uint64_t)0; /* far out of range */
-        else {
-            ph = (ph << s) | (pl >> (64 - s));
-            pl <<= s;
-        }
-    } else if (s < 0) {
-        s = -s;
-        if (s >= 128) {
-            ph = pl = 0;
-        } else if (s >= 64) {
-            pl = ph >> (s - 64);
-            ph = 0;
-        } else {
-            pl = (pl >> s) | (ph << (64 - s));
-            ph >>= s;
-        }
-    }
-    if (neg) {
-        if (ph >= 1100)
-            return __math_uflow(sign >> 63);
-        ph = ~ph + (pl == 0);
-        pl = -pl;
-    } else if (ph >= 1024) {
-        return __math_oflow(sign >> 63);
-    }
-    return asfloat64(asuint64(__math_exp2_fixed((int)ph, pl)) | sign);
+    return __math_pow_l_fixed(l, sh, my, ey, (int)(iy >> 63), sign);
 }
 /*
  * b^x - 1 for x with bits ix, x != 0, where b^x is finite and above

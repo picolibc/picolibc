@@ -36,7 +36,42 @@
 #define _ISOC23_SOURCE
 #include "math_two.h"
 
-#ifdef float_t
+#if defined(float_t) && FLOAT_LEN == 64 && defined(__MATH_FIXED)
+
+/* 2^(k log2|x|) with the fixed point pow code */
+float_t
+name(pown)(float_t x, long long int k)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL, sign = 0;
+    uint64_t uk;
+    __u128   l;
+    int      sh, z;
+
+    if (k == 0)
+        return issignaling64_inline(x) ? __math_quiet64(x) : 1.0;
+    if (ax > 0x7ff0000000000000ULL)
+        return __math_quiet64(x);
+    if ((ix >> 63) && (k & 1))
+        sign = 0x8000000000000000ULL;
+    if (ax == 0) {
+        if (k > 0)
+            return asfloat64(sign);
+        return __math_divzero(sign != 0);
+    }
+    if (ax == 0x7ff0000000000000ULL)
+        return asfloat64(sign | (k > 0 ? 0x7ff0000000000000ULL : 0));
+    if (k == 1)
+        return x;
+    sh = __math_log2_q(ax, &l);
+    /* |k| normalized, keeping the product's precision */
+    uk = k < 0 ? -(uint64_t)k : (uint64_t)k;
+    z = (int)stdc_leading_zeros(uk);
+    return __math_pow_l_fixed(l, sh, uk << z, 1075 - z, k < 0, sign);
+}
+
+_MATH_ALIAS_d_dk(pown)
+
+#elif defined(float_t)
 
 float_t
 name(pown)(float_t x, long long int k)
