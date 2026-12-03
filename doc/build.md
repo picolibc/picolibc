@@ -226,10 +226,19 @@ require.
 | newlib-obsolete-math-float  | auto    | Use old code for float-valued functions                 |
 | newlib-obsolete-math-double | auto    | Use old code for double-valued functions                |
 | want-math-errno             | false   | Set errno when exceptions occur                         |
+| math-float-path             | auto    | How the math_two float functions compute (see below)    |
 
 newlib-obsolete-math provides the default value for the
 newlib-obsolete-math-float and newlib-obsolete-math-double parameters;
 those control the compilation of the individual functions.
+
+math-float-path selects how the math_two (math-two=true) float
+functions compute, overriding the choice made from the target's
+floating point hardware: `double` evaluates them in double, `float` in
+float with double treated as software, and `fixed` in 32-bit fixed
+point, where float operations have neither exceptions nor rounding
+modes. Each choice works on any target, which lets a native build test
+the float-only and fixed point code exhaustively.
 
 ## Building for embedded RISC-V and ARM systems
 
