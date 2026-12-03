@@ -34,11 +34,12 @@
  */
 
 /*
- * The 32-bit lgamma kernel without double hardware: the same per-format
- * constants as lgamma_kernel_inc.c, with the argument x = xh + xl and the
- * result as float pairs. The constant pair, the linear term and the
- * factor (x - 1) or (x - 2) are carried to twice the precision, the rest
- * of the polynomial in float.
+ * The lgamma kernel as float pairs, for the 32-bit format without double
+ * hardware and the 64-bit format: the same per-format constants as
+ * lgamma_kernel_inc.c, with the argument x = xh + xl and the result as
+ * float pairs. The constant pair, the linear term and the factor (x - 1)
+ * or (x - 2) are carried to twice the precision, the rest of the
+ * polynomial in float_t.
  */
 ff_t name(_lgamma_kernel_ff)(float_t xh, float_t xl);
 
