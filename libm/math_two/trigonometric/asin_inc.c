@@ -86,13 +86,10 @@ name(asin)(float_t x)
 {
     float_t a = name(fabs)(x), z, s, ss, c, r, hi, lo;
     ff_t    pio2 = { .hi = float_f(0.5) * ITRIG_PI_HI, .lo = float_f(0.5) * ITRIG_PI_LO };
+    /* testing |x| < 1/2 first leaves the common small case one test */
+    int     small = ITRIG_LT_KEEP(a, float_f(0.5));
 
-#ifdef ITRIG_KEY
-    if (ITRIG_KEY(a) >= ITRIG_KEY(float_f(1.0)))
-#else
-    if (!isless(a, float_f(1.0)))
-#endif
-    {
+    if (!small && !ITRIG_LT(a, float_f(1.0))) {
         if (isnan(x))
             return x + x;
         if (a > float_f(1.0))
@@ -104,8 +101,6 @@ name(asin)(float_t x)
          * One polynomial evaluation for both ranges keeps the compiler
          * from hoisting the coefficients of two copies
          */
-        int small = ITRIG_LT(a, float_f(0.5));
-
         z = small ? x * x : (float_f(1.0) - a) * float_f(0.5);
         r = asin_poly(z);
         if (small) /* exact for zero, keeping its sign */

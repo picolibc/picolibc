@@ -56,8 +56,15 @@
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
 #define ITRIG_KEY(a)   ((uint32_t)(f_touint(a) >> (FLOAT_LEN - 32)))
 #define ITRIG_LT(a, c) (ITRIG_KEY(a) < ITRIG_KEY(c))
+/*
+ * ITRIG_LT(a, c) for a test made more than once, for c with zero low
+ * 21 bits in its key: the key shifted down, kept in a register through
+ * the barrier, so each test compares it with a small constant
+ */
+#define ITRIG_LT_KEEP(a, c) (barrier_int(ITRIG_KEY(a) >> 21) < (ITRIG_KEY(c) >> 21))
 #else
-#define ITRIG_LT(a, c) ((a) < (c))
+#define ITRIG_LT(a, c)      isless(a, c)
+#define ITRIG_LT_KEEP(a, c) isless(a, c)
 #endif
 
 /*
