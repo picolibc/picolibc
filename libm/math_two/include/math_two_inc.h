@@ -317,6 +317,79 @@ ff_mul_ff(ff_t x, ff_t y)
 }
 
 /*
+ * Lean variants of the float pair operations above, without their
+ * special cases: for finite operands whose products and quotients
+ * neither overflow nor underflow. Without fma, the operands of a
+ * product are split by multiplying them by SPLIT, which must not
+ * overflow either.
+ */
+
+#define f_mul_f_fast name(f_mul_f_fast_)
+
+/* x y exactly as a float pair */
+static math_two_inline ff_t
+f_mul_f_fast(float_t x, float_t y)
+{
+    float_t hi = x * y;
+#ifdef __HAVE_FAST_FMA_F
+    return (ff_t) { .hi = hi, .lo = fma_f(x, y, -hi) };
+#else
+    ff_t xs = split_f(x);
+    ff_t ys = split_f(y);
+
+    return (ff_t) { .hi = hi,
+                    .lo = ((xs.hi * ys.hi - hi) + xs.hi * ys.lo + xs.lo * ys.hi) + xs.lo * ys.lo };
+#endif
+}
+
+#define ff_mul_f_fast name(ff_mul_f_fast_)
+
+static math_two_inline ff_t
+ff_mul_f_fast(ff_t x, float_t y)
+{
+    ff_t c = f_mul_f_fast(x.hi, y);
+#ifdef __HAVE_FAST_FMA_F
+    return f_add_f_fast(c.hi, fma_f(x.lo, y, c.lo));
+#else
+    return f_add_f_fast(c.hi, c.lo + x.lo * y);
+#endif
+}
+
+#define ff_mul_ff_fast name(ff_mul_ff_fast_)
+
+static math_two_inline ff_t
+ff_mul_ff_fast(ff_t x, ff_t y)
+{
+    ff_t c = f_mul_f_fast(x.hi, y.hi);
+
+    return f_add_f_fast(c.hi, c.lo + (x.hi * y.lo + x.lo * y.hi));
+}
+
+#define ff_add_ff_fast name(ff_add_ff_fast_)
+
+/* x + y, accurate unless x and y nearly cancel */
+static math_two_inline ff_t
+ff_add_ff_fast(ff_t x, ff_t y)
+{
+    float_t s = x.hi + y.hi;
+    float_t v = s - x.hi;
+    float_t e = (x.hi - (s - v)) + (y.hi - v);
+
+    return f_add_f_fast(s, e + x.lo + y.lo);
+}
+
+#define ff_div_ff_fast name(ff_div_ff_fast_)
+
+static math_two_inline ff_t
+ff_div_ff_fast(ff_t x, ff_t y)
+{
+    float_t th = x.hi / y.hi;
+    ff_t    r = ff_mul_f_fast(y, th);
+
+    return f_add_f_fast(th, ((x.hi - r.hi) + (x.lo - r.lo)) / y.hi);
+}
+
+/*
  * Floating point environment handling for float_t. FENV_SAVE saves the
  * environment and selects round to nearest; FENV_RESTORE puts it back,
  * discarding any exceptions raised in between.
