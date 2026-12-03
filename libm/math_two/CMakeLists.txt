@@ -252,11 +252,21 @@ picolibc_sources(
   nearest_integer/ufromfpx_64.c
   nearest_integer/ufromfpx_80.c
   nearest_integer/ufromfpx_128.c
+  # the exponential and log cores, which the C23 functions above share
+  exponential/exp_core_fixed_32.c
+  exponential/exp_core_32.c
+  exponential/exp_core_64.c
+  exponential/exp_core_80.c
+  exponential/exp_core_128.c
+  exponential/log_tab_32.c
+  exponential/log_tab_64.c
+  exponential/log_tab_lo_64.c
+  exponential/log_tab_80.c
+  exponential/log_tab_128.c
 )
 
 if(MATH_TWO)
   picolibc_sources(
-    exponential/exp_core_fixed_32.c
     exponential/exp_fixed_32.c
     exponential/exp2_fixed_32.c
     exponential/exp10_fixed_32.c
@@ -264,10 +274,6 @@ if(MATH_TWO)
     hyperbolic/sinh_fixed_32.c
     hyperbolic/cosh_fixed_32.c
     hyperbolic/tanh_fixed_32.c
-    exponential/exp_core_32.c
-    exponential/exp_core_64.c
-    exponential/exp_core_80.c
-    exponential/exp_core_128.c
     exponential/exp_32.c
     exponential/exp_64.c
     exponential/exp_80.c
@@ -362,11 +368,6 @@ if(MATH_TWO)
     exponential/log10_fixed_32.c
     exponential/log1p_fixed_32.c
     exponential/log_c_64.c
-    exponential/log_tab_32.c
-    exponential/log_tab_64.c
-    exponential/log_tab_lo_64.c
-    exponential/log_tab_80.c
-    exponential/log_tab_128.c
     error_gamma/erf_32.c
     error_gamma/erf_64.c
     error_gamma/erf_80.c
