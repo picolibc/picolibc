@@ -175,7 +175,14 @@ log1p_core(float_t x)
         return y.hi + y.lo;
     }
     u = float_f(1.0) + x;
-#if FLOAT_LEN == 32
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_FLOAT)
+    /* two-sum, cheaper than the compare and select with float hardware */
+    {
+        float_t b = u - x;
+
+        e = (x - (u - b)) + (float_f(1.0) - b);
+    }
+#elif FLOAT_LEN == 32
     e = (fint_t)f_touint(x) > (fint_t)f_touint(float_f(1.0)) ? float_f(1.0) - (u - x)
                                                              : x - (u - float_f(1.0));
 #elif FLOAT_LEN == 64
@@ -184,7 +191,7 @@ log1p_core(float_t x)
         ? float_f(1.0) - (u - x)
         : x - (u - float_f(1.0));
 #else
-    e = x > float_f(1.0) ? float_f(1.0) - (u - x) : x - (u - float_f(1.0));
+e = x > float_f(1.0) ? float_f(1.0) - (u - x) : x - (u - float_f(1.0));
 #endif
     /* u >= 2^-FLOAT_MANT_DIG is not subnormal */
     k = log_core(u, &y, 0);
