@@ -121,6 +121,48 @@ jobs:
       - name: Minsize test
         run: |
           docker run -v $(readlink -f picolibc):/picolibc -e DOCKERFILE -e PACKAGES_FILE -e EXTRA_FILE -e TOOLCHAINS_FILE -e BEFORE_SHA -e AFTER_SHA -w /picolibc $IMAGE ${{ matrix.test }} ${{ matrix.meson_flags }} --buildtype minsize
+  math-paths-native:
+    needs: cache-maker
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # the math_two float paths: float in double and double in
+        # hardware, float alone with double in software, and fixed point
+        # for both, each with exhaustive float tests
+        meson_flags: [
+          "-Dmath-two=true -Dmath-float-path=double",
+          "-Dmath-two=true -Dmath-float-path=float",
+          "-Dmath-two=true -Dmath-float-path=fixed",
+        ]
+        buildtype: [
+          "minsize",
+          "release",
+        ]
+        test: [
+          "./.github/do-native-math",
+        ]
+    steps:
+      - name: Clone picolibc
+        uses: actions/checkout@v7
+        with:
+          path: picolibc
+          fetch-depth: 128
+
+      - name: Restore the Docker Image
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.IMAGE_FILE }}
+          key: ${{ needs.cache-maker.outputs.image-key }}
+          fail-on-cache-miss: true
+
+      - name: Load and Check the Docker Image
+        run: |
+          docker load -i $IMAGE_FILE
+          docker images -a $IMAGE
+      - name: Math path test
+        run: |
+          docker run -v $(readlink -f picolibc):/picolibc -e DOCKERFILE -e PACKAGES_FILE -e EXTRA_FILE -e TOOLCHAINS_FILE -e BEFORE_SHA -e AFTER_SHA -w /picolibc $IMAGE ${{ matrix.test }} ${{ matrix.meson_flags }} --buildtype ${{ matrix.buildtype }}
   release-native:
     needs: cache-maker
     if: github.event_name != 'schedule'
