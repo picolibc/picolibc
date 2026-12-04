@@ -36,5 +36,5 @@ round(double x)
 }
 
 #else
-#include "../../math/s_round.c"
+#include "../../nearest_integer/round_64.c"
 #endif

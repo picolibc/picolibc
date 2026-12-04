@@ -42,6 +42,9 @@ picolibc_sources(
   fmin_64.c
   llrint_64.c
   llround_64.c
+  nearbyint_64.c
+  rint_64.c
+  round_64.c
   lrint_64.c
   lround_64.c
   sqrt_64.c

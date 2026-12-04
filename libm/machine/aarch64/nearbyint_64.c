@@ -45,5 +45,5 @@ nearbyint(double x)
 }
 
 #else
-#include "../../math/s_nearbyint.c"
+#include "../../nearest_integer/nearbyint_64.c"
 #endif

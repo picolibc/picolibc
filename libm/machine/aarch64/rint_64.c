@@ -36,5 +36,5 @@ rint(double x)
 }
 
 #else
-#include "../../math/s_rint.c"
+#include "../../nearest_integer/rint_64.c"
 #endif
