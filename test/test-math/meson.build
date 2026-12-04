@@ -168,6 +168,7 @@ tests_other = [
   'test-math_h',
   'test-math-funcs',
   'test-narrow-fenv',
+  'test-rint',
   'test-rounding-mode',
   'test-scalbn',
   ]
@@ -194,6 +195,7 @@ test_extra_src = {
 test_extra_c_args = {
   'test-math-errhandling': arg_fnobuiltin,
   'test-narrow-fenv': arg_fnobuiltin,
+  'test-rint': arg_fnobuiltin,
   'test-rounding-mode': arg_fnobuiltin
 }
 
