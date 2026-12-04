@@ -42,9 +42,8 @@
 #include "asin_kernel_inc.h"
 
 /*
- * asin(x) = x + x^3 R(x^2) below 1/2, with R the minimax polynomial
- * from the per-format file. Above, asin(x) = pi/2 - 2 asin(s) with s =
- * sqrt((1 - x) / 2), carrying the rounding error of s along.
+ * x + x^3 R(x^2) below 1/2, else pi/2 - 2 asin(s), s = sqrt((1 - x) / 2),
+ * carrying the rounding error of s
  */
 float_t
 ITRIG_NAME(asin)(float_t x)
@@ -62,10 +61,7 @@ ITRIG_NAME(asin)(float_t x)
         hi = pio2.hi;
         lo = pio2.lo;
     } else {
-        /*
-         * One polynomial evaluation for both ranges keeps the compiler
-         * from hoisting the coefficients of two copies
-         */
+        /* one polynomial call, so the compiler doesn't hoist two sets of coefficients */
         z = small ? x * x : (float_f(1.0) - a) * float_f(0.5);
         r = asin_poly(z);
         if (small) /* exact for zero, keeping its sign */

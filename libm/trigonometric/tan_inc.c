@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Included by the per-format file after math_two.h, trig.h and the
- * per-format constants (sin_kernel, cos_kernel, tan_kernel, rem_pio2)
- */
+/* included after the per-format sin, cos, tan kernel and rem_pio2 constants */
 
 #ifdef float_t
 
@@ -61,7 +58,7 @@ name(tan)(float_t x)
     if (ax <= asuint(RP_PIO4_HI)) {
         if (ax == 0)
             return x;
-        /* Below 2^-12, x + x^3/3 rounds to x; in float, for the exceptions */
+        /* x + x^3/3 rounds to x below 2^-12; in float for the exceptions */
         if (ax < 0x39800000)
             return x + x * x * x * 0x1.555556p-2f;
         r = (double)fabsf(x);

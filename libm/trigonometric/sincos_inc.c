@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Included by the per-format file after math_two.h, trig.h and the
- * per-format constants (sin_kernel, cos_kernel, rem_pio2)
- */
+/* included after the per-format sin_kernel, cos_kernel and rem_pio2 constants */
 
 #ifdef float_t
 
@@ -61,7 +58,7 @@ name(sincos)(float_t x, float_t *s, float_t *c)
             *c = 1.0f;
             return;
         }
-        /* Below 2^-12, sin rounds to x and cos to 1; in float, for the exceptions */
+        /* sin rounds to x and cos to 1 below 2^-12; in float for the exceptions */
         if (ax < 0x39800000) {
             *s = x - x * x * x * 0x1.555556p-3f;
             *c = 1.0f - x * x * 0.5f;

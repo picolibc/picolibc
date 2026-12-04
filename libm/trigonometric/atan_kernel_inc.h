@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * fma through the builtin for the format: GCC folds a negated operand
- * into vfms for the builtins but not for fma()
- */
+/* builtins, as GCC folds a negated operand into vfms for them but not for fma() */
 #ifndef itrig_fma
 #if FLOAT_LEN == 32
 #define itrig_fma(a, b, c) __builtin_fmaf(a, b, c)
@@ -49,11 +46,7 @@
 #endif
 #endif
 
-/*
- * n / d as hi + lo for n with low part nl and d with low part dl,
- * where use_nl and use_dl say whether those are present, so that
- * callers without them skip the arithmetic
- */
+/* n / d as hi + lo, with the low parts nl and dl optional */
 static __always_inline ff_t
 atan_div(float_t n, float_t nl, float_t d, float_t dl, bool use_nl, bool use_dl)
 {
@@ -74,10 +67,8 @@ atan_div(float_t n, float_t nl, float_t d, float_t dl, bool use_nl, bool use_dl)
 }
 
 /*
- * Compare non-negative values by the top 32 bits of their
- * representation where those are an integer, which is cheaper than a
- * float compare on most targets; the constant side folds at compile
- * time
+ * compare non-negative values by the top 32 bits of their representation,
+ * cheaper than a float compare on most targets
  */
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
 #define ATAN_KEY(a)   ((uint32_t)(f_touint(a) >> (FLOAT_LEN - 32)))
@@ -88,13 +79,8 @@ atan_div(float_t n, float_t nl, float_t d, float_t dl, bool use_nl, bool use_dl)
 #endif
 
 /*
- * atan(a + b) as hi + lo for 0 <= a < inf and |b| small relative to
- * a, b present when has_b. Reduce with atan(a) = atan(c) + atan((a -
- * c) / (1 + a c)) for c = 1/2, 1, 3/2 and inf above 7/16, 11/16,
- * 19/16 and 39/16, computing the quotient t to twice the precision,
- * then atan(t) = t + t^3 P(t^2) with P the minimax polynomial
- * atan_coef in the per-format file, adding the low part of t times
- * atan'(t) = 1 / (1 + t^2).
+ * atan(a + b) as hi + lo for 0 <= a < inf, |b| small, reducing with
+ * atan(a) = atan(c) + atan((a - c) / (1 + a c)) for c = 1/2, 1, 3/2, inf
  */
 static __always_inline ff_t
 atan_ff_b(float_t a, float_t b, bool has_b)
@@ -105,11 +91,7 @@ atan_ff_b(float_t a, float_t b, bool has_b)
 
     if (!ATAN_LT(a, float_f(1.1875))) {
         if (!ATAN_LT(a, float_f(2.4375))) {
-            /*
-             * t = -1 / (a + b): the rounding error of -1 / a is at
-             * most 1/8 ulp of the result here, so only b adds a low
-             * part, t^2 b
-             */
+            /* -1 / a is within 1/8 ulp here, so only b adds a low part */
             k = 3;
             t.hi = float_f(-1.0) / a;
             t.lo = has_b ? t.hi * t.hi * b : float_f(0.0);
@@ -150,10 +132,8 @@ atan_ff_b(float_t a, float_t b, bool has_b)
         r = atan_coef[i] + z * r;
     lo = t.hi * z * r;
     /*
-     * Above 19/16, |t| is under 0.27 of atan(c), so adding it in the
-     * low part costs little accuracy; t has a low part only from b.
-     * atanpi and atan2pi, which divide the pair by pi, sum it exactly
-     * as below.
+     * above 19/16, |t| < 0.27 atan(c), so adding it to the low part
+     * costs little; the pi-scaled versions sum it exactly below
      */
 #ifndef ITRIG_PI_SCALE
     if (k >= 2) {
@@ -163,10 +143,7 @@ atan_ff_b(float_t a, float_t b, bool has_b)
     }
 #endif
     lo += t.lo - t.lo * z;
-    /*
-     * The result is hi + lo with lo small but not normalized: callers
-     * either add the two or subtract them exactly from pi
-     */
+    /* lo is not normalized; callers add the two or subtract them exactly from pi */
     if (k < 0)
         return (ff_t) { .hi = t.hi, .lo = lo };
     /* below, sum atan(c) + t exactly */

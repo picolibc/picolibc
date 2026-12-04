@@ -33,12 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * 32-bit sin, cos and tan evaluated in double where double is in
- * hardware, with the same per-format constants as the float code:
- * the reduction subtracts the pieces of pi/2, each product with n
- * exact, and the polynomials need no double-word corrections.
- */
+/* 32-bit sin, cos and tan in double, using the float constants */
 
 /* t - n pi/2 for 0 <= t < RP_CW_MAX, each product with n exact */
 TRIG_INLINE double

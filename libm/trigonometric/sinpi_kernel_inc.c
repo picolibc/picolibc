@@ -33,11 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * sin(pi x) as hi + lo for |x| <= 1/4: pi x, with the product exact,
- * plus x^3 P(x^2) with P the minimax polynomial sinpi_coef in the
- * per-format file
- */
+/* sin(pi x) as hi + lo for |x| <= 1/4 */
 TRIG_INLINE ff_t
 name(_sinpi_ff)(float_t x)
 {

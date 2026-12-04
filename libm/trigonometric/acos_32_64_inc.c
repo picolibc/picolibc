@@ -42,8 +42,8 @@
 #include "asin_kernel_double_inc.h"
 
 /*
- * acos(x) in double: pi/2 - asin(x) below 1/2; above, 2 asin(s) with
- * s = sqrt((1 - |x|) / 2), and pi minus that for negative x.
+ * acos in double: pi/2 - asin(x) below 1/2, else 2 asin(sqrt((1 - |x|) / 2)),
+ * and pi minus that for negative x
  */
 float_t
 ITRIG_NAME(acos)(float_t x)

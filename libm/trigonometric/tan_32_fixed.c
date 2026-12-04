@@ -40,10 +40,7 @@
 
 #include "trig_32_fixed.h"
 
-/*
- * tan(r) = sin(r) / cos(r), or -cos(r) / sin(r) for odd n, dividing
- * with a 32-bit reciprocal
- */
+/* sin(r) / cos(r), or -cos(r) / sin(r) for odd n */
 float
 name(tan)(float x)
 {

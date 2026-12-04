@@ -62,12 +62,8 @@ smulhi64u(int64_t a, uint64_t b)
 }
 
 /*
- * |x| - n pi/2 as *r in 2.61 fixed point for the bits ax of |x|,
- * finite and at least pi/4. With x = m 2^s, multiply m by the 128
- * bits of 2/pi starting at the word which leaves the product under 4
- * plus a multiple of 4, take n from the two bits above the binary
- * point and 64 bits below it as the fraction, rounded to the nearest
- * multiple, and multiply that by pi/2.
+ * |x| - n pi/2 as 2.61 fixed point for |x| >= pi/4, multiplying the
+ * significand by 128 bits of 2/pi
  */
 int
 name(_rem_pio2_fixed)(uint32_t ax, int64_t *r)
@@ -80,10 +76,7 @@ name(_rem_pio2_fixed)(uint32_t ax, int64_t *r)
     int      i, p, w, sh, n;
 
     if (ax < 0x43000000) {
-        /*
-         * |x| < 128: x 2^24 fits in 32 bits; times 2/pi as 0.64 that
-         * gives the result mod 4 as 2.62 from the middle 64 bits
-         */
+        /* |x| < 128: x 2^24 fits in 32 bits; times 2/pi as 0.64 gives 2.62 mod 4 */
         uint32_t q = m << (s + 24);
         uint64_t q2 = (((uint64_t)q * 0xa2f9836eU) << 6) + (((uint64_t)q * 0x4e441529U) >> 26);
 

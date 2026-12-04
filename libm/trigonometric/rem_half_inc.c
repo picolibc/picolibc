@@ -38,12 +38,8 @@
 #ifdef float_t
 
 /*
- * Reduce finite x, |x| >= 1, to x = k/2 + y, |y| <= 1/4, returning k & 3, exactly
- * and in any rounding mode, without fmod: 2 x rounds to an integer n by
- * adding and subtracting REM_HALF_C = 2^(FLOAT_MANT_DIG - 1), corrected to the
- * nearest, and n - 4 q, q near n/4 by the same trick, gives the low bits
- * of n. From 2^(FLOAT_MANT_DIG - 1), x is an integer, even from
- * 2^FLOAT_MANT_DIG.
+ * finite x, |x| >= 1, as k/2 + y, |y| <= 1/4, returning k & 3; exact
+ * in any rounding mode by adding and subtracting REM_HALF_C
  */
 int
 name(_rem_half)(float_t x, float_t *y)

@@ -43,10 +43,8 @@ tan_kernel_trunc(float_t x)
 }
 
 /*
- * tan(x + y) when iy is 1, -1 / tan(x + y) when iy is -1, for |x + y|
- * <= pi/4. Below TAN_BIG, x + x^3 (T1 + x^2 r) with T1 and r from
- * the minimax polynomial tan_coef in the per-format file. Above,
- * tan(x) = (1 - tan(pi/4 - x)) / (1 + tan(pi/4 - x)).
+ * tan(x + y), or -1 / tan(x + y) when iy is -1, for |x + y| <= pi/4;
+ * above TAN_BIG, use tan(pi/4 - x)
  */
 TRIG_INLINE float_t
 name(_tan_kernel)(float_t x, float_t y, int iy)

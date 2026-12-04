@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Reduce x by a multiple n of pi/2, leaving hi + lo = x - n pi/2,
- * inline below RP_CW_MAX; see rem_pio2_inc.c
- */
+/* x - n pi/2 as hi + lo, inline below RP_CW_MAX */
 TRIG_INLINE trig_rem_t
 name(_rem_pio2)(float_t x)
 {

@@ -41,11 +41,7 @@
 
 #include "asin_kernel_double_inc.h"
 
-/*
- * asin(x) in double: x + x^3 R(x^2) below 1/2, with R the polynomial
- * from the per-format file; above, pi/2 - 2 asin(s) with s = sqrt((1
- * - x) / 2).
- */
+/* asin in double: x + x^3 R(x^2) below 1/2, else pi/2 - 2 asin(sqrt((1 - x) / 2)) */
 float_t
 ITRIG_NAME(asin)(float_t x)
 {

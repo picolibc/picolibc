@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* 64-bit reduction constants, included by the 64-bit trigonometric functions */
+/* 64-bit reduction constants */
 
 /* significand words, 2/pi words used, 16-bit chunks of the fraction */
 #define RP_L      2

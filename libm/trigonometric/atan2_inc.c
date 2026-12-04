@@ -42,8 +42,8 @@
 #include "atan_kernel_inc.h"
 
 /*
- * atan2(y, x): atan(|y| / |x|) with the quotient computed to twice the
- * precision, then pi minus that for negative x, with the sign of y.
+ * atan(|y| / |x|) with the quotient to twice the precision, pi minus
+ * that for negative x
  */
 float_t
 ITRIG_NAME(atan2)(float_t y, float_t x)
@@ -57,11 +57,7 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
         uint32_t kx = ATAN_KEY(ax), ky = ATAN_KEY(ay);
         uint32_t lo = ATAN_KEY(ATAN2_SAFE_MIN), span = ATAN_KEY(ATAN2_SAFE_MAX) - lo;
 
-        /*
-         * Both in the safe range, so finite and non-zero: if neither
-         * is p + 3 binades beyond the other, the quotient goes
-         * straight to the kernel
-         */
+        /* both finite and non-zero, within p + 3 binades of each other */
         if (kx - lo < span && ky - lo < span
             && ky - kx + ((uint32_t)(FLOAT_MANT_DIG + 3) << ATAN_KEY_EXP)
                 < 2 * ((uint32_t)(FLOAT_MANT_DIG + 3) << ATAN_KEY_EXP)) {
@@ -102,7 +98,7 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
 
     if (!(ax > ATAN2_SAFE_MIN && ax < ATAN2_SAFE_MAX && ay > ATAN2_SAFE_MIN
           && ay < ATAN2_SAFE_MAX)) {
-        /* Compare exponents to avoid spurious overflow, then scale */
+        /* compare exponents to avoid spurious overflow, then scale */
         int ex = name(ilogb)(ax), ey = name(ilogb)(ay);
 
         if (ey - ex > FLOAT_MANT_DIG + 2)

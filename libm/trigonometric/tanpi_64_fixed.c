@@ -56,10 +56,10 @@ name(tanpi)(__float64 x)
         return pi_fixed64_tiny(ax, sign);
     k = pi_fixed64_reduce(ax, &u, &e, &neg);
     if (u == 0) {
-        /* Integers: -0 for odd XOR negative */
+        /* integers: -0 for odd XOR negative */
         if (!(k & 1))
             return asfloat64((((uint64_t)k << 62) ^ sign) & 0x8000000000000000ULL);
-        /* Half-integers: infinity, negative when x - 1/2 is odd */
+        /* half-integers: infinity, negative when x - 1/2 is odd */
         return __math_divzero(sign ? (k & 3) == 1 : (k & 3) == 3);
     }
     return asfloat64(asuint64(__math_tan_kernel_fixed(u, e, neg, k)) ^ sign);

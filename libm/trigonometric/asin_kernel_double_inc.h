@@ -33,11 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * (asin(sqrt(z)) / sqrt(z) - 1) / z for 0 <= z <= 1/4 in double, for
- * the 32-bit functions on targets with double hardware, using the
- * float coefficients from the per-format file
- */
+/* (asin(sqrt(z)) / sqrt(z) - 1) / z for 0 <= z <= 1/4 in double */
 static __always_inline double
 asin_poly_double(double z)
 {

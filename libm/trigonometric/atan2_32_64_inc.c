@@ -42,9 +42,8 @@
 #include "atan_kernel_double_inc.h"
 
 /*
- * atan2(y, x) in double: atan(|y| / |x|), then pi minus that for
- * negative x, with the sign of y. The double quotient is accurate
- * enough and cannot overflow or underflow for float arguments.
+ * atan(|y| / |x|) in double, which can't overflow or underflow for float,
+ * pi minus that for negative x
  */
 float_t
 ITRIG_NAME(atan2)(float_t y, float_t x)

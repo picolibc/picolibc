@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Included by the per-format file after math_two.h, trig.h and the
- * per-format sinpi_kernel and cospi_kernel constants
- */
+/* included after the per-format sinpi_kernel and cospi_kernel constants */
 
 #ifdef float_t
 
@@ -54,20 +51,17 @@ name(tanpi)(float_t x)
     if (EXP_IS_NONFINITE(ix))
         return kernel(__math_invalid)(x);
 
-    /* Keep the sign of zero */
+    /* keep the sign of zero */
     if (x == 0)
         return x;
 
-    /*
-     * tan(pi (k/2 + r)) is tan (pi r) for even k and -1 / tan(pi r)
-     * for odd k
-     */
+    /* tan(pi r) for even k, -1 / tan(pi r) for odd k */
     k = pi_reduce(ax, &r);
     if (r == 0) {
-        /* Integers: -0 for odd XOR negative */
+        /* integers: -0 for odd XOR negative */
         if (!(k & 1))
             return (((k >> 1) & 1) != 0) != (x < 0) ? float_f(-0.0) : float_f(0.0);
-        /* Half-integers: infinity, negative when x - 1/2 is odd */
+        /* half-integers: infinity, negative when x - 1/2 is odd */
         return kernel(__math_divzero)((x < 0 ? (k & 3) == 1 : (k & 3) == 3));
     }
     neg = x < 0;

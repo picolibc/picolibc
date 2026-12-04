@@ -42,9 +42,8 @@
 #include "asin_kernel_inc.h"
 
 /*
- * acos(x) = pi/2 - asin(x) below 1/2, using the asin polynomial R from
- * the per-format file. Above, acos(|x|) = 2 asin(s) with s = sqrt((1 -
- * |x|) / 2), and acos(x) = pi - acos(|x|) for negative x.
+ * pi/2 - asin(x) below 1/2, else 2 asin(sqrt((1 - |x|) / 2)), and pi
+ * minus that for negative x
  */
 float_t
 ITRIG_NAME(acos)(float_t x)
@@ -61,10 +60,7 @@ ITRIG_NAME(acos)(float_t x)
             return kernel(__math_invalid)(x);
         return x > 0 ? float_f(0.0) : ITRIG_PI_TIMES(1, pi.hi, pi.lo);
     }
-    /*
-     * One polynomial evaluation for both ranges keeps the compiler from
-     * hoisting the coefficients of two copies
-     */
+    /* one polynomial call, so the compiler doesn't hoist two sets of coefficients */
     z = small ? x * x : (float_f(1.0) - a) * float_f(0.5);
     r = asin_poly(z);
     if (small)

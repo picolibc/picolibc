@@ -33,33 +33,24 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Shared declarations for the trigonometric functions, included after
- * math_two.h with WANT_FLOAT<n> and the per-format constant headers.
- */
+/* shared declarations for the trigonometric functions */
 
 #ifndef _TRIG_H_
 #define _TRIG_H_
 
-/*
- * With double in hardware, evaluate the 32-bit functions in double
- * using the same per-format constants, without double-word tricks
- */
+/* with hardware double, evaluate the 32-bit functions in double */
 #if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
 #define TRIG_DOUBLE_32
 #endif
 
-/* Inline the kernels and reduction, except for the larger formats */
+/* inline the kernels and reduction, except for the larger formats */
 #if FLOAT_LEN <= 64
 #define TRIG_INLINE static __always_inline
 #else
 #define TRIG_INLINE static inline
 #endif
 
-/*
- * x - n pi/2 as hi + lo, with n as a float to return all three in
- * registers where the ABI allows
- */
+/* x - n pi/2 as hi + lo; n is a float so all three return in registers */
 typedef struct {
     float_t hi, lo, n;
 } trig_rem_t;
