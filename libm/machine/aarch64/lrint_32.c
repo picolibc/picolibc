@@ -46,5 +46,5 @@ lrintf(float x)
     return result;
 }
 #else
-#include "../../math_two/nearest_integer/lrint_32.c"
+#include "../../nearest_integer/lrint_32.c"
 #endif

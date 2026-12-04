@@ -284,10 +284,10 @@ set(_WANT_REGISTER_FINI OFF)
 set(__WIDE_ORIENT OFF)
 
 
-# How the math_two float functions compute: auto (from the target
+# How the float math functions compute: auto (from the target
 # hardware), double, float (with double as software) or fixed (in fixed
 # point, without float exceptions or rounding modes)
-set(MATH_FLOAT_PATH auto CACHE STRING "How the math_two float functions compute (auto, double, float, fixed)")
+set(MATH_FLOAT_PATH auto CACHE STRING "How the float math functions compute (auto, double, float, fixed)")
 foreach(path double float fixed)
   string(TOUPPER ${path} upath)
   if(MATH_FLOAT_PATH STREQUAL path)

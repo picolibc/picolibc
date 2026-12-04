@@ -39,5 +39,5 @@ rint(double x)
 _MATH_ALIAS_d_d(rint)
 
 #else
-#include "../../math_two/nearest_integer/rint_64.c"
+#include "../../nearest_integer/rint_64.c"
 #endif

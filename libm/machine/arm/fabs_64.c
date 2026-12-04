@@ -47,5 +47,5 @@ fabs(double x)
 _MATH_ALIAS_d_d(fabs)
 
 #else
-#include "../../math_two/power/fabs_64.c"
+#include "../../power/fabs_64.c"
 #endif

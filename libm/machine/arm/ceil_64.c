@@ -39,5 +39,5 @@ ceil(double x)
 _MATH_ALIAS_d_d(ceil)
 
 #else
-#include "../../math_two/nearest_integer/ceil_64.c"
+#include "../../nearest_integer/ceil_64.c"
 #endif

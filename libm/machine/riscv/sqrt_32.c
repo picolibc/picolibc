@@ -52,5 +52,5 @@ sqrtf(float x)
 _MATH_ALIAS_f_f(sqrt)
 
 #else
-#include "../../math_two/power/sqrt_32.c"
+#include "../../power/sqrt_32.c"
 #endif

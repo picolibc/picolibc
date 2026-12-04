@@ -51,5 +51,5 @@ fmax64(__float64 x, __float64 y)
 _MATH_ALIAS_d_dd(fmax)
 
 #else
-#include "../../math_two/max_min/fmax_64.c"
+#include "../../max_min/fmax_64.c"
 #endif

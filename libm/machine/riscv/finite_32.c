@@ -58,5 +58,5 @@ __finitef(float x)
 _MATH_ALIAS_i_f(finite) _MATH_ALIAS_i_f(__finite)
 
 #else
-#include "../../math_two/classification/finite_32.c"
+#include "../../classification/finite_32.c"
 #endif

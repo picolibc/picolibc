@@ -61,5 +61,5 @@ __finite64(__float64 x)
 _MATH_ALIAS_i_d(finite) _MATH_ALIAS_i_d(__finite)
 
 #else
-#include "../../math_two/classification/finite_64.c"
+#include "../../classification/finite_64.c"
 #endif

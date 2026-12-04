@@ -36,5 +36,5 @@ ceilf(float x)
 }
 
 #else
-#include "../../math_two/nearest_integer/ceil_32.c"
+#include "../../nearest_integer/ceil_32.c"
 #endif

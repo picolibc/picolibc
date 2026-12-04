@@ -55,5 +55,5 @@ llrint64(__float64 x)
 _MATH_ALIAS_k_d(llrint)
 
 #else
-#include "../../math_two/nearest_integer/llrint_64.c"
+#include "../../nearest_integer/llrint_64.c"
 #endif

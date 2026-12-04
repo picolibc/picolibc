@@ -57,5 +57,5 @@ __fpclassifyf(float x)
 _MATH_ALIAS_i_f(__fpclassify)
 
 #else
-#include "../../math_two/classification/fpclassify_32.c"
+#include "../../classification/fpclassify_32.c"
 #endif

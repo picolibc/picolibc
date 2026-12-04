@@ -48,5 +48,5 @@ copysign64(__float64 x, __float64 y)
 _MATH_ALIAS_d_dd(copysign)
 
 #else
-#include "../../math_two/manipulation/copysign_64.c"
+#include "../../manipulation/copysign_64.c"
 #endif

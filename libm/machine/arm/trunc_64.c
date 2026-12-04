@@ -39,5 +39,5 @@ trunc(double x)
 _MATH_ALIAS_d_d(trunc)
 
 #else
-#include "../../math_two/nearest_integer/trunc_64.c"
+#include "../../nearest_integer/trunc_64.c"
 #endif

@@ -48,5 +48,5 @@ copysignf(float x, float y)
 _MATH_ALIAS_f_ff(copysign)
 
 #else
-#include "../../math_two/manipulation/copysign_32.c"
+#include "../../manipulation/copysign_32.c"
 #endif

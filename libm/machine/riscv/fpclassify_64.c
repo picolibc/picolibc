@@ -59,5 +59,5 @@ __fpclassify64(__float64 x)
 _MATH_ALIAS_i_d(__fpclassify)
 
 #else
-#include "../../math_two/classification/fpclassify_64.c"
+#include "../../classification/fpclassify_64.c"
 #endif

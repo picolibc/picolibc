@@ -51,5 +51,5 @@ sqrt64(__float64 x)
 _MATH_ALIAS_d_d(sqrt)
 
 #else
-#include "../../math_two/power/sqrt_64.c"
+#include "../../power/sqrt_64.c"
 #endif

@@ -52,5 +52,5 @@ lrintf(float x)
 _MATH_ALIAS_j_f(lrint)
 
 #else
-#include "../../math_two/nearest_integer/lrint_32.c"
+#include "../../nearest_integer/lrint_32.c"
 #endif

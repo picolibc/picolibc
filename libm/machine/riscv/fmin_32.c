@@ -51,5 +51,5 @@ fminf(float x, float y)
 _MATH_ALIAS_f_ff(fmin);
 
 #else
-#include "../../math_two/max_min/fmin_32.c"
+#include "../../max_min/fmin_32.c"
 #endif

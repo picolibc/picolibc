@@ -36,5 +36,5 @@ fabs(double x)
 }
 
 #else
-#include "../../math_two/power/fabs_64.c"
+#include "../../power/fabs_64.c"
 #endif

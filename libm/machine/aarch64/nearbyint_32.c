@@ -44,5 +44,5 @@ nearbyintf(float x)
 }
 
 #else
-#include "../../math_two/nearest_integer/nearbyint_32.c"
+#include "../../nearest_integer/nearbyint_32.c"
 #endif

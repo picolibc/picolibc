@@ -36,5 +36,5 @@ fmin(double x, double y)
 }
 
 #else
-#include "../../math_two/max_min/fmin_64.c"
+#include "../../max_min/fmin_64.c"
 #endif

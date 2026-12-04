@@ -39,5 +39,5 @@ nearbyint(double x)
 _MATH_ALIAS_d_d(nearbyint)
 
 #else
-#include "../../math_two/nearest_integer/nearbyint_64.c"
+#include "../../nearest_integer/nearbyint_64.c"
 #endif

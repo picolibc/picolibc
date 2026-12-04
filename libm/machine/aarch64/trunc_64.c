@@ -36,5 +36,5 @@ trunc(double x)
 }
 
 #else
-#include "../../math_two/nearest_integer/trunc_64.c"
+#include "../../nearest_integer/trunc_64.c"
 #endif

@@ -62,5 +62,5 @@ __isinf64(float x)
 _MATH_ALIAS_i_d(isinf) _MATH_ALIAS_i_d(__isinf)
 
 #else
-#include "../../math_two/classification/isinf_64.c"
+#include "../../classification/isinf_64.c"
 #endif

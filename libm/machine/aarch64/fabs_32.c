@@ -36,5 +36,5 @@ fabsf(float x)
 }
 
 #else
-#include "../../math_two/power/fabs_32.c"
+#include "../../power/fabs_32.c"
 #endif

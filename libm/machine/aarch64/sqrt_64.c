@@ -40,5 +40,5 @@ sqrt(double x)
 }
 
 #else
-#include "../../math_two/power/sqrt_64.c"
+#include "../../power/sqrt_64.c"
 #endif

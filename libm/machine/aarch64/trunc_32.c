@@ -36,5 +36,5 @@ truncf(float x)
 }
 
 #else
-#include "../../math_two/nearest_integer/trunc_32.c"
+#include "../../nearest_integer/trunc_32.c"
 #endif

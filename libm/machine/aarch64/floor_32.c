@@ -36,5 +36,5 @@ floorf(float x)
 }
 
 #else
-#include "../../math_two/nearest_integer/floor_32.c"
+#include "../../nearest_integer/floor_32.c"
 #endif

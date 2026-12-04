@@ -36,5 +36,5 @@ rintf(float x)
 }
 
 #else
-#include "../../math_two/nearest_integer/rint_32.c"
+#include "../../nearest_integer/rint_32.c"
 #endif

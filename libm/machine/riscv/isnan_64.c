@@ -62,5 +62,5 @@ __isnan64(float x)
 _MATH_ALIAS_i_d(isnan) _MATH_ALIAS_i_d(__isnan)
 
 #else
-#include "../../math_two/classification/isnan_64.c"
+#include "../../classification/isnan_64.c"
 #endif

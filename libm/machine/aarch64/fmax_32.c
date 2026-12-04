@@ -36,5 +36,5 @@ fmaxf(float x, float y)
 }
 
 #else
-#include "../../math_two/max_min/fmax_32.c"
+#include "../../max_min/fmax_32.c"
 #endif

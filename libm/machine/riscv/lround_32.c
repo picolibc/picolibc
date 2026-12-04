@@ -58,5 +58,5 @@ lroundf(float x)
 _MATH_ALIAS_j_f(lround)
 
 #else
-#include "../../math_two/nearest_integer/lround_32.c"
+#include "../../nearest_integer/lround_32.c"
 #endif

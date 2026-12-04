@@ -53,5 +53,5 @@ lrint(double x)
 _MATH_ALIAS_j_d(lrint)
 
 #else
-#include "../../math_two/nearest_integer/lrint_64.c"
+#include "../../nearest_integer/lrint_64.c"
 #endif

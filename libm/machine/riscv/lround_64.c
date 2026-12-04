@@ -58,5 +58,5 @@ lround64(__float64 x)
 _MATH_ALIAS_j_d(lround)
 
 #else
-#include "../../math_two/nearest_integer/lround_64.c"
+#include "../../nearest_integer/lround_64.c"
 #endif

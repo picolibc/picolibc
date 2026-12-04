@@ -47,5 +47,5 @@ fabsf(float x)
 _MATH_ALIAS_f_f(fabs)
 
 #else
-#include "../../math_two/power/fabs_32.c"
+#include "../../power/fabs_32.c"
 #endif

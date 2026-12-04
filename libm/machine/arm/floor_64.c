@@ -39,5 +39,5 @@ floor(double x)
 _MATH_ALIAS_d_d(floor)
 
 #else
-#include "../../math_two/nearest_integer/floor_64.c"
+#include "../../nearest_integer/floor_64.c"
 #endif
