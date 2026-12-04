@@ -40,11 +40,6 @@
 
 #include "trig_32_fixed.h"
 
-/* 2/pi, 256 bits */
-static const uint32_t two_over_pi[8] = {
-    0xa2f9836e, 0x4e441529, 0xfc2757d1, 0xf534ddc0, 0xdb629599, 0x3c439041, 0xfe5163ab, 0xdebbc561,
-};
-
 /* (a * b) >> 64 for signed a and unsigned b */
 static int64_t
 smulhi64u(int64_t a, uint64_t b)
@@ -84,7 +79,7 @@ name(_rem_pio2_fixed)(uint32_t ax, int64_t *r)
         f = q2 << 2;
     } else {
         for (i = 3; i >= 0; i--) {
-            acc += (uint64_t)m * two_over_pi[j0 + i];
+            acc += (uint64_t)m * __math_two_over_pi_32[j0 + i];
             b[3 - i] = (uint32_t)acc;
             acc >>= 32;
         }

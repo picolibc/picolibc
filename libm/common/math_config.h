@@ -1571,6 +1571,11 @@ long double __math_denorml(long double x);
 
 #endif /* __HAVE_LONG_DOUBLE */
 
+/* 2/π as 32-bit words, for the π/2 reductions, in support/two_over_pi_*.c */
+extern const uint32_t __math_two_over_pi_32[9] HIDDEN;
+extern const uint32_t __math_two_over_pi_64[41] HIDDEN;
+extern const uint32_t __math_two_over_pi_ld[523] HIDDEN;
+
 /* Shared between expf, exp2f and powf.  */
 #define EXP2F_TABLE_BITS 5
 #define EXP2F_POLY_ORDER 3

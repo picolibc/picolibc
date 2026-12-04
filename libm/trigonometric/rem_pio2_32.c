@@ -41,11 +41,7 @@
 #include "trig.h"
 #include "rem_pio2_32.h"
 
-/* 2/pi, 288 bits */
-static const uint32_t rp_two_over_pi[9] = {
-    0xa2f9836e, 0x4e441529, 0xfc2757d1, 0xf534ddc0, 0xdb629599,
-    0x3c439041, 0xfe5163ab, 0xdebbc561, 0xb7246e3a,
-};
+#define rp_two_over_pi __math_two_over_pi_32
 
 #include "rem_pio2_inc.c"
 
