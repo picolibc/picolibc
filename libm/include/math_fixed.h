@@ -900,134 +900,22 @@ __math_u64_to_double_pi(int pi, uint64_t a, int e, uint64_t sign)
     return __math_u64_to_double(a, e, sign);
 }
 
-/*
- * sin(r + n pi/2) for r = u 2^e, u normalized to 64 bits, negative if
- * neg, |r| <= pi/4 (or u = 0 and e = -64): the Taylor series of sin(r) /
- * r - 1 or a minimax polynomial for cos(r) - 1 in w = r^2 with 64-bit
- * fixed point
- */
-static __always_inline __float64
-__math_sin_kernel_fixed(uint64_t u, int e, int neg, int n)
+/* r² as Q64 for r = u 2^e, u normalized to 64 bits, |r| <= π/4 */
+static __always_inline uint64_t
+__math_r2_fixed(uint64_t u, int e)
 {
-    uint64_t w, sign;
-    int64_t  p;
-    int      s;
+    uint64_t w = __mulhi64(u, u);
+    int      s = -(2 * e + 128);
 
-    /* r = u 2^e, w = r^2 as Q64 */
-    w = __mulhi64(u, u);
-    s = -(2 * e + 128);
-    w = s >= 64 ? 0 : w >> s;
-    sign = (uint64_t)(n & 2) << 62;
-    if (n & 1) {
-        /*
-         * cos(r) − 1 in w = r² ≤ (π/4)², as Q63, from Sollya:
-         *
-         *   prec = 300!;
-         *   I = [2^-60; (pi/4)^2];
-         *   f = cos(sqrt(x)) - 1;
-         *   p = fpminimax(f, [|1,...,8|], [|63,63,63,63,63,63,63,63|], I, fixed, absolute);
-         *   for i from 8 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
-         */
-        p = 437349;
-        p = -105795512 + __smulhi32x64(p, w);
-        p = 19255407864 + __smulhi32x64(p, w);
-        p = -2541714074876 + __smulhi64u(p, w);
-        p = 228754266786981 + __smulhi64u(p, w);
-        p = -12810238940076069 + __smulhi64u(p, w);
-        p = 384307168202282325 + __smulhi64u(p, w);
-        p = -4611686018427387904 + __smulhi64u(p, w);
-        p = __smulhi64u(p, w);
-        return __math_u64_to_double(((uint64_t)1 << 63) + (uint64_t)p, -63, sign);
-    }
-    /* sin(r) / r - 1 */
-    p = 25931;
-    p = -7053264 + __smulhi32x64(p, w);
-    p = 1481185359 + __smulhi32x64(p, w);
-    p = -231064915947 + __smulhi32x64(p, w);
-    p = 25417140754119 + __smulhi64u(p, w);
-    p = -1830034134296583 + __smulhi64u(p, w);
-    p = 76861433640456465 + __smulhi64u(p, w);
-    p = -1537228672809129301 + __smulhi64u(p, w);
-    p = __smulhi64u(p, w);
-    u += (uint64_t)__smulhi64u(p, u) * 2;
-    if (neg)
-        sign ^= 0x8000000000000000ULL;
-    return __math_u64_to_double(u, e, sign);
+    return s >= 64 ? 0 : w >> s;
 }
 
-/*
- * sin(x), or cos(x) when cosine is 1. Reduce x to r = x - n pi/2,
- * |r| <= pi/4, as a normalized 64-bit value and evaluate the
- * polynomials. The error before rounding is under 2^-60 relative.
- */
-static __always_inline __float64
-__math_sin_fixed(__float64 x, int cosine)
+/* cos(r) − 1 as Q63 for w = r² as Q64 */
+static __always_inline int64_t
+__math_cosm1_fixed(uint64_t w)
 {
-    uint64_t ux = asuint64(x);
-    uint64_t ax = ux & 0x7fffffffffffffffULL;
-    uint64_t u;
-    int      n, e, neg;
+    int64_t p;
 
-    if (ax >= 0x7ff0000000000000ULL) {
-        if (ax == 0x7ff0000000000000ULL)
-            return __math_invalid(x);
-        return __math_quiet64(x);
-    }
-    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
-        return cosine ? 1.0 : x;
-    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
-        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
-        e = (int)(ax >> 52) - 1023 - 63;
-        neg = (int)(ux >> 63);
-        n = 0;
-    } else {
-        n = __rem_pio2_fixed(x, &u, &e, &neg);
-        e += 64;
-        if (ux >> 63) {
-            n = -n;
-            neg ^= 1;
-        }
-    }
-    return __math_sin_kernel_fixed(u, e, neg, n + cosine);
-}
-
-/* sin(x) and cos(x), sharing the reduction */
-static __always_inline void
-__math_sincos_fixed(__float64 x, __float64 *sinx, __float64 *cosx)
-{
-    uint64_t  ux = asuint64(x);
-    uint64_t  ax = ux & 0x7fffffffffffffffULL;
-    uint64_t  u, w, sign, sc, ss;
-    __float64 c, sn;
-    int64_t   p;
-    int       n, e, neg, s;
-
-    if (ax >= 0x7ff0000000000000ULL) {
-        *sinx = *cosx = ax == 0x7ff0000000000000ULL ? __math_invalid(x) : __math_quiet64(x);
-        return;
-    }
-    if (ax < 0x3e40000000000000ULL) { /* |x| < 2^-27 */
-        *sinx = x;
-        *cosx = 1.0;
-        return;
-    }
-    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
-        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
-        e = (int)(ax >> 52) - 1023 - 63;
-        neg = (int)(ux >> 63);
-        n = 0;
-    } else {
-        n = __rem_pio2_fixed(x, &u, &e, &neg);
-        e += 64;
-        if (ux >> 63) {
-            n = -n;
-            neg ^= 1;
-        }
-    }
-    /* r = u 2^e, w = r^2 as Q64 */
-    w = __mulhi64(u, u);
-    s = -(2 * e + 128);
-    w = s >= 64 ? 0 : w >> s;
     /*
      * cos(r) − 1 in w = r² ≤ (π/4)², as Q63, from Sollya:
      *
@@ -1045,9 +933,16 @@ __math_sincos_fixed(__float64 x, __float64 *sinx, __float64 *cosx)
     p = -12810238940076069 + __smulhi64u(p, w);
     p = 384307168202282325 + __smulhi64u(p, w);
     p = -4611686018427387904 + __smulhi64u(p, w);
-    p = __smulhi64u(p, w);
-    c = __math_u64_to_double(((uint64_t)1 << 63) + (uint64_t)p, -63, 0);
-    /* sin(r) / r - 1 */
+    return __smulhi64u(p, w);
+}
+
+/* sin(r) = u (1 + p) 2^e for r = u 2^e and w = r² as Q64 */
+static __always_inline uint64_t
+__math_sinu_fixed(uint64_t u, uint64_t w)
+{
+    int64_t p;
+
+    /* sin(r)/r − 1 = Σ (−1)ⁿ wⁿ/(2n + 1)!, n from 8 down to 1, as Q63 */
     p = 25931;
     p = -7053264 + __smulhi32x64(p, w);
     p = 1481185359 + __smulhi32x64(p, w);
@@ -1058,7 +953,99 @@ __math_sincos_fixed(__float64 x, __float64 *sinx, __float64 *cosx)
     p = -1537228672809129301 + __smulhi64u(p, w);
     p = __smulhi64u(p, w);
     u += (uint64_t)__smulhi64u(p, u) * 2;
-    sn = __math_u64_to_double(u, e, 0);
+    return u;
+}
+
+/*
+ * Reduce finite |x| >= 2^-27 to r = x − n π/2 = (−1)^neg u 2^e, |r| <=
+ * π/4, u normalized to 64 bits, returning n
+ */
+static __always_inline int
+__math_sin_reduce_fixed(__float64 x, uint64_t *u, int *e, int *neg)
+{
+    uint64_t ux = asuint64(x);
+    uint64_t ax = ux & 0x7fffffffffffffffULL;
+    int      n;
+
+    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
+        *u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
+        *e = (int)(ax >> 52) - 1023 - 63;
+        *neg = (int)(ux >> 63);
+        return 0;
+    }
+    n = __rem_pio2_fixed(x, u, e, neg);
+    *e += 64;
+    if (ux >> 63) {
+        n = -n;
+        *neg ^= 1;
+    }
+    return n;
+}
+
+/*
+ * sin(r + n pi/2) for r = u 2^e, u normalized to 64 bits, negative if
+ * neg, |r| <= pi/4 (or u = 0 and e = -64): the Taylor series of sin(r) /
+ * r - 1 or a minimax polynomial for cos(r) - 1 in w = r^2 with 64-bit
+ * fixed point
+ */
+static __always_inline __float64
+__math_sin_kernel_fixed(uint64_t u, int e, int neg, int n)
+{
+    uint64_t w = __math_r2_fixed(u, e), sign = (uint64_t)(n & 2) << 62;
+
+    if (n & 1) /* cos(r) */
+        return __math_u64_to_double(((uint64_t)1 << 63) + (uint64_t)__math_cosm1_fixed(w), -63,
+                                    sign);
+    if (neg)
+        sign ^= 0x8000000000000000ULL;
+    return __math_u64_to_double(__math_sinu_fixed(u, w), e, sign);
+}
+
+/*
+ * sin(x), or cos(x) when cosine is 1. Reduce x to r = x - n pi/2,
+ * |r| <= pi/4, as a normalized 64-bit value and evaluate the
+ * polynomials. The error before rounding is under 2^-60 relative.
+ */
+static __always_inline __float64
+__math_sin_fixed(__float64 x, int cosine)
+{
+    uint64_t ax = asuint64(x) & 0x7fffffffffffffffULL;
+    uint64_t u;
+    int      n, e, neg;
+
+    if (ax >= 0x7ff0000000000000ULL) {
+        if (ax == 0x7ff0000000000000ULL)
+            return __math_invalid(x);
+        return __math_quiet64(x);
+    }
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return cosine ? 1.0 : x;
+    n = __math_sin_reduce_fixed(x, &u, &e, &neg);
+    return __math_sin_kernel_fixed(u, e, neg, n + cosine);
+}
+
+/* sin(x) and cos(x), sharing the reduction */
+static __always_inline void
+__math_sincos_fixed(__float64 x, __float64 *sinx, __float64 *cosx)
+{
+    uint64_t  ax = asuint64(x) & 0x7fffffffffffffffULL;
+    uint64_t  u, w, sign, sc, ss;
+    __float64 c, sn;
+    int       n, e, neg;
+
+    if (ax >= 0x7ff0000000000000ULL) {
+        *sinx = *cosx = ax == 0x7ff0000000000000ULL ? __math_invalid(x) : __math_quiet64(x);
+        return;
+    }
+    if (ax < 0x3e40000000000000ULL) { /* |x| < 2^-27 */
+        *sinx = x;
+        *cosx = 1.0;
+        return;
+    }
+    n = __math_sin_reduce_fixed(x, &u, &e, &neg);
+    w = __math_r2_fixed(u, e);
+    c = __math_u64_to_double(((uint64_t)1 << 63) + (uint64_t)__math_cosm1_fixed(w), -63, 0);
+    sn = __math_u64_to_double(__math_sinu_fixed(u, w), e, 0);
     /* sin is +-sn for even n, +-c for odd n; cos is sin shifted by one */
     sign = (uint64_t)(n & 2) << 62;
     ss = (n & 1) ? asuint64(c) ^ sign : asuint64(sn) ^ sign ^ ((uint64_t)neg << 63);
@@ -1702,44 +1689,12 @@ __math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
 static __always_inline __float64
 __math_tan_kernel_fixed(uint64_t u, int e, int neg, int n)
 {
-    uint64_t w, c, sign;
-    int64_t  p;
-    int      s, lz;
+    uint64_t w = __math_r2_fixed(u, e), c, sign = (uint64_t)(neg ^ (n & 1)) << 63;
+    int      lz;
 
-    sign = (uint64_t)(neg ^ (n & 1)) << 63;
-    /* r = u 2^e, w = r^2 as Q64 */
-    w = __mulhi64(u, u);
-    s = -(2 * e + 128);
-    w = s >= 64 ? 0 : w >> s;
-    /*
-     * cos(r) as Q63: 1 + (cos(r) − 1 in w = r² ≤ (π/4)²), from Sollya:
-     *
-     *   prec = 300!;
-     *   I = [2^-60; (pi/4)^2];
-     *   f = cos(sqrt(x)) - 1;
-     *   p = fpminimax(f, [|1,...,8|], [|63,63,63,63,63,63,63,63|], I, fixed, absolute);
-     *   for i from 8 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
-     */
-    p = 437349;
-    p = -105795512 + __smulhi32x64(p, w);
-    p = 19255407864 + __smulhi32x64(p, w);
-    p = -2541714074876 + __smulhi64u(p, w);
-    p = 228754266786981 + __smulhi64u(p, w);
-    p = -12810238940076069 + __smulhi64u(p, w);
-    p = 384307168202282325 + __smulhi64u(p, w);
-    p = -4611686018427387904 + __smulhi64u(p, w);
-    c = ((uint64_t)1 << 63) + (uint64_t)__smulhi64u(p, w);
-    /* |sin(r)| = u (1 + p) 2^e, normalized */
-    p = 25931;
-    p = -7053264 + __smulhi32x64(p, w);
-    p = 1481185359 + __smulhi32x64(p, w);
-    p = -231064915947 + __smulhi32x64(p, w);
-    p = 25417140754119 + __smulhi64u(p, w);
-    p = -1830034134296583 + __smulhi64u(p, w);
-    p = 76861433640456465 + __smulhi64u(p, w);
-    p = -1537228672809129301 + __smulhi64u(p, w);
-    p = __smulhi64u(p, w);
-    u += (uint64_t)__smulhi64u(p, u) * 2;
+    /* cos(r) as Q63 and |sin(r)| = u 2^e, normalized */
+    c = ((uint64_t)1 << 63) + (uint64_t)__math_cosm1_fixed(w);
+    u = __math_sinu_fixed(u, w);
     lz = (int)stdc_leading_zeros(u);
     u <<= lz;
     e -= lz;
@@ -1758,8 +1713,7 @@ __math_tan_kernel_fixed(uint64_t u, int e, int neg, int n)
 static __always_inline __float64
 __math_tan_fixed(__float64 x)
 {
-    uint64_t ux = asuint64(x);
-    uint64_t ax = ux & 0x7fffffffffffffffULL;
+    uint64_t ax = asuint64(x) & 0x7fffffffffffffffULL;
     uint64_t u;
     int      n, e, neg;
 
@@ -1770,19 +1724,7 @@ __math_tan_fixed(__float64 x)
     }
     if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
         return x;
-    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
-        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
-        e = (int)(ax >> 52) - 1023 - 63;
-        neg = (int)(ux >> 63);
-        n = 0;
-    } else {
-        n = __rem_pio2_fixed(x, &u, &e, &neg);
-        e += 64;
-        if (ux >> 63) {
-            n = -n;
-            neg ^= 1;
-        }
-    }
+    n = __math_sin_reduce_fixed(x, &u, &e, &neg);
     return __math_tan_kernel_fixed(u, e, neg, n);
 }
 /*
