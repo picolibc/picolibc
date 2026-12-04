@@ -3987,7 +3987,6 @@ Copyright: 2007 Ralf Corsepius <ralf.corsepius@rtems.org>
 License: Default-1
 
 Files: libc/libc.in.xml
- libm/libm.in.xml
 Copyright: 2026 Jon Turney <jon.turney@dronecode.org.uk>
 License: Default-1
 
