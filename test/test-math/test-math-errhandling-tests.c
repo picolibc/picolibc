@@ -2792,6 +2792,11 @@ makemathname(test_sinh_qnan)(void)
     return makemathname(sinh)(makemathname(qnanval));
 }
 static FLOAT_T
+makemathname(test_sinh_negqnan)(void)
+{
+    return makemathname(sinh)(-makemathname(qnanval));
+}
+static FLOAT_T
 makemathname(test_sinh_snan)(void)
 {
     return makemathname(sinh)(makemathname(snanval));
@@ -4932,6 +4937,7 @@ TEST_CONST struct {
     TEST(sincos_snan, (FLOAT_T)NAN, FE_INVALID, 0),
 
     TEST(sinh_qnan, (FLOAT_T)NAN, 0, 0),
+    TEST(sinh_negqnan, (FLOAT_T)NAN, 0, 0),
     TEST(sinh_snan, (FLOAT_T)NAN, FE_INVALID, 0),
     TEST(sinh_0, (FLOAT_T)0.0, 0, 0),
     TEST(sinh_neg0, (FLOAT_T)-0.0, 0, 0),
