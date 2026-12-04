@@ -75,7 +75,7 @@ name(tanpi)(float_t x)
 #else
     {
         ff_t    num, den;
-        float_t q, rc;
+        float_t q;
 #ifndef __HAVE_FAST_FMA_F
         ff_t p;
 #endif
@@ -94,14 +94,25 @@ name(tanpi)(float_t x)
             num.hi = -num.hi;
             num.lo = -num.lo;
         }
-        rc = float_f(1.0) / den.hi;
-        q = num.hi * rc;
+#if FLOAT_LEN == 128
+        /*
+         * divide by den.hi directly: the soft quad division in LLVM 19's
+         * compiler-rt returns twice 1 / d for d just below 1, which is
+         * cos(pi r) for tiny r
+         */
+#define over_den(v) ((v) / den.hi)
+#else
+        float_t rc = float_f(1.0) / den.hi;
+#define over_den(v) ((v) * rc)
+#endif
+        q = over_den(num.hi);
 #ifdef __HAVE_FAST_FMA_F
-        return q + (fma_f(-q, den.hi, num.hi) + num.lo - q * den.lo) * rc;
+        return q + over_den(fma_f(-q, den.hi, num.hi) + num.lo - q * den.lo);
 #else
         p = f_mul_f(q, den.hi);
-        return q + (((num.hi - p.hi) - p.lo) + num.lo - q * den.lo) * rc;
+        return q + over_den(((num.hi - p.hi) - p.lo) + num.lo - q * den.lo);
 #endif
+#undef over_den
     }
 #endif
 }
