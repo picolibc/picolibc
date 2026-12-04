@@ -2931,6 +2931,12 @@ makemathname(test_lgamma_big)(void)
 {
     return makemathname(lgamma)(makemathname(big));
 }
+/* finite, but 1/x squared underflows */
+static FLOAT_T
+makemathname(test_lgamma_huge)(void)
+{
+    return makemathname(lgamma)(makemathname(max_val) * (FLOAT_T)0x1p-20);
+}
 static FLOAT_T
 makemathname(test_lgamma_negbig)(void)
 {
@@ -4617,6 +4623,7 @@ TEST_CONST struct {
     TEST(lgamma_neg1, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
     TEST(lgamma_neg2, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
     TEST(lgamma_big, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
+    TESTF(lgamma_huge, (FLOAT_T)0.0, 0, 0, FLAG_ANY_VALUE),
     TEST(lgamma_negbig, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
     TEST(lgamma_inf, (FLOAT_T)INFINITY, 0, 0),
     TEST(lgamma_neginf, (FLOAT_T)INFINITY, 0, 0),
