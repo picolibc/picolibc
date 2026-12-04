@@ -35,7 +35,16 @@
 
 /* Constants for the 64-bit log functions, included by log_64.c and friends */
 
-#ifdef __HAVE_FAST_FMA_F
+/*
+ * The 128-entry table and fma core where fma is fast, unless the
+ * library is built for size, when the 32-entry table is about 2 KB
+ * smaller
+ */
+#if defined(__HAVE_FAST_FMA_F) && !defined(__PREFER_SIZE_OVER_SPEED) && !defined(__OPTIMIZE_SIZE__)
+#define LOG_FMA_TABLE
+#endif
+
+#ifdef LOG_FMA_TABLE
 
 /* |z - 1| < LOG_NEAR uses log_b, so that elsewhere |log(z)| > 2^-4.1 */
 #define LOG_NEAR float_f(0x1.09p-4)
@@ -147,7 +156,7 @@ extern const struct log_entry {
 #define LOG_LN2_LO float_f(0x1.ef35793c7673p-45)
 
 #ifndef LOG_TAB_DEFINE
-#ifdef __HAVE_FAST_FMA_F
+#ifdef LOG_FMA_TABLE
 #include "log_core_fma_inc.c"
 #else
 #include "log_core_inc.c"

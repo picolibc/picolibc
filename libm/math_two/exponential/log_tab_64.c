@@ -41,7 +41,7 @@
 
 #include "log_core_64.h"
 
-#ifdef __HAVE_FAST_FMA_F
+#ifdef LOG_FMA_TABLE
 const struct log_entry name(_log_tab)[1 << LOG_TBITS] = {
     { 0x1.734f0c5499f51p+0, -0x1.7cc7f7dc9736bp-2 },
     { 0x1.713786d9c7bf6p+0, -0x1.76feecb947141p-2 },

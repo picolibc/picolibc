@@ -100,7 +100,7 @@ log_hp(float_t x)
     ff_t    r, t;
     int     k;
 
-#if FLOAT_LEN == 64 && defined(__HAVE_FAST_FMA_F)
+#if FLOAT_LEN == 64 && defined(LOG_FMA_TABLE)
     {
         fuint_t iz, tmp;
         float_t z, invc, ph, pl;
