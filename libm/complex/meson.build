@@ -118,10 +118,4 @@ lsrc_complex = [
 
 srcs_complex = dsrc_complex + fsrc_complex + lsrc_complex
 
-hdrs_complex = [
-    'cephes_subrf.h',
-    'cephes_subr.h',
-    'cephes_subrl.h',
-]
-
 src_libm_complex = files(srcs_complex)

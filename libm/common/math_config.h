@@ -157,21 +157,9 @@ _asint32(float f)
 }
 
 static __always_inline int
-_sign32(int32_t ix)
-{
-    return ((uint32_t)ix) >> 31;
-}
-
-static __always_inline int
 _exponent32(int32_t ix)
 {
     return (ix >> 23) & 0xff;
-}
-
-static __always_inline int32_t
-_significand32(int32_t ix)
-{
-    return ix & 0x7fffff;
 }
 
 static __always_inline float
@@ -321,21 +309,9 @@ uint64_to_float64(uint64_t u)
 
 #ifdef _NEED_FLOAT64
 static __always_inline int
-_sign64(int64_t ix)
-{
-    return ((uint64_t)ix) >> 63;
-}
-
-static __always_inline int
 _exponent64(int64_t ix)
 {
     return (ix >> 52) & 0x7ff;
-}
-
-static __always_inline int64_t
-_significand64(int64_t ix)
-{
-    return ix & 0xfffffffffffffLL;
 }
 
 static __always_inline uint64_t
@@ -1544,8 +1520,6 @@ __float64 __math_denorm(__float64 x);
 HIDDEN long double __math_oflowl(uint32_t);
 /* The result underflows to 0 in nearest rounding mode.  */
 HIDDEN long double __math_uflowl(uint32_t);
-/* The result underflows to 0 in some directed rounding mode only.  */
-HIDDEN long double __math_may_uflowl(uint32_t);
 /* Division by zero.  */
 HIDDEN long double __math_divzerol(uint32_t);
 /* Invalid input unless it is a quiet NaN.  */
@@ -1609,25 +1583,6 @@ extern const struct exp2f_data {
     double   poly_scaled[EXP2F_POLY_ORDER];
 } __exp2f_data HIDDEN;
 
-#define LOGF_TABLE_BITS 4
-#define LOGF_POLY_ORDER 4
-extern const struct logf_data {
-    struct {
-        double invc, logc;
-    } tab[1 << LOGF_TABLE_BITS];
-    double ln2;
-    double poly[LOGF_POLY_ORDER - 1]; /* First order coefficient is 1.  */
-} __logf_data HIDDEN;
-
-#define LOG2F_TABLE_BITS 4
-#define LOG2F_POLY_ORDER 4
-extern const struct log2f_data {
-    struct {
-        double invc, logc;
-    } tab[1 << LOG2F_TABLE_BITS];
-    double poly[LOG2F_POLY_ORDER];
-} __log2f_data HIDDEN;
-
 #define POWF_LOG2_TABLE_BITS 4
 #define POWF_LOG2_POLY_ORDER 5
 #if TOINT_INTRINSICS
@@ -1670,42 +1625,6 @@ extern const struct exp_data {
     uint64_t tab[2 * (1 << EXP_TABLE_BITS)];
 } __exp_data HIDDEN;
 
-#define LOG_TABLE_BITS  7
-#define LOG_POLY_ORDER  6
-#define LOG_POLY1_ORDER 12
-extern const struct log_data {
-    double ln2hi;
-    double ln2lo;
-    double poly[LOG_POLY_ORDER - 1]; /* First coefficient is 1.  */
-    double poly1[LOG_POLY1_ORDER - 1];
-    struct {
-        double invc, logc;
-    } tab[1 << LOG_TABLE_BITS];
-#ifndef __HAVE_FAST_FMA
-    struct {
-        double chi, clo;
-    } tab2[1 << LOG_TABLE_BITS];
-#endif
-} __log_data HIDDEN;
-
-#define LOG2_TABLE_BITS  6
-#define LOG2_POLY_ORDER  7
-#define LOG2_POLY1_ORDER 11
-extern const struct log2_data {
-    double invln2hi;
-    double invln2lo;
-    double poly[LOG2_POLY_ORDER - 1];
-    double poly1[LOG2_POLY1_ORDER - 1];
-    struct {
-        double invc, logc;
-    } tab[1 << LOG2_TABLE_BITS];
-#ifndef __HAVE_FAST_FMA
-    struct {
-        double chi, clo;
-    } tab2[1 << LOG2_TABLE_BITS];
-#endif
-} __log2_data HIDDEN;
-
 /* smaller table and a longer polynomial when optimizing for size */
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
 #define POW_LOG_TABLE_BITS 6
@@ -1728,12 +1647,6 @@ extern const struct pow_log_data {
         double logc, logctail;
     } tab[1 << POW_LOG_TABLE_BITS];
 } __pow_log_data HIDDEN;
-
-HIDDEN float     __math_lgammaf_r(float y, int *signgamp, int *divzero);
-
-#ifdef _NEED_FLOAT64
-HIDDEN __float64 __math_lgamma_r(__float64 y, int *signgamp, int *divzero);
-#endif
 
 #ifdef __weak_reference
 extern int __signgam;

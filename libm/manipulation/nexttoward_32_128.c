@@ -14,8 +14,6 @@
 
 #if LDBL_MANT_DIG == 113
 
-#include <stdio.h>
-
 float
 nexttowardf(float x, long double y)
 {

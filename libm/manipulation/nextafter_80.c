@@ -21,8 +21,6 @@
 
 #if LDBL_MANT_DIG == 64
 
-#include <stdio.h>
-
 long double
 #if defined(NEXTUP)
 nextupl(long double x)

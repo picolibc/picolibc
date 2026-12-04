@@ -150,14 +150,6 @@ rem_pio2f_q61(float x, int64_t *r)
     return n & 3;
 }
 
-#ifdef __MATHF_FIXED
-int
-__rem_pio2f_fixed(float x, int64_t *r)
-{
-    return rem_pio2f_q61(x, r);
-}
-#endif
-
 int
 __rem_pio2f_general(float x, float *y)
 {

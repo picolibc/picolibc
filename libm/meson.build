@@ -504,7 +504,6 @@ srcs_libm_math = [
   'support/denorm_32.c',
   'support/denorm_ld.c',
   'support/signgam.c',
-  'support/polevl_ld.c',
   'exponential/exp_data_64.c',
   'power/pow_log_data_64.c',
   'exponential/exp2_data_32.c',

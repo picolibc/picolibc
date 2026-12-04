@@ -599,44 +599,6 @@ f_is_integer(fuint_t pi, int shift)
     return (pi.parts64.lsw & (((uint64_t)1 << shift) - 1)) == 0;
 }
 
-static inline fuint_t
-f_and(fuint_t i, fuint_t j)
-{
-    i.parts64.msw &= j.parts64.msw;
-    i.parts64.lsw &= j.parts64.lsw;
-    return i;
-}
-
-static inline fuint_t
-f_or(fuint_t i, fuint_t j)
-{
-    i.parts64.msw |= j.parts64.msw;
-    i.parts64.lsw |= j.parts64.lsw;
-    return i;
-}
-
-static inline fuint_t
-f_xor(fuint_t i, fuint_t j)
-{
-    i.parts64.msw ^= j.parts64.msw;
-    i.parts64.lsw ^= j.parts64.lsw;
-    return i;
-}
-
-static inline fuint_t
-f_exp_or(fuint_t i, uint32_t exp)
-{
-    i.parts32.mswhi |= exp << 16;
-    return i;
-}
-
-static inline fuint_t
-f_exp_and(fuint_t i, uint32_t exp)
-{
-    i.parts32.mswhi &= exp << 16;
-    return i;
-}
-
 #endif /* HAVE_DOUBLE_DOUBLE_128 */
 #endif /* defined(HAVE_FLOAT128) && defined(WANT_FLOAT128) */
 

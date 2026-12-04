@@ -33,8 +33,6 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include <stdio.h>
-
 #define __name(a, b)           a##b
 #define _name(a, b)            __name(a, b)
 #define name(a)                _name(a, NAME_SUFFIX)

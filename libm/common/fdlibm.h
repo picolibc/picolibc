@@ -161,13 +161,6 @@
 #define FLT_SMALLEST_EXP          -22
 #endif
 
-/*
- * set X_TLOSS = pi*2**52, which is possibly defined in <values.h>
- * (one may replace the following line by "#include <values.h>")
- */
-
-#define X_TLOSS 1.41484755040568800000e+16
-
 #ifdef _NEED_FLOAT64
 extern __int32_t __rem_pio2(__float64, __float64 *);
 #endif

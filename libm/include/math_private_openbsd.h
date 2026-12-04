@@ -675,17 +675,4 @@ union IEEEl2bits {
 
 #endif /* _DOUBLE_DOUBLE_FLOAT */
 
-/*
- * Common routine to process the arguments to nan(), nanf(), and nanl().
- */
-void          __scan_nan(uint32_t *__words, int __num_words, const char *__s);
-
-/*
- * Functions internal to the math package, yet not static.
- */
-double        __exp__D(double, double);
-struct Double __log__D(double);
-long double   __p1evll(long double, const long double *, int);
-long double   __polevll(long double, const long double *, int);
-
 #endif /* _MATH_PRIVATE_OPENBSD_H_ */

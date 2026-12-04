@@ -78,7 +78,6 @@ static const __float64
       };
 #endif
 
-#include <stdio.h>
 long int
 lrint64(__float64 x)
 {
