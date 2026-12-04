@@ -1913,7 +1913,7 @@ __math_atanh_fixed(uint64_t ix)
         la++;
     }
     /* round q to 53 bits, um 2^(lb - la - 52), with the remainder r 2^(lb - la - 63) */
-    um = (q + 0x400) >> 11;
+    um = (q >> 11) + ((q >> 10) & 1);
     r = (int64_t)(q - (um << 11));
     /* c = r / q as Q63, from 2^31 / (q 2^-48) */
     r = r * (int64_t)(0x80000000U / (uint32_t)(q >> 48)) / 65536;
@@ -1972,7 +1972,8 @@ __math_log_xsqrt(uint64_t x, uint64_t h, uint64_t l, int e, int eh)
         }
     }
     /* round t to um 2^(eh + 11), remainder r 2^eh; c = r / t as Q63 */
-    um = (t + 0x400) >> 11;
+    um = (t >> 11) + ((t >> 10) & 1);
+    /* um may be 2^53, wrapping um << 11, but t - (um << 11) is still right */
     r = (int64_t)(t - (um << 11));
     r = r * (int64_t)(0x80000000U / (uint32_t)(t >> 48)) / 65536;
     return __math_log_c(asfloat64(((uint64_t)(eh + 1085) << 52) + um), r);
