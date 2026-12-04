@@ -904,7 +904,6 @@ Files: cmake/TC-rx.ld
  test/test-math/test-remainder.h
  test/test-math/test-remquo-quo.c
  test/test-math/test-remquo.5c
- test/test-math/test-remquo.c
  test/test-math/test-remquo.h
  test/test-math/test-round.5c
  test/test-math/test-round.c
