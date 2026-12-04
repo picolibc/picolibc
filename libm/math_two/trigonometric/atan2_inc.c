@@ -63,8 +63,8 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
          * straight to the kernel
          */
         if (kx - lo < span && ky - lo < span
-            && ky - kx + ((FLOAT_MANT_DIG + 3) << ATAN_KEY_EXP)
-                < 2 * ((FLOAT_MANT_DIG + 3) << ATAN_KEY_EXP)) {
+            && ky - kx + ((uint32_t)(FLOAT_MANT_DIG + 3) << ATAN_KEY_EXP)
+                < 2 * ((uint32_t)(FLOAT_MANT_DIG + 3) << ATAN_KEY_EXP)) {
             float_t r = float_f(1.0) / ax;
 
             q = ay * r;

@@ -158,24 +158,24 @@ powf(float x, float y)
     int      sh, ey, s;
 
     /* x is zero, subnormal, negative, infinite or NaN or y is zero, infinite or NaN */
-    if (ix - 0x00800000 >= 0x7f800000 - 0x00800000 || 2 * iy - 1 >= 2u * 0x7f800000 - 1) {
-        if (2 * iy - 1 >= 2u * 0x7f800000 - 1) {
+    if (ix - 0x00800000 >= 0x7f800000 - 0x00800000 || 2 * iy - 1 >= 0xff000000u - 1) {
+        if (2 * iy - 1 >= 0xff000000u - 1) {
             /* x^0 and 1^y are 1, unless the other is a signaling NaN */
             if (2 * iy == 0)
                 return issignalingf_inline(x) ? __math_quietf(x) : 1.0f;
             if (ix == 0x3f800000)
                 return issignalingf_inline(y) ? __math_quietf(y) : 1.0f;
-            if (2 * ix > 2u * 0x7f800000 || 2 * iy > 2u * 0x7f800000)
+            if (2 * ix > 0xff000000u || 2 * iy > 0xff000000u)
                 return x + y;
-            if (2 * ix == 2u * 0x3f800000)
+            if (2 * ix == 0x7f000000u)
                 return 1.0f;
-            if ((2 * ix < 2u * 0x3f800000) == !(iy >> 31))
+            if ((2 * ix < 0x7f000000u) == !(iy >> 31))
                 return 0.0f; /* |x| < 1 and y = inf or |x| > 1 and y = -inf */
             return asfloat(0x7f800000);
         }
-        if (2 * ix - 1 >= 2u * 0x7f800000 - 1) {
+        if (2 * ix - 1 >= 0xff000000u - 1) {
             /* x is zero, infinite or NaN */
-            if (2 * ix > 2u * 0x7f800000)
+            if (2 * ix > 0xff000000u)
                 return x + y;
             if ((ix >> 31) && checkint(iy) == 1)
                 sign = 0x80000000;
