@@ -37,7 +37,8 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE)
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
+    && __SIZEOF_DOUBLE__ == 8
 
 #define LOG_N_HI float_f(0x1.26bb1cp1)
 #define LOG_N_LO float_f(-0x1.12aabap-25)

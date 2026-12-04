@@ -37,7 +37,8 @@
 #define WANT_FLOAT32
 #include "math_two.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE)
+#if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
+    && __SIZEOF_DOUBLE__ == 8
 
 /* log10(2)/32 in pieces of 11, 11 and 24 bits, from MPFR */
 #define EXP10_LG2N1   float_f(0x1.344p-7)
