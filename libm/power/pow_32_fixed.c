@@ -39,10 +39,8 @@
 #if defined(float_t) && defined(__MATHF_FIXED)
 
 /*
- * Without float hardware, exceptions or rounding modes, compute
- * 2^(y log2(x)) in fixed point: log2(x) as for logf, but with 64-bit
- * fixed point and more terms of the series, so that y log2(x) is
- * accurate to 2^-30, then the fixed point exp2f code.
+ * without float hardware, 2^(y log2(x)) in fixed point, with y log2(x)
+ * accurate to 2^-30
  */
 /* (a * b) >> 64 for signed a and b */
 static int64_t
@@ -82,10 +80,7 @@ checkint(uint32_t iy)
     return 2;
 }
 
-/*
- * log2(x) for positive finite non-zero x with bits ix, as *l 2^-sh,
- * with a relative error under 2^-41
- */
+/* log2(x) as *l 2^-sh, relative error under 2^-41 */
 static int
 log2_fixed(uint32_t ix, int64_t *l)
 {
@@ -151,8 +146,8 @@ log2_fixed(uint32_t ix, int64_t *l)
     z = ((int64_t)((uint64_t)m * log_c[j]) - ((int64_t)1 << (q + 31))) << (31 - q);
 
     /*
-     * d = log(1 + z) / z - 1 = -z/2 + z^2 s as Q62, s = 1/3 - z/4 + ...
-     * - z^5/8. z^2 <= 2^-10 scales the error in s: sum it in 32 bits
+     * d = log(1 + z) / z - 1 = -z/2 + z^2 s as Q62; z^2 <= 2^-10, so s
+     * needs only 32 bits
      */
     z32 = (int32_t)(z >> 31);
     s = -268435456;
@@ -165,7 +160,7 @@ log2_fixed(uint32_t ix, int64_t *l)
 
     sh = 62;
     if (e == 0 && (j == 0 || j == 31)) {
-        /* Near 1: normalize z to keep relative precision */
+        /* near 1, normalize z to keep relative precision */
         int lz;
 
         if (z == 0) {
@@ -225,7 +220,7 @@ name(pow)(float x, float y)
             return asfloat(sign | 0x7f800000);
         }
         if (ix >> 31) {
-            /* Finite x < 0 */
+            /* finite x < 0 */
             int yint = checkint(iy);
 
             if (yint == 0)

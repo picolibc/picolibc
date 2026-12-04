@@ -49,11 +49,7 @@
 #define NP1_SCALE float_f(0x1p112)
 #endif
 
-/*
- * log_N(1 + x) = log1p(x) / log(N), with 1 / log(N) as INVLOGN_HI +
- * INVLOGN_LO, rounded once: log1p comes as a pair from log_core on 1 +
- * x, exactly the pair u.hi + u.lo, plus e - e^2/2 for e = u.lo / u.hi.
- */
+/* log_N(1 + x) = log1p(x) / log(N), rounded once */
 
 #if FLOAT_LEN == 32
 #include "log_core_32.h"
@@ -77,10 +73,7 @@ name(NAME)(float_t x)
             return kernel(__math_invalid)(x);
         return x;
     }
-    /*
-     * Where log_N(1 + x) is subnormal or nearly, it is x / log(N); form
-     * the product scaled up so that its low part is exact
-     */
+    /* log_N(1 + x) is about x / log(N) here; scale up so the low product is exact */
     if (name(fabs)(x) < FLOAT_MIN * NP1_SCALE) {
         float_t xs = x * NP1_SCALE, r;
         ff_t    p = f_mul_f(xs, INVLOGN_HI);
@@ -94,9 +87,8 @@ name(NAME)(float_t x)
         int     k = log_core(u.hi, &y, 1);
 
         /*
-         * log(u.hi + u.lo) = log(u.hi) + e - e^2/2 with e = u.lo / u.hi,
-         * which can be half the result for tiny x: carry its rounding
-         * error and add it to the high part exactly
+         * log(u.hi) + e - e^2/2, e = u.lo / u.hi; e can be half the result
+         * for tiny x, so carry its rounding error
          */
         p = f_mul_f(e, u.hi);
         el = ((u.lo - p.hi) - p.lo) / u.hi;

@@ -79,10 +79,8 @@ name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
 #endif
 
 /*
- * k as a pair, exact for the double and long double formats: the top
- * FLOAT_MANT_DIG bits of |k| and the rest, each converted by the
- * int64 conversions from math_config.h, which avoid the soft float
- * code 32-bit targets otherwise use for 64-bit integers
+ * k as an exact pair, the top FLOAT_MANT_DIG bits of |k| and the rest,
+ * using the int64 conversions to avoid soft float 64-bit integer code
  */
 ff_t
 name(_ff_from_ll)(long long int k)

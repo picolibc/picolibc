@@ -39,11 +39,8 @@
 #ifdef float_t
 
 /*
- * The non-fixed point pown, rootn and compoundn: base^m = exp(m log(base))
- * for base = |x| or 1 + x (log1p) and m as a pair, the integer k or 1/n.
- * log(base) is a pair from the log core, the product m log(base) a pair
- * good to about twice the precision and its exp a pair from the exp
- * core times 2^k, rounded once.
+ * pown, rootn and compoundn: base^m = exp(m log(base)), base = |x| or
+ * 1 + x and m = k or 1/n, with the log, product and exp as pairs
  */
 
 #if FLOAT_LEN == 32
@@ -79,10 +76,7 @@ name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
         l = log_hp(name(fabs)(x));
     /* m log(base), from the normalized log */
     l = f_add_f_fast(l.hi, l.lo);
-    /*
-     * Beyond 2^16 every format overflows or underflows, and pow's y can
-     * make the product too large to split; then only its sign matters
-     */
+    /* beyond 2^16 every format overflows or underflows; only the sign matters */
     th = l.hi * m.hi;
     if (!(name(fabs)(th) < float_f(65536.0)))
         return th > 0 ? kernel(__math_oflow)(neg) : kernel(__math_uflow)(neg);
@@ -107,10 +101,8 @@ name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
 #endif
 
 /*
- * k as a pair, exact for the double and long double formats: the top
- * FLOAT_MANT_DIG bits of |k| and the rest, each converted by the
- * int64 conversions from math_config.h, which avoid the soft float
- * code 32-bit targets otherwise use for 64-bit integers
+ * k as an exact pair, the top FLOAT_MANT_DIG bits of |k| and the rest,
+ * using the int64 conversions to avoid soft float 64-bit integer code
  */
 ff_t
 name(_ff_from_ll)(long long int k)

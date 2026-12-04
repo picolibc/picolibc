@@ -34,16 +34,8 @@
  */
 
 /*
- * The 64-bit log core where fma is fast, with the 128-entry table in
- * log_tab_64.c: x = 2^k z with z in [LOG_TOFF, 2 LOG_TOFF), and log(z) =
- * logc + log(1 + r) with r = fma(z, invc, -1), invc near the inverse of
- * the center of the interval holding z and logc = -log(invc), |r| <
- * 2^-8. Each invc was chosen so that logc is within about 2^-66 of
- * -log(invc). The rounding error of r, about 2^-53 r, adds well under
- * 2^-60 to log(1 + r). log1p_near covers |z - 1| < LOG_NEAR, so log(c)
- * dominates r elsewhere and a
- * fast two-sum suffices; LOG_NEAR is wide enough that the rounding error
- * of r, under 2^-61, stays under 2^-4 ulp of the result.
+ * 64-bit log core for fast fma, with the table in log_tab_64.c: log(z) =
+ * logc + log(1 + r), r = fma(z, invc, -1), |r| < 2^-8
  */
 
 #include "log_near_inc.c"
@@ -57,10 +49,7 @@ log_tab_poly(float_t r)
     return r2 * float_f(-0.5) + r * r2 * (log_t[0] + r * log_t[1] + r2 * (log_t[2] + r * log_t[3]));
 }
 
-/*
- * Set *z and return k for x = 2^k z, z in [LOG_TOFF, 2 LOG_TOFF), for
- * positive finite x, normal unless maybe_subnormal
- */
+/* x = 2^k z, z in [LOG_TOFF, 2 LOG_TOFF), for positive finite x */
 static __always_inline int
 log_reduce(float_t x, fuint_t *iz, fuint_t *tmp, int maybe_subnormal)
 {
@@ -86,9 +75,8 @@ log_z_near(fuint_t iz)
 }
 
 /*
- * k ks + y m for y = hi + lo: log(x) with m = 1 and ks = log(2),
- * log2(x) with m = log2(e) and ks = 1, log10(x) with m = log10(e) and
- * ks = log10(2)
+ * k ks + y m: log has m = 1, ks = log(2); log2 m = log2(e), ks = 1;
+ * log10 m = log10(e), ks = log10(2)
  */
 static __always_inline float_t
 log_tab_sum(float_t hi, float_t lo, int k, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
@@ -97,7 +85,7 @@ log_tab_sum(float_t hi, float_t lo, int k, float_t mhi, float_t mlo, float_t ksh
 
     if (mhi != float_f(1.0)) {
         w = hi * mhi;
-        lo = __builtin_fma(hi, mhi, -w) + hi * mlo + lo * mhi;
+        lo = fma_f(hi, mhi, -w) + hi * mlo + lo * mhi;
         hi = w;
     }
     if (k != 0) {
@@ -109,9 +97,8 @@ log_tab_sum(float_t hi, float_t lo, int k, float_t mhi, float_t mlo, float_t ksh
 }
 
 /*
- * log_tab_sum for x = 2^k z, y = log(z), z not within LOG_NEAR of 1.
- * With has_c, c / z is added to y, for log1p the rounding error of 1 +
- * x over 1 + x with c that error times 2^-k; 1 / z is invc (1 - r).
+ * log_tab_sum for z away from 1; has_c adds c / z, for log1p the
+ * rounding error of 1 + x
  */
 static __always_inline float_t
 log_tab_far(fuint_t iz, fuint_t tmp, int k, int has_c, float_t c, float_t mhi, float_t mlo,
@@ -120,7 +107,7 @@ log_tab_far(fuint_t iz, fuint_t tmp, int k, int has_c, float_t c, float_t mhi, f
     float_t z = f_tofloat(iz), kd = (float_t)k, hi, lo, w;
     int     i = (int)(tmp >> (52 - LOG_TBITS)) & ((1 << LOG_TBITS) - 1);
     float_t invc = name(_log_tab)[i].invc, logc = name(_log_tab)[i].logc;
-    float_t r = __builtin_fma(z, invc, float_f(-1.0));
+    float_t r = fma_f(z, invc, float_f(-1.0));
 
     if (has_c)
         c *= invc - invc * r;
@@ -181,10 +168,10 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
         float_t              z = f_tofloat(iz);
         int                  i = (int)(tmp >> (52 - LOG_TBITS)) & ((1 << LOG_TBITS) - 1);
         float_t              invc = name(_log_tab)[i].invc, logc = name(_log_tab)[i].logc;
-        float_t              p = z * invc, pl = __builtin_fma(z, invc, -p);
+        float_t              p = z * invc, pl = fma_f(z, invc, -p);
         /* p is within 2^-8 of 1, so p - 1 is exact */
         float_t              r = p - float_f(1.0), hi = logc + r;
-        float_t              r2 = r * r, r2l = __builtin_fma(r, r, -r2);
+        float_t              r2 = r * r, r2l = fma_f(r, r, -r2);
         float_t              q;
 
         static const float_t log_tf[6] = {
@@ -209,7 +196,9 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
     fuint_t iz, tmp;
     int     k;
 
-    /* zero, negative, subnormal, infinite or NaN; the low words of FLOAT_MIN and infinity are zero
+    /*
+     * zero, negative, subnormal, infinite or NaN; FLOAT_MIN and infinity
+     * have zero low words
      */
     if ((__uint32_t)(f_touint(x) >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)
         >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)) {
@@ -226,10 +215,7 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
     return log_tab_finish(iz, tmp, k, mhi, mlo, kshi, kslo);
 }
 
-/*
- * log(1 + r) + c + k log(2) for |r| < LOG_NEAR, out of line and reached
- * by a tail call, so that log1p_core saves no registers around it
- */
+/* |r| < LOG_NEAR, out of line so log1p_core saves no registers */
 static __noinline __unused float_t
 log1p_near_sum(float_t r, float_t c, int k)
 {
@@ -238,25 +224,17 @@ log1p_near_sum(float_t r, float_t c, int k)
     return log_tab_sum(t.hi, t.lo + c, k, float_f(1.0), float_f(0.0), LOG_LN2_HI, LOG_LN2_LO);
 }
 
-/*
- * log1p(x) for 0 < |x| < LOG1P_TINY: x - x^2/2 with one rounding, the
- * x^3/3 term under 2^-63 of x. For subnormal x, where x/2 may round to
- * zero, x - x^2 rounds the same way, raising underflow
- */
+/* x - x^2/2 with one rounding; x - x^2 for subnormal x raises underflow */
 #define LOG1P_TINY float_f(0x1p-31)
 static __always_inline float_t
 log1p_tiny(float_t x)
 {
     if ((f_touint(x) >> 32 & 0x7fffffff) < (f_touint(FLOAT_MIN) >> 32))
-        return __builtin_fma(x, -x, x);
-    return __builtin_fma(x, x * float_f(-0.5), x);
+        return fma_f(x, -x, x);
+    return fma_f(x, x * float_f(-0.5), x);
 }
 
-/*
- * log1p(x) for finite x > -1, |x| >= LOG1P_TINY: log(u) + e / u, with u = 1
- * + x rounded and e the rounding error, e / u = e 2^-k / z. Near 1, z =
- * 1 + r with r exact and 1 / z = 1 - r + r^2
- */
+/* log(u) + e / u, u = 1 + x rounded and e its rounding error */
 static __always_inline float_t
 log1p_core(float_t x)
 {
@@ -271,17 +249,13 @@ log1p_core(float_t x)
     e = (x - (u - r)) + (float_f(1.0) - r);
     /* u >= 2^-FLOAT_MANT_DIG is not subnormal */
     k = log_reduce(u, &iz, &tmp, 0);
-    /*
-     * e 2^-k, exactly: e is zero or at least ulp(x), which keeps the
-     * product normal. 2^-k is zero for k >= 1023, when e 2^-k is far
-     * below the ulp of the result
-     */
+    /* e 2^-k exactly; 2^-k is zero for k >= 1023, far below the result ulp */
     sh = (__int32_t)((__uint32_t)(f_touint(float_f(1.0)) >> 32) - ((__uint32_t)k << 20));
     sh &= ~(sh >> 31);
     c = e * f_tofloat((fuint_t)(__uint32_t)sh << 32);
     if (log_z_near(iz)) {
         r = f_tofloat(iz) - float_f(1.0); /* exact */
-        return log1p_near_sum(r, c * __builtin_fma(r, r - float_f(1.0), float_f(1.0)), k);
+        return log1p_near_sum(r, c * fma_f(r, r - float_f(1.0), float_f(1.0)), k);
     }
     return log_tab_far(iz, tmp, k, 1, c, float_f(1.0), float_f(0.0), LOG_LN2_HI, LOG_LN2_LO);
 }

@@ -37,8 +37,7 @@
 
 #ifdef float_t
 
-/* log(x) = k log(2) + y, with log(2) as LOG_LN2_HI + LOG_LN2_LO, LOG_LN2_HI short enough that k
- * LOG_LN2_HI is exact */
+/* log(x) = k log(2) + y, with k LOG_LN2_HI exact */
 float_t
 name(log)(float_t x)
 {

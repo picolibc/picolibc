@@ -16,9 +16,8 @@
 #include "fdlibm.h"
 
 /*
- * Where a 32x32->64 multiply is fast, refine a reciprocal square root
- * estimate with Newton's method instead of generating the result one
- * bit at a time.
+ * with a fast 32x32->64 multiply, refine a reciprocal square root estimate
+ * by Newton's method instead of the bit loop
  */
 #if (defined(__arm__) && (defined(__thumb2__) || !defined(__thumb__))) || defined(__riscv_mul)
 #define SQRTF_NEWTON

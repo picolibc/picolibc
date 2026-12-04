@@ -54,10 +54,7 @@ name(log1p)(float_t x)
 
     if (ix >= f_touint(float_f(-1.0)) || ax - 1 >= (fuint_t)FLOAT_EXP_MASK - 1) {
 #elif FLOAT_LEN == 64
-    /*
-     * On the high word: -1, LOG1P_TINY and infinity have zero low words;
-     * this also catches |x| < LOG1P_TINY
-     */
+    /* on the high word: -1, LOG1P_TINY and infinity have zero low words */
     __uint32_t hx = (__uint32_t)(f_touint(x) >> 32), ahx = hx & 0x7fffffff;
 
     if (hx >= (__uint32_t)(f_touint(float_f(-1.0)) >> 32)

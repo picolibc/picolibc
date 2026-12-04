@@ -17,9 +17,8 @@
 
 #ifndef __HAVE_HW_FLOAT
 /*
- * The fraction of x, which has the bits in mask set: normalize them
- * with integer operations instead of subtracting in software. The
- * result is always normal.
+ * normalize the fraction bits in mask with integer operations; the result
+ * is always normal
  */
 static float
 modff_frac(float x, uint32_t mask)

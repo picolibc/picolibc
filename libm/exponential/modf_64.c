@@ -65,9 +65,8 @@ QUICKREF
 
 #ifndef __HAVE_HW_DOUBLE
 /*
- * The fraction of x, which has the bits in mask set: normalize them
- * with integer operations instead of subtracting in software. The
- * result is always normal.
+ * normalize the fraction bits in mask with integer operations; the result
+ * is always normal
  */
 static __float64
 modf_frac(__float64 x, uint64_t mask)

@@ -53,8 +53,8 @@ exp_slow(float_t x)
 }
 
 /*
- * x = n ln(2)/32 + t with ln(2)/32 in three pieces, the first two
- * short enough that n times them is exact, then 2^(n/32) exp(t)
+ * x = n ln(2)/32 + t, with n times the first two pieces of ln(2)/32
+ * exact, then 2^(n/32) exp(t)
  */
 float_t
 name(exp)(float_t x)

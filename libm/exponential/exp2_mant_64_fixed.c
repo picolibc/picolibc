@@ -39,11 +39,7 @@
 #if defined(float_t) && defined(__MATH_FIXED)
 
 /* 2^f for the 64-bit fixed point exp, exp2, exp10, expm1, pow and tanh */
-/*
- * 2^(f / 2^64) as Q62, in [2^62, 2^63). With 2^(j/32) from the table
- * and eight terms of the Taylor series of 2^r - 1, r < 1/32, it is
- * within 2^-60 relative.
- */
+/* 2^(f / 2^64) as Q62, in [2^62, 2^63), within 2^-60 relative */
 HIDDEN uint64_t
 __math_exp2_mant(uint64_t f)
 {
@@ -63,10 +59,7 @@ __math_exp2_mant(uint64_t f)
     uint64_t p;
     uint32_t r32 = (uint32_t)(r >> 32);
 
-    /*
-     * (ln 2)^n / n! as Q64. r^n < 2^-5n scales the error in the terms
-     * for n from 8 down to 6: sum those in 32 bits
-     */
+    /* (ln 2)^n / n! as Q64; the terms for n from 8 down to 6 fit in 32 bits */
     p = 0x0000ffe6U + (uint32_t)(((uint64_t)0x0000162cU * r32) >> 32);
     p = (uint64_t)(0x000a1849U + (uint32_t)(((uint64_t)(uint32_t)p * r32) >> 32)) << 32;
     p = 0x005761ff9e299cc4ULL + __mulhi64(p, r);
@@ -75,7 +68,6 @@ __math_exp2_mant(uint64_t f)
     p = 0x3d7f7bff058b1d51ULL + __mulhi64(p, r);
     p = 0xb17217f7d1cf79acULL + __mulhi64(p, r);
     p = __mulhi64(p, r);
-    /* 2^(f / 2^64) as Q62, in [2^62, 2^63) */
     return c + __mulhi64(c, p);
 }
 #endif

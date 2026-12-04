@@ -34,10 +34,8 @@
  */
 
 /*
- * log and log1p of float pairs from log_core, included after the
- * per-format log core: log_ff(a) = log(a.hi + a.lo) for a.hi positive
- * and finite, a.lo small, and log1p_ff(t) = log(1 + t.hi + t.lo) for t
- * > -1, keeping the relative precision of tiny t
+ * log_ff(a) = log(a.hi + a.lo) and log1p_ff(t) = log(1 + t.hi + t.lo),
+ * keeping the relative precision of tiny t
  */
 
 /* log(a.hi + a.lo) as a pair */

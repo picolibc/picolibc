@@ -24,9 +24,8 @@
 #endif
 
 /*
- * Without float hardware, normalize subnormal arguments and round
- * subnormal results with integer operations, so that no software
- * multiply is linked
+ * without float hardware, handle subnormals with integer operations so
+ * no software multiply is linked
  */
 #if !defined(__HAVE_HW_FLOAT) && defined(__FLOAT_NOROUND)
 #define SCALBNF_INTEGER

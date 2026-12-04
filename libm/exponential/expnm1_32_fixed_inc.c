@@ -46,9 +46,8 @@
 static const int32_t enm1_c[6] = { 427012, 2988195, 17895652, 89478325, 357913942, 1073741825 };
 
 /*
- * N^x - 1 in fixed point: y = x log(N) exactly in 64 bits; for |y| <=
- * 1/4, y (1 + p(y)) with p as for expm1f; above, 2^(x log2(N)) - 1 from
- * the exp2 code
+ * N^x - 1 with y = x log(N) exact: y (1 + p(y)) for |y| <= 1/4, else
+ * 2^(x log2(N)) - 1 from the exp2 code
  */
 float_t
 name(FUNC)(float_t x)

@@ -86,10 +86,8 @@
 #ifdef _NEED_FLOAT64
 
 /*
- * Where there is a 32x32->64 multiply, refine a reciprocal square root
- * estimate with Newton's method instead of generating the result one
- * bit at a time. Even on Thumb-1, where the multiplies are libgcc
- * calls, that is faster than the 54 iterations of the bit loop.
+ * with a 32x32->64 multiply, refine a reciprocal square root estimate by
+ * Newton's method; even with libgcc calls this beats the 54-bit loop
  */
 #if defined(__arm__) || defined(__riscv_mul)
 #define SQRT_NEWTON
@@ -147,7 +145,7 @@ sqrt64(__float64 x)
 
 #ifdef SQRT_NEWTON
     {
-        /* Mantissa in [2^52, 2^54), a = mm / 2^52 in [1, 4) */
+        /* mantissa in [2^52, 2^54), a = mm / 2^52 in [1, 4) */
         uint64_t mm = (uint64_t)(__uint32_t)ix0 << 32 | ix1;
         uint32_t a = (uint32_t)(mm >> 22); /* a as Q30 */
         uint32_t rr = (uint32_t)rsqrt_tab[(a >> 27) - 8] << 16;
@@ -172,7 +170,7 @@ sqrt64(__float64 x)
         g = (uint32_t)(((uint64_t)a * rr) >> 31);
         d = (int64_t)(mm << 8) - (int64_t)((uint64_t)g * g);
         qq = ((uint64_t)g << 22) + (uint64_t)(((d >> 8) * (int64_t)rr) >> 32);
-        /* Fix qq = floor(sqrt(mm * 2^52)); the remainder is small, so mod 2^64 is exact */
+        /* fix qq = floor(sqrt(mm * 2^52)); the remainder is small, so mod 2^64 is exact */
         rem = (int64_t)((mm << 52) - qq * qq);
         while (rem < 0) {
             qq--;

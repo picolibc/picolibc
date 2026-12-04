@@ -34,11 +34,8 @@
  */
 
 /*
- * log(x) and log(1 + x) as float pairs to about 2^-66 relative or
- * better, for pown, rootn and compoundn, which multiply the log by
- * numbers up to 2^63: reduce as log_core does, with r = z / c - 1 as
- * an exact pair, and sum log(c) from the table, -r^2/2 exactly and
- * r^3 (1/3 - r/4 + ...) to 2^-66 of r. Included after the log core.
+ * log(x) and log(1 + x) as pairs to about 2^-66, for pown, rootn and
+ * compoundn, which multiply the log by up to 2^63
  */
 
 /*
@@ -109,10 +106,7 @@ log_hp(float_t x)
         k = log_reduce(x, &iz, &tmp, 1);
         z = f_tofloat(iz);
         if (name(fabs)(z - float_f(1.0)) < float_f(0x1p-6)) {
-            /*
-             * Near 1, where log(c) and log(1 + r) would cancel, take r
-             * = z - 1, exact
-             */
+            /* near 1, take r = z - 1, exact */
             lh = ll = 0;
             r.hi = z - float_f(1.0);
             r.lo = 0;
@@ -123,7 +117,7 @@ log_hp(float_t x)
             ll = name(_log_tab_lo)[i];
             /* z invc - 1 exactly: z invc as a pair, then subtract 1 from its high part */
             ph = z * invc;
-            pl = __builtin_fma(z, invc, -ph);
+            pl = fma_f(z, invc, -ph);
             r = f_add_f(ph - float_f(1.0), pl);
         }
     }

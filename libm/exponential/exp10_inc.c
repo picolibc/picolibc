@@ -38,9 +38,8 @@
 #define EXP10_LG2 float_f(0.301029995663981195213738894724493027)
 
 /*
- * x - n log10(2)/32 = r + rl with n times the first two pieces of
- * log10(2)/32 exact, then 2^((n mod 32)/32) exp(r ln(10)) keeping the
- * rounding error of r ln(10) and the low parts
+ * x - n log10(2)/32 = r + rl, then 2^(n/32) exp(r ln(10)), keeping
+ * the low parts
  */
 static __always_inline float_t
 exp10_kernel(float_t x, int32_t n)
