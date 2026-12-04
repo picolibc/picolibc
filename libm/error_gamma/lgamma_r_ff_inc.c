@@ -35,7 +35,8 @@
 
 /*
  * 0 < x < LG_LO: lgamma(x + 1) - log(x)
- * LG_LO <= x < LG_STIR: _lgamma_kernel_ff
+ * LG_LO <= x < LG_STIR: _lgamma_kernel_ff, or with LG_PRODUCT, above
+ *   LG_HI, lgamma(y) + log(y (y + 1) ... (x - 1)), y in [LG_HI - 1, LG_HI)
  * LG_STIR <= x: stirling
  * -LG_NEG_N - 1 < x < 0: log |Gamma(x)| from _gamma_ff, or a polynomial
  *   near the zeros with LG_ZERO_K
@@ -55,9 +56,10 @@ lg_sub(ff_t a, ff_t b)
 
 /*
  * when optimizing for size, use _gamma_ff instead of the kernel, with a
- * taylor series within LG_Z12_W of the zeros at 1 and 2
+ * taylor series within LG_Z12_W of the zeros at 1 and 2; long double
+ * always uses the kernel
  */
-#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+#if (defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)) && FLOAT_LEN <= 64
 #define LG_NO_KERNEL
 #if FLOAT_LEN == 32
 #define LG_Z12_W float_f(0x1p-12)
@@ -76,6 +78,28 @@ static const float_t lg_z12[2][4] = {
      float_f(-0x1.13e001a557607p-4) },
 };
 #endif
+#endif
+
+#ifdef LG_PRODUCT
+/* lgamma(x) for LG_LO <= x < LG_STIR */
+static ff_t
+lg_kernel(float_t x)
+{
+    float_t y, z;
+    ff_t    p;
+
+    if (x < LG_HI)
+        return name(_lgamma_kernel_ff)(x, float_f(0.0));
+    /* exact */
+    y = x - (float_t)(int)(x - (LG_HI - float_f(1.0)));
+    p = f_to_ff(y);
+    for (z = y + float_f(1.0); z < x; z += float_f(1.0))
+        p = ff_mul_f_fast(p, z);
+    return ff_add_ff_fast(name(_lgamma_kernel_ff)(y, float_f(0.0)),
+                          name(_gamma_log_ff)(p.hi, p.lo));
+}
+#else
+#define lg_kernel(x) name(_lgamma_kernel_ff)(x, float_f(0.0))
 #endif
 
 /* positive x needs only the first LG_GAM_POS Gamma coefficients as pairs */
@@ -129,7 +153,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
 #else
     /* LG_LO <= x < LG_STIR */
     if (isgreaterequal(x, LG_LO) && isless(x, LG_STIR)) {
-        r = name(_lgamma_kernel_ff)(x, float_f(0.0));
+        r = lg_kernel(x);
         return r.hi + r.lo;
     }
 #endif
