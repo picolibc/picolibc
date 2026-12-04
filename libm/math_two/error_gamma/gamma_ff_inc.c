@@ -66,6 +66,16 @@ name(_gamma_log_ff)(float_t xh, float_t xl)
     return y;
 }
 
+#if FLOAT_MANT_DIG == 24
+#define LG_STIR_W_MAX float_f(0x1p24)
+#elif FLOAT_MANT_DIG == 53
+#define LG_STIR_W_MAX float_f(0x1p53)
+#elif FLOAT_MANT_DIG == 64
+#define LG_STIR_W_MAX float_f(0x1p64)
+#else
+#define LG_STIR_W_MAX float_f(0x1p113)
+#endif
+
 /*
  * lgamma(x) for x >= 8 by Stirling's series, (x - 1/2)(log(x) - 1) +
  * log(2 pi) / 2 - 1/2 + W(1/x), with W the minimax polynomial
@@ -80,15 +90,19 @@ name(_gamma_stirling_ff)(float_t x)
 
     /* log(x) >= 2, so log(x) - 1 is exact */
     l.hi -= float_f(1.0);
-    t = float_f(1.0) / x;
-    z = t * t;
-    w = lg_stir_coef[LG_STIR_N];
-#pragma GCC unroll 32
-    for (k = LG_STIR_N - 1; k >= 0; k--)
-        w = lg_stir_coef[k] + z * w;
     /* overflow; the log's pair is not normalized, so test the sum */
     if (isinf((l.hi + l.lo) * x))
         return f_to_ff((l.hi + l.lo) * x);
+    t = float_f(1.0) / x;
+    w = float_f(0.0);
+    /* beyond 2^p, W(t) < 2^-2p of the result, and t^2 could underflow */
+    if (x < LG_STIR_W_MAX) {
+        z = t * t;
+        w = lg_stir_coef[LG_STIR_N];
+#pragma GCC unroll 32
+        for (k = LG_STIR_N - 1; k >= 0; k--)
+            w = lg_stir_coef[k] + z * w;
+    }
     if (x > LG_SPLIT_MAX) {
         /* keep x small enough to split without fma */
         p = ff_mul_f_fast(l, x * LG_SPLIT_SCALE);
