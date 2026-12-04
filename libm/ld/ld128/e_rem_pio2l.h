@@ -19,7 +19,7 @@
  * use __kernel_rem_pio2()
  */
 
-#include "../math_ld.h"
+#include "math_ld.h"
 
 #define BIAS (LDBL_MAX_EXP - 1)
 

@@ -37,7 +37,7 @@
 #define _MATH_TWO_H_
 
 #include "fdlibm.h"
-#include "../ld/math_ld.h"
+#include "math_ld.h"
 #include <math.h>
 #include <inttypes.h>
 #include <stdbool.h>

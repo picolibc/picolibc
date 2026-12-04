@@ -39,15 +39,9 @@ picolibc_sources(
   kf_cos.c
   kf_sin.c
   kf_tan.c
-  s_ceil.c
-  s_drem.c
   s_exp.c
   s_exp2.c
   s_erf.c
-  s_fabs.c
-  s_floor.c
-  s_fmod.c
-  s_frexp.c
   s_hypot.c
   s_j0.c
   s_j1.c
@@ -57,21 +51,12 @@ picolibc_sources(
   s_log10.c
   s_pow.c
   s_rem_pio2.c
-  s_remainder.c
-  s_scalb.c
-  s_signif.c
   s_sqrt.c
   s_tgamma.c
   sf_acos.c
-  sf_ceil.c
-  sf_drem.c
   sf_exp.c
   sf_exp2.c
   sf_erf.c
-  sf_fabs.c
-  sf_floor.c
-  sf_fmod.c
-  sf_frexp.c
   sf_hypot.c
   sf_j0.c
   sf_j1.c
@@ -82,9 +67,6 @@ picolibc_sources(
   sf_log2.c
   sf_pow.c
   sf_rem_pio2.c
-  sf_remainder.c
-  sf_scalb.c
-  sf_signif.c
   sf_sqrt.c
   sf_tanh.c
   sf_tgamma.c

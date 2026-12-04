@@ -33,7 +33,6 @@
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 picolibc_sources(
-  e_fmodl.c
   e_hypotl.c
   e_lgammal_r.c
   e_log10l.c
@@ -47,55 +46,18 @@ picolibc_sources(
   k_rem_pio2l.c
   k_sinl.c
   k_tanl.c
-  s_ceill.c
-  s_copysignl.c
   s_exp2l.c
   s_expm1l.c
   s_erfl.c
-  s_floorl.c
-  s_fpclassifyl.c
-  s_getpayloadl.c
-  s_modfl.c
-  s_nanl.c
-  s_nextafterl.c
-  s_nextdownl.c
-  s_nextupl.c
   s_nexttoward.c
   s_nexttowardf.c
-  s_remquol.c
-  s_significandl.c
-  s_truncl.c
   e_lgammal.c
   e_acosl.c
   e_asinl.c
   e_atan2l.c
-  e_remainderl.c
   e_sqrtl.c
   polevll.c
-  s_ilogbl.c
   s_cbrtl.c
-  s_fabsl.c
-  s_fdiml.c
-  s_finitel.c
-  s_fmaxl.c
-  s_fminl.c
-  s_frexpl.c
-  s_infinityl.c
-  s_isinfl.c
-  s_isnanl.c
-  s_issignalingl.c
-  s_llrintl.c
-  s_llroundl.c
-  s_llogbl.c
-  s_logbl.c
-  s_lrintl.c
-  s_lroundl.c
-  s_rintl.c
-  s_roundl.c
-  s_scalbl.c
-  s_scalblnl.c
-  s_scalbnl.c
-  s_signbitl.c
   math_errl_check_oflowl.c
   math_errl_check_uflowl.c
   math_errl_divzerol.c
