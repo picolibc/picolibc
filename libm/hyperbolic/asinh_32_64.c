@@ -45,10 +45,7 @@
 #include "../exponential/log_core_32.h"
 #include "ah_32_64_inc.h"
 
-/*
- * asinh(x) = log1p(|x| + x^2 / (1 + sqrt(1 + x^2))) below 2,
- * log(|x| + sqrt(x^2 + 1)) above, with the sign of x
- */
+/* log1p(|x| + x^2 / (1 + sqrt(1 + x^2))) below 2, else log(|x| + sqrt(x^2 + 1)) */
 float_t
 name(asinh)(float_t x)
 {

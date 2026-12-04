@@ -36,13 +36,7 @@
 #ifndef _AH_INC_H_
 #define _AH_INC_H_
 
-/*
- * Included by the per-format file after math_two.h and its log core,
- * with AH_TINY, below which the result is x, and AH_BIG, above which
- * log(2 |x|) is the result to within rounding and x^2 stays far from
- * overflow below it. Everything is a float pair, with log_ff and
- * log1p_ff.
- */
+/* below AH_TINY the result is x, above AH_BIG it is log(2 |x|) */
 
 #include "../exponential/log_ff_inc.c"
 

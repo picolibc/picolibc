@@ -35,13 +35,7 @@
 
 #include "exp_core_inc.h"
 
-/*
- * Below 1/2, the polynomial sinh_poly in the per-format file. Then
- * (exp(|x|) - exp(-|x|)) / 2 as pairs, with exp(-|x|) the corrected
- * reciprocal of exp(|x|) where division is in hardware, else sharing
- * the reduction, until exp(-|x|) no longer matters, then
- * exp(|x|) / 2.
- */
+/* polynomial below 1/2, then (exp(|x|) - exp(-|x|)) / 2 */
 float_t
 name(sinh)(float_t x)
 {

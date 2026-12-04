@@ -42,10 +42,7 @@
 
 #include "exp_dbl_inc.h"
 
-/*
- * (t + t / (t + 1)) / 2 with t = expm1(|x|), evaluated in double, which
- * keeps small results accurate; |x| >= 64 checks the limits
- */
+/* (t + t / (t + 1)) / 2 with t = expm1(|x|), in double */
 float_t
 name(sinh)(float_t x)
 {
@@ -61,7 +58,7 @@ name(sinh)(float_t x)
         t = expm1d((double)name(fabs)(x));
         return expd_round(0.5 * (t + t / (t + 1.0)), sign);
     }
-    if (ix < 0x39800000) /* |x| < 2^-12: x + x^3/6, raising underflow in float */
+    if (ix < 0x39800000) /* |x| < 2^-12, x + x^3/6 raises underflow */
         return x + x * (x * x) * float_f(0x1.555556p-3);
     t = expm1d((double)name(fabs)(x));
     t = 0.5 * (t + t / (t + 1.0));

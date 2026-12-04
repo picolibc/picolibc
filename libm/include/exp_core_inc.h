@@ -33,17 +33,14 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * The exp core in double-word arithmetic, inlined into each function.
- * Included after the per-format constants in exp_core_NN.h.
- */
+/* the exp core in double-word arithmetic */
 
 #ifndef _EXP_CORE_INC_H_
 #define _EXP_CORE_INC_H_
 
 #include "exp_inc.h"
 
-/* The tables from the per-format lists, defined in exp_core_NN.c */
+/* tables defined in exp_core_NN.c */
 #define exp_poly name(_exp_poly)
 #define exp_tab  name(_exp_tab)
 extern const float_t exp_poly[EXP_POLY_N];
@@ -68,11 +65,7 @@ exp_poly_eval(float_t th)
     return th * th * r;
 }
 
-/*
- * 2^(j/32) exp(th + tl), rounded, for |th| <= ln(2)/64: with T =
- * 2^(j/32) from exp_tab and p the polynomial exp_poly for exp(t) - 1,
- * T + T (th + tl + th^2 p(th))
- */
+/* 2^(j/32) exp(th + tl) for |th| <= ln(2)/64 */
 static __always_inline float_t
 exp_kernel(float_t th, float_t tl, int j)
 {
@@ -81,11 +74,7 @@ exp_kernel(float_t th, float_t tl, int j)
     return t.hi + (t.lo + t.hi * (th + (tl + exp_poly_eval(th))));
 }
 
-/*
- * x = n ln(2)/32 + th + tl with n times the first two pieces of
- * ln(2)/32 exact; returns n. th + tl is exact but for the rounding of
- * the third piece's product.
- */
+/* x = n ln(2)/32 + th + tl, returning n */
 static __always_inline int32_t
 exp_reduce_exact(float_t x, float_t *th, float_t *tl)
 {
@@ -98,10 +87,7 @@ exp_reduce_exact(float_t x, float_t *th, float_t *tl)
     return n;
 }
 
-/*
- * As exp_reduce_exact, but rounding th, which adds at most 2^-(p+6)
- * relative to exp(x); enough unless exp(x) - 1 cancels
- */
+/* exp_reduce_exact with th rounded, fine unless exp(x) - 1 cancels */
 static __always_inline int32_t
 exp_reduce(float_t x, float_t *th, float_t *tl)
 {
@@ -134,10 +120,7 @@ exp_ff(float_t x, int *k)
     return exp_kernel_ff(th, tl, (int)(n & 31));
 }
 
-/*
- * exp(x) = (e.hi + e.lo) 2^*k and exp(-x) = (ei.hi + ei.lo) 2^*ki,
- * sharing the reduction
- */
+/* exp(x) = (e.hi + e.lo) 2^*k and exp(-x) = (ei.hi + ei.lo) 2^*ki */
 static __always_inline void
 exp_pm_ff(float_t x, ff_t *e, int *k, ff_t *ei, int *ki)
 {
@@ -150,10 +133,7 @@ exp_pm_ff(float_t x, ff_t *e, int *k, ff_t *ei, int *ki)
     *ei = exp_kernel_ff(-th, -tl, (int)(-n & 31));
 }
 
-/*
- * 1 / (e.hi + e.lo) as hi + lo: normalize e, then the rounded quotient
- * corrected by the exact remainder 1 - e.hi q
- */
+/* 1 / (e.hi + e.lo) as hi + lo */
 static __always_inline ff_t
 exp_recip_ff(ff_t e)
 {
@@ -166,16 +146,7 @@ exp_recip_ff(ff_t e)
     return (ff_t) { .hi = q, .lo = q * (((float_f(1.0) - p.hi) - p.lo) - e.lo * q) };
 }
 
-/*
- * exp(x) - 1 as hi + lo for |x| <= (FLOAT_MANT_DIG + 6) 11/16:
- * directly from the polynomial for |x| <= ln(2)/64. Above 1/4, T 2^k
- * - 1 summed exactly, plus T 2^k q + T.lo 2^k (1 + q) with q = th + tl +
- * th^2 p(th), which is under 5% of the result. In between, T 2^k - 1 +
- * T 2^k th + T 2^k (tl + th^2 p(th)) + T.lo 2^k (1 + th), with the first
- * two terms exact and summed exactly so that cancellation leaves no
- * rounding error behind.
- */
-/* expm1_ff for |x| <= 1/4, kept out of line to leave the main path lean */
+/* expm1_ff for |x| <= 1/4, summing exactly to survive cancellation */
 static __noinline __unused ff_t
 expm1_ff_small(float_t x)
 {
@@ -198,6 +169,7 @@ expm1_ff_small(float_t x)
     return exp_two_sum(u.hi, u.lo + s.lo + rest);
 }
 
+/* exp(x) - 1 as hi + lo */
 static __always_inline ff_t
 expm1_ff(float_t x)
 {

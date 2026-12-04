@@ -33,11 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Shared pieces of the fixed point sinpif, cospif and tanpif for
- * targets doing float arithmetic in software without exceptions or
- * rounding modes. Included after math_two.h with WANT_FLOAT32.
- */
+/* shared by the fixed point sinpif, cospif and tanpif */
 
 #ifndef _PI_32_FIXED_H_
 #define _PI_32_FIXED_H_
@@ -63,12 +59,7 @@ pi_fixed_mulhi(int64_t a, uint64_t b)
     return (int64_t)h;
 }
 
-/*
- * sin(pi x), or tan(pi x) when tan is 1, for the bits ax of |x| <
- * 2^-13, with sign: pi |x| from the significand times the 32-bit pi,
- * times 1 + p with p from the sin (and cos) polynomials in w = (pi
- * x)^2. Where the result is subnormal, a software multiply.
- */
+/* sin(pi x), or tan(pi x) when tan is set, for |x| < 2^-13 */
 static inline float
 pi_fixed_tiny(uint32_t ax, uint32_t sign, int tan)
 {
@@ -101,10 +92,8 @@ pi_fixed_tiny(uint32_t ax, uint32_t sign, int tan)
 }
 
 /*
- * |x| = k/2 + r, |r| <= 1/4, for the bits ax of finite |x| >= 2^-13,
- * returning k (only its low two bits are meaningful) and pi r as 2.61
- * in *t, zero when x is a multiple of 1/2. 2 |x| = m 2^-s, so k is m
- * rounded at bit s and r the rest, exact.
+ * |x| = k/2 + r, |r| <= 1/4, returning k (low two bits) and pi r as
+ * 2.61 in *t
  */
 static inline int
 pi_fixed_reduce(uint32_t ax, int64_t *t)

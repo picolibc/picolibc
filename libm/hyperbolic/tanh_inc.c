@@ -35,10 +35,7 @@
 
 #include "exp_core_inc.h"
 
-/*
- * t / (t + 2) with t = expm1(2|x|) as a pair, dividing once and
- * correcting with the exact remainder, until the result is 1
- */
+/* t / (t + 2) with t = expm1(2|x|), corrected with the exact remainder */
 float_t
 name(tanh)(float_t x)
 {

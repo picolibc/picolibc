@@ -43,7 +43,7 @@
 
 #include "exp_dbl_inc.h"
 
-/* (e + 1/e) / 2 with e = exp(|x|), evaluated in double; |x| >= 64 checks the limits */
+/* (e + 1/e) / 2 with e = exp(|x|), in double */
 float_t
 name(cosh)(float_t x)
 {

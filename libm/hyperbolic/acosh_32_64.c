@@ -45,10 +45,7 @@
 #include "../exponential/log_core_32.h"
 #include "ah_32_64_inc.h"
 
-/*
- * acosh(x) = log1p(d + sqrt(d (x + 1))) with d = x - 1, exact, below
- * 2; log(x + sqrt(x^2 - 1)) above
- */
+/* log1p(d + sqrt(d (x + 1))) with d = x - 1 below 2, else log(x + sqrt(x^2 - 1)) */
 float_t
 name(acosh)(float_t x)
 {

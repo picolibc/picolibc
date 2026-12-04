@@ -33,11 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Reduction of double arguments by pi/2 in integer arithmetic, shared
- * by the fixed point sin, cos and tan (rem_pio2_64_fixed.c) and the
- * fdlibm reduction of huge arguments (s_rem_pio2.c)
- */
+/* reduce double arguments by pi/2 with integer arithmetic */
 
 #ifndef _REM_PIO2_64_FIXED_H_
 #define _REM_PIO2_64_FIXED_H_

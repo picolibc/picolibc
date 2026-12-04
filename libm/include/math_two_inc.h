@@ -49,12 +49,8 @@
 #define ff_t                   name(ff)
 
 /*
- * The float pair helpers are a few instructions each where the format
- * is in hardware, so inline them even when optimizing for size, which
- * makes calls slower and often larger; in software, inlining them
- * multiplies the calls to the soft float code. Not in ARM (A32) code,
- * where GCC 15 fails to split conditional VFP double moves in acosh for
- * armv5te+fp.
+ * inline the float pair helpers when the format is in hardware; not
+ * in arm (a32) code, where gcc 15 fails to compile acosh
  */
 #if defined(__lm32__)                                                                 \
     || (((FLOAT_LEN == 32 && defined(__HAVE_HW_FLOAT))                                \
@@ -327,13 +323,7 @@ ff_mul_ff(ff_t x, ff_t y)
     return f_add_f_fast(c.hi, cl3);
 }
 
-/*
- * Lean variants of the float pair operations above, without their
- * special cases: for finite operands whose products and quotients
- * neither overflow nor underflow. Without fma, the operands of a
- * product are split by multiplying them by SPLIT, which must not
- * overflow either.
- */
+/* float pair operations without special cases, for finite values in range */
 
 #define f_mul_f_fast name(f_mul_f_fast_)
 

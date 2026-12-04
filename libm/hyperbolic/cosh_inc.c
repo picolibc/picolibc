@@ -35,12 +35,7 @@
 
 #include "exp_core_inc.h"
 
-/*
- * (exp(|x|) + exp(-|x|)) / 2 as pairs, with exp(-|x|) the corrected
- * reciprocal of exp(|x|) where division is in hardware, else sharing
- * the reduction, until exp(-|x|) no longer matters, then
- * exp(|x|) / 2
- */
+/* (exp(|x|) + exp(-|x|)) / 2, just exp(|x|) / 2 for large |x| */
 float_t
 name(cosh)(float_t x)
 {

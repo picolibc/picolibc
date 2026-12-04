@@ -33,16 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Pieces of Gamma and lgamma as float pairs, shared by lgamma_r and
- * tgamma. Included by gamma_ff_NN.c after the per-format constants:
- *
- * GAM_Y0F and gam_poly(s), Gamma(GAM_Y0F + 1/2 + s) for |s| <= 1/2
- * LG_W0, LG_W0_LO, LG_STIR_N and lg_stir_coef for Stirling's series
- * LG_SPLIT_MAX and LG_SPLIT_SCALE, which keep x in Stirling's product
- *   small enough to split without fma
- * and the log core for the format.
- */
+/* Gamma and lgamma pieces as float pairs, shared by lgamma_r and tgamma */
 
 ff_t name(_gamma_ff)(float_t x, int *neg, int m);
 ff_t name(_gamma_log_ff)(float_t xh, float_t xl);
@@ -76,11 +67,7 @@ name(_gamma_log_ff)(float_t xh, float_t xl)
 #define LG_STIR_W_MAX float_f(0x1p113)
 #endif
 
-/*
- * lgamma(x) for x >= 8 by Stirling's series, (x - 1/2)(log(x) - 1) +
- * log(2 pi) / 2 - 1/2 + W(1/x), with W the minimax polynomial
- * lg_stir_coef in t = 1/x
- */
+/* lgamma(x) for x >= 8: (x - 1/2)(log(x) - 1) + W0 + W(1/x) */
 ff_t
 name(_gamma_stirling_ff)(float_t x)
 {
@@ -90,12 +77,12 @@ name(_gamma_stirling_ff)(float_t x)
 
     /* log(x) >= 2, so log(x) - 1 is exact */
     l.hi -= float_f(1.0);
-    /* overflow; the log's pair is not normalized, so test the sum */
+    /* overflow */
     if (isinf((l.hi + l.lo) * x))
         return f_to_ff((l.hi + l.lo) * x);
     t = float_f(1.0) / x;
     w = float_f(0.0);
-    /* beyond 2^p, W(t) < 2^-2p of the result, and t^2 could underflow */
+    /* W(t) is negligible beyond 2^p, where t^2 may underflow */
     if (x < LG_STIR_W_MAX) {
         z = t * t;
         w = lg_stir_coef[LG_STIR_N];
@@ -111,7 +98,7 @@ name(_gamma_stirling_ff)(float_t x)
     } else {
         p = ff_mul_f_fast(l, x);
     }
-    /* x l - l / 2 + W0, summed exactly so that exp(lgamma) keeps it */
+    /* x l - l / 2 + W0, exactly */
     s = f_add_f(p.hi, float_f(-0.5) * l.hi);
     q = f_add_f(s.hi, LG_W0);
     q.lo += s.lo + p.lo + (LG_W0_LO - float_f(0.5) * l.lo + t * w);
@@ -119,18 +106,8 @@ name(_gamma_stirling_ff)(float_t x)
 }
 
 /*
- * |Gamma(x)| as a float pair, setting *neg where Gamma(x) is negative,
- * with the first m coefficients of Gamma near GAM_Y0F + 1/2 as pairs
- * (all of them for m = 0),
- * for x not a non-positive integer and small enough in magnitude for
- * the product, by the recurrence Gamma(x + 1) = x Gamma(x) from
- * Gamma(y), y = GAM_Y0F + 1/2 + s, s = x - n - 1/2 with n = floor(x):
- *
- * n >= GAM_Y0F: Gamma(y) (x - 1) (x - 2) ... (x - (n - GAM_Y0F)),
- *   each factor exact, as it is at most x
- * n < GAM_Y0F: Gamma(y) / (x (x + 1) ... (x - n - 1 + GAM_Y0F)), the
- *   negative factors x + k exact, as they are at most |x| in magnitude,
- *   and the positive ones s + 1/2 + j from s as an exact pair
+ * |Gamma(x)| as a float pair, *neg set when negative, by recurrence
+ * from Gamma(GAM_Y0F + 1/2 + s); m is how many coefficients are pairs
  */
 ff_t
 name(_gamma_ff)(float_t x, int *neg, int m)

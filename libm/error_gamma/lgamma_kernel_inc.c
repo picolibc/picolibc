@@ -34,12 +34,8 @@
  */
 
 /*
- * lgamma(x) for LG_LO <= x < LG_HI from LG_K minimax polynomials over
- * intervals of width 1/LG_INVW centered at c, with the constant terms
- * to twice the precision, times x - 1 or x - 2 for
- * the intervals next to those zeros of lgamma so that the result keeps
- * its relative accuracy there. With LG_MID_K, LG_MID_K more intervals of
- * width 1/LG_MID_INVW continue from LG_HI.
+ * lgamma(x) for LG_LO <= x < LG_HI from piecewise polynomials, times
+ * x - 1 or x - 2 next to those zeros
  */
 float_t
 name(_lgamma_kernel)(float_t x)
@@ -68,10 +64,7 @@ name(_lgamma_kernel)(float_t x)
 #pragma GCC unroll 32
     for (k = LG_N; k >= 2; k--)
         q = c[k] + d * q;
-    /*
-     * the constant term is c[0] + c[1]; the polynomial is O(1) next to
-     * the zeros too, so rounding once at the end is enough
-     */
+    /* constant term is c[0] + c[1] */
     q = c[0] + (d * q + c[1]);
     if (lg_zero[i]) {
         /* lgamma(1) = lgamma(2) = +0 exactly */
