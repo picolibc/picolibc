@@ -35,20 +35,6 @@
 target_include_directories(c PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 
 picolibc_sources(
-  log_data.c
-  log2_data.c
-  sf_log_data.c
-  sf_log2_data.c
-  sincosf_data.c
-  copysignl.c
-  frexpl.c
-  fabsl.c
-  frexpl.c
-  nanl.c
-  nexttoward.c
-  nexttowardf.c
-  sl_iseqsig.c
-  sl_issignaling.c
   )
 
 if(NOT MATH_TWO)

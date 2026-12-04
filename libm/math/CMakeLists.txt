@@ -33,19 +33,12 @@
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 picolibc_sources(
-  k_cos.c
-  k_sin.c
-  k_tan.c
-  kf_cos.c
-  kf_sin.c
-  kf_tan.c
   s_exp.c
   s_exp2.c
   s_erf.c
   s_lgamma.c
   s_log.c
   s_log10.c
-  s_rem_pio2.c
   s_tgamma.c
   sf_acos.c
   sf_exp.c
@@ -55,7 +48,6 @@ picolibc_sources(
   sf_log.c
   sf_log10.c
   sf_log2.c
-  sf_rem_pio2.c
   sf_tanh.c
   sf_tgamma.c
   sr_lgamma.c

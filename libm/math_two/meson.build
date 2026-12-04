@@ -502,6 +502,17 @@ srcs_math_two = [
   'power/sqrt_64.c',
   'power/sqrt_32.c',
   'power/sqrt_dd.c',
+  'manipulation/copysign_ld_builtin.c',
+  'manipulation/nan_ld_builtin.c',
+  'power/fabs_ld_builtin.c',
+  'exponential/frexp_ld_builtin.c',
+  'classification/issignaling_ld_builtin.c',
+  'manipulation/nexttoward_64.c',
+  'manipulation/nexttoward_32.c',
+  'manipulation/nexttoward_64_80.c',
+  'manipulation/nexttoward_64_128.c',
+  'manipulation/nexttoward_32_80.c',
+  'manipulation/nexttoward_32_128.c',
   ]
 
 if math_two

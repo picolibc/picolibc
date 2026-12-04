@@ -10,31 +10,29 @@
  * ====================================================
  */
 
-#include <stdio.h>
+#include "math_ld.h"
+
+#if LDBL_MANT_DIG == 64
 
 float
 nexttowardf(float x, long double y)
 {
-    int32_t   hx, ix;
-    int64_t   hy, iy;
-    u_int64_t ly;
+    int32_t   hx, ix, iy;
+    u_int32_t hy, ly, esy;
 
     GET_FLOAT_WORD(hx, x);
-    GET_LDOUBLE_WORDS64(hy, ly, y);
-    ix = hx & 0x7fffffff;           /* |x| */
-    iy = hy & 0x7fffffffffffffffLL; /* |y| */
+    GET_LDOUBLE_WORDS(esy, hy, ly, y);
+    ix = hx & 0x7fffffff; /* |x| */
+    iy = esy & 0x7fff;    /* |y| */
+    hy &= 0x7fffffff;     /* mask off leading 1 */
 
-    if (ix > 0x7f800000) { /* x is nan */
-        (void)opt_barrier_float(opt_barrier_float(y) + y);
-        return x + x;
-    }
-    if ((iy >= 0x7fff000000000000LL) && ((iy - 0x7fff000000000000LL) | ly) != 0) { /* y is nan */
-        return (float)(y + y);
-    }
+    if ((ix > 0x7f800000) ||                /* x is nan */
+        (iy >= 0x7fff && ((hy | ly) != 0))) /* y is nan */
+        return (long double)x + y;
     if ((long double)x == y)
-        return y;                                                    /* x=y, return y */
-    if (ix == 0) {                                                   /* x == 0 */
-        SET_FLOAT_WORD(x, (u_int32_t)((hy >> 32) & 0x80000000) | 1); /* return +-minsub*/
+        return y;                                      /* x=y, return y */
+    if (ix == 0) {                                     /* x == 0 */
+        SET_FLOAT_WORD(x, ((esy & 0x8000) << 16) | 1); /* return +-minsub*/
         (void)opt_barrier_float(opt_barrier_float(x) * x);
         return x;
     }
@@ -51,11 +49,13 @@ nexttowardf(float x, long double y)
             hx += 1;
         }
     }
-    ix = hx & 0x7f800000;
-    if (ix >= 0x7f800000)
+    hy = hx & 0x7f800000;
+    if (hy >= 0x7f800000)
         return __math_oflowf(hx < 0);
     SET_FLOAT_WORD(x, hx);
-    if (ix < 0x00800000)
+    if (hy < 0x00800000)
         return __math_denormf(x);
     return x;
 }
+
+#endif

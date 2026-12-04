@@ -117,6 +117,10 @@
  *
  */
 
+#include "math_ld.h"
+
+#if LDBL_MANT_DIG == 64 || LDBL_MANT_DIG == 113
+
 #ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC
 /* GCC analyzer gets confused about the use of 'iq' here */
 #pragma GCC diagnostic ignored "-Wpragmas"
@@ -433,3 +437,5 @@ recompute:
     }
     return n & 7;
 }
+
+#endif

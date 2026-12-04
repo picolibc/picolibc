@@ -39,16 +39,9 @@ picolibc_sources(
   e_logl.c
   e_sinhl.c
   e_tgammal.c
-  invtrig.c
-  k_cosl.c
-  k_rem_pio2l.c
-  k_sinl.c
-  k_tanl.c
   s_exp2l.c
   s_expm1l.c
   s_erfl.c
-  s_nexttoward.c
-  s_nexttowardf.c
   e_lgammal.c
   e_acosl.c
   e_asinl.c

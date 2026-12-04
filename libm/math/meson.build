@@ -33,12 +33,6 @@
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 srcs_math = [
-    'k_cos.c',
-    'k_sin.c',
-    'k_tan.c',
-    'kf_cos.c',
-    'kf_sin.c',
-    'kf_tan.c',
     's_acos.c',
     's_acosh.c',
     's_asin.c',
@@ -54,7 +48,6 @@ srcs_math = [
     's_lgamma.c',
     's_log.c',
     's_log10.c',
-    's_rem_pio2.c',
     's_sin.c',
     's_sincos.c',
     's_sinh.c',
@@ -77,7 +70,6 @@ srcs_math = [
     'sf_log.c',
     'sf_log10.c',
     'sf_log2.c',
-    'sf_rem_pio2.c',
     'sf_sin.c',
     'sf_sincos.c',
     'sf_sinh.c',

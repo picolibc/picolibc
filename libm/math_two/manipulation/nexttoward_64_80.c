@@ -17,32 +17,31 @@
  *   Special cases:
  */
 
+#include "math_ld.h"
+
+#if LDBL_MANT_DIG == 64
+
 #ifdef _NEED_FLOAT64
 
 __float64
-nexttoward64(__float64 x, long double y)
+nexttoward(__float64 x, long double y)
 {
-    int32_t   hx, ix;
-    int64_t   hy, iy;
-    u_int32_t lx;
-    u_int64_t ly;
+    int32_t   hx, ix, iy;
+    u_int32_t lx, hy, ly, esy;
 
     EXTRACT_WORDS(hx, lx, x);
-    GET_LDOUBLE_WORDS64(hy, ly, y);
-    ix = hx & 0x7fffffff;           /* |x| */
-    iy = hy & 0x7fffffffffffffffLL; /* |y| */
+    GET_LDOUBLE_WORDS(esy, hy, ly, y);
+    ix = hx & 0x7fffffff; /* |x| */
+    iy = esy & 0x7fff;    /* |y| */
+    hy &= 0x7fffffff;     /* mask off leading 1 */
 
-    if ((ix >= 0x7ff00000) && ((ix - 0x7ff00000) | lx) != 0) { /* x is nan */
-        (void)opt_barrier_float(opt_barrier_float(y) + y);
-        return x + x;
-    }
-    if ((iy >= 0x7fff000000000000LL) && ((iy - 0x7fff000000000000LL) | ly) != 0) { /* y is nan */
-        return (__float64)(y + y);
-    }
+    if (((ix >= 0x7ff00000) && ((ix - 0x7ff00000) | lx) != 0) || /* x is nan */
+        ((iy >= 0x7fff) && (hy | ly) != 0))                      /* y is nan */
+        return (long double)x + y;
     if ((long double)x == y)
-        return y;                                                 /* x=y, return y */
-    if ((ix | lx) == 0) {                                         /* x == 0 */
-        INSERT_WORDS(x, (u_int32_t)((hy >> 32) & 0x80000000), 1); /* return +-minsub */
+        return y;                                 /* x=y, return y */
+    if ((ix | lx) == 0) {                         /* x == 0 */
+        INSERT_WORDS(x, (esy & 0x8000) << 16, 1); /* return +-minsub */
         (void)opt_barrier_float(opt_barrier_float(x) * x);
         return x;
     }
@@ -67,11 +66,11 @@ nexttoward64(__float64 x, long double y)
                 hx += 1;
         }
     }
-    ix = hx & 0x7ff00000;
-    if (ix >= 0x7ff00000)
-        return __math_oflow(hy < 0);
+    hy = hx & 0x7ff00000;
+    if (hy >= 0x7ff00000)
+        return __math_oflow(hx < 0);
     INSERT_WORDS(x, hx, lx);
-    if (ix < 0x00100000)
+    if (hy < 0x00100000)
         return __math_denorm(x);
     return x;
 }
@@ -79,3 +78,5 @@ nexttoward64(__float64 x, long double y)
 _MATH_ALIAS_d_dl(nexttoward)
 
 #endif /* _NEED_FLOAT64 */
+
+#endif

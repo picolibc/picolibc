@@ -40,29 +40,16 @@ dsrcs_common = [
   's_expm1.c',
   's_log1p.c',
   's_log2.c',
-  'log_data.c',
-  'log2_data.c',
 ]
 
 fsrcs_common = [
   'sf_exp10.c',
   'sf_expm1.c',
   'sf_log1p.c',
-  'sf_log_data.c',
-  'sf_log2_data.c',
-  'sincosf_data.c',
 ]
 
 lsrcs_common = [
-  'copysignl.c',
   'exp10l.c',
-  'fabsl.c',
-  'frexpl.c',
-  'nanl.c',
-  'nexttoward.c',
-  'nexttowardf.c',
-  'sl_iseqsig.c',
-  'sl_issignaling.c',
   ]
 
 srcs_common += dsrcs_common + fsrcs_common + lsrcs_common
