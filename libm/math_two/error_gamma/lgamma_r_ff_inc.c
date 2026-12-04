@@ -65,6 +65,51 @@ lg_sub(ff_t a, ff_t b)
     return ff_add_ff_fast(a, (ff_t) { .hi = -b.hi, .lo = -b.lo });
 }
 
+/*
+ * When built for size, 0 < x < LG_STIR takes log |Gamma(x)| from
+ * _gamma_ff, as negative x does, in place of the kernel and its table;
+ * within LG_Z12_W of the zeros at 1 and 2, where Gamma(x) - 1 loses
+ * relative precision, lgamma(z + d) = c1 d + c2 d^2 + c3 d^3, the
+ * Taylor series with c1 = digamma(z) as a pair
+ */
+#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+#define LG_NO_KERNEL
+#if FLOAT_LEN == 32
+#define LG_Z12_W float_f(0x1p-12)
+static const float_t lg_z12[2][4] = {
+    { float_f(-0x1.2788dp-1), float_f(0x1.c824f4p-28), float_f(0x1.a51a66p-1),
+     float_f(-0x1.9a4d56p-2) },
+    { float_f(0x1.b0ee6p-2),  float_f(0x1.c824f4p-28), float_f(0x1.4a34ccp-2),
+     float_f(-0x1.13e002p-4) },
+};
+#else
+#define LG_Z12_W float_f(0x1p-24)
+static const float_t lg_z12[2][4] = {
+    { float_f(-0x1.2788cfc6fb619p-1), float_f(0x1.6cb90701fbfabp-58), float_f(0x1.a51a6625307d3p-1),
+     float_f(-0x1.9a4d55beab2d7p-2) },
+    { float_f(0x1.b0ee6072093cep-2),  float_f(0x1.6cb90701fbfabp-58), float_f(0x1.4a34cc4a60fa6p-2),
+     float_f(-0x1.13e001a557607p-4) },
+};
+#endif
+#endif
+
+/* log |Gamma(x)| as a pair, setting *neg where Gamma(x) is negative */
+static ff_t
+lg_log_gamma(float_t x, int *neg)
+{
+    ff_t    q = name(_gamma_ff)(x, neg, 0), r;
+    float_t sq = q.hi - float_f(1.0);
+
+    if (name(fabs)(sq) < LOG_NEAR) {
+        /* log1p(sq + q.lo), sq exact */
+        r = log1p_near(sq);
+        r.lo += q.lo / q.hi;
+    } else {
+        r = name(_gamma_log_ff)(q.hi, q.lo);
+    }
+    return r;
+}
+
 float_t
 _name(name(lgamma), _r)(float_t x, int *signgamp)
 {
@@ -72,11 +117,29 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
     ff_t    r, l;
 
     *signgamp = 1;
+#ifdef LG_NO_KERNEL
+    /* LG_TINY <= x < LG_STIR, the usual case, skips the checks */
+    if (isgreaterequal(x, LG_TINY) && isless(x, LG_STIR)) {
+        int z = x < float_f(1.5) ? 1 : 2, neg;
+
+        /* x - z is exact */
+        if (name(fabs)(x - (float_t)z) < LG_Z12_W) {
+            const float_t *c = lg_z12[z - 1];
+            float_t        d = x - (float_t)z;
+
+            r = ff_mul_f_fast((ff_t) { .hi = c[0], .lo = c[1] }, d);
+            return r.hi + (r.lo + d * d * (c[2] + d * c[3]));
+        }
+        r = lg_log_gamma(x, &neg);
+        return r.hi + r.lo;
+    }
+#else
     /* LG_LO <= x < LG_STIR, the usual case, skips the checks */
     if (isgreaterequal(x, LG_LO) && isless(x, LG_STIR)) {
         r = name(_lgamma_kernel_ff)(x, float_f(0.0));
         return r.hi + r.lo;
     }
+#endif
     if (!isfinite(x))
         return x * x;
     if (x == 0) {
@@ -91,11 +154,14 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
         return -r.hi - r.lo;
     }
     if (x > 0) {
+#ifndef LG_NO_KERNEL
         if (x < LG_LO) {
             /* lgamma(x + 1) - log(x) */
             r = f_add_f(float_f(1.0), x);
             r = lg_sub(name(_lgamma_kernel_ff)(r.hi, r.lo), name(_gamma_log_ff)(x, float_f(0.0)));
-        } else {
+        } else
+#endif
+        {
             r = name(_gamma_stirling_ff)(x);
         }
     } else {
@@ -107,12 +173,11 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
 #endif
             return kernel(__math_divzero)(0);
         if (x > -LG_NEG_N - 1) {
-            ff_t    q;
-            float_t sq;
-            int     neg;
+            int neg;
 
 #ifdef LG_ZERO_K
-            int n = (int)-x;
+            ff_t q;
+            int  n = (int)-x;
 
             if (n >= LG_ZERO_N0 && n < LG_ZERO_N0 + LG_ZERO_K) {
                 const struct lg_zero_ent *z = lg_zeros[n - LG_ZERO_N0];
@@ -133,17 +198,9 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
                 }
             }
 #endif
-            q = name(_gamma_ff)(x, &neg, 0);
+            r = lg_log_gamma(x, &neg);
             if (neg)
                 *signgamp = -1;
-            sq = q.hi - float_f(1.0);
-            if (name(fabs)(sq) < LOG_NEAR) {
-                /* log1p(sq + q.lo), sq exact */
-                r = log1p_near(sq);
-                r.lo += q.lo / q.hi;
-            } else {
-                r = name(_gamma_log_ff)(q.hi, q.lo);
-            }
         } else {
             /* log(pi / |x sin(pi x)|) - lgamma(-x), sin(pi x) = -sin(pi ax) */
             float_t t;
