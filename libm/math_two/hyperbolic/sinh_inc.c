@@ -46,7 +46,7 @@ float_t
 name(sinh)(float_t x)
 {
     float_t  ax = name(fabs)(x), z, r;
-    uint32_t sign = x < 0;
+    uint32_t sign = signbit(x) != 0;
     ff_t     e, ei, d;
     int      k, ki, i;
 
