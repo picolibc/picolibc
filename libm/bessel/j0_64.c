@@ -42,178 +42,116 @@
 #include "bessel.h"
 
 /*
- * Each table comes from this MPFR program, bgen, which prints a Sollya
- * script fitting the function to a degree 100 Chebyshev interpolant:
- * cc -o bgen bgen.c -lmpfr; ./bgen K NU A B C N P F | sollya. K is s
- * for J(x)/x^NU in x^2 on [0, B]; j for J(x) in x - C on [A, B], C the
- * format's value nearest a zero; g for x^NU (Y(x) - 2/pi log(x/C) J(x))
- * the same; a for the phase and m for the modulus in 1/x^2 - C for x in
- * [A, B] (B = 0 for infinity). N is the degree, the first P coefficients
- * are pairs, F is d for double, f for float.
+ * Each table comes from this nickle program, bgen.5c, which prints a
+ * Sollya script fitting the function to a degree 100 Chebyshev
+ * interpolant of nickle's Bessel functions at 1000 bits: nickle bgen.5c
+ * K NU A B C N P F | sollya. K is s for J(x)/x^NU in x^2 on [0, B]; j
+ * for J(x) in x - C on [A, B], C the format's value nearest a zero; g
+ * for x^NU (Y(x) - 2/pi log(x/C) J(x)) the same; a for the phase and m
+ * for the modulus in 1/x^2 - C for x in [A, B] (B = 0 for infinity). N
+ * is the degree, the first P coefficients are pairs, F is d for double,
+ * f for float.
  *
- *   #include <stdio.h>
- *   #include <stdlib.h>
- *   #include <mpfr.h>
- *   #define R 100  // degree of the reference interpolant
- *   #define Q 1000 // MPFR precision
- *   static mpfr_t c, pi;
- *   static int    nu;
- *   static char   k;
+ *   # degree of the reference interpolant
+ *   int    R = 100;
+ *   # precision
+ *   int    Q = 1000;
+ *   string k = argv[1];
+ *   int    nu = string_to_integer(argv[2]);
+ *   int    n = string_to_integer(argv[6]);
+ *   int    np = string_to_integer(argv[7]);
+ *   bool   fl = argv[8] == "f";
+ *   string fp = fl ? "48" : "DD";
+ *   string f1 = fl ? "SG" : "D";
+ *   bool   z = k == "j" || k == "g";
+ *   real   pi = pi_value(Q);
+ *   # the center, in the format
+ *   real   c = imprecise(imprecise(string_to_real(argv[5]), fl ? 24 : 53), Q);
+ *   real   lo = imprecise(string_to_real(argv[3]), Q);
+ *   real   hi = imprecise(string_to_real(argv[4]), Q);
  *
- *   // the function to fit at v
- *   static void
- *   f(mpfr_t r, mpfr_t v)
- *   {
- *       mpfr_t x, j, y, t;
- *
- *       mpfr_inits2(Q, x, j, y, t, (mpfr_ptr)0);
- *       if (k == 's') {
- *           mpfr_sqrt(x, v, MPFR_RNDN);
- *       } else {
- *           mpfr_add(x, v, c, MPFR_RNDN);
- *           if (k == 'a' || k == 'm')
- *               mpfr_rec_sqrt(x, x, MPFR_RNDN);
+ *   # the function to fit at v
+ *   real f(real v) {
+ *       real x;
+ *       if (k == "s")
+ *           x = sqrt(v);
+ *       else {
+ *           x = v + c;
+ *           if (k == "a" || k == "m")
+ *               x = 1 / sqrt(x);
  *       }
- *       mpfr_jn(j, nu, x, MPFR_RNDN);
- *       mpfr_yn(y, nu, x, MPFR_RNDN);
- *       if (k == 'j' || k == 's') {
- *           mpfr_set(r, j, MPFR_RNDN);
- *           if (k == 's' && nu)
- *               mpfr_div(r, r, x, MPFR_RNDN);
- *       } else if (k == 'g') {
- *           mpfr_div(t, x, c, MPFR_RNDN);
- *           mpfr_log(t, t, MPFR_RNDN);
- *           mpfr_mul(t, t, j, MPFR_RNDN);
- *           mpfr_mul_2ui(t, t, 1, MPFR_RNDN);
- *           mpfr_div(t, t, pi, MPFR_RNDN);
- *           mpfr_sub(r, y, t, MPFR_RNDN);
- *           if (nu)
- *               mpfr_mul(r, r, x, MPFR_RNDN);
- *       } else if (k == 'm') {
- *           mpfr_hypot(r, j, y, MPFR_RNDN);
- *           mpfr_mul(t, pi, x, MPFR_RNDN);
- *           mpfr_div_2ui(t, t, 1, MPFR_RNDN);
- *           mpfr_sqrt(t, t, MPFR_RNDN);
- *           mpfr_mul(r, r, t, MPFR_RNDN);
- *           mpfr_sub_ui(r, r, 1, MPFR_RNDN);
- *       } else {
- *           // (atan2(y, j) - x + (2 nu + 1) pi/4 reduced mod 2 pi) x
- *           mpfr_atan2(r, y, j, MPFR_RNDN);
- *           mpfr_mul_ui(t, pi, 2 * nu + 1, MPFR_RNDN);
- *           mpfr_div_2ui(t, t, 2, MPFR_RNDN);
- *           mpfr_sub(t, x, t, MPFR_RNDN);
- *           mpfr_sub(r, r, t, MPFR_RNDN);
- *           mpfr_mul_2ui(t, pi, 1, MPFR_RNDN);
- *           mpfr_remainder(r, r, t, MPFR_RNDN);
- *           mpfr_mul(r, r, x, MPFR_RNDN);
+ *       real j = Math::jn(nu, x), y = Math::yn(nu, x);
+ *       if (k == "j" || k == "s")
+ *           return k == "s" && nu == 1 ? j / x : j;
+ *       if (k == "g") {
+ *           real g = y - 2 / pi * log(x / c) * j;
+ *           return nu == 1 ? g * x : g;
  *       }
- *       mpfr_clears(x, j, y, t, (mpfr_ptr)0);
+ *       if (k == "m")
+ *           return sqrt(j * j + y * y) * sqrt(pi * x / 2) - 1;
+ *       # (atan2(y, j) - x + (2 nu + 1) pi/4 reduced mod 2 pi) x
+ *       real t = Math::atan2(y, j) - (x - (2 * nu + 1) * pi / 4);
+ *       return (t - 2 * pi * floor(t / (2 * pi) + 0.5)) * x;
  *   }
  *
- *   int
- *   main(int argc, char **argv)
- *   {
- *       mpfr_t      v[R + 1], p[R + 1], t, lo, hi;
- *       int         n, np, i, j, z;
- *       const char *fp, *f1;
- *
- *       if (argc != 9)
- *           return 1;
- *       k = argv[1][0];
- *       nu = atoi(argv[2]);
- *       n = atoi(argv[6]);
- *       np = atoi(argv[7]);
- *       fp = argv[8][0] == 'f' ? "48" : "DD";
- *       f1 = argv[8][0] == 'f' ? "SG" : "D";
- *       z = k == 'j' || k == 'g';
- *       mpfr_inits2(Q, c, pi, t, lo, hi, (mpfr_ptr)0);
- *       mpfr_const_pi(pi, MPFR_RNDN);
- *       mpfr_set_str(c, argv[5], 0, MPFR_RNDN);
- *       if (argv[8][0] == 'f')
- *           mpfr_set_flt(c, mpfr_get_flt(c, MPFR_RNDN), MPFR_RNDN);
- *       else
- *           mpfr_set_d(c, mpfr_get_d(c, MPFR_RNDN), MPFR_RNDN);
- *       mpfr_set_str(lo, argv[3], 0, MPFR_RNDN);
- *       mpfr_set_str(hi, argv[4], 0, MPFR_RNDN);
- *       if (z) {
- *           // x - C on [A - C, B - C]
- *           mpfr_sub(lo, lo, c, MPFR_RNDN);
- *           mpfr_sub(hi, hi, c, MPFR_RNDN);
- *       } else if (k == 's') {
- *           // x^2 on [0, B^2]
- *           mpfr_set_ui(lo, 0, MPFR_RNDN);
- *           mpfr_sqr(hi, hi, MPFR_RNDN);
- *       } else {
- *           // 1/x^2 - C on [1/B^2 - C, 1/A^2 - C], B = 0 for infinity
- *           mpfr_ui_div(lo, 1, lo, MPFR_RNDN);
- *           mpfr_sqr(lo, lo, MPFR_RNDN);
- *           if (!mpfr_zero_p(hi)) {
- *               mpfr_ui_div(hi, 1, hi, MPFR_RNDN);
- *               mpfr_sqr(hi, hi, MPFR_RNDN);
- *           }
- *           mpfr_swap(lo, hi);
- *           mpfr_sub(lo, lo, c, MPFR_RNDN);
- *           mpfr_sub(hi, hi, c, MPFR_RNDN);
- *       }
- *       // interpolate at R + 1 Chebyshev nodes, then Newton form to monomials
- *       for (i = 0; i <= R; i++) {
- *           mpfr_inits2(Q, v[i], p[i], (mpfr_ptr)0);
- *           mpfr_mul_ui(t, pi, 2 * i + 1, MPFR_RNDN);
- *           mpfr_div_ui(t, t, 2 * R + 2, MPFR_RNDN);
- *           mpfr_cos(t, t, MPFR_RNDN);
- *           mpfr_add_ui(t, t, 1, MPFR_RNDN);
- *           mpfr_sub(v[i], hi, lo, MPFR_RNDN);
- *           mpfr_mul(v[i], v[i], t, MPFR_RNDN);
- *           mpfr_div_2ui(v[i], v[i], 1, MPFR_RNDN);
- *           mpfr_add(v[i], v[i], lo, MPFR_RNDN);
- *           f(p[i], v[i]);
- *       }
- *       for (j = 1; j <= R; j++)
- *           for (i = R; i >= j; i--) {
- *               mpfr_sub(p[i], p[i], p[i - 1], MPFR_RNDN);
- *               mpfr_sub(t, v[i], v[i - j], MPFR_RNDN);
- *               mpfr_div(p[i], p[i], t, MPFR_RNDN);
- *           }
- *       for (i = R - 1; i >= 0; i--)
- *           for (j = i; j < R; j++) {
- *               mpfr_mul(t, p[j + 1], v[i], MPFR_RNDN);
- *               mpfr_sub(p[j], p[j], t, MPFR_RNDN);
- *           }
- *       printf("prec = 400; display = hexadecimal;\nF = ");
- *       for (i = 0; i <= R; i++)
- *           mpfr_printf("%Ra + x * (", p[i]);
- *       printf("0");
- *       for (i = 0; i <= R; i++)
- *           printf(")");
- *       // the monomials of J/x^nu all vanish at 0
- *       if (k == 's')
- *           mpfr_div_2ui(lo, hi, 80, MPFR_RNDN);
- *       mpfr_printf(";\nI = [%Ra; %Ra];\n", lo, hi);
- *       // fix the value and slope at the zero, or the value at 0
- *       if (z)
- *           printf("q = round(coeff(F, 0), %s, RN)"
- *                  " + round(coeff(F, 1), %s, RN) * x;\n", fp, fp);
- *       else if (k == 's')
- *           printf("q = round(coeff(F, 0), %s, RN);\n", fp);
- *       else
- *           printf("q = 0;\n");
- *       j = z ? 2 : k == 's';
- *       printf("p = fpminimax(F, [|%d,...,%d|], [|", j, n);
- *       for (i = j; i <= n; i++)
- *           printf("%s%s", i > j ? ", " : "", i < np ? fp : f1);
- *       z = k == 's' || k == 'a';
- *       printf("|], I, floating, %s, q);\n", z ? "relative" : "absolute");
- *       printf("print(\"error\", dirtyinfnorm(%s, I));\n", z ? "p / F - 1" : "p - F");
- *       printf("for i from 0 to %d do {\n"
- *              "    h = %s(coeff(p, i)); print(h, %s(coeff(p, i) - h));\n};\n", n, f1, f1);
- *       return 0;
+ *   if (z) {
+ *       # x - C on [A - C, B - C]
+ *       lo -= c;
+ *       hi -= c;
+ *   } else if (k == "s") {
+ *       # x^2 on [0, B^2]
+ *       lo = imprecise(0, Q);
+ *       hi *= hi;
+ *   } else {
+ *       # 1/x^2 - C on [1/B^2 - C, 1/A^2 - C], B = 0 for infinity
+ *       real t = 1 / (lo * lo);
+ *       lo = (hi == 0 ? imprecise(0, Q) : 1 / (hi * hi)) - c;
+ *       hi = t - c;
  *   }
+ *   # interpolate at R + 1 Chebyshev nodes, then Newton form to monomials
+ *   real[R + 1] v, p;
+ *   for (int i = 0; i <= R; i++) {
+ *       v[i] = lo + (hi - lo) * (1 + cos(pi * (2 * i + 1) / (2 * R + 2))) / 2;
+ *       p[i] = imprecise(f(v[i]), Q);
+ *   }
+ *   for (int j = 1; j <= R; j++)
+ *       for (int i = R; i >= j; i--)
+ *           p[i] = (p[i] - p[i - 1]) / (v[i] - v[i - j]);
+ *   for (int i = R - 1; i >= 0; i--)
+ *       for (int j = i; j < R; j++)
+ *           p[j] -= p[j + 1] * v[i];
+ *   printf("prec = 400; display = hexadecimal;\nF = ");
+ *   for (int i = 0; i <= R; i++)
+ *       printf("%a + x * (", p[i]);
+ *   printf("0");
+ *   for (int i = 0; i <= R; i++)
+ *       printf(")");
+ *   # the monomials of J/x^nu all vanish at 0
+ *   if (k == "s")
+ *       lo = hi / 2**80;
+ *   printf(";\nI = [%a; %a];\n", lo, hi);
+ *   # fix the value and slope at the zero, or the value at 0
+ *   if (z)
+ *       printf("q = round(coeff(F, 0), %s, RN) + round(coeff(F, 1), %s, RN) * x;\n", fp, fp);
+ *   else if (k == "s")
+ *       printf("q = round(coeff(F, 0), %s, RN);\n", fp);
+ *   else
+ *       printf("q = 0;\n");
+ *   int m = z ? 2 : k == "s" ? 1 : 0;
+ *   printf("p = fpminimax(F, [|%d,...,%d|], [|", m, n);
+ *   for (int i = m; i <= n; i++)
+ *       printf("%s%s", i > m ? ", " : "", i < np ? fp : f1);
+ *   bool rel = k == "s" || k == "a";
+ *   printf("|], I, floating, %s, q);\n", rel ? "relative" : "absolute");
+ *   printf("print(\"error\", dirtyinfnorm(%s, I));\n", rel ? "p / F - 1" : "p - F");
+ *   printf("for i from 0 to %d do {\n", n);
+ *   printf("    h = %s(coeff(p, i)); print(h, %s(coeff(p, i) - h));\n};\n", f1, f1);
  */
 
 /*
  * J0(x) = S(x²) for x < BES_S_HI, relative error 2^-71, from:
  *
- *   ./bgen s 0 0 2 0 10 5 d | sollya
+ *   nickle bgen.5c s 0 0 2 0 10 5 d | sollya
  */
 #define BES_S_N  10
 #define BES_S_NP 5
@@ -239,10 +177,10 @@ static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
 /*
  * J0(x) = P(x - c) around each zero c for x < BES_B, from:
  *
- *   ./bgen j 0 2 3.8317059702075125 2.4048255576957729 18 7 d | sollya
+ *   nickle bgen.5c j 0 2 3.8317059702075125 2.4048255576957729 18 7 d | sollya
  *   (error 2^-82)
  *
- *   ./bgen j 0 3.8317059702075125 7 5.5200781102863106 18 7 d | sollya
+ *   nickle bgen.5c j 0 3.8317059702075125 7 5.5200781102863106 18 7 d | sollya
  *   (error 2^-65)
  */
 #define BES_J_K  2
@@ -284,13 +222,13 @@ static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
  * Y0(x) = 2/π log(x/c) J0(x) + G(x - c) around each zero c for x <
  * BES_B, from:
  *
- *   ./bgen g 0 0 2.1971413260310171 0.89357696627916749 20 9 d | sollya
+ *   nickle bgen.5c g 0 0 2.1971413260310171 0.89357696627916749 20 9 d | sollya
  *   (error 2^-85)
  *
- *   ./bgen g 0 2.1971413260310171 5.4296810407941347 3.957678419314858 20 9 d | sollya
+ *   nickle bgen.5c g 0 2.1971413260310171 5.4296810407941347 3.957678419314858 20 9 d | sollya
  *   (error 2^-74)
  *
- *   ./bgen g 0 5.4296810407941347 7 7.0860510603017728 20 9 d | sollya
+ *   nickle bgen.5c g 0 5.4296810407941347 7 7.0860510603017728 20 9 d | sollya
  *   (error 2^-99)
  */
 #define BES_Y_K  3
@@ -353,7 +291,7 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
  * θ - x + 1π/4 = A(1/x² - 0x1.9p-7)/x for x < BES_A_MID, relative error 2^-102,
  * from:
  *
- *   ./bgen a 0 7 16 0x1.9p-7 32 16 d | sollya
+ *   nickle bgen.5c a 0 7 16 0x1.9p-7 32 16 d | sollya
  */
 #define BES_AN_N  32
 #define BES_AN_NP 16
@@ -389,7 +327,7 @@ static const float_t bes_an_coef[BES_AN_N + 1 + BES_AN_NP] = {
  * θ - x + 1π/4 = A(1/x² - 0x1p-9)/x above, relative error 2^-106,
  * from:
  *
- *   ./bgen a 0 16 0 0x1p-9 24 10 d | sollya
+ *   nickle bgen.5c a 0 16 0 0x1p-9 24 10 d | sollya
  */
 #define BES_A_N  24
 #define BES_A_NP 10
@@ -417,7 +355,7 @@ static const float_t bes_a_coef[BES_A_N + 1 + BES_A_NP] = {
 /*
  * M √(πx/2) - 1 = U(1/x² - 0x1.4p-7) for x ≥ BES_B, error 2^-60, from:
  *
- *   ./bgen m 0 7 0 0x1.4p-7 14 0 d | sollya
+ *   nickle bgen.5c m 0 7 0 0x1.4p-7 14 0 d | sollya
  */
 #define BES_M_N 14
 static const float_t bes_m_coef[BES_M_N + 1] = {

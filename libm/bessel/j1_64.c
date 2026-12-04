@@ -41,12 +41,12 @@
 
 #include "bessel.h"
 
-/* the tables come from bgen, in j0_64.c */
+/* the tables come from bgen.5c, in j0_64.c */
 
 /*
  * J1(x) = x S(x²) for x < BES_S_HI, relative error 2^-75, from:
  *
- *   ./bgen s 1 0 2 0 10 5 d | sollya
+ *   nickle bgen.5c s 1 0 2 0 10 5 d | sollya
  */
 #define BES_S_N  10
 #define BES_S_NP 5
@@ -72,10 +72,10 @@ static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
 /*
  * J1(x) = P(x - c) around each zero c for x < BES_B, from:
  *
- *   ./bgen j 1 2 5.3314427735250325 3.8317059702075125 18 7 d | sollya
+ *   nickle bgen.5c j 1 2 5.3314427735250325 3.8317059702075125 18 7 d | sollya
  *   (error 2^-64)
  *
- *   ./bgen j 1 5.3314427735250325 7 7.0155866698156188 18 7 d | sollya
+ *   nickle bgen.5c j 1 5.3314427735250325 7 7.0155866698156188 18 7 d | sollya
  *   (error 2^-82)
  */
 #define BES_J_K  2
@@ -117,10 +117,10 @@ static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
  * Y1(x) = 2/π log(x/c) J1(x) + G(x - c) / x around each zero c for x <
  * BES_B, from:
  *
- *   ./bgen g 1 0 3.6830228565851777 2.1971413260310171 20 9 d | sollya
+ *   nickle bgen.5c g 1 0 3.6830228565851777 2.1971413260310171 20 9 d | sollya
  *   (error 2^-65)
  *
- *   ./bgen g 1 3.6830228565851777 7 5.4296810407941347 20 9 d | sollya
+ *   nickle bgen.5c g 1 3.6830228565851777 7 5.4296810407941347 20 9 d | sollya
  *   (error 2^-70)
  */
 #define BES_Y_K  2
@@ -166,7 +166,7 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
  * θ - x + 3π/4 = A(1/x² - 0x1.9p-7)/x for x < BES_A_MID, relative error 2^-104,
  * from:
  *
- *   ./bgen a 1 7 16 0x1.9p-7 32 16 d | sollya
+ *   nickle bgen.5c a 1 7 16 0x1.9p-7 32 16 d | sollya
  */
 #define BES_AN_N  32
 #define BES_AN_NP 16
@@ -202,7 +202,7 @@ static const float_t bes_an_coef[BES_AN_N + 1 + BES_AN_NP] = {
  * θ - x + 3π/4 = A(1/x² - 0x1p-9)/x above, relative error 2^-107,
  * from:
  *
- *   ./bgen a 1 16 0 0x1p-9 24 10 d | sollya
+ *   nickle bgen.5c a 1 16 0 0x1p-9 24 10 d | sollya
  */
 #define BES_A_N  24
 #define BES_A_NP 10
@@ -230,7 +230,7 @@ static const float_t bes_a_coef[BES_A_N + 1 + BES_A_NP] = {
 /*
  * M √(πx/2) - 1 = U(1/x² - 0x1.4p-7) for x ≥ BES_B, error 2^-60, from:
  *
- *   ./bgen m 1 7 0 0x1.4p-7 14 0 d | sollya
+ *   nickle bgen.5c m 1 7 0 0x1.4p-7 14 0 d | sollya
  */
 #define BES_M_N 14
 static const float_t bes_m_coef[BES_M_N + 1] = {
