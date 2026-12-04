@@ -1676,7 +1676,7 @@ extern const struct powf_log2_data {
 } __powf_log2_data HIDDEN;
 
 /* ARM exp tables for pow: 16 entries and a longer polynomial when optimizing for size */
-#ifdef __OPTIMIZE_SIZE__
+#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
 #define EXP_TABLE_BITS 4
 #define EXP_POLY_ORDER 8
 #else
@@ -1739,7 +1739,7 @@ extern const struct log2_data {
 } __log2_data HIDDEN;
 
 /* ARM pow log table: 64 entries without padding and a longer polynomial when optimizing for size */
-#ifdef __OPTIMIZE_SIZE__
+#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
 #define POW_LOG_TABLE_BITS 6
 #define POW_LOG_POLY_ORDER 11
 #else
