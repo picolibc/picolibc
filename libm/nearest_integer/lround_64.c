@@ -112,7 +112,7 @@ lround64(__float64 x)
         /* Result is too large to be represented by a long int. */
         if (sign == -1 && exponent_less_1023 == (__int32_t)(8 * sizeof(long int)) - 1
             && msw == 0x00100000) {
-            /* x rounds to LONG_MIN: -2^31 - 1/2 < x for 32-bit long, x == -2^63 for 64-bit */
+            /* rounds to LONG_MIN: x > -2^31 - 1/2 (32-bit long), x == -2^63 (64-bit) */
             if (sizeof(long) == 4 ? lsw < 0x00100000 : lsw == 0)
                 return LONG_MIN;
         }

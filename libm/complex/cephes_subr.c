@@ -54,7 +54,7 @@ _cchsh(double x, double *c, double *s)
     }
 }
 
-/* Subtract the nearest integer multiple of pi from x */
+/* subtract the nearest integer multiple of pi */
 
 /* pi/2 split into two doubles */
 #define PIO2_HI 0x1.921fb54442d18p+0
@@ -71,7 +71,7 @@ _redupi(double x)
     double y[2];
     int    n;
 
-    /* Within (-pi/2, pi/2), x is its own remainder */
+    /* |x| < pi/2 */
     if (fabs(x) < PIO2_HI)
         return x;
 
@@ -81,10 +81,7 @@ _redupi(double x)
     /* x = n * pi/2 + y[0] + y[1], with |y| <= pi/4 */
     n = __rem_pio2(x, y);
 
-    /*
-     * For odd n, x is pi/2 + y past a multiple of pi; step to the
-     * nearer one
-     */
+    /* odd n: step to the nearer multiple of pi */
     if (n & 1) {
         if (y[0] > 0) {
             y[0] -= PIO2_HI;

@@ -17,10 +17,7 @@
 
 static const float zero = 0.0;
 
-/*
- * Without hardware float, compare with integer operations. The right
- * side is positive, so the bits compare as signed integers.
- */
+/* soft float: compare as signed integers, fine as the right side is positive */
 #ifdef __HAVE_HW_FLOAT
 #define GT(a, b) ((a) > (b))
 #define GE(a, b) ((a) >= (b))

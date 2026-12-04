@@ -69,7 +69,7 @@ llround64(__float64 x)
         }
     } else {
         /* Result is too large to be represented by a long long int. */
-        /* Only x == -2^63 fits */
+        /* only -2^63 fits */
         if (sign == -1 && exponent_less_1023 == 63 && msw == 0x00100000 && lsw == 0)
             return LLONG_MIN;
         __math_set_invalid();

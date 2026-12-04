@@ -24,10 +24,7 @@
 
 #include "rem_pio2_64_fixed.h"
 
-/*
- * Reduce finite |x| > 2^19 with integer arithmetic, returning n mod 8
- * with y[0] + y[1] = |x| - n pi/2
- */
+/* reduce finite |x| > 2^19, returning n mod 8 and y[0] + y[1] = |x| - n pi/2 */
 static int
 __rem_pio2_large(__float64 x, __float64 *y)
 {

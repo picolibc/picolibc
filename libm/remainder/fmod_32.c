@@ -88,11 +88,7 @@ fmodf(float x, float y)
     /* fix point fmod */
     n = ix - iy;
 #if defined(__ARM_FEATURE_IDIV) || defined(__riscv_div)
-    /*
-     * With a hardware divide, compute hx * 2^n mod hy eight bits at
-     * a time; the remainder fits in 24 bits, so shifting it by eight
-     * fits in 32.
-     */
+    /* hardware divide, eight bits at a time; a 24-bit remainder << 8 fits in 32 */
     (void)hz;
     hx = (__int32_t)((__uint32_t)hx % (__uint32_t)hy);
     while (n > 0) {

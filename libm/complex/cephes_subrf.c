@@ -54,7 +54,7 @@ _cchshf(float x, float *c, float *s)
     }
 }
 
-/* Subtract the nearest integer multiple of pi from x */
+/* subtract the nearest integer multiple of pi */
 
 /* pi/2 split into two floats */
 #define PIO2_HI 0x1.921fb6p+0f
@@ -68,10 +68,7 @@ _redupif(float x)
     float y[2];
     int   n;
 
-    /*
-     * Within (-pi/2, pi/2), x is its own remainder. The float nearest
-     * pi/2 is above it, so this test stays inside.
-     */
+    /* |x| < pi/2, as PIO2_HI is the next float above pi/2 */
     if (fabsf(x) < PIO2_HI)
         return x;
 
@@ -81,10 +78,7 @@ _redupif(float x)
     /* x = n * pi/2 + y[0] + y[1], with |y| <= pi/4 */
     n = __rem_pio2f(x, y);
 
-    /*
-     * For odd n, x is pi/2 + y past a multiple of pi; step to the
-     * nearer one
-     */
+    /* odd n: step to the nearer multiple of pi */
     if (n & 1) {
         if (y[0] > 0) {
             y[0] -= PIO2_HI;

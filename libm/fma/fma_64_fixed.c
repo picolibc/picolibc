@@ -38,7 +38,7 @@
 
 #if defined(float_t) && !defined(__HAVE_FAST_FMA_F) && defined(__MATH_FIXED)
 
-/* Compute with integer arithmetic */
+/* compute with integer arithmetic */
 float_t
 name(fma)(float_t x, float_t y, float_t z)
 {

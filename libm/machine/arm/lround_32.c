@@ -43,10 +43,7 @@ lroundf(float x)
 {
     long i;
 
-    /*
-     * VCVTA rounds to nearest, ties away from zero, saturating
-     * and raising FE_INVALID when the result is out of range
-     */
+    /* VCVTA rounds ties away, raising FE_INVALID when out of range */
     __asm__ volatile("vcvta.s32.f32\t%1, %1\n\tvmov\t%0, %1" : "=r"(i), "+t"(x));
     return i;
 }

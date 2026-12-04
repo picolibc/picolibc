@@ -52,7 +52,7 @@ _cchshl(long double x, long double *c, long double *s)
     }
 }
 
-/* Subtract the nearest integer multiple of pi from x */
+/* subtract the nearest integer multiple of pi */
 
 #ifndef __vax__
 #define MACHEPL 1.1e-38L
@@ -98,7 +98,7 @@ _redupil(long double x)
     rem_t y[2];
     int   n;
 
-    /* Within (-pi/2, pi/2), x is its own remainder */
+    /* |x| < pi/2 */
     if (fabsl(x) < PIO2_HI)
         return x;
 
@@ -108,10 +108,7 @@ _redupil(long double x)
     /* x = n * pi/2 + y[0] + y[1], with |y| <= pi/4 */
     n = rem_pio2l(x, y);
 
-    /*
-     * For odd n, x is pi/2 + y past a multiple of pi; step to the
-     * nearer one
-     */
+    /* odd n: step to the nearer multiple of pi */
     if (n & 1) {
         if (y[0] > 0) {
             y[0] -= PIO2_HI;
