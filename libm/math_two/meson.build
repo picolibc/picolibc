@@ -445,6 +445,12 @@ srcs_math_two = [
   'power/fabs_32.c',
   'power/fabs_ld.c',
   'nearest_integer/rint_dd.c',
+  'bessel/j0_64.c',
+  'bessel/j0_32.c',
+  'bessel/j1_64.c',
+  'bessel/j1_32.c',
+  'bessel/jn_64.c',
+  'bessel/jn_32.c',
   ]
 
 if math_two

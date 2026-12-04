@@ -43,9 +43,6 @@ picolibc_sources(
   s_exp2.c
   s_erf.c
   s_hypot.c
-  s_j0.c
-  s_j1.c
-  s_jn.c
   s_lgamma.c
   s_log.c
   s_log10.c
@@ -58,9 +55,6 @@ picolibc_sources(
   sf_exp2.c
   sf_erf.c
   sf_hypot.c
-  sf_j0.c
-  sf_j1.c
-  sf_jn.c
   sf_lgamma.c
   sf_log.c
   sf_log10.c
