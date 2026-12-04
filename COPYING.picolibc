@@ -1814,8 +1814,14 @@ Files: empty-libs/meson.build
  libm/power/ff_pown_64.c
  libm/power/ff_pown_80.c
  libm/power/ff_pown_inc.c
+ libm/power/hypot_128.c
+ libm/power/hypot_32.c
+ libm/power/hypot_32_64.c
  libm/power/hypot_32_fixed.c
+ libm/power/hypot_64.c
  libm/power/hypot_64_fixed.c
+ libm/power/hypot_80.c
+ libm/power/hypot_inc.c
  libm/power/pow_128.c
  libm/power/pow_32_fixed.c
  libm/power/pow_64_fixed.c
@@ -5613,10 +5619,6 @@ Files: libm/bessel/j0_32.c
  libm/power/cbrt_64.c
  libm/power/fabs_32.c
  libm/power/fabs_64.c
- libm/power/hypot_128.c
- libm/power/hypot_32.c
- libm/power/hypot_64.c
- libm/power/hypot_80.c
  libm/power/pow_32.c
  libm/power/sqrt_32.c
  libm/power/sqrt_64.c
