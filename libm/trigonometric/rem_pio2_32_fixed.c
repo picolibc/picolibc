@@ -40,22 +40,6 @@
 
 #include "trig_32_fixed.h"
 
-/* (a * b) >> 64 for signed a and unsigned b */
-static int64_t
-smulhi64u(int64_t a, uint64_t b)
-{
-    uint64_t ua = (uint64_t)a;
-    uint32_t al = (uint32_t)ua, ah = (uint32_t)(ua >> 32), bl = (uint32_t)b,
-             bh = (uint32_t)(b >> 32);
-    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
-    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
-    uint64_t h = (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
-
-    if (a < 0)
-        h -= b;
-    return (int64_t)h;
-}
-
 /*
  * |x| - n pi/2 as 2.61 fixed point for |x| >= pi/4, multiplying the
  * significand by 128 bits of 2/pi
@@ -100,7 +84,7 @@ name(_rem_pio2_fixed)(uint32_t ax, int64_t *r)
     /* fraction in [-1/2, 1/2) as 0.64, times pi/2 as 2.62 */
     if ((int64_t)f < 0)
         n++;
-    *r = smulhi64u((int64_t)f, 0x6487ed5110b4611aULL) >> 1;
+    *r = __smulhi64u((int64_t)f, 0x6487ed5110b4611aULL) >> 1;
     return n;
 }
 

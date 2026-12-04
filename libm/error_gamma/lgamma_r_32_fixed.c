@@ -161,7 +161,7 @@ lg_neg_reduce(uint32_t ax, int *signgamp)
     for (j = 0; j < LGR_N64; j++)
         r = lgr_c64[j] + __smul64x32(r, (uint32_t)u) - (u < 0 ? r : 0);
     /* R P = h 2^(pe + 2) */
-    h = (uint64_t)pi_fixed_mulhi(r, pm);
+    h = (uint64_t)__smulhi64u(r, pm);
     sh = (int)stdc_leading_zeros(h);
     r = __math_lnf_fixed(h << sh, pe + 65 - sh, &re);
     return __math_i64_to_float(-r, re);

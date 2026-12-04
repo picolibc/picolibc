@@ -43,22 +43,6 @@
 /* pi as 2.62 */
 #define PI_FIXED_Q62 0xc90fdaa22168c235ULL
 
-/* (a * b) >> 64 for signed a and unsigned b */
-static inline int64_t
-pi_fixed_mulhi(int64_t a, uint64_t b)
-{
-    uint64_t ua = (uint64_t)a;
-    uint32_t al = (uint32_t)ua, ah = (uint32_t)(ua >> 32), bl = (uint32_t)b,
-             bh = (uint32_t)(b >> 32);
-    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
-    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
-    uint64_t h = (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
-
-    if (a < 0)
-        h -= b;
-    return (int64_t)h;
-}
-
 /* sin(pi x), or tan(pi x) when tan is set, for |x| < 2^-13 */
 static inline float
 pi_fixed_tiny(uint32_t ax, uint32_t sign, int tan)
@@ -109,7 +93,7 @@ pi_fixed_reduce(uint32_t ax, int64_t *t)
     k = ((int64_t)m + ((int64_t)1 << (s - 1))) >> s;
     f = (int64_t)m - (k << s);
     /* r = f 2^(-s-1) as 1.63, times pi as 2.62 */
-    *t = pi_fixed_mulhi(f * ((int64_t)1 << (62 - s)), PI_FIXED_Q62);
+    *t = __smulhi64u(f * ((int64_t)1 << (62 - s)), PI_FIXED_Q62);
     return (int)k;
 }
 

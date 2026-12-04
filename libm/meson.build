@@ -66,6 +66,7 @@ srcs_libm_math = [
   'support/inv_pi_80.c',
   'support/inv_pi_128.c',
   'support/rsqrt_tab.c',
+  'support/mulhi64.c',
   'support/two_over_pi_32.c',
   'support/two_over_pi_64.c',
   'support/two_over_pi_ld.c',

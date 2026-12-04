@@ -59,21 +59,6 @@ static const __float64  P0 = _F_64(0x1.df62cbaf65965p0), P1 = _F_64(-0x1.df293e6
                        P2 = _F_64(0x1.9a0ec1896fa0cp0), P3 = _F_64(-0x1.7dafaade7be59p-1),
                        P4 = _F_64(0x1.247c3394bbb5ap-3);
 
-/* (a * b) >> 64 */
-static uint64_t
-cbrt_mulhi64(uint64_t a, uint64_t b)
-{
-#ifdef __SIZEOF_INT128__
-    return (uint64_t)(((unsigned __int128)a * b) >> 64);
-#else
-    uint32_t al = (uint32_t)a, ah = (uint32_t)(a >> 32), bl = (uint32_t)b, bh = (uint32_t)(b >> 32);
-    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
-    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
-
-    return (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
-#endif
-}
-
 /*
  * Round cbrt(x) correctly for x with bits ix, positive, finite and
  * non-zero, given y, rounded, with y + d within 2^-12 ulp of cbrt(x),
@@ -111,7 +96,7 @@ cbrt_round(uint64_t ix, __float64 y, __float64 d, uint64_t sign)
      */
     mm = 2 * yy + (d > 0 ? 1 : (uint64_t)-1);
     sq = mm * mm;
-    lt = (int64_t)(cbrt_mulhi64(sq, mm) + cbrt_mulhi64(mm, mm) * mm - (mx << (43 + r))) < 0;
+    lt = (int64_t)(__mulhi64(sq, mm) + __mulhi64(mm, mm) * mm - (mx << (43 + r))) < 0;
     if (d > 0 && lt)
         iy++;
     else if (d < 0 && !lt)

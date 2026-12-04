@@ -44,27 +44,6 @@
  * without float hardware, 2^(y log2(x)) in fixed point, with y log2(x)
  * accurate to 2^-30
  */
-/* (a * b) >> 64 for signed a and b */
-static int64_t
-smulhi64(int64_t a, int64_t b)
-{
-#ifdef __SIZEOF_INT128__
-    return (int64_t)(((__int128)a * b) >> 64);
-#else
-    uint64_t ua = (uint64_t)a, ub = (uint64_t)b;
-    uint32_t ah = ua >> 32, al = (uint32_t)ua, bh = ub >> 32, bl = (uint32_t)ub;
-    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
-    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
-    uint64_t h = (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
-
-    if (a < 0)
-        h -= ub;
-    if (b < 0)
-        h -= ua;
-    return (int64_t)h;
-#endif
-}
-
 /* 0 if iy is not an integer, 1 if odd, 2 if even */
 static int
 checkint(uint32_t iy)
@@ -127,7 +106,7 @@ log2_fixed(uint32_t ix, int64_t *l)
     s = 429502190 + (int32_t)(((int64_t)s * z32) >> 31);
     s = -536870921 + (int32_t)(((int64_t)s * z32) >> 31);
     s = 715827882 + (int32_t)(((int64_t)s * z32) >> 31);
-    d = -(z >> 1) + (__smul64x32s(smulhi64(z, z) << 2, s) << 1);
+    d = -(z >> 1) + (__smul64x32s(__smulhi64(z, z) << 2, s) << 1);
 
     sh = 62;
     if (e == 0 && (j == 0 || j == 31)) {
@@ -143,8 +122,8 @@ log2_fixed(uint32_t ix, int64_t *l)
         sh += lz;
     }
     /* log2(1 + z) = z (1 + d) log2(e) */
-    w = z + (smulhi64(z, d) << 2);
-    w = smulhi64(w, 6653256548922161246LL) << 2;
+    w = z + (__smulhi64(z, d) << 2);
+    w = __smulhi64(w, 6653256548922161246LL) << 2;
     if (sh == 62 && (e != 0 || j != 0)) {
         w = ((int64_t)e << 55) + __math_logf_fixed_t[j] + (w >> 7);
         sh = 55;

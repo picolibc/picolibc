@@ -42,26 +42,6 @@
 #define PIO2_HI 0xc90fdaa22168c234ULL
 #define PIO2_LO 0xc4c6628b80dc1cd1ULL
 
-/* Return the upper 64-bits of a * b */
-static inline uint64_t
-mul64hi(uint64_t a, uint64_t b)
-{
-#ifdef __SIZEOF_INT128__
-    return ((__uint128_t)a * b) >> 64;
-#else
-    uint32_t ah = a >> 32, al = a;
-    uint32_t bh = b >> 32, bl = b;
-
-    uint64_t hh = (uint64_t)ah * (uint64_t)bh;
-    uint64_t hl = (uint64_t)ah * (uint64_t)bl;
-    uint64_t lh = (uint64_t)al * (uint64_t)bh;
-    uint64_t ll = (uint64_t)al * (uint64_t)bl;
-    uint64_t carry = ((uint64_t)(uint32_t)hl + (uint64_t)(uint32_t)lh + (ll >> 32)) >> 32;
-
-    return hh + (hl >> 32) + (lh >> 32) + carry;
-#endif
-}
-
 /*
  * Reduce finite |x| >= pi/4 with integer arithmetic, returning n mod 8
  * with |x| - n pi/2 = (-1)^neg h:l 2^(e - 64), h:l normalized
@@ -129,12 +109,12 @@ rem_pio2_q(__float64 x, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
     }
 
     /* Multiply by pi/2, h:l = (a:b * PIO2_HI:PIO2_LO) >> 128 */
-    h = mul64hi(a, PIO2_HI);
+    h = __mulhi64(a, PIO2_HI);
     l = a * PIO2_HI;
-    mid = mul64hi(a, PIO2_LO);
+    mid = __mulhi64(a, PIO2_LO);
     l += mid;
     h += l < mid;
-    mid = mul64hi(b, PIO2_HI);
+    mid = __mulhi64(b, PIO2_HI);
     l += mid;
     h += l < mid;
 

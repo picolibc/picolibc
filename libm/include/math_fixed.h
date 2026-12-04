@@ -43,6 +43,114 @@
 #ifndef _MATH_FIXED_H_
 #define _MATH_FIXED_H_
 
+/* (a * b) >> 32 */
+static __always_inline uint32_t
+__mulhi32(uint32_t a, uint32_t b)
+{
+    return (uint32_t)(((uint64_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for signed a and b */
+static __always_inline int32_t
+__smulhi32(int32_t a, int32_t b)
+{
+    return (int32_t)(((int64_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for signed a and unsigned b */
+static __always_inline int32_t
+__sumulhi32(int32_t a, uint32_t b)
+{
+    return (int32_t)(((int64_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for signed 64-bit a and unsigned 32-bit b */
+static __always_inline int64_t
+__smul64x32(int64_t a, uint32_t b)
+{
+    return (int64_t)(a >> 32) * b + (int64_t)(((uint64_t)(uint32_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for signed 64-bit a and signed 32-bit b */
+static __always_inline int64_t
+__smul64x32s(int64_t a, int32_t b)
+{
+    return (a >> 32) * b + (((int64_t)(uint32_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for unsigned 64-bit a and 32-bit b */
+static __always_inline uint64_t
+__umul64x32hi(uint64_t a, uint32_t b)
+{
+    return (a >> 32) * b + (((a & 0xffffffff) * b) >> 32);
+}
+
+/*
+ * Without a 64-bit product, (a * b) >> 64 takes four multiplies, so
+ * when optimizing for size keep it and __smulhi64 out of line, in
+ * support/mulhi64.c
+ */
+#if !defined(__SIZEOF_INT128__) && (defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__))
+#define __MATH_MUL_OUT_OF_LINE
+#endif
+
+#ifdef __MATH_MUL_OUT_OF_LINE
+HIDDEN uint64_t __mulhi64(uint64_t a, uint64_t b);
+HIDDEN int64_t  __smulhi64(int64_t a, int64_t b);
+#define __math_mul_inline HIDDEN
+#else
+#define __math_mul_inline static __always_inline
+#endif
+
+#if !defined(__MATH_MUL_OUT_OF_LINE) || defined(__MATH_MUL_DEFINE)
+
+/* (a * b) >> 64 */
+__math_mul_inline uint64_t
+__mulhi64(uint64_t a, uint64_t b)
+{
+#ifdef __SIZEOF_INT128__
+    return (uint64_t)(((unsigned __int128)a * b) >> 64);
+#else
+    uint32_t ah = a >> 32, al = (uint32_t)a, bh = b >> 32, bl = (uint32_t)b;
+    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
+    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
+
+    return (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
+#endif
+}
+
+/* (a * b) >> 64 for signed a and b */
+__math_mul_inline int64_t
+__smulhi64(int64_t a, int64_t b)
+{
+    uint64_t h = __mulhi64((uint64_t)a, (uint64_t)b);
+
+    if (a < 0)
+        h -= (uint64_t)b;
+    if (b < 0)
+        h -= (uint64_t)a;
+    return (int64_t)h;
+}
+#endif
+
+/* (a * b) >> 64 for a signed a below 2^31 in magnitude, within 1 */
+static __always_inline int64_t
+__smulhi32x64(int64_t a, uint64_t b)
+{
+    return ((int64_t)(int32_t)a * (uint32_t)(b >> 32)) >> 32;
+}
+
+/* (a * b) >> 64 for signed a and unsigned b */
+static __always_inline int64_t
+__smulhi64u(int64_t a, uint64_t b)
+{
+    uint64_t h = __mulhi64((uint64_t)a, b);
+
+    if (a < 0)
+        h -= b;
+    return (int64_t)h;
+}
+
 /* 1/√a in Q15 at the middle of each eighth of [1, 4), in rsqrt_tab.c */
 extern const uint16_t __math_rsqrt_tab[24] HIDDEN;
 
@@ -119,13 +227,6 @@ __math_cbrt_rsqrt3(uint32_t u, int r)
 #if !defined(__HAVE_HW_FLOAT) && defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
 #define __MATHF_FIXED
 
-/* (a * b) >> 32 */
-static __always_inline uint32_t
-__mulhi32(uint32_t a, uint32_t b)
-{
-    return (uint32_t)(((uint64_t)a * b) >> 32);
-}
-
 /*
  * The float with bits ix times c, which is scaled by 2^(62 - sh), as
  * Q32, for |x c| < 2^31
@@ -141,27 +242,6 @@ __math_mulf_q32(uint32_t ix, uint64_t c, int sh)
 
     return (ix >> 31) ? -t : t;
 }
-/* (a * b) >> 32 for signed a and b */
-static __always_inline int32_t
-__smulhi32(int32_t a, int32_t b)
-{
-    return (int32_t)(((int64_t)a * b) >> 32);
-}
-
-/* (a * b) >> 32 for signed 64-bit a and unsigned 32-bit b */
-static __always_inline int64_t
-__smul64x32(int64_t a, uint32_t b)
-{
-    return (int64_t)(a >> 32) * b + (int64_t)(((uint64_t)(uint32_t)a * b) >> 32);
-}
-
-/* (a * b) >> 32 for unsigned 64-bit a and 32-bit b */
-static __always_inline uint64_t
-__umul64x32hi(uint64_t a, uint32_t b)
-{
-    return (a >> 32) * b + (((a & 0xffffffff) * b) >> 32);
-}
-
 /* The float nearest a * 2^e, with sign, for non-zero a */
 static __always_inline float
 __math_u64_to_float(uint64_t a, int e, uint32_t sign)
@@ -214,13 +294,6 @@ __math_logf_fixed(float x, uint32_t k, uint32_t g)
         e = (int)(ix >> 23) - 127;
     }
     return __math_logf_core(((ix & 0x007fffff) | 0x00800000) << 8, e, k, g);
-}
-
-/* (a * b) >> 32 for signed a and unsigned b */
-static __always_inline int32_t
-__sumulhi32(int32_t a, uint32_t b)
-{
-    return (int32_t)(((int64_t)a * b) >> 32);
 }
 
 /* 2^63 / d for d in [2^31, 2^32), within 2^-30 relative, as Q31 of 1/d' */
@@ -716,13 +789,6 @@ __math_fmaf_fixed(float x, float y, float z)
     return __math_round_float(p, ep, sp, 0);
 }
 
-/* (a * b) >> 32 for signed 64-bit a and signed 32-bit b */
-static __always_inline int64_t
-__smul64x32s(int64_t a, int32_t b)
-{
-    return (a >> 32) * b + (((int64_t)(uint32_t)a * b) >> 32);
-}
-
 #endif
 
 #ifdef _NEED_FLOAT64
@@ -733,21 +799,6 @@ __smul64x32s(int64_t a, int32_t b)
  */
 #if !defined(__HAVE_HW_DOUBLE) && defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
 #define __MATH_FIXED
-/* (a * b) >> 64 */
-static __always_inline uint64_t
-__mulhi64(uint64_t a, uint64_t b)
-{
-#ifdef __SIZEOF_INT128__
-    return (uint64_t)(((unsigned __int128)a * b) >> 64);
-#else
-    uint32_t ah = a >> 32, al = (uint32_t)a, bh = b >> 32, bl = (uint32_t)b;
-    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
-    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
-
-    return (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
-#endif
-}
-
 /* 2^(f / 2^64) as Q62, in [2^62, 2^63), in exp2_mant_64_fixed.c */
 HIDDEN uint64_t __math_exp2_mant(uint64_t f);
 
@@ -803,24 +854,6 @@ __math_mul_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, int *k)
 }
 /* |x| - n pi/2 as u 2^e, in rem_pio2_64_fixed.c */
 extern int __rem_pio2_fixed(__float64 x, uint64_t *r, int *e, int *neg);
-
-/* (a * b) >> 64 for a signed a below 2^31 in magnitude, within 1 */
-static __always_inline int64_t
-__smulhi32x64(int64_t a, uint64_t b)
-{
-    return ((int64_t)(int32_t)a * (uint32_t)(b >> 32)) >> 32;
-}
-
-/* (a * b) >> 64 for signed a and unsigned b */
-static __always_inline int64_t
-__smulhi64u(int64_t a, uint64_t b)
-{
-    uint64_t h = __mulhi64((uint64_t)a, b);
-
-    if (a < 0)
-        h -= b;
-    return (int64_t)h;
-}
 
 /* The double nearest a * 2^e, with sign, for non-zero a */
 static __always_inline __float64
@@ -1035,19 +1068,6 @@ __math_sincos_fixed(__float64 x, __float64 *sinx, __float64 *cosx)
     *sinx = asfloat64(ss);
     *cosx = asfloat64(sc);
 }
-/* (a * b) >> 64 for signed a and b */
-static __always_inline int64_t
-__smulhi64(int64_t a, int64_t b)
-{
-    uint64_t h = __mulhi64((uint64_t)a, (uint64_t)b);
-
-    if (a < 0)
-        h -= (uint64_t)b;
-    if (b < 0)
-        h -= (uint64_t)a;
-    return (int64_t)h;
-}
-
 /* ln(1 + z) / z - 1 as Q63, for z as Q63, |z| <= 2^-5 */
 static __always_inline int64_t
 __math_log_series(int64_t z)
