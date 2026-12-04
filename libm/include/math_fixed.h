@@ -1096,11 +1096,6 @@ __math_log_series(int64_t z)
 static __always_inline __float64
 __math_log_fixed(__float64 x, uint64_t k, int64_t c)
 {
-    /* c ≈ 1/v at the middle of each interval, as Q10, and 1 next to 1 */
-    static const uint16_t log_c[32]
-        = { 1024, 978,  950,  923,  898,  874,  851,  830,  809,  790,  771,
-            753,  736,  720,  705,  690,  1351, 1324, 1298, 1273, 1248, 1225,
-            1202, 1181, 1160, 1140, 1120, 1101, 1083, 1066, 1049, 1024 };
     /* −ln c as Q63 */
     static const int64_t log_t[32] = { 0LL,
                                        423925875920989854LL,
@@ -1161,9 +1156,9 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
     /* z = v c - 1 as Q63, exact */
     if (j >= 16) { /* v = m 2^-53 */
         e++;
-        z = (int64_t)(m * log_c[j] - (1ULL << 63));
+        z = (int64_t)(m * __math_log_fixed_c[j] - (1ULL << 63));
     } else { /* v = m 2^-52 */
-        z = (int64_t)((m * log_c[j] - (1ULL << 62)) << 1);
+        z = (int64_t)((m * __math_log_fixed_c[j] - (1ULL << 62)) << 1);
     }
 
     d = __math_log_series(z);
@@ -1942,11 +1937,6 @@ __math_log2p1_q126(__u128 zz, int64_t z)
 static __always_inline int
 __math_log2_q(uint64_t ix, __u128 *l)
 {
-    /* c as in __math_log_fixed */
-    static const uint16_t pow_c[32]
-        = { 1024, 978,  950,  923,  898,  874,  851,  830,  809,  790,  771,
-            753,  736,  720,  705,  690,  1351, 1324, 1298, 1273, 1248, 1225,
-            1202, 1181, 1160, 1140, 1120, 1101, 1083, 1066, 1049, 1024 };
     /* −log₂ c as Q116 */
     static const __u128 pow_t[32] = {
         { 0x0000000000000000ULL, 0x0000000000000000ULL },
@@ -2001,9 +1991,9 @@ __math_log2_q(uint64_t ix, __u128 *l)
     /* z = v c - 1 as Q63, exact */
     if (j >= 16) {
         e++;
-        z = (int64_t)(m * pow_c[j] - (1ULL << 63));
+        z = (int64_t)(m * __math_log_fixed_c[j] - (1ULL << 63));
     } else {
-        z = (int64_t)((m * pow_c[j] - (1ULL << 62)) << 1);
+        z = (int64_t)((m * __math_log_fixed_c[j] - (1ULL << 62)) << 1);
     }
     /* z as Q126 */
     zz.hi = (uint64_t)(z >> 1);

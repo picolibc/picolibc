@@ -38,47 +38,6 @@
 
 #if defined(float_t) && defined(__MATHF_FIXED)
 
-/* 1/c for each interval of the mantissa, as Q31 below 16 and Q32 above */
-static const uint32_t log_c[32]
-    = { 0x80000000, 0x7a44c6b0, 0x76b981db, 0x73615a24, 0x70381c0e, 0x6d3a06d4, 0x6a63bd82,
-        0x67b23a54, 0x6522c3f3, 0x62b2e43e, 0x60606060, 0x5e293206, 0x5c0b8170, 0x5a05a05a,
-        0x58160581, 0x563b48c2, 0xa8e83f57, 0xa57eb503, 0xa237c32b, 0x9f1165e7, 0x9c09c09c,
-        0x991f1a51, 0x964fda6c, 0x939a85c4, 0x90fdbc09, 0x8e78356d, 0x8c08c08c, 0x89ae408a,
-        0x8767ab5f, 0x85340853, 0x83126e98, 0x80000000 };
-/* -log2(c) as Q48 */
-static const int64_t log_t[32] = { 0LL,
-                                   18602453297653LL,
-                                   30546918923489LL,
-                                   42150066986887LL,
-                                   53430863295773LL,
-                                   64406735495561LL,
-                                   75093735251993LL,
-                                   85506679077388LL,
-                                   95659271732751LL,
-                                   105564215127133LL,
-                                   115233304309462LL,
-                                   124677510148611LL,
-                                   133907056449022LL,
-                                   142931484529633LL,
-                                   151759713903390LL,
-                                   160400094089300LL,
-                                   -112614523414315LL,
-                                   -104326836791621LL,
-                                   -96204914919112LL,
-                                   -88242256787747LL,
-                                   -80432736253984LL,
-                                   -72770573927012LL,
-                                   -65250311778670LL,
-                                   -57866789225275LL,
-                                   -50615122355930LL,
-                                   -43490684298701LL,
-                                   -36489087530231LL,
-                                   -29606167679409LL,
-                                   -22837968361579LL,
-                                   -16180728225041LL,
-                                   -9630867760607LL,
-                                   0LL };
-
 /*
  * The correction d, as Q32, of log(1 + z) = z (1 + d), z as Q(q + 31)
  * with |z| < 2^-5
@@ -130,7 +89,7 @@ log_fixed_q48(int64_t z, int e, uint32_t j, int q, int32_t d)
     z >>= q - 17;
     y = z + __smul64x32(z, (uint32_t)d) - (d < 0 ? z : 0);
     y = __smul64x32(y, 0xb8aa3b29) * 2; /* log2(e) as Q31 */
-    return (int64_t)e * ((int64_t)1 << 48) + log_t[j] + y;
+    return (int64_t)e * ((int64_t)1 << 48) + ((__math_logf_fixed_t[j] + 64) >> 7) + y;
 }
 
 /*
@@ -152,7 +111,7 @@ __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g)
 
     j = log_fixed_j(m, &e, &q);
     /* z as Q(q + 31), exact */
-    z = (int64_t)((uint64_t)m * log_c[j] - (1ULL << (q + 31)));
+    z = (int64_t)((uint64_t)m * __math_logf_fixed_c[j] - (1ULL << (q + 31)));
     d = log_fixed_d(z, q);
 
     if (e == 0 && (j == 0 || j == 31)) {
@@ -191,7 +150,7 @@ HIDDEN int64_t
 __math_lnf_fixed(uint64_t m, int e, int *re)
 {
     int      q;
-    uint32_t j = log_fixed_j((uint32_t)(m >> 32), &e, &q), c = log_c[j];
+    uint32_t j = log_fixed_j((uint32_t)(m >> 32), &e, &q), c = __math_logf_fixed_c[j];
     /* z as Q(q + 31), to 2^-63 */
     int64_t  z = (int64_t)(__umul64x32hi(m, c) - (1ULL << (q + 31)));
     int32_t  d = log_fixed_d(z, q);

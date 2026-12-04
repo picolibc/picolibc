@@ -1576,6 +1576,11 @@ extern const uint32_t __math_two_over_pi_32[9] HIDDEN;
 extern const uint32_t __math_two_over_pi_64[41] HIDDEN;
 extern const uint32_t __math_two_over_pi_ld[523] HIDDEN;
 
+/* the fixed point log tables, in exponential/log_tab_*_fixed.c */
+extern const uint32_t __math_logf_fixed_c[32] HIDDEN;
+extern const int64_t  __math_logf_fixed_t[32] HIDDEN;
+extern const uint16_t __math_log_fixed_c[32] HIDDEN;
+
 /* Shared between expf, exp2f and powf.  */
 #define EXP2F_TABLE_BITS 5
 #define EXP2F_POLY_ORDER 3

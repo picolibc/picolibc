@@ -310,7 +310,9 @@ picolibc_sources(
   exponential/exp_core_80.c
   exponential/exp_core_128.c
   exponential/log_tab_32.c
+  exponential/log_tab_32_fixed.c
   exponential/log_tab_64.c
+  exponential/log_tab_64_fixed.c
   exponential/log_tab_lo_64.c
   exponential/log_tab_80.c
   exponential/log_tab_128.c
