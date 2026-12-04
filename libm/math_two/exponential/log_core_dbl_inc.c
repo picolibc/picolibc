@@ -54,7 +54,11 @@ log_dbl_poly(double r)
 {
     double r2 = r * r;
 
+#if LOGD_N == 3
     return r + r2 * (logd_a[0] + r * logd_a[1] + r2 * logd_a[2]);
+#else
+    return r + r2 * (logd_a[0] + r * logd_a[1] + r2 * (logd_a[2] + r * logd_a[3] + r2 * logd_a[4]));
+#endif
 }
 
 /* log(z) + k log(2) for z = 2^-k x, x the double with bits iz, offset by LOGD_OFF */
