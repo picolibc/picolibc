@@ -131,9 +131,9 @@ jobs:
         # hardware, float alone with double in software, and fixed point
         # for both, each with exhaustive float tests
         meson_flags: [
-          "-Dmath-two=true -Dmath-float-path=double",
-          "-Dmath-two=true -Dmath-float-path=float",
-          "-Dmath-two=true -Dmath-float-path=fixed",
+          "-Dmath-float-path=double",
+          "-Dmath-float-path=float",
+          "-Dmath-float-path=fixed",
         ]
         buildtype: [
           "minsize",

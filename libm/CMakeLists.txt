@@ -33,10 +33,9 @@
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
+target_include_directories(c PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/common")
+
 add_subdirectory(machine)
-add_subdirectory(common)
-add_subdirectory(math)
-add_subdirectory(ld)
 add_subdirectory(fenv)
 add_subdirectory(math_two)
 if(${__HAVE_COMPLEX})

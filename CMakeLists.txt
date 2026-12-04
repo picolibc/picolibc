@@ -283,8 +283,6 @@ set(_WANT_REGISTER_FINI OFF)
 
 set(__WIDE_ORIENT OFF)
 
-# Use the math_two elementary functions instead of the fdlibm ones
-option(MATH_TWO "Use the math_two elementary functions instead of the fdlibm ones" OFF)
 
 # How the math_two float functions compute: auto (from the target
 # hardware), double, float (with double as software) or fixed (in fixed
