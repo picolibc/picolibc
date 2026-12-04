@@ -485,7 +485,7 @@ Files: CMakeLists.txt
  test/lock-valid.c
  test/native-locks.c
  test/test-except.c
- test/test-math/test-long-double-conv.c
+ test/test-math/common/test-long-double-conv.c
  test/test-riscv-jvt.c
  test/test-stdio/CMakeLists.txt
  test/test-stdio/test-fopen.c
@@ -600,9 +600,9 @@ Files: cmake/TC-arm-none-eabi.ld
  test/test-ilp32-sub.c
  test/test-ilp32.c
  test/test-ilp32.h
- test/test-math/test-fenv.c
- test/test-math/test-math-errhandling-tests.c
- test/test-math/test-math-errhandling.c
+ test/test-math/common/test-fenv.c
+ test/test-math/common/test-math-errhandling-tests.c
+ test/test-math/common/test-math-errhandling.c
  test/test-regex.c
  test/test-setjmp.c
  test/test-stack-smash.c
@@ -759,177 +759,177 @@ Files: cmake/TC-rx.ld
  test/test-iconv/test-iconv.c
  test/test-math/CMakeLists.txt
  test/test-math/meson.build
- test/test-math/test-acos.5c
- test/test-math/test-acos.c
- test/test-math/test-acos.h
- test/test-math/test-acosh.5c
- test/test-math/test-acosh.c
- test/test-math/test-acosh.h
- test/test-math/test-asin.5c
- test/test-math/test-asin.c
- test/test-math/test-asin.h
- test/test-math/test-asinh.5c
- test/test-math/test-asinh.c
- test/test-math/test-asinh.h
- test/test-math/test-atan.5c
- test/test-math/test-atan.c
- test/test-math/test-atan.h
- test/test-math/test-atan2.5c
- test/test-math/test-atan2.c
- test/test-math/test-atan2.h
- test/test-math/test-atanh.5c
- test/test-math/test-atanh.c
- test/test-math/test-atanh.h
- test/test-math/test-cacos.5c
- test/test-math/test-cacos.c
- test/test-math/test-cacos.h
- test/test-math/test-cacosh.5c
- test/test-math/test-cacosh.c
- test/test-math/test-cacosh.h
- test/test-math/test-casin.5c
- test/test-math/test-casin.c
- test/test-math/test-casin.h
- test/test-math/test-casinh.5c
- test/test-math/test-casinh.c
- test/test-math/test-casinh.h
- test/test-math/test-catan.5c
- test/test-math/test-catan.c
- test/test-math/test-catan.h
- test/test-math/test-catanh.5c
- test/test-math/test-catanh.c
- test/test-math/test-catanh.h
- test/test-math/test-cbrt.5c
- test/test-math/test-cbrt.c
- test/test-math/test-cbrt.h
- test/test-math/test-ccos.5c
- test/test-math/test-ccos.c
- test/test-math/test-ccos.h
- test/test-math/test-ccosh.5c
- test/test-math/test-ccosh.c
- test/test-math/test-ccosh.h
- test/test-math/test-ceil.5c
- test/test-math/test-ceil.c
- test/test-math/test-ceil.h
- test/test-math/test-cexp.5c
- test/test-math/test-cexp.c
- test/test-math/test-cexp.h
- test/test-math/test-clog.5c
- test/test-math/test-clog.c
- test/test-math/test-clog.h
- test/test-math/test-complex-complex.h
- test/test-math/test-complex-one.h
- test/test-math/test-complex.5c
- test/test-math/test-cos.5c
- test/test-math/test-cos.c
- test/test-math/test-cos.h
- test/test-math/test-cosh.5c
- test/test-math/test-cosh.c
- test/test-math/test-cosh.h
- test/test-math/test-cpow.5c
- test/test-math/test-cpow.c
- test/test-math/test-cpow.h
- test/test-math/test-csin.5c
- test/test-math/test-csin.c
- test/test-math/test-csin.h
- test/test-math/test-csinh.5c
- test/test-math/test-csinh.c
- test/test-math/test-csinh.h
- test/test-math/test-csqrt.5c
- test/test-math/test-csqrt.c
- test/test-math/test-csqrt.h
- test/test-math/test-ctan.5c
- test/test-math/test-ctan.c
- test/test-math/test-ctan.h
- test/test-math/test-ctanh.5c
- test/test-math/test-ctanh.c
- test/test-math/test-ctanh.h
- test/test-math/test-erf.5c
- test/test-math/test-erf.c
- test/test-math/test-erf.h
- test/test-math/test-erfc.5c
- test/test-math/test-erfc.c
- test/test-math/test-erfc.h
- test/test-math/test-exp.5c
- test/test-math/test-exp.c
- test/test-math/test-exp.h
- test/test-math/test-exp10.5c
- test/test-math/test-exp10.c
- test/test-math/test-exp10.h
- test/test-math/test-exp2.5c
- test/test-math/test-exp2.c
- test/test-math/test-exp2.h
- test/test-math/test-expm1.5c
- test/test-math/test-expm1.c
- test/test-math/test-expm1.h
- test/test-math/test-float.5c
- test/test-math/test-floor.5c
- test/test-math/test-floor.c
- test/test-math/test-floor.h
- test/test-math/test-hypot.5c
- test/test-math/test-hypot.c
- test/test-math/test-hypot.h
- test/test-math/test-int-real.h
- test/test-math/test-j0.5c
- test/test-math/test-j0.c
- test/test-math/test-j0.h
- test/test-math/test-j1.5c
- test/test-math/test-j1.c
- test/test-math/test-j1.h
- test/test-math/test-jn.5c
- test/test-math/test-jn.c
- test/test-math/test-jn.h
- test/test-math/test-lgamma.5c
- test/test-math/test-lgamma.c
- test/test-math/test-lgamma.h
- test/test-math/test-log.5c
- test/test-math/test-log.c
- test/test-math/test-log.h
- test/test-math/test-log10.5c
- test/test-math/test-log10.c
- test/test-math/test-log10.h
- test/test-math/test-log2.5c
- test/test-math/test-log2.c
- test/test-math/test-log2.h
- test/test-math/test-math-compare.c
- test/test-math/test-math.h
- test/test-math/test-pow.5c
- test/test-math/test-pow.c
- test/test-math/test-pow.h
- test/test-math/test-real-int.h
- test/test-math/test-real-one.h
- test/test-math/test-real-real-int.h
- test/test-math/test-real-real.h
- test/test-math/test-remainder.5c
- test/test-math/test-remainder.c
- test/test-math/test-remainder.h
- test/test-math/test-remquo-quo.c
- test/test-math/test-remquo.5c
- test/test-math/test-remquo.h
- test/test-math/test-round.5c
- test/test-math/test-round.c
- test/test-math/test-round.h
- test/test-math/test-scalbn.h
- test/test-math/test-sin.5c
- test/test-math/test-sin.c
- test/test-math/test-sin.h
- test/test-math/test-sincos-cos.c
- test/test-math/test-sincos-sin.c
- test/test-math/test-sinh.5c
- test/test-math/test-sinh.c
- test/test-math/test-sinh.h
- test/test-math/test-sqrt.5c
- test/test-math/test-sqrt.c
- test/test-math/test-sqrt.h
- test/test-math/test-tan.5c
- test/test-math/test-tan.c
- test/test-math/test-tan.h
- test/test-math/test-tanh.5c
- test/test-math/test-tanh.c
- test/test-math/test-tanh.h
- test/test-math/test-tgamma.5c
- test/test-math/test-tgamma.c
- test/test-math/test-tgamma.h
- test/test-math/test-ulp.h
+ test/test-math/trigonometric/test-acos.5c
+ test/test-math/trigonometric/test-acos.c
+ test/test-math/trigonometric/test-acos.h
+ test/test-math/hyperbolic/test-acosh.5c
+ test/test-math/hyperbolic/test-acosh.c
+ test/test-math/hyperbolic/test-acosh.h
+ test/test-math/trigonometric/test-asin.5c
+ test/test-math/trigonometric/test-asin.c
+ test/test-math/trigonometric/test-asin.h
+ test/test-math/hyperbolic/test-asinh.5c
+ test/test-math/hyperbolic/test-asinh.c
+ test/test-math/hyperbolic/test-asinh.h
+ test/test-math/trigonometric/test-atan.5c
+ test/test-math/trigonometric/test-atan.c
+ test/test-math/trigonometric/test-atan.h
+ test/test-math/trigonometric/test-atan2.5c
+ test/test-math/trigonometric/test-atan2.c
+ test/test-math/trigonometric/test-atan2.h
+ test/test-math/hyperbolic/test-atanh.5c
+ test/test-math/hyperbolic/test-atanh.c
+ test/test-math/hyperbolic/test-atanh.h
+ test/test-math/complex/test-cacos.5c
+ test/test-math/complex/test-cacos.c
+ test/test-math/complex/test-cacos.h
+ test/test-math/complex/test-cacosh.5c
+ test/test-math/complex/test-cacosh.c
+ test/test-math/complex/test-cacosh.h
+ test/test-math/complex/test-casin.5c
+ test/test-math/complex/test-casin.c
+ test/test-math/complex/test-casin.h
+ test/test-math/complex/test-casinh.5c
+ test/test-math/complex/test-casinh.c
+ test/test-math/complex/test-casinh.h
+ test/test-math/complex/test-catan.5c
+ test/test-math/complex/test-catan.c
+ test/test-math/complex/test-catan.h
+ test/test-math/complex/test-catanh.5c
+ test/test-math/complex/test-catanh.c
+ test/test-math/complex/test-catanh.h
+ test/test-math/power/test-cbrt.5c
+ test/test-math/power/test-cbrt.c
+ test/test-math/power/test-cbrt.h
+ test/test-math/complex/test-ccos.5c
+ test/test-math/complex/test-ccos.c
+ test/test-math/complex/test-ccos.h
+ test/test-math/complex/test-ccosh.5c
+ test/test-math/complex/test-ccosh.c
+ test/test-math/complex/test-ccosh.h
+ test/test-math/nearest_integer/test-ceil.5c
+ test/test-math/nearest_integer/test-ceil.c
+ test/test-math/nearest_integer/test-ceil.h
+ test/test-math/complex/test-cexp.5c
+ test/test-math/complex/test-cexp.c
+ test/test-math/complex/test-cexp.h
+ test/test-math/complex/test-clog.5c
+ test/test-math/complex/test-clog.c
+ test/test-math/complex/test-clog.h
+ test/test-math/common/test-complex-complex.h
+ test/test-math/common/test-complex-one.h
+ test/test-math/common/test-complex.5c
+ test/test-math/trigonometric/test-cos.5c
+ test/test-math/trigonometric/test-cos.c
+ test/test-math/trigonometric/test-cos.h
+ test/test-math/hyperbolic/test-cosh.5c
+ test/test-math/hyperbolic/test-cosh.c
+ test/test-math/hyperbolic/test-cosh.h
+ test/test-math/complex/test-cpow.5c
+ test/test-math/complex/test-cpow.c
+ test/test-math/complex/test-cpow.h
+ test/test-math/complex/test-csin.5c
+ test/test-math/complex/test-csin.c
+ test/test-math/complex/test-csin.h
+ test/test-math/complex/test-csinh.5c
+ test/test-math/complex/test-csinh.c
+ test/test-math/complex/test-csinh.h
+ test/test-math/complex/test-csqrt.5c
+ test/test-math/complex/test-csqrt.c
+ test/test-math/complex/test-csqrt.h
+ test/test-math/complex/test-ctan.5c
+ test/test-math/complex/test-ctan.c
+ test/test-math/complex/test-ctan.h
+ test/test-math/complex/test-ctanh.5c
+ test/test-math/complex/test-ctanh.c
+ test/test-math/complex/test-ctanh.h
+ test/test-math/error_gamma/test-erf.5c
+ test/test-math/error_gamma/test-erf.c
+ test/test-math/error_gamma/test-erf.h
+ test/test-math/error_gamma/test-erfc.5c
+ test/test-math/error_gamma/test-erfc.c
+ test/test-math/error_gamma/test-erfc.h
+ test/test-math/exponential/test-exp.5c
+ test/test-math/exponential/test-exp.c
+ test/test-math/exponential/test-exp.h
+ test/test-math/exponential/test-exp10.5c
+ test/test-math/exponential/test-exp10.c
+ test/test-math/exponential/test-exp10.h
+ test/test-math/exponential/test-exp2.5c
+ test/test-math/exponential/test-exp2.c
+ test/test-math/exponential/test-exp2.h
+ test/test-math/exponential/test-expm1.5c
+ test/test-math/exponential/test-expm1.c
+ test/test-math/exponential/test-expm1.h
+ test/test-math/common/test-float.5c
+ test/test-math/nearest_integer/test-floor.5c
+ test/test-math/nearest_integer/test-floor.c
+ test/test-math/nearest_integer/test-floor.h
+ test/test-math/power/test-hypot.5c
+ test/test-math/power/test-hypot.c
+ test/test-math/power/test-hypot.h
+ test/test-math/common/test-int-real.h
+ test/test-math/bessel/test-j0.5c
+ test/test-math/bessel/test-j0.c
+ test/test-math/bessel/test-j0.h
+ test/test-math/bessel/test-j1.5c
+ test/test-math/bessel/test-j1.c
+ test/test-math/bessel/test-j1.h
+ test/test-math/bessel/test-jn.5c
+ test/test-math/bessel/test-jn.c
+ test/test-math/bessel/test-jn.h
+ test/test-math/error_gamma/test-lgamma.5c
+ test/test-math/error_gamma/test-lgamma.c
+ test/test-math/error_gamma/test-lgamma.h
+ test/test-math/exponential/test-log.5c
+ test/test-math/exponential/test-log.c
+ test/test-math/exponential/test-log.h
+ test/test-math/exponential/test-log10.5c
+ test/test-math/exponential/test-log10.c
+ test/test-math/exponential/test-log10.h
+ test/test-math/exponential/test-log2.5c
+ test/test-math/exponential/test-log2.c
+ test/test-math/exponential/test-log2.h
+ test/test-math/common/test-math-compare.c
+ test/test-math/common/test-math.h
+ test/test-math/power/test-pow.5c
+ test/test-math/power/test-pow.c
+ test/test-math/power/test-pow.h
+ test/test-math/common/test-real-int.h
+ test/test-math/common/test-real-one.h
+ test/test-math/common/test-real-real-int.h
+ test/test-math/common/test-real-real.h
+ test/test-math/remainder/test-remainder.5c
+ test/test-math/remainder/test-remainder.c
+ test/test-math/remainder/test-remainder.h
+ test/test-math/remainder/test-remquo-quo.c
+ test/test-math/remainder/test-remquo.5c
+ test/test-math/remainder/test-remquo.h
+ test/test-math/nearest_integer/test-round.5c
+ test/test-math/nearest_integer/test-round.c
+ test/test-math/nearest_integer/test-round.h
+ test/test-math/exponential/test-scalbn.h
+ test/test-math/trigonometric/test-sin.5c
+ test/test-math/trigonometric/test-sin.c
+ test/test-math/trigonometric/test-sin.h
+ test/test-math/trigonometric/test-sincos-cos.c
+ test/test-math/trigonometric/test-sincos-sin.c
+ test/test-math/hyperbolic/test-sinh.5c
+ test/test-math/hyperbolic/test-sinh.c
+ test/test-math/hyperbolic/test-sinh.h
+ test/test-math/power/test-sqrt.5c
+ test/test-math/power/test-sqrt.c
+ test/test-math/power/test-sqrt.h
+ test/test-math/trigonometric/test-tan.5c
+ test/test-math/trigonometric/test-tan.c
+ test/test-math/trigonometric/test-tan.h
+ test/test-math/hyperbolic/test-tanh.5c
+ test/test-math/hyperbolic/test-tanh.c
+ test/test-math/hyperbolic/test-tanh.h
+ test/test-math/error_gamma/test-tgamma.5c
+ test/test-math/error_gamma/test-tgamma.c
+ test/test-math/error_gamma/test-tgamma.h
+ test/test-math/common/test-ulp.h
  test/test-monetary/CMakeLists.txt
  test/test-monetary/meson.build
  test/test-posix/CMakeLists.txt
@@ -1218,7 +1218,7 @@ Files: doc/printf-sample/Makefile
  picocrt/machine/nios2/crt0.c
  picocrt/machine/sparc/crt0.c
  test/test-atomic.c
- test/test-math/test-fma.c
+ test/test-math/fma/test-fma.c
  test/test-raise.c
  test/test-stdio/test-fread-fwrite.c
  test/test-stdio/test-gets.c
@@ -1307,11 +1307,11 @@ Files: empty-libs/empty.c
  test/constructor.c
  test/libc-testsuite/testcase.h
  test/test-hosted-exit.c
- test/test-math/test-complex-funcs.c
- test/test-math/test-math-funcs.c
- test/test-math/test-rounding-mode-sub.c
- test/test-math/test-rounding-mode.c
- test/test-math/test-rounding-mode.h
+ test/test-math/common/test-complex-funcs.c
+ test/test-math/common/test-math-funcs.c
+ test/test-math/common/test-rounding-mode-sub.c
+ test/test-math/common/test-rounding-mode.c
+ test/test-math/common/test-rounding-mode.h
  test/test-stdio/test-put.c
  test/test-stdlib/test-atexit.c
  test/test-stdlib/test-on_exit.c
@@ -2362,9 +2362,9 @@ Files: empty-libs/meson.build
  test/test-ctype/test-iswctype.c
  test/test-environ.c
  test/test-hosted-exit-fail.c
- test/test-math/test-add.c
- test/test-math/test-scalbn.5c
- test/test-math/test-scalbn.c
+ test/test-math/common/test-add.c
+ test/test-math/exponential/test-scalbn.5c
+ test/test-math/exponential/test-scalbn.c
  test/test-posix/test-alarm.c
  test/test-posix/test-fnmatch.c
  test/test-posix/test-getdelim.c
@@ -4306,7 +4306,7 @@ Files: .clang-format
  test/CP720
  test/test-math/.clang-format-ignore
  test/test-math/Makefile
- test/test-math/math-test-copyright
+ test/test-math/common/math-test-copyright
 Copyright: 2026 Keith Packard <keithp@keithp.com>
 License: Default-1
 

@@ -1,0 +1,95 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+load "../common/test-float.5c"
+
+real
+trunc(real x)
+{
+	if (is_nan(x))
+		raise nan();
+	if (is_inf(x))
+		return x;
+	int y;
+	if (x > 0)
+		y = floor(x);
+	else
+		y = ceil(x);
+	/* Zero results keep the sign of x */
+	if (y == 0)
+		return copysign(plus_zero, x);
+	return y;
+}
+
+/* Ties, values near integers and near the limits of long and long long */
+void
+round_inputs(void(real) f)
+{
+	real[*] edges = edge_values();
+	for (int i = 0; i < dim(edges); i++)
+		f(edges[i]);
+	for (int k = 0; k <= 8; k++) {
+		for (real frac = 0.25; frac < 1; frac += 0.25) {
+			f(k + frac);
+			f(-(k + frac));
+		}
+	}
+	for (int b = 0; b <= 113; b++) {
+		for (real frac = 0.25; frac < 1; frac *= 2) {
+			real value = 2**b - frac;
+			f(value);
+			f(-value);
+			value = 2**b + frac;
+			f(value);
+			f(-value);
+		}
+	}
+	int[*] bits = { 31, 32, 63, 64 };
+	real[*] offsets = { -1.5, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 1.5 };
+	for (int i = 0; i < dim(bits); i++) {
+		for (int j = 0; j < dim(offsets); j++) {
+			f(2**bits[i] + offsets[j]);
+			f(-(2**bits[i]) + offsets[j]);
+		}
+	}
+}
+
+void
+compute(real x)
+{
+	compute_real_one(x, trunc);
+}
+
+round_inputs(compute);
