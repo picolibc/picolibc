@@ -296,23 +296,6 @@ exp_inline(double x, double xtail, uint32_t sign_bias)
     return scale + scale * tmp;
 }
 
-/* Returns 0 if not int, 1 if odd int, 2 if even int.  The argument is
-   the bit representation of a non-zero finite floating-point value.  */
-static inline int
-checkint(uint64_t iy)
-{
-    int e = iy >> 52 & 0x7ff;
-    if (e < 0x3ff)
-        return 0;
-    if (e > 0x3ff + 52)
-        return 2;
-    if (iy & ((1ULL << (0x3ff + 52 - e)) - 1))
-        return 0;
-    if (iy & (1ULL << (0x3ff + 52 - e)))
-        return 1;
-    return 2;
-}
-
 /* Returns 1 if input is the bit representation of 0, infinity or nan.  */
 static inline int
 zeroinfnan(uint64_t i)
@@ -355,7 +338,7 @@ pow(double x, double y)
         }
         if (unlikely(zeroinfnan(ix))) {
             double_t x2 = x * x;
-            if (ix >> 63 && checkint(iy) == 1) {
+            if (ix >> 63 && __math_checkint64(iy) == 1) {
                 x2 = -x2;
                 sign_bias = 1;
             }
@@ -368,7 +351,7 @@ pow(double x, double y)
         /* Here x and y are non-zero finite.  */
         if (ix >> 63) {
             /* Finite x < 0.  */
-            int yint = checkint(iy);
+            int yint = __math_checkint64(iy);
             if (yint == 0)
                 return __math_invalid(x);
             if (yint == 1)

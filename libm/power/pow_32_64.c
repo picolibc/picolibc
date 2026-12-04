@@ -129,23 +129,6 @@ exp2_inline(double_t xd, uint32_t sign_bias)
     return y;
 }
 
-/* Returns 0 if not int, 1 if odd int, 2 if even int.  The argument is
-   the bit representation of a non-zero finite floating-point value.  */
-static inline int
-checkint(uint32_t iy)
-{
-    int e = iy >> 23 & 0xff;
-    if (e < 0x7f)
-        return 0;
-    if (e > 0x7f + 23)
-        return 2;
-    if (iy & (((uint32_t)1 << (0x7f + 23 - e)) - 1))
-        return 0;
-    if (iy & ((uint32_t)1 << (0x7f + 23 - e)))
-        return 1;
-    return 2;
-}
-
 static inline int
 zeroinfnan(uint32_t ix)
 {
@@ -181,7 +164,7 @@ powf(float x, float y)
         }
         if (__builtin_expect(zeroinfnan(ix), 0)) {
             float_t x2 = x * x;
-            if (ix & 0x80000000 && checkint(iy) == 1) {
+            if (ix & 0x80000000 && __math_checkint32(iy) == 1) {
                 x2 = -x2;
                 sign_bias = 1;
             }
@@ -196,7 +179,7 @@ powf(float x, float y)
         /* x and y are non-zero finite.  */
         if (ix & 0x80000000) {
             /* Finite x < 0.  */
-            int yint = checkint(iy);
+            int yint = __math_checkint32(iy);
             if (yint == 0)
                 return __math_invalidf(x);
             if (yint == 1)

@@ -44,23 +44,6 @@
  * without float hardware, 2^(y log2(x)) in fixed point, with y log2(x)
  * accurate to 2^-30
  */
-/* 0 if iy is not an integer, 1 if odd, 2 if even */
-static int
-checkint(uint32_t iy)
-{
-    int e = iy >> 23 & 0xff;
-
-    if (e < 0x7f)
-        return 0;
-    if (e > 0x7f + 23)
-        return 2;
-    if (iy & (((uint32_t)1 << (0x7f + 23 - e)) - 1))
-        return 0;
-    if (iy & ((uint32_t)1 << (0x7f + 23 - e)))
-        return 1;
-    return 2;
-}
-
 /* log2(x) as *l 2^-sh, relative error under 2^-41 */
 static int
 log2_fixed(uint32_t ix, int64_t *l)
@@ -161,7 +144,7 @@ name(pow)(float x, float y)
             /* x is zero, infinite or NaN */
             if (2 * ix > 2u * 0x7f800000)
                 return __math_quietf(x);
-            if ((ix >> 31) && checkint(iy) == 1)
+            if ((ix >> 31) && __math_checkint32(iy) == 1)
                 sign = 0x80000000;
             if ((2 * ix == 0) == !(iy >> 31))
                 return asfloat(sign); /* 0^y, y > 0 or inf^y, y < 0 */
@@ -171,7 +154,7 @@ name(pow)(float x, float y)
         }
         if (ix >> 31) {
             /* finite x < 0 */
-            int yint = checkint(iy);
+            int yint = __math_checkint32(iy);
 
             if (yint == 0)
                 return __math_invalidf(x);

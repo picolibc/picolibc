@@ -72,23 +72,6 @@ static const uint32_t exp2_tab[32]
         0x93737b0d, 0x9c49182a, 0xa5503b24, 0xae89f996, 0xb7f76f30, 0xc199bdd8, 0xcb720dcf,
         0xd5818dd0, 0xdfc97338, 0xea4afa2a, 0xf50765b7 };
 
-/* 0 if iy is not an integer, 1 if odd, 2 if even */
-static int
-checkint(uint32_t iy)
-{
-    int e = iy >> 23 & 0xff;
-
-    if (e < 0x7f)
-        return 0;
-    if (e > 0x7f + 23)
-        return 2;
-    if (iy & (((uint32_t)1 << (0x7f + 23 - e)) - 1))
-        return 0;
-    if (iy & ((uint32_t)1 << (0x7f + 23 - e)))
-        return 1;
-    return 2;
-}
-
 /*
  * log2(x) for positive finite non-zero x with bits ix, as *l 2^-sh,
  * with a relative error under 2^-40
@@ -177,7 +160,7 @@ powf(float x, float y)
             /* x is zero, infinite or NaN */
             if (2 * ix > 0xff000000u)
                 return x + y;
-            if ((ix >> 31) && checkint(iy) == 1)
+            if ((ix >> 31) && __math_checkint32(iy) == 1)
                 sign = 0x80000000;
             if ((2 * ix == 0) == !(iy >> 31))
                 return asfloat(sign); /* 0^y, y > 0 or inf^y, y < 0 */
@@ -187,7 +170,7 @@ powf(float x, float y)
         }
         if (ix >> 31) {
             /* Finite x < 0 */
-            int yint = checkint(iy);
+            int yint = __math_checkint32(iy);
 
             if (yint == 0)
                 return __math_invalidf(x);

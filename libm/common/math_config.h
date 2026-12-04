@@ -156,6 +156,23 @@ _asint32(float f)
     return (int32_t)asuint(f);
 }
 
+/* 0 if the float with bits iy is not an integer, 1 if odd, 2 if even */
+static __always_inline int
+__math_checkint32(uint32_t iy)
+{
+    int e = iy >> 23 & 0xff;
+
+    if (e < 0x7f)
+        return 0;
+    if (e > 0x7f + 23)
+        return 2;
+    if (iy & (((uint32_t)1 << (0x7f + 23 - e)) - 1))
+        return 0;
+    if (iy & ((uint32_t)1 << (0x7f + 23 - e)))
+        return 1;
+    return 2;
+}
+
 static __always_inline int
 _exponent32(int32_t ix)
 {
@@ -328,6 +345,23 @@ asuint64(__float64 f)
     } u = { f };
     return u.i;
 #endif
+}
+
+/* 0 if the double with bits iy is not an integer, 1 if odd, 2 if even */
+static __always_inline int
+__math_checkint64(uint64_t iy)
+{
+    int e = (int)(iy >> 52 & 0x7ff);
+
+    if (e < 0x3ff)
+        return 0;
+    if (e > 0x3ff + 52)
+        return 2;
+    if (iy & ((1ULL << (0x3ff + 52 - e)) - 1))
+        return 0;
+    if (iy & (1ULL << (0x3ff + 52 - e)))
+        return 1;
+    return 2;
 }
 
 static __always_inline __float64

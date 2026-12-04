@@ -2037,23 +2037,6 @@ HIDDEN int       __math_log2_l(uint64_t ix, __u128 *l);
 HIDDEN __u128    __math_log2p1_l(__u128 zz, int64_t z);
 HIDDEN __float64 __math_pow_l(__u128 l, int sh, uint64_t my, int ey, int yneg, uint64_t sign);
 
-/* 0 if iy is not an integer, 1 if odd, 2 if even */
-static __always_inline int
-__math_checkint64(uint64_t iy)
-{
-    int e = (int)(iy >> 52 & 0x7ff);
-
-    if (e < 0x3ff)
-        return 0;
-    if (e > 0x3ff + 52)
-        return 2;
-    if (iy & ((1ULL << (0x3ff + 52 - e)) - 1))
-        return 0;
-    if (iy & (1ULL << (0x3ff + 52 - e)))
-        return 1;
-    return 2;
-}
-
 /*
  * 2^(y l 2^-sh) with sign, for l a signed 128-bit log2 and y = my
  * 2^(ey - 1075), negative if yneg, with y l accurate to 2^-62 wherever

@@ -645,18 +645,7 @@ narrow_to_double(long double x)
 static inline int
 _isint_float_32(float32_t x)
 {
-    __int32_t hx, ix, j, k;
-    GET_FLOAT_WORD(hx, x);
-    ix = hx & 0x7fffffff;
-    if (ix >= 0x4b800000)
-        return 2; /* even integer */
-    else if (ix >= 0x3f800000) {
-        k = (ix >> 23) - 0x7f; /* exponent */
-        j = ix >> (23 - k);
-        if (lsl(j, (23 - k)) == ix)
-            return 2 - (j & 1);
-    }
-    return 0;
+    return __math_checkint32(asuint(x));
 }
 
 #endif /* HAVE_FLOAT32 */
@@ -666,27 +655,7 @@ _isint_float_32(float32_t x)
 static inline int
 _isint_float_64(float64_t x)
 {
-    __int32_t  hx, ix, j, k;
-    __uint32_t lx;
-
-    EXTRACT_WORDS(hx, lx, x);
-    ix = hx & 0x7fffffff;
-
-    if (ix >= 0x43400000)
-        return 2; /* even integer y */
-    else if (ix >= 0x3ff00000) {
-        k = (ix >> 20) - 0x3ff; /* exponent */
-        if (k > 20) {
-            __uint32_t uj = lx >> (52 - k);
-            if ((uj << (52 - k)) == lx)
-                return 2 - (uj & 1);
-        } else if (lx == 0) {
-            j = ix >> (20 - k);
-            if ((j << (20 - k)) == ix)
-                return 2 - (j & 1);
-        }
-    }
-    return 0;
+    return __math_checkint64(asuint64(x));
 }
 
 #endif /* HAVE_FLOAT64 */
