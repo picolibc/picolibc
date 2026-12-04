@@ -101,30 +101,6 @@
 #define HYPOT_UNSMALLER float_f(0x1p-12500)
 #endif
 
-/* sign of the exact sum of the 8 terms, by growing a nonoverlapping expansion */
-static int
-name(hypot_sign)(const float_t *terms)
-{
-    float_t e[8];
-    int     n = 0;
-
-    for (int i = 0; i < 8; i++) {
-        float_t q = terms[i];
-        int     k = 0;
-
-        for (int j = 0; j < n; j++) {
-            ff_t r = f_add_f(q, e[j]);
-
-            q = r.hi;
-            if (r.lo != 0)
-                e[k++] = r.lo;
-        }
-        e[k++] = q;
-        n = k;
-    }
-    return (e[n - 1] > 0) - (e[n - 1] < 0);
-}
-
 #if FLOAT_LEN == 32
 #define HYPOT_RECIP_MAGIC 0x7ef311c3U
 #elif FLOAT_LEN == 64
@@ -184,7 +160,7 @@ name(hypot_round)(ff_t aa, ff_t bb, float_t h, float_t d, float_t grid)
     } else if (m >= -err) {
         float_t terms[] = { aa.hi, aa.lo, bb.hi, bb.lo, -hh.hi, -hh.lo, -hu, -q };
 
-        sign = name(hypot_sign)(terms);
+        sign = f_sum_sign(terms);
     } else {
         sign = -1;
     }
@@ -204,7 +180,7 @@ name(hypot_round)(ff_t aa, ff_t bb, float_t h, float_t d, float_t grid)
     } else if (m <= err) {
         float_t terms[] = { aa.hi, aa.lo, bb.hi, bb.lo, -hh.hi, -hh.lo, hu, -q };
 
-        sign = name(hypot_sign)(terms);
+        sign = f_sum_sign(terms);
     } else {
         sign = 1;
     }

@@ -434,6 +434,35 @@ ff_sqrt_ff_fast(ff_t x)
     return (ff_t) { .hi = s, .lo = (((x.hi - p.hi) - p.lo) + x.lo) / (s + s) };
 }
 
+#define f_sum_sign name(f_sum_sign_)
+
+/* sign of the exact sum of the 8 terms, by growing a nonoverlapping expansion without zeros */
+static __noinline __unused int
+f_sum_sign(const float_t *terms)
+{
+    float_t e[8];
+    int     n = 0;
+
+    for (int i = 0; i < 8; i++) {
+        float_t q = terms[i];
+        int     k = 0;
+
+        for (int j = 0; j < n; j++) {
+            ff_t r = f_add_f(q, e[j]);
+
+            q = r.hi;
+            if (r.lo != 0)
+                e[k++] = r.lo;
+        }
+        if (q != 0)
+            e[k++] = q;
+        n = k;
+    }
+    if (n == 0)
+        return 0;
+    return (e[n - 1] > 0) - (e[n - 1] < 0);
+}
+
 /*
  * Floating point environment handling for float_t. FENV_SAVE saves the
  * environment and selects round to nearest; FENV_RESTORE puts it back,
