@@ -78,11 +78,19 @@ static const float_t lg_z12[2][4] = {
 #endif
 #endif
 
-/* log |Gamma(x)| as a pair, *neg set when Gamma(x) is negative */
+/* positive x needs only the first LG_GAM_POS Gamma coefficients as pairs */
+#ifndef LG_GAM_POS
+#define LG_GAM_POS 0
+#endif
+
+/*
+ * log |Gamma(x)| as a pair, *neg set when Gamma(x) is negative, from the
+ * first m (0 for all) Gamma coefficients as pairs
+ */
 static ff_t
-lg_log_gamma(float_t x, int *neg)
+lg_log_gamma(float_t x, int *neg, int m)
 {
-    ff_t    q = name(_gamma_ff)(x, neg, 0), r;
+    ff_t    q = name(_gamma_ff)(x, neg, m), r;
     float_t sq = q.hi - float_f(1.0);
 
     if (name(fabs)(sq) < LOG_NEAR) {
@@ -115,7 +123,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
             r = ff_mul_f_fast((ff_t) { .hi = c[0], .lo = c[1] }, d);
             return r.hi + (r.lo + d * d * (c[2] + d * c[3]));
         }
-        r = lg_log_gamma(x, &neg);
+        r = lg_log_gamma(x, &neg, LG_GAM_POS);
         return r.hi + r.lo;
     }
 #else
@@ -183,7 +191,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
                 }
             }
 #endif
-            r = lg_log_gamma(x, &neg);
+            r = lg_log_gamma(x, &neg, 0);
             if (neg)
                 *signgamp = -1;
         } else {
