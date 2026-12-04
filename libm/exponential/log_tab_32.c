@@ -37,7 +37,7 @@
 #define LOG_TAB_DEFINE
 #include "local-libm.h"
 
-#if defined(float_t) && !defined(__MATHF_FIXED)
+#ifdef float_t
 
 #include "log_core_32.h"
 

@@ -1,380 +1,194 @@
-/* ef_j1.c -- float version of e_j1.c.
- * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
+#define _GNU_SOURCE
+#define WANT_FLOAT32
+#include "local-libm.h"
+
+#if defined(float_t) && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
+
+#include "../trigonometric/trig.h"
+#include "../trigonometric/rem_pio2_32.h"
+#include "../trigonometric/sin_kernel_32.h"
+#include "../trigonometric/cos_kernel_32.h"
+#include "../exponential/log_core_32.h"
+
+#define BES_NU     1
+#define BES_TINY   float_f(0x1p-12)
+#define BES_Y_TINY float_f(0x1p-18)
+#define BES_B      float_f(7.0)
+#define BES_A_HI   float_f(0x1p60)
+#define BES_S_HI   float_f(2.0)
+
+/* 2/pi and sqrt(2/pi) as pairs, and log of the first zero of Y1 */
+#define BES_TWO_PI      ((ff_t) { .hi = float_f(0x1.45f306p-1), .lo = float_f(0x1.b9391p-26) })
+#define BES_SQRT_TWO_PI ((ff_t) { .hi = float_f(0x1.988454p-1), .lo = float_f(-0x1.857936p-26) })
+#define BES_Y_LNC_HI    float_f(0x1.930644p-1)
+#define BES_Y_LNC_LO    float_f(-0x1.7aae6ap-26)
+
+/* the tables come from bgen, in j0_64.c */
 
 /*
- * ====================================================
- * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ * J1(x) = x S(x²) for x < BES_S_HI, relative error 2^-41, from:
  *
- * Developed at SunPro, a Sun Microsystems, Inc. business.
- * Permission to use, copy, modify, and distribute this
- * software is freely granted, provided that this notice
- * is preserved.
- * ====================================================
+ *   ./bgen s 1 0 2 0 6 4 f | sollya
  */
-#define _GNU_SOURCE
-#include "fdlibm.h"
+#define BES_S_N  6
+#define BES_S_NP 4
+static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
+    float_f(0x1p-1),          float_f(0.0),
+    float_f(-0x1p-4),         float_f(0x1.9c6p-38),
+    float_f(0x1.555556p-9),   float_f(-0x1.cc857cp-34),
+    float_f(-0x1.c71c5ap-15), float_f(-0x1.2248cp-40),
+    float_f(0x1.6c129p-21),   float_f(-0x1.8396f2p-28),
+    float_f(0x1.15d5b6p-35),
+};
 
-static float       ponef(float), qonef(float);
+/*
+ * J1(x) = P(x - c) around each zero c for x < BES_B, from:
+ *
+ *   ./bgen j 1 2 5.3314427735250325 3.8317059702075125 11 7 f | sollya
+ *   (error 2^-35)
+ *
+ *   ./bgen j 1 5.3314427735250325 7 7.0155866698156188 11 7 f | sollya
+ *   (error 2^-47)
+ */
+#define BES_J_K  2
+#define BES_J_N  11
+#define BES_J_NP 7
+static const float_t bes_j_bnd[BES_J_K - 1] = { float_f(0x1.55365cp+2) };
+static const float_t bes_j_ctr[BES_J_K] = { float_f(0x1.ea7558p+1), float_f(0x1.c0ff6p+2) };
+static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
+    float_f(-0x1.09e0d2p-25), float_f(-0x1.99c4b4p-50), float_f(-0x1.9c6cf4p-2),
+    float_f(-0x1.f00998p-27), float_f(0x1.ae8a4p-5),    float_f(0x1.95dec8p-31),
+    float_f(0x1.b589d2p-5),   float_f(-0x1.fffb28p-31), float_f(-0x1.53754p-8),
+    float_f(0x1.2b06fp-34),   float_f(-0x1.24b35ap-9),  float_f(-0x1.d99048p-34),
+    float_f(0x1.6e49fcp-13),  float_f(-0x1.f133fp-38),  float_f(0x1.83a7b8p-15),
+    float_f(-0x1.971bbp-19),  float_f(-0x1.343fe8p-21), float_f(0x1.0a0f12p-25),
+    float_f(0x1.4da0fp-28),   float_f(0x1.d850bp-25),   float_f(-0x1.7a6b2p-52),
+    float_f(0x1.33518ap-2),   float_f(0x1.639e5p-27),   float_f(-0x1.5e70f8p-6),
+    float_f(-0x1.5f0e2p-34),  float_f(-0x1.80c83ap-5),  float_f(-0x1.16bd84p-30),
+    float_f(0x1.9a4b44p-9),   float_f(0x1.aba548p-35),  float_f(0x1.13fbeep-9),
+    float_f(0x1.00153p-35),   float_f(-0x1.07302p-13),  float_f(-0x1.bcaf5cp-38),
+    float_f(-0x1.794cap-15),  float_f(0x1.43ea84p-19),  float_f(0x1.33397ep-21),
+    float_f(-0x1.c26ad6p-26), float_f(-0x1.5ba662p-28),
+};
 
-static const float one = 1.0, invsqrtpi = 5.6418961287e-01, /* 0x3f106ebb */
-    tpi = 6.3661974669e-01,                                 /* 0x3f22f983 */
-    /* R0/S0 on [0,2] */
-    r00 = -6.2500000000e-02, /* 0xbd800000 */
-    r01 = 1.4070566976e-03,  /* 0x3ab86cfd */
-    r02 = -1.5995563444e-05, /* 0xb7862e36 */
-    r03 = 4.9672799207e-08,  /* 0x335557d2 */
-    s01 = 1.9153760746e-02,  /* 0x3c9ce859 */
-    s02 = 1.8594678841e-04,  /* 0x3942fab6 */
-    s03 = 1.1771846857e-06,  /* 0x359dffc2 */
-    s04 = 5.0463624390e-09,  /* 0x31ad6446 */
-    s05 = 1.2354227016e-11;  /* 0x2d59567e */
+/*
+ * Y1(x) = 2/π log(x/c) J1(x) + G(x - c) / x around each zero c for x <
+ * BES_B, from:
+ *
+ *   ./bgen g 1 0 3.6830228565851777 2.1971413260310171 13 10 f | sollya
+ *   (error 2^-37)
+ *
+ *   ./bgen g 1 3.6830228565851777 7 5.4296810407941347 13 10 f | sollya
+ *   (error 2^-38)
+ */
+#define BES_Y_K  2
+#define BES_Y_N  13
+#define BES_Y_NP 10
+static const float_t bes_y_bnd[BES_Y_K - 1] = { float_f(0x1.d76d4ap+1) };
+static const float_t bes_y_ctr[BES_Y_K] = { float_f(0x1.193beep+1), float_f(0x1.5b7fe4p+2) };
+static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
+    float_f(0x1.975b8cp-24),  float_f(-0x1.3bc78p-52),  float_f(0x1.9480f2p-1),
+    float_f(-0x1.9b37p-26),   float_f(0x1.143304p-2),   float_f(-0x1.d0159p-29),
+    float_f(-0x1.37d724p-5),  float_f(-0x1.87ce94p-30), float_f(-0x1.35f41ap-5),
+    float_f(0x1.be81f8p-31),  float_f(-0x1.5dfd7ap-9),  float_f(0x1.ab2838p-34),
+    float_f(0x1.c75a72p-10),  float_f(-0x1.2f2a38p-35), float_f(0x1.5d9842p-13),
+    float_f(-0x1.7ad28p-41),  float_f(-0x1.4849d2p-15), float_f(0x1.756658p-41),
+    float_f(-0x1.ed4e2p-19),  float_f(-0x1.c387ap-44),  float_f(0x1.1817bep-21),
+    float_f(0x1.89289cp-25),  float_f(-0x1.342c3p-28),  float_f(-0x1.e31daap-32),
+    float_f(0x1.ad94eep-22),  float_f(0x1.ccfcdp-47),   float_f(-0x1.a0e484p0),
+    float_f(-0x1.53e618p-26), float_f(-0x1.5d7852p-3),  float_f(-0x1.5bfadp-29),
+    float_f(0x1.9b3492p-3),   float_f(-0x1.abc058p-29), float_f(0x1.cd42b6p-6),
+    float_f(0x1.d96fp-31),    float_f(-0x1.ce24fap-8),  float_f(0x1.3a4544p-33),
+    float_f(-0x1.5f3e58p-10), float_f(-0x1.2a86ep-35),  float_f(0x1.a013cep-14),
+    float_f(-0x1.4ab67cp-39), float_f(0x1.00be0ap-15),  float_f(-0x1.2aap-43),
+    float_f(-0x1.debbe6p-22), float_f(-0x1.9fd07p-48),  float_f(-0x1.b8fb46p-22),
+    float_f(-0x1.2cad5ap-28), float_f(0x1.d9cabcp-29),  float_f(0x1.ad5d26p-34),
+};
 
-static const float zero = 0.0;
+/*
+ * θ - x + 3π/4 = A(1/x² - BES_A_C)/x for x >= BES_B, relative error 2^-49,
+ * from:
+ *
+ *   ./bgen a 1 7 0 0x1.4p-7 18 7 f | sollya
+ */
+#define BES_A_N  18
+#define BES_A_NP 7
+#define BES_A_C  float_f(0x1.4p-7)
+static const float_t bes_a_coef[BES_A_N + 1 + BES_A_NP] = {
+    float_f(0x1.7e64c2p-2),  float_f(-0x1.63d4ap-27),  float_f(-0x1.425d48p-3),
+    float_f(0x1.51abecp-28), float_f(0x1.424594p-2),   float_f(0x1.19569p-28),
+    float_f(-0x1.92055ap0),  float_f(0x1.157c2p-28),   float_f(0x1.bbe70cp3),
+    float_f(-0x1.e639ap-22), float_f(-0x1.646a44p7),   float_f(0x1.d9d9bp-20),
+    float_f(0x1.742c4p11),   float_f(-0x1.3be02cp-14), float_f(-0x1.dd8322p15),
+    float_f(0x1.9c160cp20),  float_f(-0x1.d95ceep24),  float_f(-0x1.0ba9f6p32),
+    float_f(-0x1.68eba4p37), float_f(0x1.2e5fap46),    float_f(0x1.781772p50),
+    float_f(-0x1.38a874p59), float_f(-0x1.13ab6cp63),  float_f(0x1.6b8a1cp71),
+    float_f(0x1.3a0c2ap74),  float_f(-0x1.63811p82),
+};
+
+/*
+ * M √(πx/2) - 1 = U(1/x² - BES_M_C) for x ≥ BES_B, error 2^-35, from:
+ *
+ *   ./bgen m 1 7 0 0x1.4p-7 7 0 f | sollya
+ */
+#define BES_M_N 7
+#define BES_M_C float_f(0x1.4p-7)
+static const float_t bes_m_coef[BES_M_N + 1] = {
+    float_f(0x1.db58bep-10), float_f(0x1.78b022p-3), float_f(-0x1.62e252p-3),
+    float_f(0x1.2d5522p-1),  float_f(-0x1.06523ep2), float_f(0x1.4675bp5),
+    float_f(-0x1.80adaap8),  float_f(0x1.4b3f1ap14),
+};
+
+#include "bessel_inc.c"
 
 float
 j1f(float x)
 {
-    float     z, s, c, ss, cc, r, u, v, y;
-    __int32_t hx, ix;
-
-    if (isnan(x))
-        return clang_barrier_nan(x) + x;
-
-    if (isinf(x))
-        return zero;
-
-    GET_FLOAT_WORD(hx, x);
-    ix = hx & 0x7fffffff;
-
-    y = fabsf(x);
-    if (ix >= 0x40000000) { /* |x| >= 2.0 */
-        sincosf(y, &s, &c);
-        ss = -s - c;
-        cc = s - c;
-        if (ix <= FLT_UWORD_HALF_MAX) { /* make sure y+y not overflow */
-            z = cosf(y + y);
-            if ((s * c) > zero)
-                cc = z / ss;
-            else
-                ss = z / cc;
-        }
-        /*
-         * j1(x) = 1/sqrt(pi) * (P(1,x)*cc - Q(1,x)*ss) / sqrt(x)
-         * y1(x) = 1/sqrt(pi) * (P(1,x)*ss + Q(1,x)*cc) / sqrt(x)
-         */
-        if (ix > 0x5c000000)
-            z = (invsqrtpi * cc) / sqrtf(y);
-        else {
-            u = ponef(y);
-            v = qonef(y);
-            z = invsqrtpi * (u * cc - v * ss) / sqrtf(y);
-        }
-        if (hx < 0)
-            return -z;
-        else
-            return z;
-    }
-    if (ix < 0x32000000) { /* |x|<2**-27 */
-        if (ix == 0)
-            return x;
-        return check_uflowf(0.5f * x); /* inexact if x!=0 necessary */
-    }
-    z = x * x;
-    r = z * (r00 + z * (r01 + z * (r02 + z * r03)));
-    s = one + z * (s01 + z * (s02 + z * (s03 + z * (s04 + z * s05))));
-    r *= x;
-    return (x * (float)0.5 + r / s);
-}
-
-static const float U0[5] = {
-    -1.9605709612e-01, /* 0xbe48c331 */
-    5.0443872809e-02,  /* 0x3d4e9e3c */
-    -1.9125689287e-03, /* 0xbafaaf2a */
-    2.3525259166e-05,  /* 0x37c5581c */
-    -9.1909917899e-08, /* 0xb3c56003 */
-};
-static const float V0[5] = {
-    1.9916731864e-02, /* 0x3ca3286a */
-    2.0255257550e-04, /* 0x3954644b */
-    1.3560879779e-06, /* 0x35b602d4 */
-    6.2274145840e-09, /* 0x31d5f8eb */
-    1.6655924903e-11, /* 0x2d9281cf */
-};
-
-float
-y1f(float x)
-{
-    float     z, s, c, ss, cc, u, v;
-    __int32_t hx, ix;
-
-    GET_FLOAT_WORD(hx, x);
-    ix = 0x7fffffff & hx;
-
-    if (ix == 0)
-        return __math_divzerof(1);
-
-    if (ix > 0x7f800000)
-        return clang_barrier_nan(x) + x;
-
-    if (hx < 0)
-        return __math_invalidf(x);
-
-    if (ix == 0x7f800000)
-        return zero;
-
-    if (ix >= 0x40000000) { /* |x| >= 2.0 */
-        sincosf(x, &s, &c);
-        ss = -s - c;
-        cc = s - c;
-        if (ix <= FLT_UWORD_HALF_MAX) { /* make sure x+x not overflow */
-            z = cosf(x + x);
-            if ((s * c) > zero)
-                cc = z / ss;
-            else
-                ss = z / cc;
-        }
-        /* y1(x) = sqrt(2/(pi*x))*(p1(x)*sin(x0)+q1(x)*cos(x0))
-         * where x0 = x-3pi/4
-         *      Better formula:
-         *              cos(x0) = cos(x)cos(3pi/4)+sin(x)sin(3pi/4)
-         *                      =  1/sqrt(2) * (sin(x) - cos(x))
-         *              sin(x0) = sin(x)cos(3pi/4)-cos(x)sin(3pi/4)
-         *                      = -1/sqrt(2) * (cos(x) + sin(x))
-         * To avoid cancellation, use
-         *              sin(x) +- cos(x) = -cos(2x)/(sin(x) -+ cos(x))
-         * to compute the worse one.
-         */
-        if (ix > 0x5c000000)
-            z = (invsqrtpi * ss) / sqrtf(x);
-        else {
-            u = ponef(x);
-            v = qonef(x);
-            z = invsqrtpi * (u * ss + v * cc) / sqrtf(x);
-        }
-        return z;
-    }
-    if (ix <= 0x24800000) { /* x < 2**-54 */
-        return check_oflowf(-tpi / x);
-    }
-    z = x * x;
-    u = U0[0] + z * (U0[1] + z * (U0[2] + z * (U0[3] + z * U0[4])));
-    v = one + z * (V0[0] + z * (V0[1] + z * (V0[2] + z * (V0[3] + z * V0[4]))));
-    return (x * (u / v) + tpi * (j1f(x) * logf(x) - one / x));
-}
-
-/* For x >= 8, the asymptotic expansions of pone is
- *	1 + 15/128 s^2 - 4725/2^15 s^4 - ...,	where s = 1/x.
- * We approximate pone by
- * 	pone(x) = 1 + (R/S)
- * where  R = pr0 + pr1*s^2 + pr2*s^4 + ... + pr5*s^10
- * 	  S = 1 + ps0*s^2 + ... + ps4*s^10
- * and
- *	| pone(x)-1-R/S | <= 2  ** ( -60.06)
- */
-
-static const float pr8[6] = {
-    /* for x in [inf, 8]=1/[0,0.125] */
-    0.0000000000e+00, /* 0x00000000 */
-    1.1718750000e-01, /* 0x3df00000 */
-    1.3239480972e+01, /* 0x4153d4ea */
-    4.1205184937e+02, /* 0x43ce06a3 */
-    3.8747453613e+03, /* 0x45722bed */
-    7.9144794922e+03, /* 0x45f753d6 */
-};
-static const float ps8[5] = {
-    1.1420736694e+02, /* 0x42e46a2c */
-    3.6509309082e+03, /* 0x45642ee5 */
-    3.6956207031e+04, /* 0x47105c35 */
-    9.7602796875e+04, /* 0x47bea166 */
-    3.0804271484e+04, /* 0x46f0a88b */
-};
-
-static const float pr5[6] = {
-    /* for x in [8,4.5454]=1/[0.125,0.22001] */
-    1.3199052094e-11, /* 0x2d68333f */
-    1.1718749255e-01, /* 0x3defffff */
-    6.8027510643e+00, /* 0x40d9b023 */
-    1.0830818176e+02, /* 0x42d89dca */
-    5.1763616943e+02, /* 0x440168b7 */
-    5.2871520996e+02, /* 0x44042dc6 */
-};
-static const float ps5[5] = {
-    5.9280597687e+01, /* 0x426d1f55 */
-    9.9140142822e+02, /* 0x4477d9b1 */
-    5.3532670898e+03, /* 0x45a74a23 */
-    7.8446904297e+03, /* 0x45f52586 */
-    1.5040468750e+03, /* 0x44bc0180 */
-};
-
-static const float pr3[6] = {
-    3.0250391081e-09, /* 0x314fe10d */
-    1.1718686670e-01, /* 0x3defffab */
-    3.9329774380e+00, /* 0x407bb5e7 */
-    3.5119403839e+01, /* 0x420c7a45 */
-    9.1055007935e+01, /* 0x42b61c2a */
-    4.8559066772e+01, /* 0x42423c7c */
-};
-static const float ps3[5] = {
-    3.4791309357e+01, /* 0x420b2a4d */
-    3.3676245117e+02, /* 0x43a86198 */
-    1.0468714600e+03, /* 0x4482dbe3 */
-    8.9081134033e+02, /* 0x445eb3ed */
-    1.0378793335e+02, /* 0x42cf936c */
-};
-
-static const float pr2[6] = {
-    /* for x in [2.8570,2]=1/[0.3499,0.5] */
-    1.0771083225e-07, /* 0x33e74ea8 */
-    1.1717621982e-01, /* 0x3deffa16 */
-    2.3685150146e+00, /* 0x401795c0 */
-    1.2242610931e+01, /* 0x4143e1bc */
-    1.7693971634e+01, /* 0x418d8d41 */
-    5.0735230446e+00, /* 0x40a25a4d */
-};
-static const float ps2[5] = {
-    2.1436485291e+01, /* 0x41ab7dec */
-    1.2529022980e+02, /* 0x42fa9499 */
-    2.3227647400e+02, /* 0x436846c7 */
-    1.1767937469e+02, /* 0x42eb5bd7 */
-    8.3646392822e+00, /* 0x4105d590 */
-};
-
-static float
-ponef(float x)
-{
-    const float *p, *q;
-    float        z, r, s;
-    __int32_t    ix;
-    GET_FLOAT_WORD(ix, x);
-    ix &= 0x7fffffff;
-    if (ix >= 0x41000000) {
-        p = pr8;
-        q = ps8;
-    } else if (ix >= 0x4091745d) {
-        p = pr5;
-        q = ps5;
-    } else if (ix >= 0x4036db68) {
-        p = pr3;
-        q = ps3;
-    } else {
-        p = pr2;
-        q = ps2;
-    }
-    z = one / (x * x);
-    r = p[0] + z * (p[1] + z * (p[2] + z * (p[3] + z * (p[4] + z * p[5]))));
-    s = one + z * (q[0] + z * (q[1] + z * (q[2] + z * (q[3] + z * q[4]))));
-    return one + r / s;
-}
-
-/* For x >= 8, the asymptotic expansions of qone is
- *	3/8 s - 105/1024 s^3 - ..., where s = 1/x.
- * We approximate qone by
- * 	qone(x) = s*(0.375 + (R/S))
- * where  R = qr1*s^2 + qr2*s^4 + ... + qr5*s^10
- * 	  S = 1 + qs1*s^2 + ... + qs6*s^12
- * and
- *	| qone(x)/s -0.375-R/S | <= 2  ** ( -61.13)
- */
-
-static const float qr8[6] = {
-    /* for x in [inf, 8]=1/[0,0.125] */
-    0.0000000000e+00,  /* 0x00000000 */
-    -1.0253906250e-01, /* 0xbdd20000 */
-    -1.6271753311e+01, /* 0xc1822c8d */
-    -7.5960174561e+02, /* 0xc43de683 */
-    -1.1849806641e+04, /* 0xc639273a */
-    -4.8438511719e+04, /* 0xc73d3683 */
-};
-static const float qs8[6] = {
-    1.6139537048e+02,  /* 0x43216537 */
-    7.8253862305e+03,  /* 0x45f48b17 */
-    1.3387534375e+05,  /* 0x4802bcd6 */
-    7.1965775000e+05,  /* 0x492fb29c */
-    6.6660125000e+05,  /* 0x4922be94 */
-    -2.9449025000e+05, /* 0xc88fcb48 */
-};
-
-static const float qr5[6] = {
-    /* for x in [8,4.5454]=1/[0.125,0.22001] */
-    -2.0897993405e-11, /* 0xadb7d219 */
-    -1.0253904760e-01, /* 0xbdd1fffe */
-    -8.0564479828e+00, /* 0xc100e736 */
-    -1.8366960144e+02, /* 0xc337ab6b */
-    -1.3731937256e+03, /* 0xc4aba633 */
-    -2.6124443359e+03, /* 0xc523471c */
-};
-static const float qs5[6] = {
-    8.1276550293e+01,  /* 0x42a28d98 */
-    1.9917987061e+03,  /* 0x44f8f98f */
-    1.7468484375e+04,  /* 0x468878f8 */
-    4.9851425781e+04,  /* 0x4742bb6d */
-    2.7948074219e+04,  /* 0x46da5826 */
-    -4.7191835938e+03, /* 0xc5937978 */
-};
-
-static const float qr3[6] = {
-    -5.0783124372e-09, /* 0xb1ae7d4f */
-    -1.0253783315e-01, /* 0xbdd1ff5b */
-    -4.6101160049e+00, /* 0xc0938612 */
-    -5.7847221375e+01, /* 0xc267638e */
-    -2.2824453735e+02, /* 0xc3643e9a */
-    -2.1921012878e+02, /* 0xc35b35cb */
-};
-static const float qs3[6] = {
-    4.7665153503e+01,  /* 0x423ea91e */
-    6.7386511230e+02,  /* 0x4428775e */
-    3.3801528320e+03,  /* 0x45534272 */
-    5.5477290039e+03,  /* 0x45ad5dd5 */
-    1.9031191406e+03,  /* 0x44ede3d0 */
-    -1.3520118713e+02, /* 0xc3073381 */
-};
-
-static const float qr2[6] = {
-    /* for x in [2.8570,2]=1/[0.3499,0.5] */
-    -1.7838172539e-07, /* 0xb43f8932 */
-    -1.0251704603e-01, /* 0xbdd1f475 */
-    -2.7522056103e+00, /* 0xc0302423 */
-    -1.9663616180e+01, /* 0xc19d4f16 */
-    -4.2325313568e+01, /* 0xc2294d1f */
-    -2.1371921539e+01, /* 0xc1aaf9b2 */
-};
-static const float qs2[6] = {
-    2.9533363342e+01,  /* 0x41ec4454 */
-    2.5298155212e+02,  /* 0x437cfb47 */
-    7.5750280762e+02,  /* 0x443d602e */
-    7.3939318848e+02,  /* 0x4438d92a */
-    1.5594900513e+02,  /* 0x431bf2f2 */
-    -4.9594988823e+00, /* 0xc09eb437 */
-};
-
-static float
-qonef(float x)
-{
-    const float *p, *q;
-    float        s, r, z;
-    __int32_t    ix;
-    GET_FLOAT_WORD(ix, x);
-    ix &= 0x7fffffff;
-    if (ix >= 0x41000000) {
-        p = qr8;
-        q = qs8;
-    } else if (ix >= 0x4091745d) {
-        p = qr5;
-        q = qs5;
-    } else if (ix >= 0x4036db68) {
-        p = qr3;
-        q = qs3;
-    } else {
-        p = qr2;
-        q = qs2;
-    }
-    z = one / (x * x);
-    r = p[0] + z * (p[1] + z * (p[2] + z * (p[3] + z * (p[4] + z * p[5]))));
-    s = one + z * (q[0] + z * (q[1] + z * (q[2] + z * (q[3] + z * (q[4] + z * q[5])))));
-    return ((float).375 + r / s) / x;
+    return bes_j(x);
 }
 
 _MATH_ALIAS_f_f(j1)
 
-    _MATH_ALIAS_f_f(y1)
+    float y1f(float x)
+{
+    return bes_y(x);
+}
+
+_MATH_ALIAS_f_f(y1)
+
+#endif
