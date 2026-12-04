@@ -46,10 +46,6 @@
 typedef uint32_t u_int32_t;
 typedef uint64_t u_int64_t;
 
-#define __kernel_rem_pio2 __kernel_rem_pio2l
-
-int __kernel_rem_pio2(double *, double *, int, int, int);
-
 #ifndef __FreeBSD__
 #define STRICT_ASSIGN(type, lval, rval) ((lval) = (rval))
 #else

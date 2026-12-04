@@ -54,42 +54,7 @@ _cchshf(float x, float *c, float *s)
     }
 }
 
-/* subtract the nearest integer multiple of pi */
-
-/* pi/2 split into two floats */
-#define PIO2_HI 0x1.921fb6p+0f
-#define PIO2_LO -0x1.777a5cp-25f
-
 #define MACHEPF 3.0e-8f
-
-float
-_redupif(float x)
-{
-    float y[2];
-    int   n;
-
-    /* |x| < pi/2, as PIO2_HI is the next float above pi/2 */
-    if (fabsf(x) < PIO2_HI)
-        return x;
-
-    if (!isfinite(x))
-        return x - x;
-
-    /* x = n * pi/2 + y[0] + y[1], with |y| <= pi/4 */
-    n = __rem_pio2f(x, y);
-
-    /* odd n: step to the nearer multiple of pi */
-    if (n & 1) {
-        if (y[0] > 0) {
-            y[0] -= PIO2_HI;
-            y[1] -= PIO2_LO;
-        } else {
-            y[0] += PIO2_HI;
-            y[1] += PIO2_LO;
-        }
-    }
-    return y[0] + y[1];
-}
 
 /* Taylor series expansion for cosh(2y) - cos(2x) */
 

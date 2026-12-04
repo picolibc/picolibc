@@ -20,7 +20,7 @@ picolibc_sources(
   ccos.c
   ccosh.c
   cephes_subr.c
-  rem_pio2_64.c
+  redupi_64.c
   cexp.c
   cimag.c
   clog.c
@@ -50,7 +50,7 @@ picolibc_sources(
   cacoshf.c
   catanf.c
   cephes_subrf.c
-  rem_pio2_32.c
+  redupi_32.c
   conjf.c
   csinf.c
   ctanhf.c
@@ -73,7 +73,8 @@ picolibc_sources(
   catanhl.c
   catanl.c
   cephes_subrl.c
-  rem_pio2_ld.c
+  redupi_80.c
+  redupi_128.c
   ccoshl.c
   ccosl.c
   cexpl.c
