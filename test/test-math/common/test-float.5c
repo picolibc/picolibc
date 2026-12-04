@@ -664,10 +664,19 @@ print_real(real[nformat] x, result_t[nformat] y)
 	printf(") },\n");
 }
 
+/* C has no negative literals, so the most negative long long needs an expression */
+string
+int_string(int n)
+{
+	if (n == -2**63)
+		return "(-0x7fffffffffffffffLL - 1)";
+	return sprintf("%d", n);
+}
+
 void
 print_int_real(int x1, real[nformat] x2, result_t[nformat] y)
 {
-	printf("{ .x1 = %d,", x1);
+	printf("{ .x1 = %s,", int_string(x1));
 	printf(" .x2 = REAL(");
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
@@ -683,6 +692,25 @@ print_int_real(int x1, real[nformat] x2, result_t[nformat] y)
 	printf(") },\n");
 }
 
+/*
+ * While set, finite non-zero arguments outside the range of a format are
+ * moved to its largest or smallest magnitude, so that inputs chosen for
+ * a wider format still give sensible values in narrower ones
+ */
+bool clamp_args = false;
+
+real
+arg_conv(real x, int i)
+{
+	if (clamp_args && x != 0 && !is_nan(x) && abs(x) < plus_inf) {
+		if (abs(x) > real_convs[i].max)
+			x = copysign(real_convs[i].max, x);
+		else if (abs(x) < real_convs[i].min_denorm)
+			x = copysign(real_convs[i].min_denorm, x);
+	}
+	return real_convs[i].conv(x);
+}
+
 int current_conversion;
 
 void
@@ -692,7 +720,7 @@ compute_real_one(real x, real(real) f)
 	result_t[nformat] yp;
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
-		xp[i] = real_convs[i].conv(x);
+		xp[i] = arg_conv(x, i);
 		try {
 			try {
 				yp[i].r = real_convs[i].conv(f(imprecise(xp[i], prec)));
@@ -757,7 +785,7 @@ compute_int_real(int x1, real x2, real(int, real) f)
 	result_t[nformat] yp;
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
-		x2p[i] = real_convs[i].conv(x2);
+		x2p[i] = arg_conv(x2, i);
 		try {
 			try {
 				yp[i].r = real_convs[i].conv(f(x1, imprecise(x2p[i], prec)));
@@ -786,7 +814,7 @@ print_real_int(real[nformat] x1, int x2, result_t[nformat] y)
 			printf(", ");
 		print_one_arg(x1[i], i);
 	}
-	printf("), .x2 = %d, .y = REAL(", x2);
+	printf("), .x2 = %s, .y = REAL(", int_string(x2));
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
 			printf(", ");
@@ -802,7 +830,7 @@ compute_real_int(real x1, int x2, real(real, int) f)
 	result_t[nformat] yp;
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
-		x1p[i] = real_convs[i].conv(x1);
+		x1p[i] = arg_conv(x1, i);
 		try {
 			try {
 				yp[i].r = real_convs[i].conv(f(imprecise(x1p[i], prec), x2));
@@ -853,8 +881,8 @@ compute_real_real(real x1, real x2, real(real, real) f)
 	result_t[nformat] yp;
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
-		x1p[i] = real_convs[i].conv(x1);
-		x2p[i] = real_convs[i].conv(x2);
+		x1p[i] = arg_conv(x1, i);
+		x2p[i] = arg_conv(x2, i);
 		try {
 			try {
 				yp[i].r = real_convs[i].conv(f(imprecise(x1p[i], prec), imprecise(x2p[i], prec)));
@@ -911,9 +939,9 @@ compute_real_real_real(real x1, real x2, real x3, real(real, real, real) f)
 	result_t[nformat] yp;
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
-		x1p[i] = real_convs[i].conv(x1);
-		x2p[i] = real_convs[i].conv(x2);
-		x3p[i] = real_convs[i].conv(x3);
+		x1p[i] = arg_conv(x1, i);
+		x2p[i] = arg_conv(x2, i);
+		x3p[i] = arg_conv(x3, i);
 		try {
 			try {
 				yp[i].r = real_convs[i].conv(f(imprecise(x1p[i], prec), imprecise(x2p[i], prec), imprecise(x3p[i], prec)));
@@ -931,4 +959,64 @@ compute_real_real_real(real x1, real x2, real x3, real(real, real, real) f)
 		}
 	}
 	print_real_real_real(x1p, x2p, x3p, yp);
+}
+
+/*
+ * Inputs with the largest errors found by searching each format as in
+ * Gladman, Innocente, Mather, Ozaki and Zimmermann, "Accuracy of
+ * Mathematical Functions in Single, Double, Double Extended, and
+ * Quadruple Precision", section 3.1
+ */
+typedef struct {
+	real x, y;
+} worst_pair_t;
+
+typedef struct {
+	real x;
+	int n;
+} worst_int_t;
+
+/* huge arguments need more bits for argument reduction */
+int
+worst_prec(real x)
+{
+	if (abs(x) <= 1)
+		return 2048;
+	return 2048 + max(0, exponent(imprecise(abs(x))));
+}
+
+void
+worst_real_one(real[*] v, real(real) f)
+{
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		prec = worst_prec(v[i]);
+		compute_real_one(v[i], f);
+	}
+	prec = 2048;
+	clamp_args = false;
+}
+
+void
+worst_real_real(worst_pair_t[*] v, real(real, real) f)
+{
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		prec = max(worst_prec(v[i].x), worst_prec(v[i].y));
+		compute_real_real(v[i].x, v[i].y, f);
+	}
+	prec = 2048;
+	clamp_args = false;
+}
+
+void
+worst_real_int(worst_int_t[*] v, real(real, int) f)
+{
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		prec = worst_prec(v[i].x);
+		compute_real_int(v[i].x, v[i].n, f);
+	}
+	prec = 2048;
+	clamp_args = false;
 }

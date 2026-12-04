@@ -50,13 +50,148 @@ exp10m1(real x)
 	 */
 	if (x < -650)
 		return imprecise(-1, 2048);
-	real xi = imprecise(x, 2048);
+	/* tiny x needs enough bits that 1 + x keeps 2048 of them */
+	int p = 2048;
+	if (x != 0 && abs(x) < 1)
+		p -= exponent(imprecise(abs(x)));
+	real xi = imprecise(x, p);
+	if (p > 2048)
+		return exp(xi * log(imprecise(10, p))) - 1;
 	return pow(10, xi) - 1;
 }
+
+/* Worst cases found by searching each format, see worst_real_one */
+real[] worst_values = {
+	/* binary32 */
+	-0x1.88c122p-18,
+	0x1.83b986p-18,
+	-0x1.a29866p-18,
+	-0x1.bcea7p-10,
+	-0x1.af6be8p-10,
+	0x1.6031e4p-18,
+	-0x1.2ff23p-9,
+	0x1.2870bp-9,
+	0x1.706022p-19,
+	-0x1.cfbc3p-8,
+	-0x1.a42e5ep-9,
+	-0x1.630f48p-5,
+	-0x1.ee4b48p-12,
+	0x1.a3dd6ap-20,
+	-0x1.2a99bep-5,
+	-0x1.15c57ep-4,
+	-0x1.159454p-4,
+	0x1.975154p-59,
+	-0x1.dc72a6p-90,
+	-0x1.ca24d4p-90,
+	0x1.b917a8p-41,
+	0x1.1f5c82p-117,
+	-0x1.dc72a6p-95,
+	0x1.350af6p-75,
+	0x1.1f5c82p-78,
+	0x1.a99f26p-90,
+	0x1.f581bcp-69,
+	-0x1.31aa54p-91,
+	-0x1.72b5bp-87,
+	-0x1.c3639p-79,
+	/* binary64 */
+	-0x1.8a2fa00605f04p-1024,
+	0x1.b52850ab125dcp-1024,
+	-0x1.9c477c04716d8p-1024,
+	0x1.7406fb24489e4p-1024,
+	0x1.c04c13cc1b968p-1025,
+	-0x1.c1e2786f17fb8p-1025,
+	0x1.c02ad45d4659p-1025,
+	-0x1.db767ace7c8dp-1025,
+	0x1.b0a1bf091e9a2p-3,
+	0x1.8d6465a208919p4,
+	0x1.a7e63afefdb4cp-659,
+	-0x1.628cece1a62f7p-346,
+	0x1.7017e1970832p-41,
+	0x1.406f71f78494bp-658,
+	0x1.17417aee31685p-707,
+	-0x1.da10c21f147ecp-345,
+	0x1.40bea3937c282p-658,
+	-0x1.faf3be765d9dp-347,
+	-0x1.fa9df69d9377cp-347,
+	-0x1.e485eaa53085ep-862,
+	-0x1.f85e148a0b3d5p-197,
+	0x1.54d32030fcb7p-659,
+	-0x1.7d3b14ddaf3fbp-346,
+	0x1.9fc650569451fp-787,
+	-0x1.7785d7f1b4339p-658,
+	-0x1.1bd5bcb409b6dp-345,
+	-0x1.b049364bd3465p-618,
+	-0x1.fc472e82e5645p-547,
+	-0x1.19c985222be55p-917,
+	0x1.0da606227e0f5p-707,
+	/* binary80 */
+	-0x1.c29d04e913e6493p-16385,
+	0x1.2fed6c6b717ac6f8p-16384,
+	-0x1.a9d5e52222bf02a8p-16384,
+	-0x1.aa016a9c7b7c3b78p-16384,
+	0x1.4fb51dcbe7418e7p-16384,
+	-0x1.c09903d4041b229p-16385,
+	0x1.ca30346045efefep-16385,
+	0x1.ca985b69078a2ecp-16385,
+	-0x1.bd7065f82ff708p-16386,
+	0x1.6f7cb9744c2c3d66p8,
+	-0x1.e6b3903064dea94p-16386,
+	-0x1.48613bb9562f448p-16388,
+	0x1.910bd3e8197a40c8p-1,
+	0x1.7560499cb801612p-3,
+	0x1.153a0282ee22718p2,
+	0x1.48e40cc73aeff014p-11,
+	0x1.ad2ab8c4f9b842cap-9441,
+	0x1.d4b6adeefb652be2p-2626,
+	0x1.d3802fd0d2ff9358p-2626,
+	0x1.41dd00f7b07566d4p-11756,
+	0x1.7db36de3909f9b2ep-2628,
+	0x1.ab91984ec4441af8p-9354,
+	-0x1.70146af0f52e0e7ep-11724,
+	-0x1.95c638cf4f20c09ep-4219,
+	0x1.4ec4c00807c5bda8p-2624,
+	0x1.848028a23da7b8b6p-2628,
+	-0x1.f858324b4e636a9ap-11213,
+	0x1.ebd9b6ccc2b0f90ap-15373,
+	0x1.c9a2d4212d4d960ep-11758,
+	0x1.16a50523181764p-12095,
+	/* binary128 */
+	-0x1.26c44b501c8fe50fe8a8166899b4p-16384,
+	-0x1.d5c876e61c8afe9a8fe0577411dp-16385,
+	-0x1.d26aa7eb8a82840bec610236fd9p-16385,
+	-0x1.01ff11f7dc0848f3526f45da31bp-16384,
+	0x1.65bfbb2193507453834c36b10474p-16384,
+	0x1.391c54f6b445b247f811152a4928p-16385,
+	-0x1.0464adfc5b0bfab75158922a017dp-3,
+	0x1.a0acf64919babd0e2bb0d5c4e588p-16384,
+	0x1.e31a9b1ae4207f281d3a87d1d9ep-16387,
+	-0x1.c3ff4f068c8017b4611ce299a199p-4,
+	-0x1.28c6468b0fd9416f3baa9632cf86p-3,
+	0x1.1cadf281537a91f43507bde7cf5cp-2,
+	0x1.92a51f33983128234cfa4c6fd341p1,
+	-0x1.a851cb409398a4a33d1843fff4bfp-9,
+	-0x1.4a06e27980b1bcfb7cf3be2b7ffp-11,
+	0x1.3921bb59773d288ea97d55b3aa93p-8,
+	-0x1.7b6978d633248bcecd44f54bd642p-7,
+	-0x1.9aefe7808dc986daa57874f1de92p-10,
+	0x1.91dcf7dbaad8decf27929a9fab8dp-4283,
+	-0x1.77f857f69a9db751f05cdd5cdf73p-14835,
+	-0x1.5081d32abb11908384b1590e0a27p-597,
+	-0x1.92ddde465477a27e07d574df251fp-9876,
+	-0x1.2a3ba34b476e0e2c0b5c2d61ca6p-1901,
+	-0x1.55d0b9e9fdcab8aac479c43e1cb1p-14833,
+	0x1.f38404caf2f5d48903b994817a5p-9847,
+	-0x1.546bdd4b2d00037742cf4b2efb5ap-14833,
+	-0x1.7d38a110c3a8345c6f71de3b082fp-14835,
+	0x1.5c029827352cb51143e712f3b046p-4700,
+	-0x1.c356bc28726c92bc14f866113988p-10496,
+	-0x1.b21dbb8944ee8d84e7a57d17051ap-14006,
+};
 
 void
 main()
 {
+	worst_real_one(worst_values, exp10m1);
         for (int i = 0; i < dim(test_values); i++)
                 compute_real_one(test_values[i], exp10m1);
 	for (real r = 1e-38; r < 87; r *= 1.5) {

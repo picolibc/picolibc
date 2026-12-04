@@ -76,9 +76,96 @@ my_gamma(real x)
 	return gamma(x);
 }
 
+/* Worst cases found by searching each format, see worst_real_one */
+real[] worst_values = {
+	/* binary32 */
+	-0x1.5779ccp7,
+	-0x1.65cc94p18,
+	-0x1.79fd84p18,
+	-0x1.e7984p14,
+	-0x1.4458dap9,
+	/* binary64 */
+	-0x1.4609001599c72p5,
+	-0x1.b7034c8821251p6,
+	-0x1.55836edc01beap7,
+	0x1.000c0cc692a6p-26,
+	0x1.053c94ce50f7p-39,
+	0x1.03bddc106e63bp-9,
+	0x1.00b61423bca55p-39,
+	0x1.04209f84b3e03p-26,
+	0x1.022fff6683f82p-43,
+	0x1.040faffb01cb5p-9,
+	0x1.0c448d1ef7a78p-18,
+	0x1.02e3087a3ca7bp-35,
+	0x1.1153078ca4d45p-18,
+	0x1.096e53ababf0ep-43,
+	0x1.06c01f83276f1p-19,
+	0x1.111d896b04dbdp-19,
+	0x1.104dc91bce45ap-35,
+	0x1.023e636ae372bp-45,
+	0x1.18e10aa49a6ep-47,
+	0x1.03410524a8672p-10,
+	0x1.1bd0b8cbc73d9p-25,
+	0x1.074d6721f3d89p-25,
+	0x1.183cecef56a45p-47,
+	0x1.0108bfb578e2ep-10,
+	0x1.1a8f04f7a992ep-36,
+	0x1.0e934e794ce8p-22,
+	0x1.03e7e77bb61dp-34,
+	0x1.01a45cc2b79ecp-37,
+	0x1.09ce10d7db559p-22,
+	0x1.11d4ebb6b4939p-44,
+	/* binary80 */
+	0x1.026bff9a61cd3d4ep-52,
+	0x1.014feb81fa97c716p-54,
+	0x1.02cb5143c046391ep-49,
+	0x1.05e19decd8134266p-43,
+	0x1.03876f675f06373ep-49,
+	0x1.07caaddb9459202ap-43,
+	0x1.042770781eb90526p-31,
+	0x1.01b17e665712a66ep-51,
+	0x1.01d7f64a543b680cp-45,
+	0x1.044026f4c05baa1ep-45,
+	0x1.04f728adb9499058p-48,
+	0x1.062731b1f2065dfp-48,
+	0x1.01689a07d27ced44p-38,
+	0x1.00de1448884ee578p-42,
+	0x1.01379ecfd3515aacp-38,
+	0x1.004c2c7763e7e9e8p-42,
+	0x1.008dfcb972b8f474p-51,
+	0x1.0784ed0529b2b558p-13,
+	0x1.01c67ff120e53b06p-49,
+	0x1.03d9e68bfc058d6p-45,
+	0x1.00f3251547c3ff0cp-48,
+	0x1.015961d10b3ef11p-43,
+	0x1.06dcb5a1ea286cdcp-43,
+	0x1.029f7823694f2a04p-49,
+	0x1.02f51ce85c81de44p-48,
+	0x1.0166d6a20ebd5e6ep-45,
+	0x1.041789b3f56aeb16p-43,
+	0x1.0a8eb5edc5b7f68ap-43,
+	/* binary128 */
+	0x1.0095dabd2b2ad9f924fb74dfdbfcp-60,
+	0x1.0369335873baa2fbf6d6a2ef6dddp-35,
+	0x1.026ffde1022fdd09d8c2da0edfcbp-103,
+	0x1.02ceccf3ae984d8dfa6be8d8efc5p-60,
+	0x1.0ae5291e343e2c63ca512deac7d6p-58,
+	0x1.1027556ab668d87b2315e5a8f904p-58,
+	0x1.0ff72ff97c70bf6f25a535679288p-95,
+	0x1.0d0bcfa9ae68d763572ec9f86734p-95,
+	0x1.01ab614acf0c13be452d0ffe1992p-42,
+	0x1.02bf33eca7ddbcbba6e7bdfd29d2p-105,
+	0x1.01bb0243a56031e5714664567a2ap-60,
+	0x1.02bb5b4c2a9d9ce38a5e90b3b588p-60,
+	0x1.0b8883fccfccd351da4ed8574553p-58,
+	0x1.0b7a0a486a49647cd4d3f0b548ddp-95,
+	0x1.0a174ff5bc8079547c26c422f7f9p-95,
+};
+
 void
 main()
 {
+	worst_real_one(worst_values, my_gamma);
 	for (int i = 0; i < dim(test_values); i++)
 		compute_real_one(test_values[i], my_gamma);
 	for (real r = 1e-38; r < 40; r *= 3) {
