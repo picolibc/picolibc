@@ -433,6 +433,10 @@ _MATH_ALIAS_d_dd(pow)
 #include "pow_inc.c"
 
 #ifdef float_t
-    _MATH_ALIAS_d_dd(pow)
+#ifdef __strong_reference
+    __strong_reference(name(pow), _pow64);
+#endif
+
+_MATH_ALIAS_d_dd(pow)
 #endif
 #endif
