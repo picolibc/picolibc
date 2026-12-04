@@ -40,6 +40,8 @@
  * and Gamma(y) y (y + 1) ... (x - 1) above, y in [2, 3), covers all of
  * float's range; for large negative x, the reflection divides by
  * Stirling's x^(x - 1/2) e^-x S(1/x), computed as an exponential.
+ * The float log and exp cores and sinpi kernels in double serve
+ * instead of the double functions.
  */
 /* Gamma(y) for y in [2, 3] from the minimax polynomial tg_coef */
 static double
@@ -104,8 +106,20 @@ name(tgamma)(float_t x)
 
         if (isinf(x) || ax >= (double)TG_INT || name(rint)(x) == x)
             return kernel(__math_invalid)(x);
-        /* Gamma(x) = -pi / (x sin(pi x) Gamma(-x)) */
-        s = -0x1.921fb54442d18p1 / ((double)x * sinpi((double)x));
+        /*
+         * Gamma(x) = -pi / (x sin(pi x) Gamma(-x)), sin(pi x) =
+         * -sin(pi |x|) from the float reduction, exact, and the double
+         * kernels, as sinpif does
+         */
+        {
+            float_t r;
+            int     k = pi_reduce(name(fabs)(x), &r);
+
+            s = (k & 1) ? pi_double_cos((double)r) : pi_double_sin((double)r);
+            if (k & 2)
+                s = -s;
+        }
+        s = 0x1.921fb54442d18p1 / ((double)x * s);
         if (ax < 36.0) {
             r = s / tgamma_pos(ax);
         } else {
@@ -117,7 +131,8 @@ name(tgamma)(float_t x)
             for (k = TG_STIR_N; k >= 2; k--)
                 q = tg_stir_coef[k] + t * q;
             q = t * q + (tg_stir_coef[0] + tg_stir_coef[1]);
-            r = s * exp(ax - (ax - 0.5) * log(ax)) / q;
+            /* the result is subnormal, so the float cores in double are ample */
+            r = s * expd(ax - (ax - 0.5) * log_dbl(asuint64(ax))) / q;
         }
         f = (float_t)r;
         if (f == 0)
