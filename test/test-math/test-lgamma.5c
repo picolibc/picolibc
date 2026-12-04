@@ -80,6 +80,29 @@ real[] test_values = {
 	/* value which generate the largest errors */
 	0x1.f8a754p-9,
 	-0x1.3a7fcap+1,
+	/* values which generated the largest errors in some format */
+	-0x1.5f81a0c25869dcd6p1,
+	-0x1.2ffffffffffffff6p4,
+	0x1.6de527e77c2d812ap-1,
+	0x1.6c20f8b87c94dae6p-1,
+	-0x1.0bcf9724ffc1bba6p-28,
+	-0x1.6ffae0d395a48772p5,
+	-0x1.d000000000000000000000000025p4,
+	-0x1.3bddbe643e78e89e8fb38adefd03p1,
+	0x1.7c6af0a0e6a08a46d170089ed9c5p-1,
+	0x1.7d8b8c87b9d11134p-1,
+	0x1.fffffffffffff992p-1,
+	-0x1.fffffffffffe5e54p3,
+	0x1.fffffffffffffffffffffffffd7cp-1,
+	-0x1.b0000000000000000000000075f5p4,
+	-0x1.3f7577a6eeb0cp2,
+	-0x1.fa471547c2f46p1,
+	0x1.317deep1,
+	0x1.41e492p0,
+	0x1.2fc72cp1,
+	-0x1.b395bap0,
+	0x1.771802p0,
+	-0x1.5e7d16p-3,
 };
 
 void

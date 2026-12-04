@@ -116,7 +116,7 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "y0",            .b32 = MAX_ULP, .b64 = MAX_ULP, .b80 = 0,       .b128 = 0       },
     { .name = "y1",            .b32 = MAX_ULP, .b64 = MAX_ULP, .b80 = 0,       .b128 = 0       },
     { .name = "yn",            .b32 = 8,       .b64 = 4,       .b80 = 0,       .b128 = 0       },
-    { .name = "lgamma",        .b32 = MAX_ULP, .b64 = MAX_ULP, .b80 = MAX_ULP, .b128 = MAX_ULP },
+    { .name = "lgamma",        .b32 = 1,       .b64 = 1,       .b80 = 1,       .b128 = 1       },
     { .name = "remainder",     .b32 = 0,       .b64 = 0,       .b80 = 0,       .b128 = 0       },
     { .name = "remquo_quo",    .b32 = 0,       .b64 = 0,       .b80 = 0,       .b128 = 0       },
     { .name = "round",         .b32 = 0,       .b64 = 0,       .b80 = 0,       .b128 = 0       },
