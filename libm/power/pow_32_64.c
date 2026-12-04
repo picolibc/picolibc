@@ -242,4 +242,4 @@ powf(float x, float y)
 __strong_reference(powf, _powf);
 #endif
 
-#endif /* !__OBSOLETE_MATH_FLOAT */
+#endif

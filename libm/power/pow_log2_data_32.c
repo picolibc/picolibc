@@ -56,4 +56,4 @@ const struct powf_log2_data __powf_log2_data = {
   0x1.71547652ab82bp0 * POWF_SCALE,
   }
 };
-#endif /* !__OBSOLETE_MATH_FLOAT */
+#endif

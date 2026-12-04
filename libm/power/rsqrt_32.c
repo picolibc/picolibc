@@ -42,7 +42,7 @@
 #define NEGATIVE_INF (((uint32_t)1u << 31) | ((uint32_t)255u << 23))
 
 // hard float rsqrtf
-#if !(__OBSOLETE_MATH_FLOAT)
+#if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
 float
 rsqrtf(float x)
 {

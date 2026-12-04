@@ -638,4 +638,4 @@ const struct exp_data __exp_data = {
 #endif
 },
 };
-#endif /* __OBSOLETE_MATH_DOUBLE */
+#endif

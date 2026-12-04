@@ -222,15 +222,8 @@ require.
 
 | Option                      | Default | Description                                             |
 | ------                      | ------- | -----------                                             |
-| newlib-obsolete-math        | true    | Use old code for both float and double valued functions |
-| newlib-obsolete-math-float  | auto    | Use old code for float-valued functions                 |
-| newlib-obsolete-math-double | auto    | Use old code for double-valued functions                |
 | want-math-errno             | false   | Set errno when exceptions occur                         |
 | math-float-path             | auto    | How the float math functions compute (see below)        |
-
-newlib-obsolete-math provides the default value for the
-newlib-obsolete-math-float and newlib-obsolete-math-double parameters;
-those control the compilation of the individual functions.
 
 math-float-path selects how the float math
 functions compute, overriding the choice made from the target's

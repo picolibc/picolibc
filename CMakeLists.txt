@@ -300,22 +300,6 @@ if(NOT MATH_FLOAT_PATH MATCHES "^(auto|double|float|fixed)$")
   message(FATAL_ERROR "MATH_FLOAT_PATH must be auto, double, float or fixed")
 endif()
 
-# Use old math code (auto chooses based on platform, as with meson)
-set(__OBSOLETE_MATH auto CACHE STRING "Use old math code (auto, true, false)")
-set(__OBSOLETE_MATH_FLOAT auto CACHE STRING "Use old math code for float funcs (auto, true, false)")
-set(__OBSOLETE_MATH_DOUBLE auto CACHE STRING "Use old math code for double funcs (auto, true, false)")
-
-# Leave auto undefined so math_config.h chooses, otherwise define 0 or 1
-foreach(var __OBSOLETE_MATH __OBSOLETE_MATH_FLOAT __OBSOLETE_MATH_DOUBLE)
-  if("${${var}}" STREQUAL "auto")
-    set(${var}_DEFINE "/* #undef ${var} */")
-  elseif(${var})
-    set(${var}_DEFINE "#define ${var} 1")
-  else()
-    set(${var}_DEFINE "#define ${var} 0")
-  endif()
-endforeach()
-
 # Compute static memory area sizes at runtime instead of link time
 set(__PICOCRT_RUNTIME_SIZE OFF)
 
