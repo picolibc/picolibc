@@ -38,6 +38,8 @@
 
 #include <stdint.h>
 #include <errno.h>
+#include <endian.h>
+#include <sys/stat.h>
 
 #define SYS_SEMIHOST_exit         1
 #define SYS_SEMIHOST_read         3
@@ -250,5 +252,50 @@ arc_semihost3(uintptr_t op, uintptr_t r0, uintptr_t r1, uintptr_t r2)
 }
 
 void arc_semihost_errno(int def);
+
+/*
+ * Layout used by nSIM semihost stat/fstat. Multi-byte fields are stored in
+ * little-endian order regardless of the target endianness.
+ */
+struct arc_stat {
+    uint16_t my_dev;
+    uint16_t my___pad1;
+    uint32_t my_ino;
+    uint16_t my_mode;
+    uint16_t my_nlink;
+    uint16_t my_uid;
+    uint16_t my_gid;
+    uint16_t my_rdev;
+    uint16_t my___pad2;
+    uint32_t my_size;
+    uint32_t my_blksize;
+    uint32_t my_blocks;
+    uint32_t my_atime;
+    uint32_t my___unused1;
+    uint32_t my_mtime;
+    uint32_t my___unused2;
+    uint32_t my_ctime;
+    uint32_t my___unused3;
+    uint32_t my___unused4;
+    uint32_t my___unused5;
+};
+
+static inline void
+copy_arc_stat(struct stat * restrict statbuf, const struct arc_stat *arc_stat)
+{
+    statbuf->st_dev = le16toh(arc_stat->my_dev);
+    statbuf->st_ino = le32toh(arc_stat->my_ino);
+    statbuf->st_mode = le16toh(arc_stat->my_mode);
+    statbuf->st_nlink = le16toh(arc_stat->my_nlink);
+    statbuf->st_uid = le16toh(arc_stat->my_uid);
+    statbuf->st_gid = le16toh(arc_stat->my_gid);
+    statbuf->st_rdev = le16toh(arc_stat->my_rdev);
+    statbuf->st_size = le32toh(arc_stat->my_size);
+    statbuf->st_blksize = le32toh(arc_stat->my_blksize);
+    statbuf->st_blocks = le32toh(arc_stat->my_blocks);
+    statbuf->st_atime = le32toh(arc_stat->my_atime);
+    statbuf->st_mtime = le32toh(arc_stat->my_mtime);
+    statbuf->st_ctime = le32toh(arc_stat->my_ctime);
+}
 
 #endif /* _ARC_SEMIHOST_H_ */

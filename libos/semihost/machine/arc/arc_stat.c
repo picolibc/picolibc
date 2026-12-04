@@ -35,35 +35,11 @@
 
 #include "arc_semihost.h"
 #include <sys/types.h>
-#include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <string.h>
 #include <errno.h>
 #include <stdarg.h>
-
-struct arc_stat {
-    uint16_t my_dev;
-    uint16_t my___pad1;
-    uint32_t my_ino;
-    uint16_t my_mode;
-    uint16_t my_nlink;
-    uint16_t my_uid;
-    uint16_t my_gid;
-    uint16_t my_rdev;
-    uint16_t my___pad2;
-    uint32_t my_size;
-    uint32_t my_blksize;
-    uint32_t my_blocks;
-    uint32_t my_atime;
-    uint32_t my___unused1;
-    uint32_t my_mtime;
-    uint32_t my___unused2;
-    uint32_t my_ctime;
-    uint32_t my___unused3;
-    uint32_t my___unused4;
-    uint32_t my___unused5;
-};
 
 int
 stat(const char *pathname, struct stat * restrict statbuf)
@@ -74,19 +50,7 @@ stat(const char *pathname, struct stat * restrict statbuf)
     if (ret < 0) {
         arc_semihost_errno(ENOENT);
     } else {
-        statbuf->st_dev = arc_stat.my_dev;
-        statbuf->st_ino = arc_stat.my_ino;
-        statbuf->st_mode = arc_stat.my_mode;
-        statbuf->st_nlink = arc_stat.my_nlink;
-        statbuf->st_uid = arc_stat.my_uid;
-        statbuf->st_gid = arc_stat.my_gid;
-        statbuf->st_rdev = arc_stat.my_rdev;
-        statbuf->st_size = arc_stat.my_size;
-        statbuf->st_blksize = arc_stat.my_blksize;
-        statbuf->st_blocks = arc_stat.my_blocks;
-        statbuf->st_atime = arc_stat.my_atime;
-        statbuf->st_mtime = arc_stat.my_mtime;
-        statbuf->st_ctime = arc_stat.my_ctime;
+        copy_arc_stat(statbuf, &arc_stat);
     }
     return ret;
 }
