@@ -37,28 +37,11 @@
 #define WANT_FLOAT64
 #include "local-libm.h"
 
-#if defined(float_t) && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8 && defined(HAVE_FLOAT32)
+#if defined(float_t) && defined(HAVE_FLOAT32) && __SIZEOF_DOUBLE__ == 8 \
+    && (defined(__HAVE_HW_DOUBLE) || !defined(__HAVE_HW_FLOAT))
 
-#include "../trigonometric/trig.h"
-#include "../trigonometric/rem_pio2_64.h"
-#include "../trigonometric/sin_kernel_64.h"
-#include "../trigonometric/cos_kernel_64.h"
-#include "../exponential/log_core_64.h"
-
-#define BES_NU     0
-#define BES_TINY   float_f(0x1p-27)
-#define BES_Y_TINY float_f(0x1p-36)
-#define BES_B      float_f(7.0)
-#define BES_A_HI   float_f(0x1p60)
-#define BES_S_HI   float_f(2.0)
-
-/* 2/pi and sqrt(2/pi) as pairs, and log of the first zero of Y0 */
-#define BES_TWO_PI                                                                          \
-    ((ff_t) { .hi = float_f(0x1.45f306dc9c883p-1), .lo = float_f(-0x1.6b01ec5417056p-55) })
-#define BES_SQRT_TWO_PI                                                                     \
-    ((ff_t) { .hi = float_f(0x1.9884533d43651p-1), .lo = float_f(-0x1.cbc0d30ebfd15p-55) })
-#define BES_Y_LNC_HI float_f(-0x1.cce4b33b27762p-4)
-#define BES_Y_LNC_LO float_f(0x1.b576b4d9a76c2p-60)
+#define BES(a) a##_32_64
+#include "bessel.h"
 
 /* the binary32 tables, from bgen in j0_64.c, each pair summed to one double */
 
@@ -149,14 +132,13 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
 };
 
 /*
- * θ - x + 1π/4 = A(1/x² - BES_A_C)/x for x >= BES_B, relative error 2^-50,
+ * θ - x + 1π/4 = A(1/x² - 0x1.4p-7)/x for x >= BES_B, relative error 2^-50,
  * from:
  *
  *   ./bgen a 0 7 0 0x1.4p-7 18 7 f | sollya
  */
 #define BES_A_N  18
 #define BES_A_NP 0
-#define BES_A_C  float_f(0x1.4p-7)
 static const float_t bes_a_coef[BES_A_N + 1 + BES_A_NP] = {
     float_f(-0x1.fd78e04dd0480p-4),  float_f(0x1.f7125d55f7860p-5),
     float_f(-0x1.5f60523d13ca0p-3),  float_f(0x1.09fdd1cf1ec60p+0),
@@ -171,12 +153,11 @@ static const float_t bes_a_coef[BES_A_N + 1 + BES_A_NP] = {
 };
 
 /*
- * M √(πx/2) - 1 = U(1/x² - BES_M_C) for x ≥ BES_B, error 2^-38, from:
+ * M √(πx/2) - 1 = U(1/x² - 0x1.4p-7) for x ≥ BES_B, error 2^-38, from:
  *
  *   ./bgen m 0 7 0 0x1.4p-7 7 0 f | sollya
  */
 #define BES_M_N 7
-#define BES_M_C float_f(0x1.4p-7)
 static const float_t bes_m_coef[BES_M_N + 1] = {
     float_f(-0x1.3b10bc0000000p-11), float_f(-0x1.f08fdc0000000p-5),
     float_f(0x1.7199580000000p-4),   float_f(-0x1.873c100000000p-2),
@@ -184,23 +165,39 @@ static const float_t bes_m_coef[BES_M_N + 1] = {
     float_f(0x1.f2e87a0000000p+8),   float_f(-0x1.ceefc20000000p+10),
 };
 
-#include "bessel_inc.c"
+const BES(_bes_tab_t) BES(_bes_tab0) = {
+    .s = bes_s_coef,
+    .jb = bes_j_bnd,
+    .jc = bes_j_ctr,
+    .j = bes_j_coef,
+    .yb = bes_y_bnd,
+    .yc = bes_y_ctr,
+    .y = bes_y_coef,
+    .lnc_hi = float_f(-0x1.cce4b33b27762p-4),
+    .lnc_lo = float_f(0x1.b576b4d9a76c2p-60),
+    .an = bes_a_coef,
+    .a = bes_a_coef,
+    .m = bes_m_coef,
+    .s_n = BES_S_N,
+    .s_np = BES_S_NP,
+    .j_k = BES_J_K,
+    .j_n = BES_J_N,
+    .j_np = BES_J_NP,
+    .y_k = BES_Y_K,
+    .y_n = BES_Y_N,
+    .y_np = BES_Y_NP,
+    .a_n = BES_A_N,
+    .a_np = BES_A_NP,
+    .m_n = BES_M_N,
+    .nu = 0,
+};
 
 float
 j0f(float x)
 {
-    return (float)bes_j((double)x);
+    return (float)BES(_bes_j)((double)x, &BES(_bes_tab0));
 }
 
 _MATH_ALIAS_f_f(j0)
-
-    float y0f(float x)
-{
-    float r = (float)bes_y((double)x);
-
-    return r;
-}
-
-_MATH_ALIAS_f_f(y0)
 
 #endif

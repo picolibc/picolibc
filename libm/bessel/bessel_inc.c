@@ -34,7 +34,7 @@
  */
 
 /*
- * J and Y of order BES_NU, as bes_j and bes_y:
+ * J and Y of order t->nu, shared by both orders:
  *
  * x < BES_S_HI: J(x) = x^ν S(x²)
  * x < BES_B: J(x) = P(x - c) around each zero c of J
@@ -50,7 +50,8 @@
  * the result has a small relative error near each zero. Near the zeros
  * above BES_B, the error of J or Y is the absolute error of θ, which
  * needs θ to about twice the precision: x - n π/4 comes from the π/2
- * reduction of 2x, and α is evaluated in pairs.
+ * reduction of 2x, and A is evaluated in pairs, but only near a zero;
+ * elsewhere A in working precision is close enough.
  *
  * Each polynomial is c[0] + c[1] v + ... + c[n] v^n with the first np
  * coefficients as pairs, hi then lo, followed by the rest.
@@ -58,6 +59,21 @@
 
 #include "../trigonometric/trig.h"
 #include "../exponential/log_ff_inc.c"
+#include "bessel.h"
+
+/* the polynomial at v with only its constant term as a pair */
+static ff_t
+bes_poly1(const float_t *c, int n, int np, float_t v)
+{
+    float_t r = c[n + np];
+    ff_t    a;
+    int     i;
+
+    for (i = n - 1; i >= 1; i--)
+        r = (i < np ? c[2 * i] : c[np + i]) + v * r;
+    a = f_mul_f_fast(r, v);
+    return ff_add_ff_fast(a, (ff_t) { .hi = c[0], .lo = np ? c[1] : float_f(0.0) });
+}
 
 /* the polynomial at v, in pairs for the first np terms */
 static ff_t
@@ -71,49 +87,39 @@ bes_poly(const float_t *c, int n, int np, ff_t v)
         r = c[np + i] + v.hi * r;
     a = f_to_ff(r);
     for (i = np - 1; i >= 0; i--)
-        a = ff_add_ff(ff_mul_ff_fast(a, v), (ff_t) { .hi = c[2 * i], .lo = c[2 * i + 1] });
+        a = ff_add_ff_fast(ff_mul_ff_fast(a, v), (ff_t) { .hi = c[2 * i], .lo = c[2 * i + 1] });
     return a;
-}
-
-/* the polynomial around the center of the interval holding x */
-static ff_t
-bes_tab(const float_t *bnd, const float_t *ctr, const float_t *coef, int k, int n, int np,
-        float_t x)
-{
-    int i;
-
-    for (i = 0; i < k - 1 && x >= bnd[i]; i++)
-        ;
-    return bes_poly(coef + i * (n + 1 + np), n, np, f_to_ff(x - ctr[i]));
 }
 
 /* J(x) for 0 ≤ x < BES_B */
 static ff_t
-bes_j_ff(float_t x)
+bes_j_ff(float_t x, const BES(_bes_tab_t) * t)
 {
     ff_t r;
+    int  i;
 
-    if (x >= BES_S_HI)
-        return bes_tab(bes_j_bnd, bes_j_ctr, bes_j_coef, BES_J_K, BES_J_N, BES_J_NP, x);
-    r = bes_poly(bes_s_coef, BES_S_N, BES_S_NP, f_mul_f_fast(x, x));
-#if BES_NU == 1
-    r = ff_mul_f_fast(r, x);
-#endif
+    if (x >= BES_S_HI) {
+        for (i = 0; i < t->j_k - 1 && x >= t->jb[i]; i++)
+            ;
+        return bes_poly(t->j + i * (t->j_n + 1 + t->j_np), t->j_n, t->j_np, f_to_ff(x - t->jc[i]));
+    }
+    r = bes_poly(t->s, t->s_n, t->s_np, f_mul_f_fast(x, x));
+    if (t->nu)
+        r = ff_mul_f_fast(r, x);
     return r;
 }
 
 /* Y(x) for 0 < x < BES_B */
 static ff_t
-bes_y_ff(float_t x)
+bes_y_ff(float_t x, const BES(_bes_tab_t) * t)
 {
-    const float_t *bnd = bes_y_bnd;
-    float_t        c;
-    ff_t           l, d, e, g;
-    int            i;
+    float_t c;
+    ff_t    l, d, e, g;
+    int     i;
 
-    for (i = 0; i < BES_Y_K - 1 && x >= bnd[i]; i++)
+    for (i = 0; i < t->y_k - 1 && x >= t->yb[i]; i++)
         ;
-    c = bes_y_ctr[i];
+    c = t->yc[i];
 
     /* log(x/c) = log1p((x - c)/c) near c, else log1p(2m - 1) + (k - 1) log 2 - log c */
     d = f_add_f(x, -c);
@@ -126,15 +132,14 @@ bes_y_ff(float_t x)
         float_t m = name(frexp)(x, &k), kd = (float_t)(k - 1);
 
         l = f_to_ff(float_f(2.0) * m - float_f(1.0));
-        e = f_add_f(kd * LOG_LN2_HI, -BES_Y_LNC_HI);
-        e.lo += kd * LOG_LN2_LO - BES_Y_LNC_LO;
+        e = f_add_f(kd * LOG_LN2_HI, -t->lnc_hi);
+        e.lo += kd * LOG_LN2_LO - t->lnc_lo;
     }
     l = ff_add_ff(log1p_ff(l), e);
-    l = ff_mul_ff_fast(ff_mul_ff_fast(l, bes_j_ff(x)), BES_TWO_PI);
-    g = bes_poly(bes_y_coef + i * (BES_Y_N + 1 + BES_Y_NP), BES_Y_N, BES_Y_NP, d);
-#if BES_NU == 1
-    g = ff_div_ff_fast(g, f_to_ff(x));
-#endif
+    l = ff_mul_ff_fast(ff_mul_ff_fast(l, bes_j_ff(x, t)), BES_TWO_PI);
+    g = bes_poly(t->y + i * (t->y_n + 1 + t->y_np), t->y_n, t->y_np, d);
+    if (t->nu)
+        g = ff_div_ff_fast(g, f_to_ff(x));
     return ff_add_ff(l, g);
 }
 
@@ -169,78 +174,89 @@ bes_rem(float_t x, int *n)
 
 /* J(x) (y = 0) or Y(x) (y = 1) for finite x ≥ BES_B */
 static float_t
-bes_asym(float_t x, int y)
+bes_asym(float_t x, int y, const BES(_bes_tab_t) * t)
 {
-    ff_t    t, s, a, h, sn, cs, v, p;
-    float_t z, r, mu;
-    int     n, q, i;
+    ff_t           r, xi, h, sn, cs, v, p;
+    const float_t *ac = t->a;
+    float_t        ab = BES_A_C, z = float_f(0.0), q, mu, w = float_f(0.0);
+    int            n, an = t->a_n, anp = t->a_np, i;
 
-    /* θ = n π/4 + h + α - (2ν + 1) π/4, α = t A(s - c), t = 1/x, s = t² */
-    h = bes_rem(x, &n);
-    s = f_to_ff(float_f(0.0));
-    /* above BES_A_HI, α is below the precision of h and s might underflow */
+    /*
+     * θ = n π/4 + h - (2ν + 1) π/4 with h = x - n π/4 + α, α = A(z - c)/x,
+     * z = 1/x², A first with only its constant term as a pair
+     */
+    r = bes_rem(x, &n);
+    h = r;
+    xi = f_to_ff(float_f(0.0));
+    /* above BES_A_HI, α is below the precision of h and z might underflow */
     if (x < BES_A_HI) {
-        t.hi = float_f(1.0) / x;
-        p = f_mul_f_fast(x, t.hi);
-        t.lo = ((float_f(1.0) - p.hi) - p.lo) / x;
-        s = ff_mul_ff_fast(t, t);
+        xi.hi = float_f(1.0) / x;
+        p = f_mul_f_fast(x, xi.hi);
+        xi.lo = ((float_f(1.0) - p.hi) - p.lo) / x;
 #ifdef BES_A_MID
-        if (x < BES_A_MID)
-            a = bes_poly(bes_an_coef, BES_AN_N, BES_AN_NP, ff_add_f(s, -BES_AN_C));
-        else
-#endif
-            a = bes_poly(bes_a_coef, BES_A_N, BES_A_NP, ff_add_f(s, -BES_A_C));
-        h = ff_add_ff(h, ff_mul_ff_fast(a, t));
-    }
-    n -= 1 + 2 * BES_NU;
-    if (n & 1) {
-        if (h.hi > 0) {
-            h = ff_add_ff(h, (ff_t) { .hi = -RP_PIO4_HI, .lo = -RP_PIO4_LO });
-            n++;
-        } else {
-            h = ff_add_ff(h, (ff_t) { .hi = RP_PIO4_HI, .lo = RP_PIO4_LO });
-            n--;
+        if (x < BES_A_MID) {
+            ac = t->an;
+            ab = BES_AN_C;
+            an = t->an_n;
+            anp = t->an_np;
         }
+#endif
+        z = xi.hi * xi.hi;
+        h = ff_add_ff(r, ff_mul_ff_fast(bes_poly1(ac, an, anp, z - ab), xi));
     }
-    q = (n >> 1) + 3 * y;
+    n -= 1 + 2 * t->nu;
+    if (n & 1) {
+        w = h.hi > 0 ? float_f(-1.0) : float_f(1.0);
+        n -= (int)w;
+        h = ff_add_ff(h, (ff_t) { .hi = w * RP_PIO4_HI, .lo = w * RP_PIO4_LO });
+    }
+    n = (n >> 1) + 3 * y;
+
+    /*
+     * For odd n the result is sin(h), whose relative error is the
+     * absolute error of h over h: near 0, α again with A in pairs
+     */
+    if ((n & 1) && x < BES_A_HI && name(fabs)(h.hi) < BES_SMALL_H) {
+        h = ff_add_ff(
+            r, ff_mul_ff_fast(bes_poly(ac, an, anp, ff_add_f(ff_mul_ff_fast(xi, xi), -ab)), xi));
+        h = ff_add_ff(h, (ff_t) { .hi = w * RP_PIO4_HI, .lo = w * RP_PIO4_LO });
+    }
+    mu = z;
 
     /* sin(h) and cos(h) as pairs, |h| ≤ π/4, with h³ S1 and h²/2 in pairs */
     p = f_mul_f_fast(h.hi, h.hi);
     z = p.hi;
-    r = sin_coef[SIN_N - 1];
-    for (i = SIN_N - 2; i >= 1; i--)
-        r = sin_coef[i] + z * r;
-    v = ff_mul_f_fast(ff_mul_f_fast(p, h.hi), sin_coef[0]);
-    sn = f_add_f_fast(h.hi, v.hi);
-    sn = f_add_f_fast(sn.hi,
-                      sn.lo + v.lo + h.lo * (float_f(1.0) - float_f(0.5) * z) + h.hi * z * z * r);
-    r = cos_coef[COS_N - 1];
-    for (i = COS_N - 2; i >= 0; i--)
-        r = cos_coef[i] + z * r;
-    cs = f_add_f_fast(float_f(1.0), float_f(-0.5) * p.hi);
-    cs = f_add_f_fast(cs.hi, cs.lo + ((z * z * r - float_f(0.5) * p.lo) - h.lo * sn.hi));
-
-    /* cos(θ) for J, sin(θ) = cos(θ - π/2) for Y */
-    switch (q & 3) {
-    case 0:
-        v = cs;
-        break;
-    case 1:
-        v = (ff_t) { .hi = -sn.hi, .lo = -sn.lo };
-        break;
-    case 2:
-        v = (ff_t) { .hi = -cs.hi, .lo = -cs.lo };
-        break;
-    default:
-        v = sn;
-        break;
+    if (n & 1) {
+        q = sin_coef[SIN_N - 1];
+        for (i = SIN_N - 2; i >= 1; i--)
+            q = sin_coef[i] + z * q;
+        v = ff_mul_f_fast(ff_mul_f_fast(p, h.hi), sin_coef[0]);
+        sn = f_add_f_fast(h.hi, v.hi);
+        v = f_add_f_fast(
+            sn.hi, sn.lo + v.lo + h.lo * (float_f(1.0) - float_f(0.5) * z) + h.hi * z * z * q);
+    } else {
+        q = cos_coef[COS_N - 1];
+        for (i = COS_N - 2; i >= 0; i--)
+            q = cos_coef[i] + z * q;
+        /* the h.lo term needs sin(h), near h (1 - z/6) */
+        cs = f_add_f_fast(float_f(1.0), float_f(-0.5) * p.hi);
+        v = f_add_f_fast(
+            cs.hi,
+            cs.lo
+                + ((z * z * q - float_f(0.5) * p.lo)
+                   - h.lo * h.hi * (float_f(1.0) - z * float_f(0x1.5555555555555p-3))));
+    }
+    /* cos(θ) = ±cos(h) or ∓sin(h), sin(θ) = cos(θ - π/2) */
+    if ((n + 1) & 2) {
+        v.hi = -v.hi;
+        v.lo = -v.lo;
     }
 
-    /* M = √(2/π) (1 + μ) / √x, μ = U(s - c) */
-    z = s.hi - BES_M_C;
-    mu = bes_m_coef[BES_M_N];
-    for (i = BES_M_N - 1; i >= 0; i--)
-        mu = bes_m_coef[i] + z * mu;
+    /* M = √(2/π) (1 + μ) / √x, μ = U(1/x² - c) */
+    z = mu - BES_M_C;
+    mu = t->m[t->m_n];
+    for (i = t->m_n - 1; i >= 0; i--)
+        mu = t->m[i] + z * mu;
     v = ff_mul_ff_fast(v, f_add_f_fast(float_f(1.0), mu));
     v = ff_mul_ff_fast(v, BES_SQRT_TWO_PI);
     /* keep √x squared in range */
@@ -253,8 +269,8 @@ bes_asym(float_t x, int y)
     return (v.hi + v.lo) * z;
 }
 
-static float_t
-bes_j(float_t x)
+float_t
+BES(_bes_j)(float_t x, const BES(_bes_tab_t) * t)
 {
     float_t ax = name(fabs)(x), r;
 
@@ -264,30 +280,26 @@ bes_j(float_t x)
         return float_f(0.0);
     }
     if (ax < BES_TINY) {
-#if BES_NU == 0
+        if (t->nu)
+            return float_f(0.5) * x - float_f(0.0625) * x * x * x;
         if (ax == 0)
             return float_f(1.0);
         return f_nudge(float_f(1.0), -BES_TINY * BES_TINY * BES_TINY);
-#else
-        return float_f(0.5) * x - float_f(0.0625) * x * x * x;
-#endif
     }
     if (ax < BES_B) {
-        ff_t v = bes_j_ff(ax);
+        ff_t v = bes_j_ff(ax, t);
 
         r = v.hi + v.lo;
     } else {
-        r = bes_asym(ax, 0);
+        r = bes_asym(ax, 0, t);
     }
-#if BES_NU == 1
-    if (x < 0)
+    if (t->nu && x < 0)
         r = -r;
-#endif
     return r;
 }
 
-static float_t
-bes_y(float_t x)
+float_t
+BES(_bes_y)(float_t x, const BES(_bes_tab_t) * t)
 {
     if (isnan(x))
         return clang_barrier_nan(x) + x;
@@ -298,20 +310,18 @@ bes_y(float_t x)
     }
     if (isinf(x))
         return float_f(0.0);
-#if BES_NU == 1
     /* Y1(x) = -2/(π x) below BES_Y_TINY */
-    if (x < BES_Y_TINY) {
+    if (t->nu && x < BES_Y_TINY) {
         int     e;
         float_t m = name(frexp)(x, &e), q = -BES_TWO_PI.hi / m;
         ff_t    p = f_mul_f_fast(q, m);
 
         return ldexp_f(q + (((-BES_TWO_PI.hi - p.hi) - p.lo) - BES_TWO_PI.lo) / m, -e);
     }
-#endif
     if (x < BES_B) {
-        ff_t v = bes_y_ff(x);
+        ff_t v = bes_y_ff(x, t);
 
         return v.hi + v.lo;
     }
-    return bes_asym(x, 1);
+    return bes_asym(x, 1, t);
 }
