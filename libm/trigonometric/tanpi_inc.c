@@ -94,11 +94,11 @@ name(tanpi)(float_t x)
             num.hi = -num.hi;
             num.lo = -num.lo;
         }
-#if FLOAT_LEN == 128
+#if FLOAT_LEN == 128 && defined(__riscv)
         /*
-         * divide by den.hi directly: the soft quad division in LLVM 19's
-         * compiler-rt returns twice 1 / d for d just below 1, which is
-         * cos(pi r) for tiny r
+         * Work around a compiler-rt bug: its soft binary128 division
+         * (LLVM 19, riscv) returns twice 1 / d for d just below 1, which
+         * is cos(pi r) for tiny r, so divide by den.hi directly
          */
 #define over_den(v) ((v) / den.hi)
 #else
