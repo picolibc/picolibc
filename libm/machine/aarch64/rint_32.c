@@ -31,7 +31,7 @@ float
 rintf(float x)
 {
     float result;
-    __asm__("frintx\t%s0, %s1" : "=w"(result) : "w"(x));
+    __asm__ __volatile__("frintx\t%s0, %s1" : "=w"(result) : "w"(x));
     return result;
 }
 

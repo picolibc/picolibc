@@ -31,7 +31,7 @@ double
 rint(double x)
 {
     double result;
-    __asm__("frintx\t%d0, %d1" : "=w"(result) : "w"(x));
+    __asm__ __volatile__("frintx\t%d0, %d1" : "=w"(result) : "w"(x));
     return result;
 }
 

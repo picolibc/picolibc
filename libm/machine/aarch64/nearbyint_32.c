@@ -37,7 +37,7 @@ nearbyintf(float x)
     fenv_t env;
     fegetenv(&env);
 #endif
-    __asm__("frinti\t%s0, %s1" : "=w"(x) : "w"(x));
+    __asm__ __volatile__("frinti\t%s0, %s1" : "=w"(x) : "w"(x));
 #if defined(FE_INEXACT)
     fesetenv(&env);
 #endif
