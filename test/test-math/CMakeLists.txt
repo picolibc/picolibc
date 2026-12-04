@@ -96,16 +96,36 @@ set(tests_real_other
   test-canonicalize
   test-cbrt
   test-ceil
+  test-copysign
+  test-drem
   test-erf
   test-erfc
+  test-fdim
+  test-finite
   test-floor
+  test-fmax
+  test-fmin
+  test-fmod
   test-fromfp
   test-fromfpx
   test-hypot
+  test-ilogb
   test-iseqsig
+  test-isinf
+  test-isnan
   test-j0
   test-j1
   test-jn
+  test-ldexp
+  test-llrint
+  test-llround
+  test-logb
+  test-lrint
+  test-lround
+  test-nearbyint
+  test-rint-vec
+  test-scalb
+  test-trunc
   test-y0
   test-y1
   test-yn

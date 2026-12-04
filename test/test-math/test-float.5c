@@ -569,6 +569,49 @@ print_one_real(real x, int i)
 		printf("%s(%a)", real_convs[i].macro, x);
 }
 
+/* NaN arguments, which reals can't hold, are huge values printed as NAN */
+const real nan_arg = 0x1p200000;
+
+bool
+is_nan(real x)
+{
+	return abs(x) >= nan_arg;
+}
+
+void
+print_one_arg(real x, int i)
+{
+	if (is_nan(x))
+		printf("%sNAN", x > 0 ? "" : "-");
+	else
+		print_one_real(x, i);
+}
+
+/* Zeros, infinities, NaNs and the limits of each format */
+real[*]
+edge_values()
+{
+	real[...] v = { plus_zero, plus_inf, nan_arg };
+	for (int i = 0; i < nformat; i++) {
+		real min_denorm = real_convs[i].min_denorm;
+		real min = real_convs[i].min;
+		real[*] lim = {
+			min_denorm,
+			min_denorm * 3,
+			min - min_denorm,
+			min,
+			min + min_denorm,
+			real_convs[i].max,
+		};
+		for (int j = 0; j < dim(lim); j++)
+			v[dim(v)] = lim[j];
+	}
+	int n = dim(v);
+	for (int j = 0; j < n; j++)
+		v[dim(v)] = -v[j];
+	return v;
+}
+
 void
 print_one_result(result_t y, int i)
 {
@@ -592,7 +635,7 @@ print_real(real[nformat] x, result_t[nformat] y)
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
 			printf(", ");
-		print_one_real(x[i], i);
+		print_one_arg(x[i], i);
 	}
 	printf("), .y = REAL(");
 	for (int i = 0; i < nformat; i++) {
@@ -610,7 +653,7 @@ print_real(real[nformat] x, result_t[nformat] y)
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
 			printf(", ");
-		print_one_real(x[i], i);
+		print_one_arg(x[i], i);
 	}
 	printf("), .y = REAL(");
 	for (int i = 0; i < nformat; i++) {
@@ -629,7 +672,7 @@ print_int_real(int x1, real[nformat] x2, result_t[nformat] y)
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
 			printf(", ");
-		print_one_real(x2[i], i);
+		print_one_arg(x2[i], i);
 	}
 	printf("), .y = REAL(");
 	for (int i = 0; i < nformat; i++) {
@@ -694,6 +737,19 @@ zero(real x)
 	return x;
 }
 
+/* x as the current format holds it, with zeros and infinities out of its range */
+real
+in_format(real x)
+{
+	if (is_nan(x))
+		return x;
+	if (is_inf(x))
+		return copysign(plus_inf, x);
+	if (is_zero(x))
+		return copysign(plus_zero, x);
+	return x;
+}
+
 void
 compute_int_real(int x1, real x2, real(int, real) f)
 {
@@ -728,7 +784,7 @@ print_real_int(real[nformat] x1, int x2, result_t[nformat] y)
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
 			printf(", ");
-		print_one_real(x1[i], i);
+		print_one_arg(x1[i], i);
 	}
 	printf("), .x2 = %d, .y = REAL(", x2);
 	for (int i = 0; i < nformat; i++) {
@@ -773,13 +829,13 @@ print_real_real(real[nformat] x1, real[nformat] x2, result_t[nformat] y)
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
 			printf(", ");
-		print_one_real(x1[i], i);
+		print_one_arg(x1[i], i);
 	}
 	printf("), .x2 = REAL(");
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
 			printf(", ");
-		print_one_real(x2[i], i);
+		print_one_arg(x2[i], i);
 	}
 	printf("), .y = REAL(");
 	for (int i = 0; i < nformat; i++) {
@@ -825,19 +881,19 @@ print_real_real_real(real[nformat] x1, real[nformat] x2, real[nformat] x3, resul
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
 			printf(", ");
-		print_one_real(x1[i], i);
+		print_one_arg(x1[i], i);
 	}
 	printf("), .x2 = REAL(");
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
 			printf(", ");
-		print_one_real(x2[i], i);
+		print_one_arg(x2[i], i);
 	}
 	printf("), .x3 = REAL(");
 	for (int i = 0; i < nformat; i++) {
 		if (i > 0)
 			printf(", ");
-		print_one_real(x3[i], i);
+		print_one_arg(x3[i], i);
 	}
 	printf("), .y = REAL(");
 	for (int i = 0; i < nformat; i++) {

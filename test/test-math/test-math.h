@@ -105,6 +105,8 @@
 #define SKIP_WANT(y) 0
 #endif
 
+/* TEST_ZERO_SIGN makes the ulp functions check the sign of zero results */
+
 #define SKIP_CDENORM32(z)  (SKIP_DENORM32(creal32(z)) || SKIP_DENORM32(cimag32(z)))
 #define SKIP_CDENORM64(z)  (SKIP_DENORM64(creal64(z)) || SKIP_DENORM64(cimag64(z)))
 #define SKIP_CDENORM80(z)  (SKIP_DENORM80(creal80(z)) || SKIP_DENORM80(cimag80(z)))
@@ -249,8 +251,13 @@ ulp32(binary32 ab, binary32 bb)
 #else
     volatile binary32 a = ab;
     volatile binary32 b = bb;
-    if (a == b)
+    if (a == b) {
+#ifdef TEST_ZERO_SIGN
+        if (a == 0 && signbit(a) != signbit(b))
+            return MAX_ULP;
+#endif
         return 0;
+    }
 #ifdef SKIP_RESULT
     if (SKIP_RESULT(ab))
         return 0;
@@ -382,8 +389,13 @@ ulp64(binary64 ab, binary64 bb)
 #else
     volatile binary64 a = ab;
     volatile binary64 b = bb;
-    if (a == b)
+    if (a == b) {
+#ifdef TEST_ZERO_SIGN
+        if (a == 0 && signbit(a) != signbit(b))
+            return MAX_ULP;
+#endif
         return 0;
+    }
     if (isnan(a) && isnan(b))
         return 0;
 #ifdef SKIP_RESULT
@@ -552,8 +564,13 @@ ulp80(binary80 ab, binary80 bb)
 #else
     volatile binary80 a = ab;
     volatile binary80 b = bb;
-    if (a == b)
+    if (a == b) {
+#ifdef TEST_ZERO_SIGN
+        if (a == 0 && signbit(a) != signbit(b))
+            return MAX_ULP;
+#endif
         return 0;
+    }
 #ifdef SKIP_RESULT
     if (SKIP_RESULT(ab))
         return 0;
@@ -633,8 +650,13 @@ ulp128(binary128 ab, binary128 bb)
 #else
     volatile binary128 a = ab;
     volatile binary128 b = bb;
-    if (a == b)
+    if (a == b) {
+#ifdef TEST_ZERO_SIGN
+        if (a == 0 && signbit(a) != signbit(b))
+            return MAX_ULP;
+#endif
         return 0;
+    }
 #ifdef TEST_IGNORE_INF_SIGN
     if (isinf(a) && isinf(b))
         return 0;
