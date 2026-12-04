@@ -47,10 +47,11 @@ ITRIG_NAME(atan)(float_t x)
     float_t a = name(fabs)(x);
     ff_t    r;
 
+    /* zero, infinite or NaN, with no ordered compare to raise invalid for a quiet NaN */
 #ifdef ATAN_KEY
-    if (ATAN_KEY(a) - 1 >= ATAN_KEY((float_t)INFINITY) - 1 && !(a > 0 && a < (float_t)INFINITY)) {
+    if (ATAN_KEY(a) - 1 >= ATAN_KEY((float_t)INFINITY) - 1 && (ATAN_KEY(a) != 0 || a == 0)) {
 #else
-    if (!(a > 0 && a < (float_t)INFINITY)) {
+    if (a == 0 || !isfinite(a)) {
 #endif
         if (a != (float_t)INFINITY) /* zero or NaN */
             return clang_barrier_nan(x) + x;
