@@ -38,6 +38,8 @@
 
 #if defined(float_t) && defined(__MATHF_FIXED)
 
+#include "exp_32_fixed.h"
+
 /*
  * without float hardware, 2^(y log2(x)) in fixed point, with y log2(x)
  * accurate to 2^-30
@@ -218,7 +220,7 @@ name(pow)(float x, float y)
     } else if (t >= ((int64_t)128 << 32)) {
         return __math_oflowf(sign);
     }
-    return asfloat(asuint(__math_exp2f_q32(t)) | sign);
+    return asfloat(asuint(exp_fixed_result_hp(t)) | sign);
 }
 
 #ifdef __strong_reference

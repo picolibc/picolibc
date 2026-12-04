@@ -45,6 +45,9 @@
 /* 2^(j/32) as Q30 */
 extern const uint32_t name(_exp2_fixed_tab)[32];
 
+/* (e^y - 1) / y - 1 for |y| <= 1/4, as Q31, for expm1f, exp2m1f and exp10m1f */
+extern const int32_t  name(_expm1_fixed_c)[6];
+
 /*
  * 2^r - 1 = r (b1 + b2 r + b3 r^2) for 0 <= r < 1/32, coefficients
  * scaled by 2^32, from Sollya:
@@ -73,17 +76,29 @@ exp2_fixed(int64_t t, int *k)
 }
 
 /*
- * 2^(t / 2^32) as a float, rounded to nearest, with underflow, for t
- * below 128 * 2^32, where the result is finite; the callers check for
- * overflow on x
+ * 2^(t / 2^32) as exp2_fixed, with the Taylor polynomial for 2^r - 1
+ * to one more term, for powf and erfcf
  */
-static __always_inline float
-exp_fixed_result(int64_t t)
+static __always_inline uint32_t
+exp2_fixed_hp(int64_t t, int *k)
 {
-    uint32_t m;
-    int      k, s;
+    uint32_t f = (uint32_t)t, r = f & 0x07ffffff, c = name(_exp2_fixed_tab)[f >> 27], p;
 
-    m = exp2_fixed(t, &k);
+    /* (ln 2)ⁿ/n! as Q32 */
+    p = 0x0e35846cU + __mulhi32(0x0276556eU, r);
+    p = 0x3d7f7bffU + __mulhi32(p, r);
+    p = 0xb17217f8U + __mulhi32(p, r);
+    p = __mulhi32(p, r);
+    *k = (int)(t >> 32);
+    return c + __mulhi32(c, p);
+}
+
+/* m 2^(k - 30), m in [2^30, 2^31), as a float, rounded to nearest, with underflow */
+static __always_inline float
+exp_fixed_round(uint32_t m, int k)
+{
+    int s;
+
     if (k >= -126)
         return asfloat(((uint32_t)(k + 126) << 23) + ((m + 0x40) >> 7));
     /* Subnormal result */
@@ -92,6 +107,30 @@ exp_fixed_result(int64_t t)
     if (m == 0)
         return __math_uflowf(0);
     return asfloat(m);
+}
+
+/*
+ * 2^(t / 2^32) as a float, rounded to nearest, with underflow, for t
+ * below 128 * 2^32, where the result is finite; the callers check for
+ * overflow on x
+ */
+static __always_inline float
+exp_fixed_result(int64_t t)
+{
+    int      k;
+    uint32_t m = exp2_fixed(t, &k);
+
+    return exp_fixed_round(m, k);
+}
+
+/* 2^(t / 2^32) as exp_fixed_result, from exp2_fixed_hp */
+static __always_inline float
+exp_fixed_result_hp(int64_t t)
+{
+    int      k;
+    uint32_t m = exp2_fixed_hp(t, &k);
+
+    return exp_fixed_round(m, k);
 }
 
 /*
