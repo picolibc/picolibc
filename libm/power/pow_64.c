@@ -119,7 +119,7 @@ log_inline(uint64_t ix, double_t *tail)
 #if POW_LOG_POLY_ORDER == 8
     p = (ar3 * (A[1] + r * A[2] + ar2 * (A[3] + r * A[4] + ar2 * (A[5] + r * A[6]))));
 #else
-    /* the longer Taylor series for the smaller table, in r */
+    /* the longer polynomial for the smaller table, in r */
     p = A[POW_LOG_POLY_ORDER - 2];
     for (int j = POW_LOG_POLY_ORDER - 3; j >= 1; j--)
         p = A[j] + r * p;

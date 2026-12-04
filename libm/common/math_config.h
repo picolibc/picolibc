@@ -1638,7 +1638,7 @@ extern const struct exp_data {
 /* smaller table and a longer polynomial when optimizing for size */
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
 #define POW_LOG_TABLE_BITS 6
-#define POW_LOG_POLY_ORDER 11
+#define POW_LOG_POLY_ORDER 10
 #else
 #define POW_LOG_TABLE_BITS 7
 #define POW_LOG_POLY_ORDER 8

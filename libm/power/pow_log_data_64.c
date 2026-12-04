@@ -48,20 +48,27 @@ const struct pow_log_data __pow_log_data = {
 -0x1.555555529a47ap-3 * 4,
 0x1.2495b9b4845e9p-3 * -8,
 -0x1.0002b8b263fc3p-3 * -8,
-#elif N == 64 && POW_LOG_POLY_ORDER == 11
-// Taylor series of log1p(r) - r + r^2/2 = -r^3/2 sum 2 (-1)^n r^(n-3) / n
-// to r^11, beyond which the terms are under 2^-72 r for |r| < 2^-6.49
-// (notes/size/libm-perf/pow-gen/gen_pow_small.py)
+#elif N == 64 && POW_LOG_POLY_ORDER == 10
 -0x1p-1,
+/*
+ * log1p(r) − r + r²/2 = −r³/2 (A[1] + A[2] r + …) for |r| < 2^-6.49, from Sollya:
+ *
+ *   prec = 300!;
+ *   display = hexadecimal!;
+ *   I = [-2^(-6.49); 2^(-6.49)];
+ *   f = 0;
+ *   for n from 3 to 40 do f = f + (-1)^(n + 1) * x^(n - 1) / n;
+ *   p = fpminimax(f, [|2,...,9|], [|53,53,53,53,53,53,53,53|], I, floating, absolute);
+ *   for i from 2 to 9 do print(-2 * coeff(p, i));
+ */
 -0x1.5555555555555p-1,
-0x1.0000000000000p-1,
--0x1.999999999999ap-2,
-0x1.5555555555555p-2,
--0x1.2492492492492p-2,
-0x1.0000000000000p-2,
--0x1.c71c71c71c71cp-3,
-0x1.999999999999ap-3,
--0x1.745d1745d1746p-3,
+0x1p-1,
+-0x1.99999999a0d08p-2,
+0x1.5555555555f62p-2,
+-0x1.24924793e05ddp-2,
+0x1.ffffff608c95dp-3,
+-0x1.c75d4e60b06a9p-3,
+0x1.99b32b4e952acp-3,
 #endif
 },
 /* Algorithm:
