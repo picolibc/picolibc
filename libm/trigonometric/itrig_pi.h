@@ -86,7 +86,7 @@ itrig_inv_pi(float_t h, float_t l)
 #define ITRIG_NAME(f)                 name(f)
 #define ITRIG_RET(h, l)               ((h) + (l))
 #define ITRIG_RET_D(d)                ((float_t)(d))
-#define ITRIG_PI_TIMES(k, pihi, pilo) ((float_t)(k) * (pihi) + (float_t)(k) * (pilo))
+#define ITRIG_PI_TIMES(k, pihi, pilo) f_nudge((float_t)(k) * (pihi), (float_t)(k) * (pilo))
 #endif
 
 #if FLOAT_LEN == 32 && defined(__MATHF_FIXED) && defined(ITRIG_PI_SCALE)

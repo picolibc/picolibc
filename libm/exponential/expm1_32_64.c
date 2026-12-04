@@ -53,7 +53,7 @@ name(expm1)(float_t x)
         if (ix > 0x7f800000)
             return clang_barrier_nan(x) + x;
         if (x < 0)
-            return clang_barrier_float(float_f(-1.0)) + FLOAT_MIN;
+            return f_nudge(float_f(-1.0), FLOAT_MIN);
         if (x > float_f(200.0))
             return isinf(x) ? x : kernel(__math_oflow)(0);
         return expd_round(expm1d((double)x), 0);

@@ -161,6 +161,15 @@ f_to_ff(float_t x)
     return (ff_t) { .hi = x, .lo = 0 };
 }
 
+/* v + t for t far below an ulp of v, rounded in the current mode, raising inexact */
+#define f_nudge name(f_nudge_)
+
+static libm_inline float_t
+f_nudge(float_t v, float_t t)
+{
+    return clang_barrier_float(v) + t;
+}
+
 /* From https://hal.archives-ouvertes.fr/hal-01351529v3/document */
 
 #ifndef __HAVE_FAST_FMA_F

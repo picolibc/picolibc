@@ -56,7 +56,7 @@ name(tanh)(float_t x)
 
         if (ix > 0x7f800000)
             return clang_barrier_nan(x) + x;
-        r = float_f(1.0) - FLOAT_MIN;
+        r = f_nudge(float_f(1.0), -FLOAT_MIN);
         return sign ? -r : r;
     }
     if (ix < 0x39800000) { /* |x| < 2^-12, x - x^3/3 raises underflow */

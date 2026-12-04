@@ -218,7 +218,7 @@ name(erf)(float_t x)
     } else if (ax < ERF_ONE) {
         r = float_f(1.0) - erf_tail(ax);
     } else {
-        r = float_f(1.0) - FLOAT_MIN;
+        r = f_nudge(float_f(1.0), -FLOAT_MIN);
     }
     return x < 0 ? -r : r;
 }
@@ -252,7 +252,7 @@ name(erfc)(float_t x)
     }
     if (x < 0) {
         if (ax >= ERF_ONE)
-            return clang_barrier_float(float_f(2.0)) - FLOAT_MIN;
+            return f_nudge(float_f(2.0), -FLOAT_MIN);
         /* only the absolute error of erfc(ax) matters here */
         return float_f(2.0) - erf_tail(ax);
     }
