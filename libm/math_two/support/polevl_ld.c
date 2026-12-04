@@ -64,6 +64,10 @@
  * Polynomial evaluator:
  *  P[0] x^n  +  P[1] x^(n-1)  +  ...  +  P[n]
  */
+#include "math_ld.h"
+
+#if LDBL_MANT_DIG == 64 || LDBL_MANT_DIG == 113
+
 long double
 __polevll(long double x, const long double *P, int n)
 {
@@ -94,3 +98,5 @@ __p1evll(long double x, const long double *P, int n)
 
     return (y);
 }
+
+#endif

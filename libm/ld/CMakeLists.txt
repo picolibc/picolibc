@@ -56,15 +56,7 @@ picolibc_sources(
   e_asinl.c
   e_atan2l.c
   e_sqrtl.c
-  polevll.c
   s_cbrtl.c
-  math_errl_check_oflowl.c
-  math_errl_check_uflowl.c
-  math_errl_divzerol.c
-  math_errl_invalidl.c
-  math_errl_oflowl.c
-  math_errl_uflowl.c
-  math_errl_with_errnol.c
   )
 
 if(NOT MATH_TWO)

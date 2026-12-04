@@ -35,22 +35,8 @@
 target_include_directories(c PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 
 picolibc_sources(
-  signgam.c
   s_cbrt.c
   exp_data.c
-  math_denorm.c
-  math_denormf.c
-  math_denorml.c
-  math_err_with_errno.c
-  math_err_uflow.c
-  math_err_oflow.c
-  math_err_divzero.c
-  math_err_invalid.c
-  math_err_may_uflow.c
-  math_err_check_uflow.c
-  math_err_check_oflow.c
-  math_inexact.c
-  math_inexactf.c
   log_data.c
   log2_data.c
   pow_log_data.c
@@ -60,19 +46,10 @@ picolibc_sources(
   sf_log2_data.c
   sf_pow_log2_data.c
   sincosf_data.c
-  math_errf_with_errnof.c
-  math_errf_uflowf.c
-  math_errf_may_uflowf.c
-  math_errf_oflowf.c
-  math_errf_divzerof.c
-  math_errf_invalidf.c
-  math_errf_check_oflowf.c
-  math_errf_check_uflowf.c
   copysignl.c
   frexpl.c
   fabsl.c
   frexpl.c
-  math_inexactl.c
   nanl.c
   nexttoward.c
   nexttowardf.c
