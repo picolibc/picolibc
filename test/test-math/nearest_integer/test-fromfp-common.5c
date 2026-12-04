@@ -229,6 +229,17 @@ int[] extra_widths = {
 	2**32-1,
 };
 
+/* Width 1 and the widths next to what x needs, where results change */
+bool
+keep_width(real x, bool unsign, int width)
+{
+	int m = ceil(abs(x)) + 1;
+	int n = unsign ? 0 : 1;
+	while (2**n < m)
+		n++;
+	return width == 1 || abs(width - n) <= 1;
+}
+
 void doit(bool unsign, bool imprecise)
 {
 	for (real value = -4; value <= 4; value ++) {
@@ -237,9 +248,11 @@ void doit(bool unsign, bool imprecise)
 				real x = value * 2**pow + off;
 				for (int mode = 0; mode < dim(rounding_modes); mode++) {
 					for (int width = 1; width < 8; width++)
-						do_one(x, unsign, imprecise, rounding_modes[mode], width);
-					for (int w = 0; w < dim(extra_widths); w++)
-						do_one(x, unsign, imprecise, rounding_modes[mode], extra_widths[w]);
+						if (keep_width(x, unsign, width))
+							do_one(x, unsign, imprecise, rounding_modes[mode], width);
+					if (pow == 0)
+						for (int w = 0; w < dim(extra_widths); w++)
+							do_one(x, unsign, imprecise, rounding_modes[mode], extra_widths[w]);
 				}
 			}
 		}

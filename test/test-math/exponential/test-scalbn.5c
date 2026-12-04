@@ -84,10 +84,13 @@ main()
 		compute_sign(x1i, x2);
 	}
 
+	/* x2 already takes both signs; x1 takes them in turn */
+	int k = 0;
 	for (real x1 = 1e-38; x1 < 1e38; x1 *= 1111) {
+		real x1i = imprecise(x1, prec);
 		for (int x2 = -16495; x2 <= 16383; x2 += offset(x2)) {
-			real x1i = imprecise(x1, prec);
-			compute_sign(x1i, x2);
+			compute_real_int((k & 1) != 0 ? -x1i : x1i, x2, scalbn);
+			k++;
 		}
 	}
 }

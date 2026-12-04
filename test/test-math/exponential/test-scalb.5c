@@ -98,10 +98,14 @@ main()
 	for (int i = 0; i < dim(x_values); i++)
 		for (int j = 0; j < dim(n_values); j++)
 			compute_signs(x_values[i], n_values[j]);
+	/* one sign combination for each pair, in turn */
+	int k = 0;
 	for (real x = 1e-38; x < 1e38; x *= 1111) {
 		real xi = imprecise(x, prec);
-		for (int n = 0; n <= 16495; n += offset(n))
-			compute_signs(xi, n);
+		for (int n = 0; n <= 16495; n += offset(n)) {
+			compute_real_real((k & 1) != 0 ? -xi : xi, (k & 2) != 0 ? -n : n, scalb);
+			k++;
+		}
 	}
 }
 

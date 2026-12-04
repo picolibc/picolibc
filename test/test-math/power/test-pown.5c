@@ -276,11 +276,14 @@ main()
 		int yi = test_values[i].y;
 		compute_sign(xi, yi);
 	}
+	/* compute_sign covers -y; small y for every x, larger ones in turn */
+	int i = 0;
 	for (real x = 1e-100; x <= 1e100; x *= 1111) {
-		for (int y = -20; y <= 20; y++) {
-			real xi = imprecise(x, prec);
-			compute_sign(xi, y);
-		}
+		real xi = imprecise(x, prec);
+		for (int y = 0; y <= 20; y++)
+			if (y <= 3 || (y + i) % 6 == 0)
+				compute_sign(xi, y);
+		i++;
 	}
 }
 

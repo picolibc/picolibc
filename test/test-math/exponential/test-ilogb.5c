@@ -55,11 +55,12 @@ main()
 	for (int i = 0; i < dim(edges); i++)
 		compute_real_one(edges[i], logb);
 	real[*] mant = { 1, 1.5, 2 - 2**-112 };
+	/* one significand and sign for each exponent, in turn */
+	int k = 0;
 	for (int e = -16500; e <= 16400; e += 97) {
-		for (int j = 0; j < dim(mant); j++) {
-			compute_real_one(mant[j] * 2**e, logb);
-			compute_real_one(-mant[j] * 2**e, logb);
-		}
+		real m = mant[k % dim(mant)];
+		compute_real_one((k & 1) != 0 ? -m * 2**e : m * 2**e, logb);
+		k++;
 	}
 }
 

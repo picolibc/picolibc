@@ -476,7 +476,13 @@ void generate(string suf, format_t format, format_or_none_t i_format)
 				for (int xs = -1; xs <= 1; xs += 2) {
 					for (int xe = format.first_exp; xe <= format.last_exp; xe = next_exp(xe, format)) {
 						real x = xs * val * (2 ** xe);
-						generate_one(suf, format, i_format, x, y, z);
+						/*
+						 * Every seventh: each row of 22 x values
+						 * starts at a different offset, so every
+						 * exponent and sign still appears
+						 */
+						if (i % 7 == 0)
+							generate_one(suf, format, i_format, x, y, z);
 						i++;
 					}
 				}

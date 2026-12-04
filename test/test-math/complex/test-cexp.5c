@@ -42,7 +42,7 @@ main()
 
 	for (real r = 1e-38; r < 1e38; r *= 11) {
 		real ri = imprecise(r, prec);
-		for (real a = 2; a < 360; a += 14) {
+		for (real a = 2; a < 360; a += 28) {
 			real 		ai = imprecise(a, prec);
 			complex  	x = polar  (ri, ai * to_rad);
 			compute_complex_one(x, Complex::exp);

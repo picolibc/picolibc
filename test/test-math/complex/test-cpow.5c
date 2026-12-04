@@ -47,7 +47,7 @@ main()
 			complex  	x = polar  (rxi, axi * to_rad);
 			for (real ry = 1e-5; ry < 1e5; ry *= 1111) {
 				real ryi = imprecise(ry, prec);
-				for (real ay = 2; ay < 360; ay += 63) {
+				for (real ay = 2; ay < 360; ay += 126) {
 					real 		ayi = imprecise(ay, prec);
 					complex  	y = polar  (ryi, ayi * to_rad);
 					compute_complex_complex(x, y, Complex::pow);

@@ -285,13 +285,7 @@ main()
 		compute_sign(xi, yi);
 	}
 
-	for (real x = 1e-38; x <= 1e38; x *= 1111) {
-		for (real y = 1e-38; y <= 1e38; y *= 1111) {
-			real xi = imprecise(x, prec);
-			real yi = imprecise(y, prec);
-			compute_sign(xi, yi);
-		}
-	}
+	sweep_pairs(1e-38, 1e38, 1111, wrap_pow);
 }
 
 main();

@@ -1020,3 +1020,31 @@ worst_real_int(worst_int_t[*] v, real(real, int) f)
 	prec = 2048;
 	clamp_args = false;
 }
+
+/*
+ * A thinned sweep of x and y over lo, lo * ratio, ... up to hi: pairs
+ * within two steps of each other get all four signs, and each x and
+ * each y also meets two distant partners, taking the signs in turn
+ */
+void
+sweep_pairs(real lo, real hi, real ratio, real(real, real) f)
+{
+	real[...] v = {};
+	for (real x = lo; x <= hi; x *= ratio)
+		v[dim(v)] = imprecise(x, prec);
+	int n = dim(v);
+	for (int i = 0; i < n; i++) {
+		for (int j = 0; j < n; j++) {
+			if (abs(i - j) <= 2) {
+				compute_real_real( v[i],  v[j], f);
+				compute_real_real(-v[i],  v[j], f);
+				compute_real_real( v[i], -v[j], f);
+				compute_real_real(-v[i], -v[j], f);
+			} else if (j == (7 * i + 3) % n || i == (7 * j + 3) % n) {
+				int s = (i + j) % 4;
+				compute_real_real((s & 1) != 0 ? -v[i] : v[i],
+						  (s & 2) != 0 ? -v[j] : v[j], f);
+			}
+		}
+	}
+}

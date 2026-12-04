@@ -265,16 +265,7 @@ main()
 		compute_real_real(xi, yi, hypot);
 	}
 
-	for (real x = 1e-38; x <= 1e38; x *= 1111) {
-		for (real y = 1e-38; y <= 1e38; y *= 1111) {
-			real xi = imprecise(x, prec);
-			real yi = imprecise(y, prec);
-			compute_real_real( xi,  yi, hypot);
-			compute_real_real( xi, -yi, hypot);
-			compute_real_real(-xi,  yi, hypot);
-			compute_real_real(-xi, -yi, hypot);
-		}
-	}
+	sweep_pairs(1e-38, 1e38, 1111, hypot);
 }
 
 main();

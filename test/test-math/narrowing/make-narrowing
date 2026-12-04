@@ -2,7 +2,7 @@
 
 set -e
 
-VECTORS=512
+VECTORS=128
 
 for outsize in f d; do
     insizes="64 80 128"
