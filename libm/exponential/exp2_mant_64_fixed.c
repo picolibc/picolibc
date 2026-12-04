@@ -59,7 +59,7 @@ __math_exp2_mant(uint64_t f)
     uint64_t p;
     uint32_t r32 = (uint32_t)(r >> 32);
 
-    /* (ln 2)^n / n! as Q64; the terms for n from 8 down to 6 fit in 32 bits */
+    /* (ln 2)ⁿ/n! as Q64; the terms for n from 8 down to 6 fit in 32 bits */
     p = 0x0000ffe6U + (uint32_t)(((uint64_t)0x0000162cU * r32) >> 32);
     p = (uint64_t)(0x000a1849U + (uint32_t)(((uint64_t)(uint32_t)p * r32) >> 32)) << 32;
     p = 0x005761ff9e299cc4ULL + __mulhi64(p, r);

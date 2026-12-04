@@ -486,7 +486,25 @@ __math_atan2f_fixed(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign)
 static __always_inline float
 __math_asinf_fixed(uint32_t ix, int acos)
 {
-    /* asin(sqrt(s/4)) / sqrt(s/4) - 1 = s (c1 + c2 s + ...), as Q32 */
+    /*
+     * asin(√s/2)/(√s/2) − 1 = s (c₁ + c₂ s + …), as Q32: interpolate at
+     * 7, 6, … Chebyshev nodes in turn, each fixing the top coefficient
+     * left, from Sollya:
+     *
+     *   prec = 400!;
+     *   h = (asin(sqrt(x) / 2) / (sqrt(x) / 2) - 1) / x;
+     *   C = [||];
+     *   for m from 7 to 1 by -1 do {
+     *     X = [||]; Y = [||];
+     *     for k from 0 to m - 1 do {
+     *       s = round((1 + cos(k * pi / m)) / 2, prec, RN);
+     *       X = X :. s; Y = Y :. round(h(s), prec, RN);
+     *     };
+     *     c = round(coeff(interpolate(X, Y), m - 1), prec, RN);
+     *     h = h - c * x^(m - 1); C = nearestint(c * 2^32) .: C;
+     *   };
+     *   for c in C do print(c);
+     */
     static const uint32_t asin_c[7] = { 178956979, 20132497, 2997195, 504930, 103550, 7646, 9142 };
     /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
     static const uint16_t rsqrt_tab[24]
@@ -1590,7 +1608,7 @@ __smulhi64(int64_t a, int64_t b)
 static __always_inline int64_t
 __math_log_series(int64_t z)
 {
-    /* (-1)^(n+1) / n as Q63, n from 12 down to 3 */
+    /* (−1)ⁿ⁺¹/n as Q63, n from 12 down to 3 */
     static const int64_t log_d[10]
         = { -768614336404564651LL,  838488366986797801LL,   -922337203685477581LL,
             1024819115206086201LL,  -1152921504606846976LL, 1317624576693539401LL,
@@ -1630,11 +1648,12 @@ __math_log_series(int64_t z)
 static __always_inline __float64
 __math_log_fixed(__float64 x, uint64_t k, int64_t c)
 {
+    /* c ≈ 1/v at the middle of each interval, as Q10, and 1 next to 1 */
     static const uint16_t log_c[32]
         = { 1024, 978,  950,  923,  898,  874,  851,  830,  809,  790,  771,
             753,  736,  720,  705,  690,  1351, 1324, 1298, 1273, 1248, 1225,
             1202, 1181, 1160, 1140, 1120, 1101, 1083, 1066, 1049, 1024 };
-    /* -ln(c) as Q63 */
+    /* −ln c as Q63 */
     static const int64_t log_t[32] = { 0LL,
                                        423925875920989854LL,
                                        691843485545768373LL,
@@ -1876,7 +1895,7 @@ __recip64(uint64_t b)
 static __always_inline __float64
 __math_atanh_fixed(uint64_t ix)
 {
-    /* 1 / (2n + 1) as Q63, n from 6 down to 1 */
+    /* 1/(2n + 1) as Q63, n from 6 down to 1 */
     static const uint64_t atanh_c[6]
         = { 709490156681136601ULL,  838488366986797801ULL,  1024819115206086201ULL,
             1317624576693539401ULL, 1844674407370955162ULL, 3074457345618258603ULL };
@@ -1987,7 +2006,7 @@ __math_log_xsqrt(uint64_t x, uint64_t h, uint64_t l, int e, int eh)
 static __always_inline __float64
 __math_asinh_fixed(uint64_t ix)
 {
-    /* (-1)^n (2n)! / (4^n (n!)^2 (2n + 1)) as Q63, n from 7 down to 1 */
+    /* (−1)ⁿ (2n)! / (4ⁿ (n!)² (2n + 1)) as Q63, n from 7 down to 1 */
     static const int64_t asinh_c[7]
         = { -128802949342796186LL, 160051002141936089LL,  -206346746563157271LL,
             280223976814164196LL,  -411757680216731063LL, 691752902764108186LL,
@@ -2042,7 +2061,7 @@ __math_asinh_fixed(uint64_t ix)
 static __always_inline __float64
 __math_acosh_fixed(uint64_t ix)
 {
-    /* (-1)^n (2n)! / (8^n (n!)^2 (2n + 1)) as Q63, n from 10 down to 1 */
+    /* (−1)ⁿ (2n)! / (8ⁿ (n!)² (2n + 1)) as Q63, n from 10 down to 1 */
     static const int64_t acosh_c[10]
         = { 75573426451407LL,     -175849524152859LL,   416197489690504LL,   -1006273041740595LL,
             2500796908467751LL,   -6448335830098665LL,  17513998550885262LL, -51469710027091383LL,
@@ -2277,10 +2296,28 @@ __math_tan_fixed(__float64 x)
 static __always_inline __float64
 __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
 {
-    /* asin(sqrt(s/4)) / sqrt(s/4) - 1 = s (c1 + c2 s + ...), as Q63 */
+    /*
+     * asin(√s/2)/(√s/2) − 1 = s (c₁ + c₂ s + …), as Q63: interpolate at
+     * 14, 13, … Chebyshev nodes in turn, each fixing the top coefficient
+     * left, from Sollya:
+     *
+     *   prec = 400!;
+     *   h = (asin(sqrt(x) / 2) / (sqrt(x) / 2) - 1) / x;
+     *   C = [||];
+     *   for m from 14 to 1 by -1 do {
+     *     X = [||]; Y = [||];
+     *     for k from 0 to m - 1 do {
+     *       s = round((1 + cos(k * pi / m)) / 2, prec, RN);
+     *       X = X :. s; Y = Y :. round(h(s), prec, RN);
+     *     };
+     *     c = round(coeff(interpolate(X, Y), m - 1), prec, RN);
+     *     h = h - c * x^(m - 1); C = nearestint(c * 2^63) .: C;
+     *   };
+     *   for c in C do print(c);
+     */
     static const int64_t asin_c[14]
-        = { 384307168202282091, 43234556422774114, 6433713752880682, 1094624917134931,
-            201510424176394,    39075371604942,    7859800502915,    1630651370876,
+        = { 384307168202282128, 43234556422773863, 6433713752881327, 1094624917134215,
+            201510424176680,    39075371604942,    7859800502915,    1630651370876,
             333519414376,       88227919929,       1363845434,       13716018790,
             -3613816054,        1158611895 };
     /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
@@ -2412,7 +2449,7 @@ __s128_mulq126(__u128 a, __u128 b)
 static __always_inline __u128
 __math_log2p1_q126(__u128 zz, int64_t z)
 {
-    /* log2(e) (-1)^n / (n + 1) as Q126, n from 14 down to 0 */
+    /* (−1)ⁿ log₂e/(n + 1) as Q126, n from 14 down to 0 */
     static const __u128 pow_q[15] = {
         { 0x0627cec5a533ff7dULL, 0xb98d1106f26fe87cULL },
         { 0xf967a275614849b0ULL, 0x26e8db788e881932ULL },
@@ -2468,11 +2505,12 @@ __math_log2p1_q126(__u128 zz, int64_t z)
 static __always_inline int
 __math_log2_q(uint64_t ix, __u128 *l)
 {
+    /* c as in __math_log_fixed */
     static const uint16_t pow_c[32]
         = { 1024, 978,  950,  923,  898,  874,  851,  830,  809,  790,  771,
             753,  736,  720,  705,  690,  1351, 1324, 1298, 1273, 1248, 1225,
             1202, 1181, 1160, 1140, 1120, 1101, 1083, 1066, 1049, 1024 };
-    /* -log2(c) as Q116 */
+    /* −log₂ c as Q116 */
     static const __u128 pow_t[32] = {
         { 0x0000000000000000ULL, 0x0000000000000000ULL },
         { 0x00010f9a634663adULL, 0xccbd61136d37f123ULL },
@@ -2911,7 +2949,7 @@ __math_pow_fixed(__float64 x, __float64 y)
 static __always_inline __float64
 __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t l, int ls)
 {
-    /* 1 / (n + 1)! as Q63, n from 16 down to 1 */
+    /* 1/(n + 1)! as Q63, n from 16 down to 1 */
     static const int64_t expm1_c[16] = { 25931LL,
                                          440829LL,
                                          7053264LL,
@@ -3123,7 +3161,10 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
 static __always_inline __float64
 __math_tanh_fixed(uint64_t ix)
 {
-    /* tanh(x) / x - 1 = x^2 (c1 + c2 x^2 + ...), as Q63, from c13 down */
+    /*
+     * tanh(x)/x − 1 = x² (c₁ + c₂ x² + …), cₙ = 2²ⁿ⁺² (2²ⁿ⁺² − 1) B₂ₙ₊₂ / (2n + 2)!,
+     * as Q63, from c₁₃ down
+     */
     static const int64_t tanh_c[13]
         = { -59506329902154LL,     146825983873795LL,     -362278594159910LL,
             893886601860598LL,     -2205576785511833LL,   5442042599794500LL,
@@ -3253,7 +3294,7 @@ __math_cbrt_fixed(uint64_t ix)
 static __always_inline __float64
 __math_sinh_fixed(uint64_t ix, int cosh)
 {
-    /* x^(2n) / (2n + 1)! as Q63, n from 9 down to 1 */
+    /* 1/(2n + 1)! as Q63, n from 9 down to 1 */
     static const uint64_t sinh_c[9] = { 76,
                                         25931,
                                         7053264,
