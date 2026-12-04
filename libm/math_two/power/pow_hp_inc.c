@@ -153,10 +153,10 @@ log_hp(float_t x)
         }
 #endif
         j = (int)((z - LOG_OFF) * LOG_SCALE);
-        c = log_tab[j].c;
+        c = LOG_TAB_C(j);
         invc = log_tab[j].invc;
         lh = log_tab[j].logc_hi;
-        ll = log_tab[j].logc_lo;
+        ll = LOG_TAB_LO(j);
         /* r = (z - c) / c as rh + rl, z - c exact */
         u = z - c;
         rh = u * invc;

@@ -88,7 +88,7 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
 #endif
     /* LOG_SCALE is rounded up, so j may be LOG_N, which repeats LOG_N - 1 */
     j = (int)((z - LOG_OFF) * LOG_SCALE);
-    c = log_tab[j].c;
+    c = LOG_TAB_C(j);
     u = z - c;
     invc = log_tab[j].invc;
     rh = u * invc;
@@ -111,12 +111,12 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
         ff_t r2 = log_two_prod(rh, rh), u;
 
         u = f_add_f(t.hi, float_f(-0.5) * r2.hi);
-        u.lo += t.lo + log_tab[j].logc_lo + (rl - rh * rl)
+        u.lo += t.lo + LOG_TAB_LO(j) + (rl - rh * rl)
             + (float_f(-0.5) * r2.lo + r2.hi * rh * q);
         t = u;
     }
 #else
-    t.lo += log_tab[j].logc_lo + rl + rh * rh * (float_f(-0.5) + rh * q);
+    t.lo += LOG_TAB_LO(j) + rl + rh * rh * (float_f(-0.5) + rh * q);
 #endif
     *y = t;
     return k;

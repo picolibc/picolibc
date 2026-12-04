@@ -173,6 +173,52 @@ const struct log_entry name(_log_tab)[1 << LOG_TBITS] = {
     { 0x1.756cac210b785p-1, 0x1.432ef29db10d5p-2  },
 };
 #else
+#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+const struct log_entry name(_log_tab)[LOG_N + 1] = {
+    { float_f(0x1.6ea28d118b474p+0), float_f(-0x1.6fcf4f65034fdp-2) },
+    { float_f(0x1.63b0cda236e1cp+0), float_f(-0x1.50c6f1d11b97cp-2) },
+    { float_f(0x1.596179c29d2cep+0), float_f(-0x1.32a84565120a8p-2) },
+    { float_f(0x1.4fa6d7aeb597cp+0), float_f(-0x1.1565eed455fc3p-2) },
+    { float_f(0x1.4674aeb4717e9p+0), float_f(-0x1.f1e75fadf9bdep-3) },
+    { float_f(0x1.3dc013dc013dcp+0), float_f(-0x1.ba8c90ae4ad19p-3) },
+    { float_f(0x1.357f3e9078e5bp+0), float_f(-0x1.84a6b759f512fp-3) },
+    { float_f(0x1.2da963ddd3cfbp+0), float_f(-0x1.5022b292f6a45p-3) },
+    { float_f(0x1.263697210aa18p+0), float_f(-0x1.1ceed09853752p-3) },
+    { float_f(0x1.1f1faf3f16b64p+0), float_f(-0x1.d5f55659210e2p-4) },
+    { float_f(0x1.185e2fa401186p+0), float_f(-0x1.746e100226ed9p-4) },
+    { float_f(0x1.11ec346e36092p+0), float_f(-0x1.152b799bb3cc9p-4) },
+    { float_f(0x1.0bc4614657569p+0), float_f(-0x1.70265a550e777p-5) },
+    { float_f(0x1.05e1d27a3ee9cp+0), float_f(-0x1.74321d3d006d3p-6) },
+    { float_f(0x1p+0),               float_f(0x0p+0)                },
+    { float_f(0x1.f5b60468d989fp-1), float_f(0x1.4c99e04901dedp-6)  },
+    { float_f(0x1.eb5dcf88ff47cp-1), float_f(0x1.50f92f60f996dp-5)  },
+    { float_f(0x1.e1709a3611655p-1), float_f(0x1.f829b0e7833p-5)    },
+    { float_f(0x1.d7e80937882e1p-1), float_f(0x1.4e01108a35ae6p-4)  },
+    { float_f(0x1.cebe3fb7b2461p-1), float_f(0x1.9e52097f9c9bp-4)   },
+    { float_f(0x1.c5edd33a4aea8p-1), float_f(0x1.ed1794e83780cp-4)  },
+    { float_f(0x1.bd71c0eca46e8p-1), float_f(0x1.1d304f8c352c9p-3)  },
+    { float_f(0x1.b5456423040e8p-1), float_f(0x1.431da01050824p-3)  },
+    { float_f(0x1.ad646ddd321c2p-1), float_f(0x1.685a659eefb83p-3)  },
+    { float_f(0x1.a5cadd31a27f4p-1), float_f(0x1.8cecee74ad2d2p-3)  },
+    { float_f(0x1.9e74f8832302ap-1), float_f(0x1.b0db33d620ff7p-3)  },
+    { float_f(0x1.975f4768d3a48p-1), float_f(0x1.d42adfec35d14p-3)  },
+    { float_f(0x1.90868d336f476p-1), float_f(0x1.f6e15321531b3p-3)  },
+    { float_f(0x1.89e7c3fdb1246p-1), float_f(0x1.0c81d4860a869p-2)  },
+    { float_f(0x1.8380183801838p-1), float_f(0x1.1d4b5e796a245p-2)  },
+    { float_f(0x1.7d4ce4a19b16ep-1), float_f(0x1.2dcf96f8fd217p-2)  },
+    { float_f(0x1.774baea317a3ap-1), float_f(0x1.3e10b167017cfp-2)  },
+    { float_f(0x1.717a22ffd1d0cp-1), float_f(0x1.4e10c6bc8a061p-2)  },
+};
+const float name(_log_tab_lof)[LOG_N + 1] = {
+    0x1.84afc8p-57f,  -0x1.94817ep-56f, 0x1.b5fb1ap-57f,  -0x1.4a4092p-58f, -0x1.d4da28p-57f,
+    -0x1.cfe888p-57f, 0x1.0055cp-57f,   -0x1.7fcda8p-62f, 0x1.c39192p-60f,  -0x1.ce60c2p-59f,
+    -0x1.748f0ep-59f, 0x1.948382p-58f,  -0x1.077016p-60f, 0x1.96f016p-60f,  0x0p+0f,
+    -0x1.cd105p-61f,  -0x1.3d5b8p-63f,  0x1.33e3fp-59f,   -0x1.81069ep-59f, -0x1.4d2b48p-59f,
+    -0x1.43749ep-58f, 0x1.764176p-57f,  0x1.bc1b7p-59f,   0x1.5693fp-57f,   0x1.7d56f6p-58f,
+    0x1.438eacp-60f,  0x1.ff814p-57f,   -0x1.2ef58ap-57f, 0x1.85ff18p-59f,  0x1.2de8ccp-56f,
+    -0x1.aeb8e6p-56f, -0x1.875d5ep-59f, -0x1.7c0e9cp-56f,
+};
+#else
 const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.658p-1), float_f(0x1.6ea28d118b474p+0), float_f(-0x1.6fcf4f65034fdp-2),
      float_f(0x1.84afc8f39eba6p-57)                                                                       },
@@ -240,6 +286,7 @@ const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.5d4p+0), float_f(0x1.774baea317a3ap-1), float_f(0x1.3e10b167017cfp-2),
      float_f(-0x1.875d5eb1c80f3p-59)                                                                      },
 };
+#endif
 #endif
 
 #endif

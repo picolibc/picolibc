@@ -142,11 +142,26 @@ static const float_t log_b[LOG_B_N] = {
 };
 #endif
 
-/* interval centers c, 1/c rounded, log(c) as a float pair; entry LOG_N repeats LOG_N - 1, in
- * log_tab_32.c */
+/*
+ * interval centers c, 1/c rounded, log(c) as a float pair; entry LOG_N repeats LOG_N - 1,
+ * in log_tab_32.c. When the library is built for size, c is computed, LOG_OFF + (2 j + 1)
+ * LOG_HALFW, or 1 for the interval LOG_ONE holding 1
+ */
+#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+#define LOG_ONE       14
+#define LOG_HALFW     float_f(0x1.6p-7)
+#define LOG_TAB_C(j)  ((j) == LOG_ONE ? float_f(1.0) : LOG_OFF + (float_t)(2 * (j) + 1) * LOG_HALFW)
+extern const struct log_entry {
+    float_t invc, logc_hi, logc_lo;
+} name(_log_tab)[LOG_N + 1];
+#define LOG_TAB_LO(j) (log_tab[j].logc_lo)
+#else
+#define LOG_TAB_C(j)  (log_tab[j].c)
+#define LOG_TAB_LO(j) (log_tab[j].logc_lo)
 extern const struct log_entry {
     float_t c, invc, logc_hi, logc_lo;
 } name(_log_tab)[LOG_N + 1];
+#endif
 #define log_tab name(_log_tab)
 
 #ifndef LOG_TAB_DEFINE

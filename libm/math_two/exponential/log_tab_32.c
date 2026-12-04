@@ -128,6 +128,43 @@ const struct log_dentry name(_log_dtab)[1 << LOGD_BITS] = {
 #endif
 };
 #else
+#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+const struct log_entry name(_log_tab)[LOG_N + 1] = {
+    { float_f(0x1.6ea28ep+0), float_f(-0x1.6fcf5p-2),  float_f(0x1.35f96p-27)   },
+    { float_f(0x1.63b0cep+0), float_f(-0x1.50c6f2p-2), float_f(0x1.772342p-29)  },
+    { float_f(0x1.59617ap+0), float_f(-0x1.32a846p-2), float_f(0x1.35dbecp-27)  },
+    { float_f(0x1.4fa6d8p+0), float_f(-0x1.1565eep-2), float_f(-0x1.a8abf8p-27) },
+    { float_f(0x1.4674aep+0), float_f(-0x1.f1e76p-3),  float_f(0x1.481908p-29)  },
+    { float_f(0x1.3dc014p+0), float_f(-0x1.ba8c9p-3),  float_f(-0x1.5c95a4p-28) },
+    { float_f(0x1.357f3ep+0), float_f(-0x1.84a6b8p-3), float_f(0x1.4c15dap-28)  },
+    { float_f(0x1.2da964p+0), float_f(-0x1.5022b2p-3), float_f(-0x1.25ed48p-28) },
+    { float_f(0x1.263698p+0), float_f(-0x1.1ceedp-3),  float_f(-0x1.30a6eap-28) },
+    { float_f(0x1.1f1fbp+0),  float_f(-0x1.d5f556p-4), float_f(-0x1.648438p-30) },
+    { float_f(0x1.185e3p+0),  float_f(-0x1.746e1p-4),  float_f(-0x1.1376cap-35) },
+    { float_f(0x1.11ec34p+0), float_f(-0x1.152b7ap-4), float_f(0x1.9130cep-30)  },
+    { float_f(0x1.0bc462p+0), float_f(-0x1.70265ap-5), float_f(-0x1.5439dep-31) },
+    { float_f(0x1.05e1d2p+0), float_f(-0x1.74321ep-6), float_f(0x1.85ff26p-31)  },
+    { float_f(0x1p+0),        float_f(0x0p+0),         float_f(0x0p+0)          },
+    { float_f(0x1.f5b604p-1), float_f(0x1.4c99ep-6),   float_f(0x1.24077cp-32)  },
+    { float_f(0x1.eb5ddp-1),  float_f(0x1.50f93p-5),   float_f(-0x1.3e0cd2p-30) },
+    { float_f(0x1.e1709ap-1), float_f(0x1.f829bp-5),   float_f(0x1.cf066p-30)   },
+    { float_f(0x1.d7e80ap-1), float_f(0x1.4e011p-4),   float_f(0x1.146b5cp-29)  },
+    { float_f(0x1.cebe4p-1),  float_f(0x1.9e520ap-4),  float_f(-0x1.00c6cap-29) },
+    { float_f(0x1.c5edd4p-1), float_f(0x1.ed1794p-4),  float_f(0x1.d06f02p-29)  },
+    { float_f(0x1.bd71cp-1),  float_f(0x1.1d305p-3),   float_f(-0x1.cf2b4ep-29) },
+    { float_f(0x1.b54564p-1), float_f(0x1.431dap-3),   float_f(0x1.050824p-31)  },
+    { float_f(0x1.ad646ep-1), float_f(0x1.685a66p-3),  float_f(-0x1.84412p-29)  },
+    { float_f(0x1.a5cadep-1), float_f(0x1.8ceceep-3),  float_f(0x1.d2b4b4p-29)  },
+    { float_f(0x1.9e74f8p-1), float_f(0x1.b0db34p-3),  float_f(-0x1.4ef804p-30) },
+    { float_f(0x1.975f48p-1), float_f(0x1.d42aep-3),   float_f(-0x1.3ca2ecp-31) },
+    { float_f(0x1.90868ep-1), float_f(0x1.f6e154p-3),  float_f(-0x1.bd59cap-28) },
+    { float_f(0x1.89e7c4p-1), float_f(0x1.0c81d4p-2),  float_f(0x1.0c150ep-27)  },
+    { float_f(0x1.838018p-1), float_f(0x1.1d4b5ep-2),  float_f(0x1.e5a892p-28)  },
+    { float_f(0x1.7d4ce4p-1), float_f(0x1.2dcf96p-2),  float_f(0x1.f1fa42p-27)  },
+    { float_f(0x1.774baep-1), float_f(0x1.3e10b2p-2),  float_f(-0x1.31fd06p-27) },
+    { float_f(0x1.717a22p-1), float_f(0x1.4e10c6p-2),  float_f(0x1.79140cp-27)  },
+};
+#else
 const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.658p-1), float_f(0x1.6ea28ep+0), float_f(-0x1.6fcf5p-2),  float_f(0x1.35f96p-27)   },
     { float_f(0x1.708p-1), float_f(0x1.63b0cep+0), float_f(-0x1.50c6f2p-2),
@@ -188,6 +225,7 @@ const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.5d4p+0), float_f(0x1.774baep-1), float_f(0x1.3e10b2p-2),
      float_f(-0x1.31fd06p-27)                                                                        },
 };
+#endif
 #endif
 
 #endif
