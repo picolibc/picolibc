@@ -99,7 +99,12 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
             r = name(_gamma_stirling_ff)(x);
         }
     } else {
+#if FLOAT_LEN == 32
         if (ax >= LG_INT || x == (float_t)(fint_t)x) /* an integer */
+#else
+        /* not through a 64-bit integer, which 32-bit targets convert in software */
+        if (ax >= LG_INT || _isint_float_f(x)) /* an integer */
+#endif
             return kernel(__math_divzero)(0);
         if (x > -LG_NEG_N - 1) {
             ff_t    q;
