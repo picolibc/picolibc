@@ -44,7 +44,7 @@
 #define ENM1_LOG2N_Q62 0x4000000000000000ULL
 #define ENM1_SMALL     0x3eb8aa3b /* |x log(N)| <= 1/4 */
 #define ENM1_NEG       0x41c80000 /* N^x < 2^-25 */
-#define ENM1_OFLOW     0x43000000 /* N^x > 2^128 */
+#define ENM1_OFLOW     0x42ffffff /* above, N^x rounds to inf */
 #define FUNC           exp2m1
 
 #include "expnm1_32_fixed_inc.c"
