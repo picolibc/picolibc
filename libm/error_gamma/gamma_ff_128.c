@@ -87,31 +87,6 @@ static const float_t lg_gam_d[LG_GAM_N + 1 - LG_GAM_M] = {
     float_f(0x1.2e413a907a7bb7905ce7062782e2p-60), float_f(0x1.48723d38041f978378bd795dc197p-62),
 };
 
-/*
- * Gamma(y) for y = GAM_Y0F + 1/2 + s in [4, 5], the first m coefficients
- * as pairs and the rest in the format; lgamma takes all LG_GAM_M as
- * pairs, tgamma, which needs less, fewer
- */
-#define GAM_Y0F 4
-static __always_inline ff_t
-gam_poly(ff_t s, int m)
-{
-    ff_t    q;
-    float_t h;
-    int     k;
-
-    h = lg_gam_d[LG_GAM_N - LG_GAM_M];
-#pragma GCC unroll 32
-    for (k = LG_GAM_N - 1; k >= LG_GAM_M; k--)
-        h = lg_gam_d[k - LG_GAM_M] + s.hi * h;
-    for (; k >= m; k--)
-        h = lg_gam_ff[k].hi + s.hi * h;
-    q = f_to_ff(h);
-    for (k = m - 1; k >= 0; k--)
-        q = ff_add_ff_fast(lg_gam_ff[k], ff_mul_ff_fast(q, s));
-    return q;
-}
-
 /* log(x) to a few ulp of the pair's low part, as Stirling multiplies it by x */
 #define LOG_CORE_EXACT
 #include "../exponential/log_core_128.h"
