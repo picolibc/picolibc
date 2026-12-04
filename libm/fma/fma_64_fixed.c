@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT64
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__HAVE_FAST_FMA_F) && defined(__MATH_FIXED)
 

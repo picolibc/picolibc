@@ -35,7 +35,7 @@
 
 /*
  * Code shared between fma and the narrowing ffma and dfma functions.
- * Include after math_two.h with float_t defined.
+ * Include after local-libm.h with float_t defined.
  */
 
 /*
@@ -47,7 +47,7 @@
  * error. When hi is zero, the high parts cancelled exactly and the
  * result is exactly lo. The rounding mode must be round to nearest.
  */
-static math_two_inline ff_t
+static libm_inline ff_t
 name(_fma_scaled)(float_t x, float_t y, float_t z, int *e)
 {
     float_t xs, ys, zs;

@@ -33,8 +33,8 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef _MATH_TWO_H_
-#define _MATH_TWO_H_
+#ifndef _LOCAL_LIBM_H_
+#define _LOCAL_LIBM_H_
 
 #include "fdlibm.h"
 #include "math_ld.h"
@@ -277,7 +277,7 @@ typedef long double float128_t;
 
 #define GET_LOW_UINT32(v, x) GET_FLOAT_WORD(v, x)
 
-#include "math_two_inc.h"
+#include "local-libm-inc.h"
 
 #endif
 
@@ -344,7 +344,7 @@ typedef long double float128_t;
 
 #define GET_LOW_UINT32(v, x) GET_LOW_WORD(v, x)
 
-#include "math_two_inc.h"
+#include "local-libm-inc.h"
 
 #endif
 
@@ -403,7 +403,7 @@ typedef ieee_extended_shape_type fuint_t;
 
 #define GET_LOW_UINT32(v, x) GET_LDOUBLE_LSW(v, x)
 
-#include "math_two_inc.h"
+#include "local-libm-inc.h"
 
 static inline fuint_t
 f_touint(float_t x)
@@ -530,7 +530,7 @@ f_is_integer(fuint_t i, int shift)
         (_v) = (uint32_t)_low;         \
     } while (0)
 
-#include "math_two_inc.h"
+#include "local-libm-inc.h"
 
 typedef ieee_quad_shape_type fuint_t;
 
@@ -721,4 +721,4 @@ _isint_float_128(float128_t x)
 
 #endif
 
-#endif /* _MATH_TWO_H_ */
+#endif /* _LOCAL_LIBM_H_ */

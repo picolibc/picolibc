@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_two.h"
+#include "local-libm.h"
 #include <fenv.h>
 
 #ifdef float_t

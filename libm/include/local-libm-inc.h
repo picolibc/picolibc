@@ -54,13 +54,13 @@
     || (((FLOAT_LEN == 32 && defined(__HAVE_HW_FLOAT))                                \
          || (FLOAT_LEN == 64 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)) \
         && !(defined(__arm__) && !defined(__thumb2__)))
-#define math_two_inline __always_inline
+#define libm_inline __always_inline
 #else
-#define math_two_inline inline
+#define libm_inline inline
 #endif
 
 /* Wrap ldexp to avoid trashing errno */
-static math_two_inline float_t
+static libm_inline float_t
 name(ldexp_no_errno)(float_t x, int n)
 {
 #ifdef __MATH_ERRNO
@@ -74,7 +74,7 @@ name(ldexp_no_errno)(float_t x, int n)
 }
 
 #ifdef fuint_t
-static math_two_inline fuint_t
+static libm_inline fuint_t
 f_touint(float_t x)
 {
     union {
@@ -85,7 +85,7 @@ f_touint(float_t x)
     return u.u;
 }
 
-static math_two_inline fint_t
+static libm_inline fint_t
 f_toint(float_t x)
 {
     union {
@@ -96,7 +96,7 @@ f_toint(float_t x)
     return u.i;
 }
 
-static math_two_inline float_t
+static libm_inline float_t
 f_tofloat(fuint_t x)
 {
     union {
@@ -107,19 +107,19 @@ f_tofloat(fuint_t x)
     return u.f;
 }
 
-static math_two_inline bool
+static libm_inline bool
 f_is_minus(fuint_t i)
 {
     return (fint_t)i < 0;
 }
 
-static math_two_inline bool
+static libm_inline bool
 f_is_zero(fuint_t i)
 {
     return i == 0;
 }
 
-static math_two_inline bool
+static libm_inline bool
 f_is_integer(fuint_t pi, int shift)
 {
     if (f_is_zero(pi))
@@ -127,19 +127,19 @@ f_is_integer(fuint_t pi, int shift)
     return (pi & (((fuint_t)1 << shift) - 1)) == 0;
 }
 
-static math_two_inline int
+static libm_inline int
 f_exp(fuint_t x)
 {
     return (int)(x >> FLOAT_PAYLOAD_DIG) - FLOAT_EXP_BIAS;
 }
 
-static math_two_inline fuint_t
+static libm_inline fuint_t
 f_abs(fuint_t x)
 {
     return x & (((fuint_t)1 << ((sizeof(fuint_t) * 8) - 1)) - 1);
 }
 
-static math_two_inline bool
+static libm_inline bool
 f_is_nan(fuint_t x)
 {
 #ifdef _FLT_LARGEST_EXPONENT_IS_NORMAL
@@ -155,7 +155,7 @@ typedef struct {
     float_t hi, lo;
 } ff_t;
 
-static math_two_inline ff_t
+static libm_inline ff_t
 f_to_ff(float_t x)
 {
     return (ff_t) { .hi = x, .lo = 0 };
@@ -167,7 +167,7 @@ f_to_ff(float_t x)
 #define SPLIT   (float_f(SPLIT_VAL) + float_f(1.0))
 #define split_f name(split)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 split_f(float_t x)
 {
     float_t a = SPLIT * x;
@@ -180,7 +180,7 @@ split_f(float_t x)
 
 #define f_add_f_fast name(f_add_f_fast_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 f_add_f_fast(float_t x, float_t y)
 {
     float_t s, z, t;
@@ -192,7 +192,7 @@ f_add_f_fast(float_t x, float_t y)
 
 #define f_add_f name(f_add_f_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 f_add_f(float_t a, float_t b)
 {
     float_t s, ap, bp, da, db, t;
@@ -212,7 +212,7 @@ f_add_f(float_t a, float_t b)
 
 #define ff_add_f name(ff_add_f_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_add_f(ff_t x, float_t y)
 {
     ff_t    s = f_add_f(x.hi, y);
@@ -222,7 +222,7 @@ ff_add_f(ff_t x, float_t y)
 
 #define ff_add_ff name(ff_add_ff_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_add_ff(ff_t x, ff_t y)
 {
     ff_t    s = f_add_f(x.hi, y.hi);
@@ -235,7 +235,7 @@ ff_add_ff(ff_t x, ff_t y)
 
 #define f_mul_f name(f_mul_f_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 f_mul_f(float_t x, float_t y)
 {
     /* Preserve zero signs */
@@ -285,7 +285,7 @@ f_mul_f(float_t x, float_t y)
 
 #define ff_mul_f name(ff_mul_f_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_mul_f(ff_t x, float_t y)
 {
     ff_t c = f_mul_f(x.hi, y);
@@ -304,7 +304,7 @@ ff_mul_f(ff_t x, float_t y)
 
 #define ff_mul_ff name(ff_mul_ff_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_mul_ff(ff_t x, ff_t y)
 {
     ff_t c = f_mul_f(x.hi, y.hi);
@@ -326,7 +326,7 @@ ff_mul_ff(ff_t x, ff_t y)
 #define f_mul_f_fast name(f_mul_f_fast_)
 
 /* x y exactly as a float pair */
-static math_two_inline ff_t
+static libm_inline ff_t
 f_mul_f_fast(float_t x, float_t y)
 {
     float_t hi = x * y;
@@ -343,7 +343,7 @@ f_mul_f_fast(float_t x, float_t y)
 
 #define ff_mul_f_fast name(ff_mul_f_fast_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_mul_f_fast(ff_t x, float_t y)
 {
     ff_t c = f_mul_f_fast(x.hi, y);
@@ -356,7 +356,7 @@ ff_mul_f_fast(ff_t x, float_t y)
 
 #define ff_mul_ff_fast name(ff_mul_ff_fast_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_mul_ff_fast(ff_t x, ff_t y)
 {
     ff_t c = f_mul_f_fast(x.hi, y.hi);
@@ -367,7 +367,7 @@ ff_mul_ff_fast(ff_t x, ff_t y)
 #define ff_add_ff_fast name(ff_add_ff_fast_)
 
 /* x + y, accurate unless x and y nearly cancel */
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_add_ff_fast(ff_t x, ff_t y)
 {
     float_t s = x.hi + y.hi;
@@ -379,7 +379,7 @@ ff_add_ff_fast(ff_t x, ff_t y)
 
 #define ff_div_ff_fast name(ff_div_ff_fast_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_div_ff_fast(ff_t x, ff_t y)
 {
     float_t th = x.hi / y.hi;
@@ -391,7 +391,7 @@ ff_div_ff_fast(ff_t x, ff_t y)
 #define ff_sqrt_ff_fast name(ff_sqrt_ff_fast_)
 
 /* sqrt(x) for x.hi positive and finite, as hi + lo */
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_sqrt_ff_fast(ff_t x)
 {
     float_t s = name(sqrt)(x.hi);
@@ -432,7 +432,7 @@ ff_sqrt_ff_fast(ff_t x)
 
 #define ff_div_f name(ff_div_f_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_div_f(ff_t x, float_t y)
 {
     if (y == 0 || !isfinite(y) || x.hi == 0 || !isfinite(x.hi))
@@ -467,7 +467,7 @@ ff_div_f(ff_t x, float_t y)
 
 #define ff_div_ff name(ff_div_ff_)
 
-static math_two_inline ff_t
+static libm_inline ff_t
 ff_div_ff(ff_t x, ff_t y)
 {
     if (y.hi == 0 || !isfinite(y.hi) || x.hi == 0 || !isfinite(x.hi))
@@ -514,7 +514,7 @@ ff_div_ff(ff_t x, ff_t y)
     return rr;
 }
 
-static math_two_inline bool
+static libm_inline bool
 is_odd_sig(float_t x)
 {
     uint32_t lsw;
@@ -522,7 +522,7 @@ is_odd_sig(float_t x)
     return (lsw & 1) != 0;
 }
 
-static math_two_inline bool
+static libm_inline bool
 is_even_sig(float_t x)
 {
     uint32_t lsw;
@@ -531,10 +531,10 @@ is_even_sig(float_t x)
 }
 
 /*
- * Use a wrapping math_two_inline to pass the hi/lo values to work around a
+ * Use a wrapping libm_inline to pass the hi/lo values to work around a
  * compiler bug with gcc 14.2.0 for lm32-unknown-elf
  */
-static math_two_inline float_t
+static libm_inline float_t
 ff_round_odd_f(float_t hi, float_t lo)
 {
     if (lo) {
@@ -544,7 +544,7 @@ ff_round_odd_f(float_t hi, float_t lo)
     return hi;
 }
 
-static math_two_inline float_t
+static libm_inline float_t
 round_odd_ff(ff_t x)
 {
     return ff_round_odd_f(x.hi, x.lo);

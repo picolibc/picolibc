@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT80
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 #include "atan_kernel_80.h"

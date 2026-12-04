@@ -36,7 +36,7 @@
 /*
  * Shared pieces of the fixed point lgammaf and tgammaf for targets
  * doing float arithmetic in software without exceptions or rounding
- * modes. Included after math_two.h with WANT_FLOAT32.
+ * modes. Included after local-libm.h with WANT_FLOAT32.
  */
 
 #ifndef _GAMMA_32_FIXED_H_

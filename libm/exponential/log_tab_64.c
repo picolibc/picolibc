@@ -35,7 +35,7 @@
 
 #define WANT_FLOAT64
 #define LOG_TAB_DEFINE
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 

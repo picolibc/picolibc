@@ -36,7 +36,7 @@
 #define _ADD_UNDER_R_TO_FUNCS
 #define _GNU_SOURCE
 #define WANT_FLOAT80
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 

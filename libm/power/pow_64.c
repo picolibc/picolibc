@@ -429,7 +429,7 @@ _MATH_ALIAS_d_dd(pow)
 #if !defined(__MATH_FIXED) && __SIZEOF_DOUBLE__ != 8
 /* the 64-bit format as long double, where double is not: the float pair pow */
 #define WANT_FLOAT64
-#include "math_two.h"
+#include "local-libm.h"
 #include "pow_inc.c"
 
 #ifdef float_t
