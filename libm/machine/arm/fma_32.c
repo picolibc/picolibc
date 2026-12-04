@@ -33,17 +33,17 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "fdlibm.h"
+#include <math.h>
+#include "math_config.h"
 
 #ifdef __HAVE_FAST_FMAF
 float
 fmaf(float x, float y, float z)
 {
-    float result;
-    __asm__("fmadd.s %0, %1, %2, %3" : "=f"(result) : "f"(x), "f"(y), "f"(z));
-    return result;
+    __asm__("vfma.f32 %0, %1, %2" : "+t"(z) : "t"(x), "t"(y));
+    return z;
 }
 
-_MATH_ALIAS_f_fff(fma)
-
+#else
+#include "../../fma/fma_32.c"
 #endif

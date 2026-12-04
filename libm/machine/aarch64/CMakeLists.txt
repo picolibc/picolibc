@@ -37,7 +37,7 @@ picolibc_sources(
   ceil_64.c
   fabs_64.c
   floor_64.c
-  s_fma.c
+  fma_64.c
   fmax_64.c
   fmin_64.c
   llrint_64.c
@@ -52,7 +52,7 @@ picolibc_sources(
   ceil_32.c
   fabs_32.c
   floor_32.c
-  sf_fma.c
+  fma_32.c
   fmax_32.c
   fmin_32.c
   llrint_32.c

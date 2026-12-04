@@ -35,15 +35,17 @@
 
 #include "fdlibm.h"
 
-#ifdef __HAVE_FAST_FMA
-__float64
-fma64(__float64 x, __float64 y, __float64 z)
+#ifdef __HAVE_FAST_FMAF
+float
+fmaf(float x, float y, float z)
 {
-    __float64 result;
-    __asm__("fmadd.d %0, %1, %2, %3" : "=f"(result) : "f"(x), "f"(y), "f"(z));
+    float result;
+    __asm__("fmadd.s %0, %1, %2, %3" : "=f"(result) : "f"(x), "f"(y), "f"(z));
     return result;
 }
 
-_MATH_ALIAS_d_ddd(fma)
+_MATH_ALIAS_f_fff(fma)
 
+#else
+#include "../../fma/fma_32.c"
 #endif
