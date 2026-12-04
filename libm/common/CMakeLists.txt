@@ -36,15 +36,11 @@ target_include_directories(c PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 
 picolibc_sources(
   s_cbrt.c
-  exp_data.c
   log_data.c
   log2_data.c
-  pow_log_data.c
   sf_cbrt.c
-  sf_exp2_data.c
   sf_log_data.c
   sf_log2_data.c
-  sf_pow_log2_data.c
   sincosf_data.c
   copysignl.c
   frexpl.c

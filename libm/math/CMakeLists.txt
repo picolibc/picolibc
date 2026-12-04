@@ -46,7 +46,6 @@ picolibc_sources(
   s_lgamma.c
   s_log.c
   s_log10.c
-  s_pow.c
   s_rem_pio2.c
   s_sqrt.c
   s_tgamma.c
@@ -59,7 +58,6 @@ picolibc_sources(
   sf_log.c
   sf_log10.c
   sf_log2.c
-  sf_pow.c
   sf_rem_pio2.c
   sf_sqrt.c
   sf_tanh.c

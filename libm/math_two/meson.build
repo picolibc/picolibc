@@ -482,6 +482,15 @@ srcs_math_two = [
   'support/denorm_ld.c',
   'support/signgam.c',
   'support/polevl_ld.c',
+  'exponential/exp_data_64.c',
+  'power/pow_log_data_64.c',
+  'exponential/exp2_data_32.c',
+  'power/pow_log2_data_32.c',
+  'power/pow_64.c',
+  'power/pow_32_64.c',
+  'power/pow_32.c',
+  'power/pow_80.c',
+  'power/pow_128.c',
   ]
 
 if math_two

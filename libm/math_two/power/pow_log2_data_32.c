@@ -27,7 +27,7 @@
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
 #include "fdlibm.h"
-#if !__OBSOLETE_MATH_FLOAT
+#if !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
 
 #include "math_config.h"
 

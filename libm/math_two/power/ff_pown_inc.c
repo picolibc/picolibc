@@ -79,6 +79,13 @@ name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
         l = log_hp(name(fabs)(x));
     /* m log(base), from the normalized log */
     l = f_add_f_fast(l.hi, l.lo);
+    /*
+     * Beyond 2^16 every format overflows or underflows, and pow's y can
+     * make the product too large to split; then only its sign matters
+     */
+    th = l.hi * m.hi;
+    if (!(name(fabs)(th) < float_f(65536.0)))
+        return th > 0 ? kernel(__math_oflow)(neg) : kernel(__math_uflow)(neg);
     t = ff_mul_ff_fast(l, m);
     t = f_add_f_fast(t.hi, t.lo);
     if (t.hi > POWN_OFLOW)

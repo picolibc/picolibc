@@ -45,7 +45,6 @@ srcs_ld_arch = [
     'e_log10l.c',
     'e_log2l.c',
     'e_logl.c',
-    'e_powl.c',
     'e_sinhl.c',
     'e_tgammal.c',
     'invtrig.c',

@@ -41,10 +41,8 @@ dsrcs_common = [
   's_expm1.c',
   's_log1p.c',
   's_log2.c',
-  'exp_data.c',
   'log_data.c',
   'log2_data.c',
-  'pow_log_data.c',
 ]
 
 fsrcs_common = [
@@ -52,10 +50,8 @@ fsrcs_common = [
   'sf_exp10.c',
   'sf_expm1.c',
   'sf_log1p.c',
-  'sf_exp2_data.c',
   'sf_log_data.c',
   'sf_log2_data.c',
-  'sf_pow_log2_data.c',
   'sincosf_data.c',
 ]
 

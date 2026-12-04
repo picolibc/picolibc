@@ -27,7 +27,7 @@
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
 #include "fdlibm.h"
-#if !__OBSOLETE_MATH_DOUBLE
+#if !defined(__MATH_FIXED) && __SIZEOF_DOUBLE__ == 8
 
 #include <math.h>
 #include <stdint.h>
@@ -399,4 +399,15 @@ __strong_reference(pow, _pow);
 
 _MATH_ALIAS_d_dd(pow)
 
+#endif
+
+#if !defined(__MATH_FIXED) && __SIZEOF_DOUBLE__ != 8
+/* the 64-bit format as long double, where double is not: the float pair pow */
+#define WANT_FLOAT64
+#include "math_two.h"
+#include "pow_inc.c"
+
+#ifdef float_t
+    _MATH_ALIAS_d_dd(pow)
+#endif
 #endif
