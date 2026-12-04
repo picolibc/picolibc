@@ -56,7 +56,7 @@ name(_rem_half)(float_t x, float_t *y)
         q = (ax * float_f(0.5) + c) - c;
         return ax - q * float_f(2.0) != float_f(0.0) ? 2 : 0;
     }
-    t = ax * float_f(2.0);
+    t = clang_barrier_float(ax) * float_f(2.0);
     n = (t + c) - c;
     d = t - n;
     /* ties go up, as floor(2 |x| + 1/2) would, so y is in [-1/4, 1/4) */

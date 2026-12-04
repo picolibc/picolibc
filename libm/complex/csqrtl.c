@@ -60,7 +60,8 @@ csqrtl(long double complex z)
     if (isinf(b))
         return (CMPLXL((long double)INFINITY, b));
     if (isnan(a)) {
-        t = (b - b) / (b - b); /* raise invalid if b is not a NaN */
+        t = clang_barrier_float(b) - b;
+        t = t / t;             /* raise invalid if b is not a NaN */
         return (CMPLXL(a, t)); /* return NaN + NaN i */
     }
     if (isinf(a)) {
@@ -82,8 +83,8 @@ csqrtl(long double complex z)
 
     /* Scale to avoid overflow. */
     if (fabsl(a) >= THRESH || fabsl(b) >= THRESH) {
-        a *= 0.25L;
-        b *= 0.25L;
+        a = clang_barrier_float(a) * 0.25L;
+        b = clang_barrier_float(b) * 0.25L;
         scale = true;
     } else {
         scale = false;

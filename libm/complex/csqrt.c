@@ -80,8 +80,10 @@ csqrt(double complex z)
     /* Infinite and NaN parts, as csqrtl handles them */
     if (isinf(y))
         return CMPLX(INFINITY, y);
-    if (isnan(x))
-        return CMPLX(x, (y - y) / (y - y)); /* NaN + NaN i, invalid unless y is NaN */
+    if (isnan(x)) {
+        r = clang_barrier_float(y) - y;
+        return CMPLX(x, r / r); /* NaN + NaN i, invalid unless y is NaN */
+    }
     if (isinf(x)) {
         if (signbit(x))
             return CMPLX(fabs(y - y), copysign(x, y));
@@ -115,20 +117,15 @@ csqrt(double complex z)
     }
     /* Rescale to avoid internal overflow or underflow.  */
     if ((fabs(x) > 4.0) || (fabs(y) > 4.0)) {
-        x *= 0.25;
-        y *= 0.25;
+        t = 0.25;
         scale = 2.0;
     } else {
-#if 1
-        x *= 1.8014398509481984e16; /* 2^54 */
-        y *= 1.8014398509481984e16;
+        t = 1.8014398509481984e16;       /* 2^54 */
         scale = 7.450580596923828125e-9; /* 2^-27 */
-#else
-        x *= 4.0;
-        y *= 4.0;
-        scale = 0.5;
-#endif
     }
+    /* one multiply after the test, so it can't overflow for an untaken branch */
+    x *= t;
+    y *= t;
     w = CMPLX(x, y);
     r = cabs(w);
     if (x > 0) {

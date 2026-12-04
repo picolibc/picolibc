@@ -55,7 +55,7 @@ __math_inexactf(float val)
      * like rintl return an exact zero for an inexact result.
      */
     if (val != 0 && val > -FLT_MIN && val < FLT_MIN)
-        (void)opt_barrier_float(val * val);
+        (void)opt_barrier_float(opt_barrier_float(val) * val);
     else
         (void)opt_barrier_float(1.0f + VAL);
     return val;

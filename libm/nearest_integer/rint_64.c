@@ -128,7 +128,7 @@ rint64(__float64 x)
          * conditional move instead of a branch for the if
          */
         if (j0 == 0x400)
-            return opt_barrier_float(x + x);
+            return clang_barrier_nan(x) + x;
         return x;
     } else {
         i = ((__uint32_t)(0xffffffff)) >> (j0 - 20);

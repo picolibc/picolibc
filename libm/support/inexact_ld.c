@@ -62,7 +62,7 @@ __math_inexactl(long double val)
      * like rintl return an exact zero for an inexact result.
      */
     if (val != 0 && val > -LDBL_MIN && val < LDBL_MIN)
-        (void)opt_barrier_float(val * val);
+        (void)opt_barrier_float(opt_barrier_float(val) * val);
     else
         (void)opt_barrier_float(eqn);
     return val;

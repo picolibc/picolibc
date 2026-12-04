@@ -60,11 +60,11 @@ name(pow)(float_t x, float_t y)
 
     if (y == 0 || x == float_f(1.0)) {
         if (issignaling(x) || issignaling(y))
-            return x + y;
+            return clang_barrier_nan(x) + y;
         return float_f(1.0);
     }
     if (isnan(x) || isnan(y))
-        return x + y;
+        return clang_barrier_nan(x) + y;
     yint = pow_yint(y);
     if (signbit(x) && yint == 1)
         neg = 1;

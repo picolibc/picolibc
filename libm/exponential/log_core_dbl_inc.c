@@ -125,7 +125,7 @@ log1p_core(float_t x)
 
     /* subnormal: log1p(x) rounds to x; x * x raises underflow and inexact */
     if (unlikely((f_touint(x) & 0x7fffffff) < f_touint(FLOAT_MIN)))
-        return x - x * x;
+        return x - clang_barrier_float(x) * x;
     if (d > (double)f_tofloat(LOGD_OFF + (LOGD_ONE << (23 - LOGD_BITS))) - 1.0
         && d < (double)f_tofloat(LOGD_OFF + ((LOGD_ONE + 1) << (23 - LOGD_BITS))) - 1.0)
         return (float_t)log_dbl_poly(d);

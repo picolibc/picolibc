@@ -179,7 +179,7 @@ cbrtl(long double x)
      * If x = NaN, then cbrt(x) = NaN.
      */
     if (k == BIAS + LDBL_MAX_EXP)
-        return (x + x);
+        return clang_barrier_nan(x) + x;
 
     if (k == 0) {
         /* If x = +-0, then cbrt(x) = +-0. */
@@ -187,7 +187,7 @@ cbrtl(long double x)
             return (x);
         }
         /* Adjust subnormal numbers. */
-        u.e *= 0x1.0p514l;
+        u.e = clang_barrier_float(u.e) * 0x1.0p514l;
         k = u.bits.exp;
         k -= BIAS + 514;
     } else

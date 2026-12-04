@@ -61,11 +61,11 @@ func(float_t x, float_t y, float_t z)
      * infinities, NaNs, overflows, and signed zeroes correctly.
      */
     if (!isfinite(z) && isfinite(x) && isfinite(y))
-        return narrow(z + z);
+        return narrow(clang_barrier_nan(z) + z);
     if (!isfinite(x) || !isfinite(y) || !isfinite(z))
-        return narrow(x * y + z);
+        return narrow(clang_barrier_nan(x) * y + z);
     if (x == (float_t)0.0 || y == (float_t)0.0)
-        return narrow(x * y + z);
+        return narrow(clang_barrier_float(x) * y + z);
 
     /*
      * Compute x * y + z rounded to odd at the wider precision in

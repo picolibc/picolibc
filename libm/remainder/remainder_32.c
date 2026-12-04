@@ -53,17 +53,17 @@ remainderf(float x, float p)
     x = fabsf(x);
     p = fabsf(p);
     if (hp < 0x01000000) {
-        if (GT(x + x, p)) {
-            x -= p;
+        if (GT(clang_barrier_float(x) + x, p)) {
+            x = clang_barrier_float(x) - p;
             if (GE(x + x, p))
-                x -= p;
+                x = clang_barrier_float(x) - p;
         }
     } else {
-        p_half = (float)0.5 * p;
+        p_half = (float)0.5 * clang_barrier_float(p);
         if (GT(x, p_half)) {
-            x -= p;
+            x = clang_barrier_float(x) - p;
             if (GE(x, p_half))
-                x -= p;
+                x = clang_barrier_float(x) - p;
         }
     }
     GET_FLOAT_WORD(hx, x);

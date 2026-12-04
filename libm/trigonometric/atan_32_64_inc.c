@@ -57,7 +57,7 @@ ITRIG_NAME(atan)(float_t x)
 #ifdef ITRIG_PI_SCALE
             return ITRIG_RET_D((double)x);
 #else
-            return x + x * (x * x) * atan_coef[0];
+            return x + x * (x * clang_barrier_float(x)) * atan_coef[0];
 #endif
         r = 0.5 * ((double)ITRIG_PI_HI + (double)ITRIG_PI_LO);
     } else {

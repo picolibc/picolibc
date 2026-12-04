@@ -69,10 +69,10 @@ name(NAME)(float_t x, float_t y)
 {
 #ifdef NUM
     if (issignaling(x))
-        x = x + y;
+        x = clang_barrier_nan(x) + y;
 
     if (issignaling(y))
-        y = x + y;
+        y = clang_barrier_nan(x) + y;
 
     if (isnan(y))
         return x;
@@ -81,7 +81,7 @@ name(NAME)(float_t x, float_t y)
         return y;
 #else
     if (isnan(x) || isnan(y))
-        return x + y;
+        return clang_barrier_nan(x) + y;
 #endif
     if (VAL(x) == VAL(y))
         return CMP(!signbit(x), !signbit(y)) ? x : y;

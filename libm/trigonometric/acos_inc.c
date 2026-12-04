@@ -61,7 +61,7 @@ ITRIG_NAME(acos)(float_t x)
         return x > 0 ? float_f(0.0) : ITRIG_PI_TIMES(1, pi.hi, pi.lo);
     }
     /* one polynomial call, so the compiler doesn't hoist two sets of coefficients */
-    z = small ? x * x : (float_f(1.0) - a) * float_f(0.5);
+    z = small ? clang_barrier_float(x) * x : (float_f(1.0) - a) * float_f(0.5);
     r = asin_poly(z);
     if (small)
     /* |x| is under 0.48 of the result, so it needs no exact sum */

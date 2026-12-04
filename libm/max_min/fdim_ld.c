@@ -33,7 +33,7 @@ fdiml(long double x, long double y)
 {
     if (isnanl_inline(x) || isnanl_inline(y))
         return (x + y);
-    long double z = x > y ? x - y : 0.0L;
+    long double z = x > y ? clang_barrier_float(x) - y : 0.0L;
     if (!isinf(x) && !isinfl(y))
         z = check_oflowl(z);
     return z;

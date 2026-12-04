@@ -36,7 +36,7 @@ HIDDEN long double
 __math_invalidl(long double x)
 {
     if (isnanl_inline(x))
-        return pick_long_double_except(x + x, VAL);
+        return pick_long_double_except(clang_barrier_nan(x) + x, VAL);
     x = pick_long_double_except(VAL / VAL, VAL);
     return __math_with_errnol(x, EDOM);
 }

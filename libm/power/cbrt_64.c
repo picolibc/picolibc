@@ -124,7 +124,7 @@ cbrt64(__float64 x)
     ix ^= sign;
     if ((__uint32_t)(ix >> 32) - 0x03f00000 >= 0x7fb00000 - 0x03f00000) {
         if (ix >= 0x7ff0000000000000ULL)
-            return (x + x); /* cbrt(NaN,INF) is itself */
+            return clang_barrier_nan(x) + x; /* cbrt(NaN,INF) is itself */
         if (ix == 0)
             return (x); /* cbrt(0) is itself */
         if (ix < 0x03f0000000000000ULL)

@@ -97,7 +97,7 @@ scalbn64(__float64 x, int n)
             k = 1 - s;
         }
 #else
-        x *= two54;
+        x = clang_barrier_float(x) * two54;
         GET_HIGH_WORD(hx, x);
         k = ((hx & 0x7ff00000) >> 20) - 54;
 #endif

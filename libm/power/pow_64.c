@@ -375,7 +375,7 @@ pow(double x, double y)
         }
         if (topx == 0) {
             /* Normalize subnormal x so exponent becomes negative.  */
-            ix = asuint64(x * 0x1p52);
+            ix = asuint64(clang_barrier_float(x) * 0x1p52);
             ix &= 0x7fffffffffffffff;
             ix -= 52ULL << 52;
         }

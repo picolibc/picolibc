@@ -69,13 +69,13 @@ hypotl(long double x, long double y)
     SET_LDOUBLE_MSW64(a, ha); /* a <- |a| */
     SET_LDOUBLE_MSW64(b, hb); /* b <- |b| */
     if ((ha - hb) > 0x78000000000000LL) {
-        return a + b;
+        return clang_barrier_float(a) + b;
     } /* x/y > 2**120 */
     k = 0;
     if (ha > 0x5f3f000000000000LL) {      /* a>2**8000 */
         if (ha >= 0x7fff000000000000LL) { /* Inf or NaN */
             u_int64_t low;
-            w = a + b; /* for sNaN */
+            w = clang_barrier_nan(a) + b; /* for sNaN */
             GET_LDOUBLE_LSW64(low, a);
             if (((ha & 0xffffffffffffLL) | low) == 0 && !issignalingl_inline(b))
                 w = a;

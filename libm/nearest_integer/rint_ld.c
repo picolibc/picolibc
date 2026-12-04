@@ -60,8 +60,8 @@ rintl(long double x)
 
     if (ex >= BIAS + LDBL_MANT_DIG - 1) {
         if (ex == BIAS + LDBL_MAX_EXP)
-            return (x + x); /* Inf, NaN, or unsupported format */
-        return (x);         /* finite and already an integer */
+            return clang_barrier_nan(x) + x; /* Inf, NaN, or unsupported format */
+        return (x);                          /* finite and already an integer */
     }
     sign = expsign >> 15;
 

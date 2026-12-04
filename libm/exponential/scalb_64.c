@@ -25,15 +25,15 @@ __float64
 scalb64(__float64 x, __float64 fn)
 {
     if (isnan(fn) || isnan(x))
-        return x + fn;
+        return clang_barrier_nan(x) + fn;
 
     if (isinf(fn)) {
         if ((x == 0.0 && fn > 0.0) || (isinf(x) && fn < 0.0))
             return __math_invalid(fn);
         if (fn > 0.0)
-            return fn * x;
+            return clang_barrier_float(fn) * x;
         else
-            return x / (-fn);
+            return clang_barrier_float(x) / -fn;
     }
 
     if (rint64(fn) != fn)

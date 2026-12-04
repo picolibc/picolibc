@@ -174,7 +174,8 @@ powf(float x, float y)
             if (2 * ix == 0)
                 return __math_divzerof(sign_bias);
 #endif
-            return 1 / x2;
+            /* not a barrier on x2, which clang would hoist from both arms */
+            return clang_barrier_float((float_t)1) / x2;
         }
         /* x and y are non-zero finite.  */
         if (ix & 0x80000000) {
@@ -188,7 +189,7 @@ powf(float x, float y)
         }
         if (ix < 0x00800000) {
             /* Normalize subnormal x so exponent becomes negative.  */
-            ix = asuint(x * 0x1p23f);
+            ix = asuint(clang_barrier_float(x) * 0x1p23f);
             ix &= 0x7fffffff;
             ix -= (uint32_t)23 << 23;
         }

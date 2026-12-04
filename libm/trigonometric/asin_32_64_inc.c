@@ -56,7 +56,7 @@ ITRIG_NAME(asin)(float_t x)
 #ifdef ITRIG_PI_SCALE
             return ITRIG_RET_D((double)x);
 #else
-            return x + x * (x * x) * asin_coef[0];
+            return x + x * (x * clang_barrier_float(x)) * asin_coef[0];
 #endif
         if (ia > 0x7f800000) /* NaN */
             return clang_barrier_nan(x) + x;

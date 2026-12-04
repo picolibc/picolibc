@@ -62,7 +62,7 @@ ITRIG_NAME(asin)(float_t x)
         lo = pio2.lo;
     } else {
         /* one polynomial call, so the compiler doesn't hoist two sets of coefficients */
-        z = small ? x * x : (float_f(1.0) - a) * float_f(0.5);
+        z = small ? clang_barrier_float(x) * x : (float_f(1.0) - a) * float_f(0.5);
         r = asin_poly(z);
         if (small) /* exact for zero, keeping its sign */
             return ITRIG_RET(x, x * z * r);

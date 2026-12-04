@@ -34,12 +34,12 @@ hypotf(float x, float y)
     SET_FLOAT_WORD(a, ha); /* a <- |a| */
     SET_FLOAT_WORD(b, hb); /* b <- |b| */
     if ((ha - hb) > 0xf000000L) {
-        return a + b;
+        return clang_barrier_float(a) + b;
     } /* x/y > 2**30 */
     k = 0;
-    if (ha > 0x58800000L) {             /* a>2**50 */
-        if (!FLT_UWORD_IS_FINITE(ha)) { /* Inf or NaN */
-            w = a + b;                  /* for sNaN */
+    if (ha > 0x58800000L) {               /* a>2**50 */
+        if (!FLT_UWORD_IS_FINITE(ha)) {   /* Inf or NaN */
+            w = clang_barrier_nan(a) + b; /* for sNaN */
             if (FLT_UWORD_IS_INFINITE(ha) && !issignaling(b))
                 w = a;
             if (FLT_UWORD_IS_INFINITE(hb) && !issignaling(a))

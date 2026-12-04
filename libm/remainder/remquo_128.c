@@ -90,7 +90,7 @@ remquol(long double x, long double y, int *quo)
 
     /* determine ix = ilogb(x) */
     if ((hx >> 48) == 0) { /* subnormal x */
-        x *= 0x1.0p512L;
+        x = clang_barrier_float(x) * 0x1.0p512L;
         GET_LDOUBLE_WORDS64(hx, lx, x);
         ix = (hx >> 48) - (BIAS + 512);
     } else {
@@ -99,7 +99,7 @@ remquol(long double x, long double y, int *quo)
 
     /* determine iy = ilogb(y) */
     if ((hy >> 48) == 0) { /* subnormal y */
-        y *= 0x1.0p512L;
+        y = clang_barrier_float(y) * 0x1.0p512L;
         GET_LDOUBLE_WORDS64(hy, ly, y);
         iy = (hy >> 48) - (BIAS + 512);
     } else {
@@ -153,7 +153,7 @@ remquol(long double x, long double y, int *quo)
     if (iy < LDBL_MIN_EXP) {
         hx = (hx & 0x0000ffffffffffffLL) | (uint64_t)(iy + BIAS + 512) << 48;
         SET_LDOUBLE_WORDS64(x, hx, lx);
-        x *= 0x1p-512L;
+        x = clang_barrier_float(x) * 0x1p-512L;
         GET_LDOUBLE_WORDS64(hx, lx, x);
     } else {
         hx = (hx & 0x0000ffffffffffffLL) | (uint64_t)(iy + BIAS) << 48;
@@ -163,13 +163,14 @@ remquol(long double x, long double y, int *quo)
 fixup:
     y = fabsl(y);
     if (y < LDBL_MIN * 2) {
-        if (x + x > y || (x + x == y && (q & 1))) {
+        if (clang_barrier_float(x) + x > y || (clang_barrier_float(x) + x == y && (q & 1))) {
             q++;
-            x -= y;
+            x = clang_barrier_float(x) - y;
         }
-    } else if (x > 0.5L * y || (x == 0.5L * y && (q & 1))) {
+    } else if (x > 0.5L * clang_barrier_float(y)
+               || (x == 0.5L * clang_barrier_float(y) && (q & 1))) {
         q++;
-        x -= y;
+        x = clang_barrier_float(x) - y;
     }
 
     GET_LDOUBLE_MSW64(hx, x);

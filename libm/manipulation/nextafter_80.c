@@ -58,7 +58,7 @@ nextafterl(long double x, long double y)
 
     if (((ix == 0x7fff) && (((hx & 0x7fffffff) | lx) != 0)) || /* x is nan */
         ((iy == 0x7fff) && (((hy & 0x7fffffff) | ly) != 0)))   /* y is nan */
-        return x + y;
+        return clang_barrier_float(x) + y;
     if (x == y)
         return y;              /* x=y, return y */
     if ((ix | hx | lx) == 0) { /* x == 0 */

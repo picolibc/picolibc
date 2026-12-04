@@ -34,15 +34,15 @@ long double
 scalbl(long double x, long double fn)
 {
     if (isnanl_inline(fn) || isnanl_inline(x))
-        return x + fn;
+        return clang_barrier_nan(x) + fn;
 
     if (isinf(fn)) {
         if ((x == 0.0L && fn > 0.0L) || (isinf(x) && fn < 0.0L))
             return __math_invalidl(fn);
         if (fn > 0.0L)
-            return fn * x;
+            return clang_barrier_float(fn) * x;
         else
-            return x / (-fn);
+            return clang_barrier_float(x) / -fn;
     }
 
     if (floorl(fn) != fn)

@@ -78,7 +78,7 @@ name(tgamma)(float_t x)
         if (isinf(r))
             return kernel(__math_oflow)(x < 0);
         if (ax > TG_TINY * TG_TINY) {
-            g = ff_div_ff_fast(f_to_ff(float_f(1.0)), f_to_ff(x));
+            g = ff_div_ff_fast(f_to_ff(float_f(1.0)), f_to_ff(clang_barrier_float(x)));
             r = g.hi + (g.lo - TG_EULER);
         }
         return r;

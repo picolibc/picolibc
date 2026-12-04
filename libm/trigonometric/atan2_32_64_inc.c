@@ -53,7 +53,7 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
     int     xneg = signbit(x) != 0;
 
     if (isnan(x) || isnan(y))
-        return x + y;
+        return clang_barrier_nan(x) + y;
 
     if (isinf(ax) || isinf(ay) || ay == 0 || ax == 0) {
         if (ay == 0 || (isinf(ax) && !isinf(ay))) {
@@ -68,7 +68,7 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
             r = 0.5 * pi;
         }
     } else {
-        r = atan_double((double)ay / (double)ax);
+        r = atan_double((double)ay / (double)clang_barrier_float(ax));
         if (xneg) {
             r = pi - r;
         } else if (r < (double)FLOAT_MIN && !ITRIG_PI_DEFINED) {

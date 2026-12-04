@@ -39,7 +39,7 @@ scalbnl(long double x, int n)
     if (k == 0) {   /* 0 or subnormal x */
         if ((u.bits.manh | u.bits.manl) == 0)
             return x; /* +-0 */
-        u.e *= 0x1p+128L;
+        u.e = clang_barrier_float(u.e) * 0x1p+128L;
         k = u.bits.exp - 128;
         if (n < -50000)
             return __math_uflowl(u.bits.sign);

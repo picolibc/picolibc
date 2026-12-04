@@ -64,7 +64,7 @@ rintf(float x)
         }
     } else {
         if (!FLT_UWORD_IS_FINITE(ix))
-            return opt_barrier_float(x + x); /* inf or NaN */
+            return clang_barrier_nan(x) + x; /* inf or NaN */
         else
             return x; /* x is integral */
     }

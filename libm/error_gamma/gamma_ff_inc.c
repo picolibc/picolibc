@@ -112,7 +112,7 @@ name(_gamma_stirling_ff)(float_t x)
     w = float_f(0.0);
     /* W(t) is negligible beyond 2^p, where t^2 may underflow */
     if (x < LG_STIR_W_MAX) {
-        z = t * t;
+        z = clang_barrier_float(t) * t;
         w = lg_stir_coef[LG_STIR_N];
 #pragma GCC unroll 32
         for (k = LG_STIR_N - 1; k >= 0; k--)
@@ -124,7 +124,7 @@ name(_gamma_stirling_ff)(float_t x)
         p.hi /= LG_SPLIT_SCALE;
         p.lo /= LG_SPLIT_SCALE;
     } else {
-        p = ff_mul_f_fast(l, x);
+        p = ff_mul_f_fast(l, clang_barrier_float(x));
     }
     /* x l - l / 2 + W0, exactly */
     s = f_add_f(p.hi, float_f(-0.5) * l.hi);

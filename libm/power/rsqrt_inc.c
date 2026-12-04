@@ -54,7 +54,7 @@ name(rsqrt)(float_t x)
     if (isless(x, 0))
         return kernel(__math_invalid)(x);
     if (isinf(x))
-        return 1 / x;
+        return float_f(0.0);
     if (isnan(x))
         return clang_barrier_nan(x) + x;
     if (x == 0)

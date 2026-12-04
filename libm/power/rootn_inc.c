@@ -63,7 +63,7 @@ name(rootn)(float_t x, long long int y)
     if (isinf(x)) {
         if (y > 0)
             return x;
-        return 1 / x;
+        return 1 / clang_barrier_float(x);
     }
 
     /*

@@ -40,7 +40,7 @@ fminf(float x, float y)
 {
     float result;
     if (issignaling(x) || issignaling(y))
-        return x + y;
+        return clang_barrier_nan(x) + y;
 
     __asm__("%0 = sfmin(%1, %2)" : "=r"(result) : "r"(x), "r"(y));
     return result;

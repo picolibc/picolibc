@@ -225,13 +225,14 @@ fixup:
     INSERT_WORDS(x, hx, lx);
     y = fabs64(y);
     if (y < _F_64(0x1p-1021)) {
-        if (x + x > y || (x + x == y && (q & 1))) {
+        if (clang_barrier_float(x) + x > y || (clang_barrier_float(x) + x == y && (q & 1))) {
             q++;
-            x -= y;
+            x = clang_barrier_float(x) - y;
         }
-    } else if (x > _F_64(0.5) * y || (x == _F_64(0.5) * y && (q & 1))) {
+    } else if (x > _F_64(0.5) * clang_barrier_float(y)
+               || (x == _F_64(0.5) * clang_barrier_float(y) && (q & 1))) {
         q++;
-        x -= y;
+        x = clang_barrier_float(x) - y;
     }
     GET_HIGH_WORD(hx, x);
     SET_HIGH_WORD(x, hx ^ sx);

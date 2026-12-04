@@ -61,7 +61,7 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
         if (kx - lo < span && ky - lo < span
             && ky - kx + ((uint32_t)(FLOAT_MANT_DIG + 3) << ATAN_KEY_EXP)
                 < 2 * ((uint32_t)(FLOAT_MANT_DIG + 3) << ATAN_KEY_EXP)) {
-            float_t r = float_f(1.0) / ax;
+            float_t r = float_f(1.0) / clang_barrier_float(ax);
 
             q = ay * r;
 #ifdef __HAVE_FAST_FMA_F
@@ -76,7 +76,7 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
 #endif
 
     if (isnan(x) || isnan(y))
-        return x + y;
+        return clang_barrier_nan(x) + y;
 
     if (isinf(ax) || isinf(ay) || ay == 0 || ax == 0) {
         if (ay == 0 || (isinf(ax) && !isinf(ay))) {

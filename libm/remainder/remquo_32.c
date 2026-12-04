@@ -140,13 +140,14 @@ fixup:
     SET_FLOAT_WORD(x, hx);
     y = fabsf(y);
     if (y < 0x1p-125f) {
-        if (x + x > y || (x + x == y && (q & 1))) {
+        if (clang_barrier_float(x) + x > y || (clang_barrier_float(x) + x == y && (q & 1))) {
             q++;
-            x -= y;
+            x = clang_barrier_float(x) - y;
         }
-    } else if (x > 0.5f * y || (x == 0.5f * y && (q & 1))) {
+    } else if (x > 0.5f * clang_barrier_float(y)
+               || (x == 0.5f * clang_barrier_float(y) && (q & 1))) {
         q++;
-        x -= y;
+        x = clang_barrier_float(x) - y;
     }
     GET_FLOAT_WORD(hx, x);
     SET_FLOAT_WORD(x, hx ^ sx);

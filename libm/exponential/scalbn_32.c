@@ -54,7 +54,7 @@ scalbnf(float x, int n)
             k = 1 - s;
         }
 #else
-        x *= two25;
+        x = clang_barrier_float(x) * two25;
         GET_FLOAT_WORD(ix, x);
         k = ((ix & 0x7f800000) >> 23) - 25;
 #endif

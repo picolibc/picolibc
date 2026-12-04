@@ -43,7 +43,7 @@ TRIG_INLINE int
 pi_reduce(float_t ax, float_t *r)
 {
     if (ax < float_f(0x1p30)) {
-        float_t t = ax * float_f(2.0);
+        float_t t = clang_barrier_float(ax) * float_f(2.0);
         int32_t k = (int32_t)t;
 
         if (t - (float_t)k > float_f(0.5))

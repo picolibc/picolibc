@@ -151,7 +151,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
         }
     } else {
 #if FLOAT_LEN == 32
-        if (ax >= LG_INT || x == (float_t)(fint_t)x) /* an integer */
+        if (ax >= LG_INT || x == (float_t)(fint_t)clang_barrier_float(x)) /* an integer */
 #else
         /* avoid 64-bit integer conversion, which may be in software */
         if (ax >= LG_INT || _isint_float_f(x)) /* an integer */

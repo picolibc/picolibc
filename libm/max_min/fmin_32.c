@@ -11,7 +11,7 @@ fminf(float x, float y)
 {
     if (issignaling(x) || issignaling(y))
 #ifdef __HAVE_HW_FLOAT
-        return x + y;
+        return clang_barrier_nan(x) + y;
 #else
         return __math_quietf(issignaling(x) ? x : y);
 #endif

@@ -149,7 +149,7 @@ powf(float x, float y)
             if (ix == 0x3f800000)
                 return issignalingf_inline(y) ? __math_quietf(y) : 1.0f;
             if (2 * ix > 0xff000000u || 2 * iy > 0xff000000u)
-                return x + y;
+                return clang_barrier_nan(x) + y;
             if (2 * ix == 0x7f000000u)
                 return 1.0f;
             if ((2 * ix < 0x7f000000u) == !(iy >> 31))
@@ -159,7 +159,7 @@ powf(float x, float y)
         if (2 * ix - 1 >= 0xff000000u - 1) {
             /* x is zero, infinite or NaN */
             if (2 * ix > 0xff000000u)
-                return x + y;
+                return clang_barrier_nan(x) + y;
             if ((ix >> 31) && __math_checkint32(iy) == 1)
                 sign = 0x80000000;
             if ((2 * ix == 0) == !(iy >> 31))

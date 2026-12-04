@@ -66,17 +66,17 @@ remainder64(__float64 x, __float64 p)
     x = fabs64(x);
     p = fabs64(p);
     if (hp < 0x00200000) {
-        if (GT(x + x, p)) {
-            x -= p;
+        if (GT(clang_barrier_float(x) + x, p)) {
+            x = clang_barrier_float(x) - p;
             if (GE(x + x, p))
-                x -= p;
+                x = clang_barrier_float(x) - p;
         }
     } else {
-        p_half = _F_64(0.5) * p;
+        p_half = _F_64(0.5) * clang_barrier_float(p);
         if (GT(x, p_half)) {
-            x -= p;
+            x = clang_barrier_float(x) - p;
             if (GE(x, p_half))
-                x -= p;
+                x = clang_barrier_float(x) - p;
         }
     }
     GET_HIGH_WORD(hx, x);
