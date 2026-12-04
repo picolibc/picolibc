@@ -37,7 +37,10 @@ const struct exp_data __exp_data = {
 // N/ln2
 .invln2N = 0x1.71547652b82fep0 * N,
 // -ln2/N
-#if N == 64
+#if N == 16
+.negln2hiN = -0x1.62e42fefa0000p-5,
+.negln2loN = -0x1.cf79abc9e3b3ap-44,
+#elif N == 64
 .negln2hiN = -0x1.62e42fefa0000p-7,
 .negln2loN = -0x1.cf79abc9e3b3ap-46,
 #elif N == 128
@@ -55,7 +58,17 @@ const struct exp_data __exp_data = {
 #endif
 // exp polynomial coefficients.
 .poly = {
-#if N == 64 && EXP_POLY_ORDER == 5 && !EXP_POLY_WIDE
+#if N == 16 && EXP_POLY_ORDER == 8
+// Taylor coefficients 1/k! for k from 2 to 8, |r| <= ln2/32
+// (notes/size/libm-perf/pow-gen/gen_pow_small.py)
+0x1.0000000000000p-1,
+0x1.5555555555555p-3,
+0x1.5555555555555p-5,
+0x1.1111111111111p-7,
+0x1.6c16c16c16c17p-10,
+0x1.a01a01a01a01ap-13,
+0x1.a01a01a01a01ap-16,
+#elif N == 64 && EXP_POLY_ORDER == 5 && !EXP_POLY_WIDE
 // abs error: 1.5543*2^-60
 // ulp error: 0.529 (0.533 without fma)
 // if |x| < ln2/128+eps
@@ -154,7 +167,24 @@ const struct exp_data __exp_data = {
 // tab[2*k] = asuint64(T[k])
 // tab[2*k+1] = asuint64(H[k]) - (k << 52)/N
 .tab = {
-#if N == 64
+#if N == 16
+0x0000000000000000, 0x3ff0000000000000,
+0x3c979aa65d837b6d, 0x3fefb5586cf9890f,
+0xbc801b15eaa59348, 0x3fef72b83c7d517b,
+0x3c968efde3a8a894, 0x3fef387a6e756238,
+0x3c834d754db0abb6, 0x3fef06fe0a31b715,
+0x3c859f48a72a4c6d, 0x3feedea64c123422,
+0x3c7690cebb7aafb0, 0x3feebfdad5362a27,
+0x3c9063e1e21c5409, 0x3feeab07dd485429,
+0xbc93b3efbf5e2228, 0x3feea09e667f3bcd,
+0xbc7b32dcb94da51d, 0x3feea11473eb0187,
+0x3c8db72fc1f0eab4, 0x3feeace5422aa0db,
+0x3c71affc2b91ce27, 0x3feec49182a3f090,
+0x3c8c1a7792cb3387, 0x3feee89f995ad3ad,
+0x3c736eae30af0cb3, 0x3fef199bdd85529c,
+0x3c74a385a63d07a7, 0x3fef5818dcfba487,
+0xbc8ff7128fd391f0, 0x3fefa4afa2a490da,
+#elif N == 64
 0x0, 0x3ff0000000000000,
 0xbc7160139cd8dc5d, 0x3fefec9a3e778061,
 0x3c8cd2523567f613, 0x3fefd9b0d3158574,

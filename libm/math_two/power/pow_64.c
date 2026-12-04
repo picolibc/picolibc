@@ -118,6 +118,12 @@ log_inline(uint64_t ix, double_t *tail)
     /* p = log1p(r) - r - A[0]*r*r.  */
 #if POW_LOG_POLY_ORDER == 8
     p = (ar3 * (A[1] + r * A[2] + ar2 * (A[3] + r * A[4] + ar2 * (A[5] + r * A[6]))));
+#else
+    /* the longer Taylor series for the smaller table, in r */
+    p = A[POW_LOG_POLY_ORDER - 2];
+    for (int j = POW_LOG_POLY_ORDER - 3; j >= 1; j--)
+        p = A[j] + r * p;
+    p *= ar3;
 #endif
     lo = lo1 + lo2 + lo3 + lo4 + p;
     y = hi + lo;
@@ -133,11 +139,21 @@ log_inline(uint64_t ix, double_t *tail)
 #define NegLn2loN __exp_data.negln2loN
 #define Shift     __exp_data.shift
 #define T         __exp_data.tab
-#define C2        __exp_data.poly[5 - EXP_POLY_ORDER]
-#define C3        __exp_data.poly[6 - EXP_POLY_ORDER]
-#define C4        __exp_data.poly[7 - EXP_POLY_ORDER]
-#define C5        __exp_data.poly[8 - EXP_POLY_ORDER]
-#define C6        __exp_data.poly[9 - EXP_POLY_ORDER]
+#if EXP_POLY_ORDER == 8
+#define C2 __exp_data.poly[0]
+#define C3 __exp_data.poly[1]
+#define C4 __exp_data.poly[2]
+#define C5 __exp_data.poly[3]
+#define C6 __exp_data.poly[4]
+#define C7 __exp_data.poly[5]
+#define C8 __exp_data.poly[6]
+#else
+#define C2 __exp_data.poly[5 - EXP_POLY_ORDER]
+#define C3 __exp_data.poly[6 - EXP_POLY_ORDER]
+#define C4 __exp_data.poly[7 - EXP_POLY_ORDER]
+#define C5 __exp_data.poly[8 - EXP_POLY_ORDER]
+#define C6 __exp_data.poly[9 - EXP_POLY_ORDER]
+#endif
 
 /* Handle cases that may overflow or underflow when computing the result that
    is scale*(1+TMP) without intermediate rounding.  The bit representation of
@@ -262,6 +278,15 @@ exp_inline(double x, double xtail, uint32_t sign_bias)
     tmp = tail + r + r2 * (C2 + r * C3) + r2 * r2 * (C4 + r * C5);
 #elif EXP_POLY_ORDER == 6
     tmp = tail + r + r2 * (0.5 + r * C3) + r2 * r2 * (C4 + r * C5 + r2 * C6);
+#elif EXP_POLY_ORDER == 8
+    /* the longer Taylor series for the smaller table */
+    tmp = C8;
+    tmp = C7 + r * tmp;
+    tmp = C6 + r * tmp;
+    tmp = C5 + r * tmp;
+    tmp = C4 + r * tmp;
+    tmp = C3 + r * tmp;
+    tmp = tail + r + r2 * (C2 + r * tmp);
 #endif
     if (unlikely(abstop == 0))
         return specialcase(tmp, sbits, ki);
