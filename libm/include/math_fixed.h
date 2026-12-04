@@ -86,11 +86,25 @@ __umul64x32hi(uint64_t a, uint32_t b)
 }
 
 /*
- * Without a 64-bit product, (a * b) >> 64 takes four multiplies, so
- * when optimizing for size keep it and __smulhi64 out of line, in
- * support/mulhi64.c
+ * Targets without a 32x32 → 64-bit multiply instruction: Thumb-1 code
+ * (Cortex-M0, M0+ and M23, and older cores in Thumb state), RISC-V
+ * without M or Zmmul, AVR, MSP430, and m68k other than the 68020, 68030,
+ * 68040 and CPU32
  */
-#if !defined(__SIZEOF_INT128__) && (defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__))
+#if (defined(__thumb__) && !defined(__thumb2__))                                                  \
+    || (defined(__riscv) && !defined(__riscv_mul) && !defined(__riscv_zmmul)) || defined(__AVR__) \
+    || defined(__MSP430__)                                                                        \
+    || (defined(__m68k__) && !defined(__mc68020__) && !defined(__mc68030__)                       \
+        && !defined(__mc68040__))
+#define __MATH_NO_MUL32X64
+#endif
+
+/*
+ * Without that multiply, (a * b) >> 64 is a long sequence of calls or
+ * partial products, so when optimizing for size keep it and __smulhi64
+ * out of line, in support/mulhi64.c
+ */
+#if defined(__MATH_NO_MUL32X64) && (defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__))
 #define __MATH_MUL_OUT_OF_LINE
 #endif
 
