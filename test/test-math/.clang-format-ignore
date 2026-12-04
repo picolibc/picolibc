@@ -118,4 +118,3 @@ test-clog.h
 test-cpow.h
 test-csqrt.h
 test-fma-vec.h
-test-long-double-vec.h

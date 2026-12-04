@@ -33,6 +33,11 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+/*
+ * Print long double values with printf, then read them back with
+ * scanf, strtold and a simple local parser
+ */
+
 #define _GNU_SOURCE
 #include <math.h>
 #include <stdbool.h>
@@ -57,160 +62,6 @@
 #endif
 
 #ifdef _TEST_LONG_DOUBLE
-
-static long double max_error;
-
-static bool
-within_error(long double expect, long double result, long double error)
-{
-    long double difference;
-    long double e = 1.0L;
-
-    if (isnan(expect) && isnan(result))
-        return true;
-
-    if (expect == result)
-        return true;
-
-    if (expect != 0)
-        e = scalbnl(1.0L, -ilogbl(expect));
-
-    difference = fabsl(expect - result) * e;
-
-    if (difference > max_error)
-        max_error = difference;
-
-    return difference <= error;
-}
-
-static int
-check_long_double(const char *name, int i, long double prec, long double expect, long double result)
-{
-    if (!within_error(expect, result, prec)) {
-        long double diff = fabsl(expect - result);
-#ifdef __PICOLIBC__
-#ifdef __IO_LONG_DOUBLE
-        printf("%s test %d got %La expect %La diff %La\n", name, i, result, expect, diff);
-#else
-        printf("%s test %d got %a expect %a diff %a\n", name, i, (double)result, (double)expect,
-               (double)diff);
-#endif
-#else
-        //        printf("%s test %d got %.33Lg expect %.33Lg diff %.33Lg\n", name, i, result,
-        //        expect, diff);
-        printf("%s test %d got %La expect %La diff %La\n", name, i, result, expect, diff);
-#endif
-        return 1;
-    }
-    return 0;
-}
-
-static int
-check_long_long(const char *name, int i, long long expect, long long result)
-{
-    if (expect != result) {
-        long long diff = expect - result;
-        printf("%s test %d got %lld expect %lld diff %lld\n", name, i, result, expect, diff);
-        return 1;
-    }
-    return 0;
-}
-
-/*
- * Force the large table to be loaded into RAM as the PID area
- * of read-only data is only 64kB
- */
-#ifdef _RX_PID
-#define CONST volatile
-#else
-#define CONST const
-#endif
-
-typedef CONST struct {
-    CONST char *name;
-    int         (*test)(void);
-} long_double_test_t;
-
-typedef CONST struct {
-    int         line;
-    long double x;
-    long double y;
-} long_double_test_f_f_t;
-
-typedef CONST struct {
-    int         line;
-    long double x0;
-    long double x1;
-    long double y;
-} long_double_test_f_ff_t;
-
-typedef CONST struct {
-    int         line;
-    long double x0;
-    long double x1;
-    long double x2;
-    long double y;
-} long_double_test_f_fff_t;
-
-typedef CONST struct {
-    int         line;
-    long double x0;
-    int         x1;
-    long double y;
-} long_double_test_f_fi_t;
-
-typedef CONST struct {
-    int         line;
-    long double x;
-    long long   y;
-} long_double_test_i_f_t;
-
-/*
- * sqrtl is "exact", but can have up to one bit of error as it might
- * not have enough guard bits to correctly perform rounding, leading
- * to some answers getting rounded to an even value instead of the
- * (more accurate) odd value
- */
-#define FMA_PREC 0
-#if LDBL_MANT_DIG == 64
-#define DEFAULT_PREC 0x1p-55L
-#define SQRTL_PREC   0x1.0p-63L
-#define FULL_LONG_DOUBLE
-#elif LDBL_MANT_DIG == 113
-#define FULL_LONG_DOUBLE
-#define DEFAULT_PREC 0x1p-105L
-#define SQRTL_PREC   0x1.0p-112L
-#elif LDBL_MANT_DIG == 106
-#define DEFAULT_PREC 0x1p-97L
-#define SQRTL_PREC   0x1.0p-105L
-#define PART_LONG_DOUBLE
-#elif LDBL_MANT_DIG == 53
-#define DEFAULT_PREC 0x1p-48L
-#define SQRTL_PREC   0x1.0p-52L
-#elif LDBL_MANT_DIG == 24
-#define DEFAULT_PREC 0x1p-21L
-#define SQRTL_PREC   0x1.0p-23L
-#else
-#error unsupported long double
-#endif
-
-#define HYPOTL_PREC     SQRTL_PREC
-#define CBRTL_PREC      SQRTL_PREC
-#define CEILL_PREC      0
-#define FLOORL_PREC     0
-#define LOGBL_PREC      0
-#define RINTL_PREC      0
-#define FMINL_PREC      0
-#define FMAXL_PREC      0
-#define SCALBNL_PREC    0
-#define SCALBL_PREC     0
-#define LDEXPL_PREC     0
-#define COPYSIGNL_PREC  0
-#define NEARBYINTL_PREC 0
-#define ROUNDL_PREC     0
-#define TRUNCL_PREC     0
-
-#include "test-long-double-vec.h"
 
 #if !defined(__PICOLIBC__) || defined(__IO_LONG_DOUBLE)
 #define TEST_IO_LONG_DOUBLE
@@ -523,83 +374,11 @@ test_io(void)
 }
 #endif
 
-union double_long {
-    double d;
-    struct {
-        long          upper;
-        unsigned long lower;
-    } l;
-};
-
-union float_long {
-    float f;
-    long  l;
-};
-
-#ifdef __MSP430__
-#define STEP_I 8
-#define STEP_J 4
-#else
-#define STEP_I 1
-#define STEP_J 1
-#endif
-
-static int
-test_conv(void)
-{
-    union double_long dl;
-    long double       ld;
-    double            d;
-    union float_long  fl;
-    float             f;
-    long              i;
-    unsigned long     j, k;
-    int               ret = 0;
-
-    for (i = 0; i <= 0xffff; i += STEP_I) {
-        for (j = 0; j < 0xf; j += STEP_J) {
-            for (k = 0; k < 0x2; k++) {
-                dl.l.upper = (unsigned long)i << 16;
-                dl.l.lower = (j << 28) | k;
-                ld = (long double)dl.d;
-                if (fabsl(ld) > 1) {
-                    ld /= 2;
-                    ld *= 2;
-                } else {
-                    ld *= 2;
-                    ld /= 2;
-                }
-                d = (double)ld;
-                if (isnan(d) && isnan(dl.d))
-                    ;
-                else if (d != dl.d) {
-                    printf("convert double %a -> %La -> %a\n", dl.d, ld, d);
-                    ret++;
-                }
-
-                fl.l = ((unsigned long)i << 16) | k;
-                ld = (long double)fl.f;
-                f = (float)ld;
-                if (isnan(f) && isnan(fl.f))
-                    ;
-                else if (f != fl.f) {
-                    printf("convert float %a -> %La -> %a\n", (double)fl.f, ld, (double)f);
-                    ret++;
-                }
-            }
-        }
-    }
-    return ret;
-}
-
 int
 main(void)
 {
-    int          result = 0;
-    unsigned int i;
-
 #ifdef __mcffpu__
-    printf("coldfile: qemu doesn't emulate coldfire FPU correctly, skipping\n");
+    printf("coldfire: qemu doesn't emulate coldfire FPU correctly, skipping\n");
     return 77;
 #endif
 #ifdef __m68k__
@@ -612,16 +391,11 @@ main(void)
     }
 #endif
 #ifdef TEST_IO_LONG_DOUBLE
-    printf("test_io\n");
-    result += test_io();
+    return test_io() != 0;
+#else
+    printf("no long double printf support\n");
+    return 77;
 #endif
-    printf("test_conv\n");
-    result += test_conv();
-    for (i = 0; i < sizeof(long_double_tests) / sizeof(long_double_tests[0]); i++) {
-        printf("test %s\n", long_double_tests[i].name);
-        result += long_double_tests[i].test();
-    }
-    return result != 0;
 }
 
 #else
@@ -629,6 +403,6 @@ int
 main(void)
 {
     printf("no long double support\n");
-    return 0;
+    return 77;
 }
 #endif

@@ -184,7 +184,7 @@ set(tests_other
   test-fenv-names
   test-fma
   test-fp-fast-fma
-  test-long-double
+  test-long-double-conv
   test-math-errhandling
   test-math_h
   test-math-funcs

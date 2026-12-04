@@ -485,11 +485,11 @@ Files: CMakeLists.txt
  test/lock-valid.c
  test/native-locks.c
  test/test-except.c
- test/test-math/test-long-double-vec.h
- test/test-math/test-long-double.c
+ test/test-math/test-long-double-conv.c
  test/test-riscv-jvt.c
  test/test-stdio/CMakeLists.txt
  test/test-stdio/test-fopen.c
+ test/test-stdio/test-long-double-io.c
  test/test-stdio/test-mktemp.c
  test/test-stdio/test-sprintf-time.c
  test/test-stdlib/test-efcvt.c
