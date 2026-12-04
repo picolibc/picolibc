@@ -3986,10 +3986,6 @@ Files: libc/include/tar.h
 Copyright: 2007 Ralf Corsepius <ralf.corsepius@rtems.org>
 License: Default-1
 
-Files: libc/libc.in.xml
-Copyright: 2026 Jon Turney <jon.turney@dronecode.org.uk>
-License: Default-1
-
 Files: libc/machine/aarch64/asmdefs.h
 Copyright: 2019-2023, Arm Limited.
 License: Default-1
