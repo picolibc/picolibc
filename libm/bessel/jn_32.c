@@ -170,9 +170,10 @@ jnf(int n, float x)
 float
 ynf(int n, float x)
 {
-    __int32_t i, hx, ix, ib;
+    __int32_t i, hx, ix;
     __int32_t sign;
-    float     a, b, temp;
+    float     b;
+    double    da, db;
 
     GET_FLOAT_WORD(hx, x);
     ix = 0x7fffffff & hx;
@@ -207,16 +208,16 @@ ynf(int n, float x)
     if (n == 1)
         return (sign * y1f(x));
 
-    a = y0f(x);
-    b = y1f(x);
-    /* quit if b is -inf */
-    GET_FLOAT_WORD(ib, b);
-    for (i = 1; i < n && ib != (__int32_t)0xff800000; i++) {
-        temp = b;
-        b = ((float)(i + i) / x) * b - a;
-        GET_FLOAT_WORD(ib, b);
-        a = temp;
+    /* in double, where the rounding errors don't add up */
+    da = (double)y0f(x);
+    db = (double)y1f(x);
+    /* quit once b overflows float */
+    for (i = 1; i < n && db >= -(double)FLT_MAX; i++) {
+        double dt = db;
+        db = ((double)(i + i) / (double)x) * db - da;
+        da = dt;
     }
+    b = (float)db;
     if (sign > 0)
         return b;
     else
