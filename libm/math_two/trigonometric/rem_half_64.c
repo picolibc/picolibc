@@ -34,4 +34,8 @@
  */
 
 #define WANT_FLOAT64
+
+/* 2^(FLOAT_MANT_DIG - 1) */
+#define REM_HALF_C float_f(0x1p52)
+
 #include "rem_half_inc.c"

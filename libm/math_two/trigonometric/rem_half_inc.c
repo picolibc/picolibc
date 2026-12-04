@@ -38,35 +38,48 @@
 #ifdef float_t
 
 /*
- * Reduce argument to range -0.25 < y <= 0.25.
- * Return quadrant 0-3
+ * Reduce finite x, |x| >= 1, to x = k/2 + y, |y| <= 1/4, returning k & 3, exactly
+ * and in any rounding mode, without fmod: 2 x rounds to an integer n by
+ * adding and subtracting REM_HALF_C = 2^(FLOAT_MANT_DIG - 1), corrected to the
+ * nearest, and n - 4 q, q near n/4 by the same trick, gives the low bits
+ * of n. From 2^(FLOAT_MANT_DIG - 1), x is an integer, even from
+ * 2^FLOAT_MANT_DIG.
  */
 int
 name(_rem_half)(float_t x, float_t *y)
 {
-    int neg = 0;
-    int n;
+    const float_t c = REM_HALF_C;
+    float_t       ax = name(fabs)(x), t, n, d, q;
+    int           k;
 
+    if (ax >= c) {
+        /* an integer, even from 2^FLOAT_MANT_DIG; k is 2 for odd ax */
+        *y = float_f(0.0);
+        if (ax >= c * float_f(2.0))
+            return 0;
+        q = (ax * float_f(0.5) + c) - c;
+        return ax - q * float_f(2.0) != float_f(0.0) ? 2 : 0;
+    }
+    t = ax * float_f(2.0);
+    n = (t + c) - c;
+    d = t - n;
+    /* ties go up, as floor(2 |x| + 1/2) would, so y is in [-1/4, 1/4) */
+    if (d >= float_f(0.5)) {
+        n += float_f(1.0);
+        d -= float_f(1.0);
+    } else if (d < float_f(-0.5)) {
+        n -= float_f(1.0);
+        d += float_f(1.0);
+    }
+    q = (n * float_f(0.25) + c) - c;
+    k = (int)(n - q * float_f(4.0));
+    d *= float_f(0.5);
     if (x < 0) {
-        x = -x;
-        neg = 1;
+        d = -d;
+        k = -k;
     }
-
-    /* Compute x mod 2 */
-    x = name(fmod)(x, 2);
-    n = (int)(x * 2 + float_f(0.5));
-
-    /* Subtract out multiples of 0.5 */
-    x -= (float_t)n / 2;
-
-    /* Adjust for negative inputs */
-    if (neg) {
-        x = -x;
-        n = -n;
-    }
-
-    *y = x;
-    return n & 3;
+    *y = d;
+    return k & 3;
 }
 
 #endif
