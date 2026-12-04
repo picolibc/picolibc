@@ -43,7 +43,7 @@ exp_slow(float_t x)
     int  k;
 
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (x > (float_t)FLOAT_MAX_EXP * EXP_LN2 + float_f(1.0))
         return isinf(x) ? x : kernel(__math_oflow)(0);
     if (x < (float_t)(3 - FLOAT_MAX_EXP - FLOAT_MANT_DIG - 2) * EXP_LN2)

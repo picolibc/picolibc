@@ -204,7 +204,7 @@ name(erf)(float_t x)
     float_t ax = name(fabs)(x), r, e;
 
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (isinf(x))
         return x < 0 ? float_f(-1.0) : float_f(1.0);
     if (ax < ERF_MID_LO) {
@@ -229,7 +229,7 @@ name(erfc)(float_t x)
     float_t ax = name(fabs)(x), r, e;
 
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (isinf(x))
         return x < 0 ? float_f(2.0) : float_f(0.0);
     if (ax < ERF_TAIL_LO && x >= 0)
@@ -252,7 +252,7 @@ name(erfc)(float_t x)
     }
     if (x < 0) {
         if (ax >= ERF_ONE)
-            return float_f(2.0) - FLOAT_MIN;
+            return clang_barrier_float(float_f(2.0)) - FLOAT_MIN;
         /* only the absolute error of erfc(ax) matters here */
         return float_f(2.0) - erf_tail(ax);
     }

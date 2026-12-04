@@ -43,7 +43,7 @@ name(atanh)(float_t x)
 
     if (!isless(a, float_f(1.0)) || a < AH_TINY) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (a == float_f(1.0))
             return kernel(__math_divzero)(signbit(x) != 0);
         if (a > float_f(1.0))

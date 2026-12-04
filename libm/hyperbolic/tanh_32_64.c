@@ -55,7 +55,7 @@ name(tanh)(float_t x)
         float_t r;
 
         if (ix > 0x7f800000)
-            return x + x;
+            return clang_barrier_nan(x) + x;
         r = float_f(1.0) - FLOAT_MIN;
         return sign ? -r : r;
     }

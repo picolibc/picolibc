@@ -44,7 +44,7 @@ name(tanh)(float_t x)
 
     if (!islessequal(ax, (float_t)(FLOAT_MANT_DIG + 3) * (EXP_LN2_LOW * float_f(0.5)))) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         r = float_f(1.0) - FLOAT_MIN;
         return x < 0 ? -r : r;
     }

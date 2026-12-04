@@ -185,7 +185,7 @@ log_hp(float_t x)
 
         k = 0;
         if (ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) { /* subnormal */
-            x *= (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
+            x = clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
             ix = f_touint(x);
             k = -FLOAT_MANT_DIG;
         }

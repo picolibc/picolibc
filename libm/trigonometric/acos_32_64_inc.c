@@ -53,7 +53,7 @@ ITRIG_NAME(acos)(float_t x)
 
     if (asuint(a) > 0x3f800000) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         return kernel(__math_invalid)(x);
     }
     if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */

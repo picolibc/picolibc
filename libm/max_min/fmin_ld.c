@@ -34,9 +34,9 @@ fminl(long double x, long double y)
     union IEEEl2bits u[2];
 
     if (issignalingl_inline(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (issignalingl_inline(y))
-        return y + y;
+        return clang_barrier_nan(y) + y;
 
     /* Check for NaNs to avoid raising spurious exceptions. */
     if (isnanl(x))

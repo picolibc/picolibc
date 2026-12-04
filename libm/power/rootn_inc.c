@@ -52,7 +52,7 @@ name(rootn)(float_t x, long long int y)
 
     /* Check for nan x */
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
 
     /*
      * Infinite x

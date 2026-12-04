@@ -64,7 +64,7 @@ name(log1p)(float_t x)
     if (isnan(x) || x <= float_f(-1.0) || isinf(x) || x == 0) {
 #endif
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x == float_f(-1.0))
             return kernel(__math_divzero)(1);
         if (x < float_f(-1.0))

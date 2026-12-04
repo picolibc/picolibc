@@ -55,7 +55,7 @@ ITRIG_NAME(asin)(float_t x)
 
     if (!small && !ITRIG_LT(a, float_f(1.0))) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (a > float_f(1.0))
             return kernel(__math_invalid)(x);
         hi = pio2.hi;

@@ -160,7 +160,7 @@ powf(float x, float y)
                 return 1.0f;
             if ((2 * ix < 2 * (uint32_t)0x3f800000) == !(iy & (uint32_t)0x80000000))
                 return 0.0f; /* |x|<1 && y==inf or |x|>1 && y==-inf.  */
-            return y * y;
+            return clang_barrier_nan(y) * y;
         }
         if (__builtin_expect(zeroinfnan(ix), 0)) {
             float_t x2 = x * x;

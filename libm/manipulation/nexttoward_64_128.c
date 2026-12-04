@@ -38,7 +38,7 @@ nexttoward64(__float64 x, long double y)
 
     if ((ix >= 0x7ff00000) && ((ix - 0x7ff00000) | lx) != 0) { /* x is nan */
         (void)opt_barrier_float(opt_barrier_float(y) + y);
-        return x + x;
+        return clang_barrier_nan(x) + x;
     }
     if ((iy >= 0x7fff000000000000LL) && ((iy - 0x7fff000000000000LL) | ly) != 0) { /* y is nan */
         return (__float64)(y + y);

@@ -43,11 +43,11 @@ name(pown)(float_t x, long long int k)
 {
     if (k == 0) {
         if (issignaling(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         return 1;
     }
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (x == 0) {
         if (k > 0) {
             if (k & 1)

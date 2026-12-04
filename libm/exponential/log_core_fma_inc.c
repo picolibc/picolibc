@@ -203,7 +203,7 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
     if ((__uint32_t)(f_touint(x) >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)
         >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x == 0)
             return kernel(__math_divzero)(1);
         if (x < 0)

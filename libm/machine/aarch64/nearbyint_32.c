@@ -26,12 +26,13 @@
 
 #if __ARM_FP & 0x4
 #include <math.h>
+#include <opt-barrier.h>
 
 float
 nearbyintf(float x)
 {
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
 #if defined(FE_INEXACT)
     fenv_t env;
     fegetenv(&env);

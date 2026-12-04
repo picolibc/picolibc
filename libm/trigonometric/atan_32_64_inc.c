@@ -51,7 +51,7 @@ ITRIG_NAME(atan)(float_t x)
     /* one test for zero, tiny, infinite and NaN arguments */
     if (ia - 0x39800000 >= 0x7f800000 - 0x39800000) {
         if (ia > 0x7f800000) /* NaN */
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (ia < 0x39800000)
         /* in float, so that tiny results raise underflow as they should */
 #ifdef ITRIG_PI_SCALE

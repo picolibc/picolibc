@@ -52,7 +52,7 @@ name(cosh)(float_t x)
 
     if (ix >= 0x42800000) {
         if (ix > 0x7f800000)
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (ix >= 0x42c80000)
             return isinf(x) ? name(fabs)(x) : kernel(__math_oflow)(0);
         e = expd((double)name(fabs)(x));

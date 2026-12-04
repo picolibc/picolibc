@@ -50,7 +50,7 @@ name(FUNC)(float_t x)
 
     if (!isfinite(x)) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x < 0)
             return -1;
         return x;
@@ -61,7 +61,7 @@ name(FUNC)(float_t x)
     p = (double)x * ((double)LOG_N_HI + (double)LOG_N_LO);
     if (name(fabs)(x) >= float_f(64.0) / LOG_N_HI) {
         if (p < 0)
-            return float_f(-1.0) + FLOAT_MIN;
+            return clang_barrier_float(float_f(-1.0)) + FLOAT_MIN;
         if (p > 200.0)
             return kernel(__math_oflow)(0);
         return expd_round(expm1d(p), 0);

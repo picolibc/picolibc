@@ -55,7 +55,7 @@ ITRIG_NAME(acos)(float_t x)
 
     if (!small && !ITRIG_LT(a, float_f(1.0))) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (a > float_f(1.0))
             return kernel(__math_invalid)(x);
         return x > 0 ? float_f(0.0) : ITRIG_PI_TIMES(1, pi.hi, pi.lo);

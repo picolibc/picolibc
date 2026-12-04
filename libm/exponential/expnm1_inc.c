@@ -72,7 +72,7 @@ name(FUNC)(float_t x)
 
     if (!isfinite(x)) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x < 0)
             return -1;
         return x;
@@ -82,7 +82,7 @@ name(FUNC)(float_t x)
         return x;
     if (name(fabs)(x) > (float_t)FLOAT_MAX_EXP) {
         if (x < 0)
-            return float_f(-1.0) + FLOAT_MIN;
+            return clang_barrier_float(float_f(-1.0)) + FLOAT_MIN;
         return kernel(__math_oflow)(0);
     }
     /* N^x - 1 is about log(N) x here; scale up so the low product is exact */
@@ -101,7 +101,7 @@ name(FUNC)(float_t x)
         return v.hi + (v.lo + (float_f(1.0) + v.hi) * p.lo);
     }
     if (p.hi < -(float_t)(FLOAT_MANT_DIG + 2) * EXP_LN2)
-        return float_f(-1.0) + FLOAT_MIN;
+        return clang_barrier_float(float_f(-1.0)) + FLOAT_MIN;
     if (p.hi > (float_t)FLOAT_MAX_EXP * EXP_LN2 + float_f(1.0))
         return kernel(__math_oflow)(0);
     /* e^p as a pair times 2^k, then less 1, exactly */

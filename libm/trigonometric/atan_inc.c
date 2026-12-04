@@ -53,7 +53,7 @@ ITRIG_NAME(atan)(float_t x)
     if (!(a > 0 && a < (float_t)INFINITY)) {
 #endif
         if (a != (float_t)INFINITY) /* zero or NaN */
-            return x + x;
+            return clang_barrier_nan(x) + x;
         r = (ff_t) { .hi = float_f(0.5) * ITRIG_PI_HI, .lo = float_f(0.5) * ITRIG_PI_LO };
     } else {
         r = atan_f(a);

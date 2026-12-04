@@ -45,7 +45,7 @@ scalbnl(long double x, int n)
             return __math_uflowl(u.bits.sign);
     }
     if (k == 0x7fff)
-        return x + x; /* NaN or Inf */
+        return clang_barrier_nan(x) + x; /* NaN or Inf */
 #if __SIZEOF_INT__ > 2
     if (n > 50000)                         /* in case integer overflow in n+k */
         return __math_oflowl(u.bits.sign); /*overflow*/

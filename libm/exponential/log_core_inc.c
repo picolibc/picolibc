@@ -58,7 +58,7 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
         k = 0;
         if (maybe_subnormal && ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) {
             /* subnormal */
-            x *= (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
+            x = clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
             ix = f_touint(x);
             k = -FLOAT_MANT_DIG;
         }
@@ -126,7 +126,7 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
     if (isnan(x) || x < FLOAT_MIN || isinf(x)) {
 #endif
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x == 0)
             return kernel(__math_divzero)(1);
         if (x < 0)

@@ -45,7 +45,7 @@ truncl(long double x)
 
     u.e = x;
     if (u.bits.exp == LDBL_INF_NAN_EXP)
-        return x + x;
+        return clang_barrier_nan(x) + x;
     dh = trunc(u.dbits.dh);
     if (dh != u.dbits.dh)
         dl = 0;

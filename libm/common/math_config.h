@@ -199,7 +199,7 @@ static __always_inline float
 __math_quietf(float x)
 {
 #if !defined(__FLOAT_NOEXCEPT) || !_IEEE_754_2008_SNAN
-    return x + x;
+    return clang_barrier_nan(x) + x;
 #else
     uint32_t ix = asuint(x);
     if ((ix & 0x7fffffff) > 0x7f800000)
@@ -406,7 +406,7 @@ static __always_inline __float64
 __math_quiet64(__float64 x)
 {
 #if !defined(__DOUBLE_NOEXCEPT) || !_IEEE_754_2008_SNAN
-    return x + x;
+    return clang_barrier_nan(x) + x;
 #else
     uint64_t ix = asuint64(x);
     if ((ix & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL)

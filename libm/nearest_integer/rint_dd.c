@@ -46,7 +46,7 @@ nearbyintl(long double x)
 
     u.e = x;
     if (u.bits.exp == LDBL_INF_NAN_EXP)
-        return x + x;
+        return clang_barrier_nan(x) + x;
     dh = nearbyint(u.dbits.dh);
     frac = u.dbits.dh - dh;
     if (frac != 0.0) {

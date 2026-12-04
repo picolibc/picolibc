@@ -26,7 +26,7 @@ frexpf(float x, int *eptr)
     *eptr = 0;
     if (!FLT_UWORD_IS_FINITE(ix) || FLT_UWORD_IS_ZERO(ix)) /* 0,inf,nan */
 #ifdef __HAVE_HW_FLOAT
-        return clang_barrier_float(x) + x;
+        return clang_barrier_nan(x) + x;
 #else
         return __math_quietf(x);
 #endif

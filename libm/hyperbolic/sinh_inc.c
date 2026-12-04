@@ -54,7 +54,7 @@ name(sinh)(float_t x)
     }
     if (!islessequal(ax, (float_t)(FLOAT_MANT_DIG + 6) * (EXP_LN2_LOW * float_f(0.5)))) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (ax > (float_t)(FLOAT_MAX_EXP + 1) * EXP_LN2 + float_f(1.0))
             return isinf(x) ? x : kernel(__math_oflow)(sign);
         e = exp_ff(ax, &k);

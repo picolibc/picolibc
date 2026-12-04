@@ -45,7 +45,7 @@ nexttowardf(float x, long double y)
     if (isnan(y))
         return x + (issignaling(y) ? __builtin_nansf("") : (float)y);
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
 
     if ((long double)x == y)
         return (float)y;

@@ -52,7 +52,7 @@ name(sinh)(float_t x)
     ix &= 0x7fffffff;
     if (ix >= 0x42800000) {
         if (ix > 0x7f800000)
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (ix >= 0x42c80000)
             return isinf(x) ? x : kernel(__math_oflow)(sign);
         t = expm1d((double)name(fabs)(x));

@@ -96,7 +96,7 @@ long double
 nearbyintl(long double x)
 {
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
 #if defined(FE_INEXACT) && !defined(__LONG_DOUBLE_NOEXCEPT)
     fenv_t env;
     fegetenv(&env);

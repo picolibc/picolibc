@@ -334,7 +334,7 @@ pow(double x, double y)
                 return 1.0;
             if ((2 * ix < 2 * asuint64(1.0)) == !(iy >> 63))
                 return 0.0; /* |x|<1 && y==inf or |x|>1 && y==-inf.  */
-            return y * y;
+            return clang_barrier_nan(y) * y;
         }
         if (unlikely(zeroinfnan(ix))) {
             double_t x2 = x * x;

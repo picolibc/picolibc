@@ -59,7 +59,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
     if (isgreaterequal(x, LG_LO) && isless(x, LG_HUGE))
         goto positive;
     if (!isfinite(x))
-        return x * x;
+        return clang_barrier_nan(x) * x;
     if (x == 0) {
         if (signbit(x))
             *signgamp = -1;

@@ -43,7 +43,7 @@ name(asinh)(float_t x)
 
     if (!isfinite(x) || a < AH_TINY) {
         if (x == 0 || !isfinite(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         return kernel(__math_inexact)(x);
     }
     {

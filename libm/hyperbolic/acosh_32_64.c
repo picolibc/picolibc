@@ -51,7 +51,7 @@ name(acosh)(float_t x)
 {
     if (!isgreater(x, float_f(1.0)) || !isfinite(x)) {
         if (isnan(x) || x == (float_t)INFINITY)
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x == float_f(1.0))
             return float_f(0.0);
         return kernel(__math_invalid)(x);

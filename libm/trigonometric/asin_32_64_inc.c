@@ -59,7 +59,7 @@ ITRIG_NAME(asin)(float_t x)
             return x + x * (x * x) * asin_coef[0];
 #endif
         if (ia > 0x7f800000) /* NaN */
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (ia > 0x3f800000)
             return kernel(__math_invalid)(x);
     }
