@@ -49,7 +49,7 @@ float_t
 ITRIG_NAME(acos)(float_t x)
 {
     float_t a = name(fabs)(x);
-    double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, xd = x, z, s, r;
+    double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, xd = (double)x, z, s, r;
 
     if (asuint(a) > 0x3f800000) {
         if (isnan(x))

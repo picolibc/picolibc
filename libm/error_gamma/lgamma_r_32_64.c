@@ -64,8 +64,7 @@
  * relative error 2^-25.0
  */
 static const double lg_stir_coef[LG_STIR_N + 1] = {
-    float_f(0x1.555556p-4),  float_f(-0x1.6c5deap-9), float_f(0x1.50313ap-10),
-    float_f(-0x1.5ab0dap-5), float_f(0x1.301c8ap+0),
+    0x1.555556p-4, -0x1.6c5deap-9, 0x1.50313ap-10, -0x1.5ab0dap-5, 0x1.301c8ap+0,
 };
 
 /*

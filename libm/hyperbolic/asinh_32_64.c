@@ -57,7 +57,7 @@ name(asinh)(float_t x)
         return kernel(__math_inexact)(x);
     }
     {
-        double d = a, y;
+        double d = (double)a, y;
 
         if (d < 2.0)
             y = ah_log1p_dbl(d + d * d / (1.0 + sqrt(1.0 + d * d)));

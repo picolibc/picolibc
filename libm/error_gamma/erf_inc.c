@@ -136,7 +136,7 @@ erfc_tail(float_t ax)
     q = erf_tail_poly(ax, &t, &c);
 #if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
     {
-        double d = ax;
+        double d = (double)ax;
 
         return (float_t)(expd(-d * d) * (((double)c[0] + (double)c[1] + (double)q) / d));
     }
@@ -167,8 +167,9 @@ erfc_h(float_t ax)
         q = c[k] + d * q;
 #if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
     {
-        double dd = d, h = (double)c[0] + (double)c[1] + dd * ((double)c[2] + dd * (double)q),
-               x = ax;
+        double dd = (double)d,
+               h = (double)c[0] + (double)c[1] + dd * ((double)c[2] + dd * (double)q),
+               x = (double)ax;
 
         return (float_t)(expd(-x * x) * h);
     }

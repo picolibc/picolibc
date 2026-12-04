@@ -121,7 +121,7 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 static __always_inline float_t
 log1p_core(float_t x)
 {
-    double d = x;
+    double d = (double)x;
 
     /* subnormal: log1p(x) rounds to x; x * x raises underflow and inexact */
     if (unlikely((f_touint(x) & 0x7fffffff) < f_touint(FLOAT_MIN)))

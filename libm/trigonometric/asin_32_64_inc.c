@@ -47,7 +47,7 @@ ITRIG_NAME(asin)(float_t x)
 {
     float_t  a = name(fabs)(x);
     uint32_t ia = asuint(a);
-    double   xd = x, z, s, r;
+    double   xd = (double)x, z, s, r;
 
     /* one test for tiny arguments, |x| >= 1 and NaN */
     if (ia - 0x39800000 >= 0x3f800000 - 0x39800000) {

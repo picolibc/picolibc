@@ -63,7 +63,7 @@ name(atanh)(float_t x)
         return kernel(__math_inexact)(x);
     }
     {
-        double d = a;
+        double d = (double)a;
 
         r = (float_t)(0.5 * ah_log1p_dbl(2.0 * d / (1.0 - d)));
     }

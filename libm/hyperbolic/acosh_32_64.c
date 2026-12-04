@@ -57,7 +57,7 @@ name(acosh)(float_t x)
         return kernel(__math_invalid)(x);
     }
     {
-        double d = x, y;
+        double d = (double)x, y;
 
         if (d < 2.0)
             y = ah_log1p_dbl((d - 1.0) + sqrt((d - 1.0) * (d + 1.0)));
