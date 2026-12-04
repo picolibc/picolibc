@@ -91,11 +91,6 @@
  */
 #if defined(__arm__) || defined(__riscv_mul)
 #define SQRT_NEWTON
-/* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-static const uint16_t rsqrt_tab[24]
-    = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-        0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-        0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
 #endif
 
 __float64
@@ -148,7 +143,7 @@ sqrt64(__float64 x)
         /* mantissa in [2^52, 2^54), a = mm / 2^52 in [1, 4) */
         uint64_t mm = (uint64_t)(__uint32_t)ix0 << 32 | ix1;
         uint32_t a = (uint32_t)(mm >> 22); /* a as Q30 */
-        uint32_t rr = (uint32_t)rsqrt_tab[(a >> 27) - 8] << 16;
+        uint32_t rr = __math_rsqrt32(a);
         uint32_t g;
         int64_t  d, rem;
         uint64_t qq;
@@ -161,11 +156,6 @@ sqrt64(__float64 x)
         (void)q;
         (void)t;
         /* r ~ 1/sqrt(a) as Q31, about 29 bits */
-        for (i = 0; i < 3; i++) {
-            uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-            uint32_t ar2 = (uint32_t)(((uint64_t)a * r2) >> 31);
-            rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-        }
         /* g ~ sqrt(a) as Q30, then g + (a - g^2) r / 2 as Q52 */
         g = (uint32_t)(((uint64_t)a * rr) >> 31);
         d = (int64_t)(mm << 8) - (int64_t)((uint64_t)g * g);

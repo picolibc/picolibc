@@ -62,11 +62,6 @@ static const uint32_t asin_c[7] = { 178956977, 20132502, 2997232, 504691, 104059
 static __always_inline float
 name(_asin_fixed)(uint32_t ix, int acos)
 {
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
     uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
     uint32_t m = (ax & 0x7fffff) | 0x800000, s, p;
     uint64_t a64, v;
@@ -97,12 +92,7 @@ name(_asin_fixed)(uint32_t ix, int acos)
             k--;
         aa = n << k; /* a in [2^30, 2^32), z = a 2^(5 - k - 30) */
         h = (5 - k) / 2;
-        rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
-        for (i = 0; i < 3; i++) {
-            uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-            uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-            rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-        }
+        rr = __math_rsqrt32(aa);
         sq = (uint32_t)(((uint64_t)aa * rr) >> 31); /* sqrt(a / 2^30) as Q30 */
         p = asin_c[6];
         for (i = 5; i >= 0; i--)

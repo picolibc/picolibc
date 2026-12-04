@@ -53,6 +53,7 @@ picolibc_sources(
   support/inv_pi_64.c
   support/inv_pi_80.c
   support/inv_pi_128.c
+  support/rsqrt_tab.c
   trigonometric/rem_half_32.c
   trigonometric/rem_half_64.c
   trigonometric/rem_half_80.c

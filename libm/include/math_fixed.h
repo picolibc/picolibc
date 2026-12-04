@@ -43,27 +43,37 @@
 #ifndef _MATH_FIXED_H_
 #define _MATH_FIXED_H_
 
+/* 1/√a in Q15 at the middle of each eighth of [1, 4), in rsqrt_tab.c */
+extern const uint16_t __math_rsqrt_tab[24] HIDDEN;
+
+/*
+ * 1/√(a / 2³⁰) as Q31, good to 29 bits, for a in [2³⁰, 2³²): the table
+ * value and three Newton steps r = r (3 - a r²) / 2
+ */
+static __always_inline uint32_t
+__math_rsqrt32(uint32_t a)
+{
+    uint32_t r = (uint32_t)__math_rsqrt_tab[(a >> 27) - 8] << 16;
+    int      i;
+
+    for (i = 0; i < 3; i++) {
+        uint32_t r2 = (uint32_t)(((uint64_t)r * r) >> 31);
+        uint32_t ar2 = (uint32_t)(((uint64_t)a * r2) >> 31);
+
+        r = (uint32_t)(((uint64_t)r * (0xc0000000u - ar2)) >> 31);
+    }
+    return r;
+}
+
 /* floor(sqrt(s)) for s in [2^62, 2^64) */
 static __always_inline uint32_t
 __math_isqrt64(uint64_t s)
 {
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
     /* from 1/sqrt(s / 2^62) to 29 bits */
     uint32_t aa = (uint32_t)(s >> 32);
-    uint32_t rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
+    uint32_t rr = __math_rsqrt32(aa);
     uint32_t q;
-    int      i;
 
-    for (i = 0; i < 3; i++) {
-        uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-        uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-
-        rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-    }
     q = (uint32_t)(((uint64_t)aa * rr) >> 30); /* about sqrt(s), in [2^31, 2^32) */
     /* correct q with the exact remainder */
     while ((uint64_t)q * q > s)
@@ -1758,11 +1768,6 @@ __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
             201510424176680,    39075371604942,    7859800502915,    1630651370876,
             333519414376,       88227919929,       1363845434,       13716018790,
             -3613816054,        1158611895 };
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
     uint64_t ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
     uint64_t m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
     uint64_t s, v, w;
@@ -1799,13 +1804,7 @@ __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
         h = (8 - k) / 2;
         /* 1/sqrt(a / 2^62) to 29 bits, then one 64-bit Newton step */
         aa = (uint32_t)(a >> 32);
-        rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
-        for (i = 0; i < 3; i++) {
-            uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-            uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-
-            rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-        }
+        rr = __math_rsqrt32(aa);
         y = (uint64_t)rr << 32; /* Q63 */
         y += (uint64_t)__smulhi64u((int64_t)((1ULL << 60) - __mulhi64(a, __mulhi64(y, y))), y) << 3;
         w = __mulhi64(a, y); /* sqrt(a / 2^62) as Q61, w = sqrt(z) 2^(61 - h) */
@@ -2269,11 +2268,6 @@ __math_log2p1_q(uint64_t ix, __u128 *l)
 static __always_inline __float64
 __math_rsqrt_fixed(uint64_t ix)
 {
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
     uint64_t m, a, r;
     uint32_t aa, rr;
     int      e, i;
@@ -2295,13 +2289,7 @@ __math_rsqrt_fixed(uint64_t ix)
     }
     a = m << 10; /* A as Q62, x = A 2^(e + 52) */
     aa = (uint32_t)(a >> 32);
-    rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
-    for (i = 0; i < 3; i++) {
-        uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-        uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-
-        rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-    }
+    rr = __math_rsqrt32(aa);
     /* r += r (1 - A r^2) / 2, r as Q63 */
     r = (uint64_t)rr << 32;
     for (i = 0; i < 2; i++) {
@@ -2485,11 +2473,6 @@ __math_expm1_fixed(uint64_t ix)
 static __always_inline __float64
 __math_hypot_fixed(uint64_t ax, uint64_t ay)
 {
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
     uint64_t ma, mb, sh, sl, bh, bl, y, q, r;
     uint32_t aa, rr;
     int      ea, eb, d, i, sticky, e, n;
@@ -2535,13 +2518,7 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
     sl <<= n;
     /* 1/sqrt(s / 2^126) to 29 bits, then one 64-bit Newton step */
     aa = (uint32_t)(sh >> 32);
-    rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
-    for (i = 0; i < 3; i++) {
-        uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-        uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-
-        rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-    }
+    rr = __math_rsqrt32(aa);
     y = (uint64_t)rr << 32; /* Q63 */
     for (i = 0; i < 2; i++)
         y += (uint64_t)__smulhi64u((int64_t)((1ULL << 60) - __mulhi64(sh, __mulhi64(y, y))), y)
