@@ -45,7 +45,7 @@ srcs_libm_machine = [
   'llround_64.c',
   'lrint_64.c',
   'lround_64.c',
-  's_sqrt.c',
+  'sqrt_64.c',
   'trunc_64.c',
   'ceil_32.c',
   'fabs_32.c',
@@ -60,7 +60,7 @@ srcs_libm_machine = [
   'nearbyint_32.c',
   'rint_32.c',
   'round_32.c',
-  'sf_sqrt.c',
+  'sqrt_32.c',
   'trunc_32.c'
 ]
 

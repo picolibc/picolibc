@@ -42,29 +42,24 @@ picolibc_sources(
   s_exp.c
   s_exp2.c
   s_erf.c
-  s_hypot.c
   s_lgamma.c
   s_log.c
   s_log10.c
   s_rem_pio2.c
-  s_sqrt.c
   s_tgamma.c
   sf_acos.c
   sf_exp.c
   sf_exp2.c
   sf_erf.c
-  sf_hypot.c
   sf_lgamma.c
   sf_log.c
   sf_log10.c
   sf_log2.c
   sf_rem_pio2.c
-  sf_sqrt.c
   sf_tanh.c
   sf_tgamma.c
   sr_lgamma.c
   srf_lgamma.c
-  sl_hypot.c
   )
 
 if(NOT MATH_TWO)

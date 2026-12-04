@@ -46,5 +46,5 @@ sqrtf(float x)
 }
 
 #else
-#include "../../math/sf_sqrt.c"
+#include "../../math_two/power/sqrt_32.c"
 #endif

@@ -42,6 +42,10 @@
  * 	than 1 ulps (units in the last place)
  */
 
+#include "math_ld.h"
+
+#if LDBL_MANT_DIG == 64
+
 long double
 hypotl(long double x, long double y)
 {
@@ -141,3 +145,5 @@ hypotl(long double x, long double y)
     } else
         return w;
 }
+
+#endif

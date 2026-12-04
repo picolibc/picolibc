@@ -14,6 +14,10 @@
  * and David A. Schultz.
  */
 
+#include "math_ld.h"
+
+#if LDBL_MANT_DIG == 64 || LDBL_MANT_DIG == 113
+
 #define BIAS (LDBL_MAX_EXP - 1)
 
 static const unsigned B1 = 709958130; /* B1 = (127-127.0/3-0.03306235651)*2**23 */
@@ -277,3 +281,5 @@ cbrtl(long double x)
     t *= v.e;
     return (t);
 }
+
+#endif

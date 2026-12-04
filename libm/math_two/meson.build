@@ -491,6 +491,17 @@ srcs_math_two = [
   'power/pow_32.c',
   'power/pow_80.c',
   'power/pow_128.c',
+  'power/hypot_64.c',
+  'power/hypot_32.c',
+  'power/hypot_ld_builtin.c',
+  'power/hypot_80.c',
+  'power/hypot_128.c',
+  'power/cbrt_64.c',
+  'power/cbrt_32.c',
+  'power/cbrt_ld.c',
+  'power/sqrt_64.c',
+  'power/sqrt_32.c',
+  'power/sqrt_dd.c',
   ]
 
 if math_two

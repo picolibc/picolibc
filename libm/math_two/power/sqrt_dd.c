@@ -24,6 +24,10 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include "math_ld.h"
+
+#if defined(_NEED_FLOAT_HUGE) && defined(_DOUBLE_DOUBLE_FLOAT)
+
 #ifndef _DOUBLE_DOUBLE_FLOAT
 /* Return (x + ulp) for normal positive x. Assumes no overflow. */
 static inline long double
@@ -177,3 +181,5 @@ sqrtl(long double x)
 #endif
     return (u.e);
 }
+
+#endif

@@ -1,4 +1,4 @@
-/* e_sqrt.c -- define __ieee754_sqrt
+/* ef_sqrt.c -- define __ieee754_sqrtf
    Copyright (c) 2015 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without
@@ -24,21 +24,21 @@
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
-#if __ARM_FP & 0x8
+#if __ARM_FP & 0x4
 #include "fdlibm.h"
 
-double
-sqrt(double x)
+float
+sqrtf(float x)
 {
-    double result;
+    float result;
 #ifdef __MATH_ERRNO
-    if (isless(x, 0.0))
-        return __math_invalid(x);
+    if (isless(x, 0.0f))
+        return __math_invalidf(x);
 #endif
-    __asm__("fsqrt\t%d0, %d1" : "=w"(result) : "w"(x));
+    __asm__("fsqrt\t%s0, %s1" : "=w"(result) : "w"(x));
     return result;
 }
 
 #else
-#include "../../math/s_sqrt.c"
+#include "../../math_two/power/sqrt_32.c"
 #endif

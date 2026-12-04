@@ -36,7 +36,6 @@ srcs_common = [
 ]  
 
 dsrcs_common = [
-  's_cbrt.c',
   's_exp10.c',
   's_expm1.c',
   's_log1p.c',
@@ -46,7 +45,6 @@ dsrcs_common = [
 ]
 
 fsrcs_common = [
-  'sf_cbrt.c',
   'sf_exp10.c',
   'sf_expm1.c',
   'sf_log1p.c',

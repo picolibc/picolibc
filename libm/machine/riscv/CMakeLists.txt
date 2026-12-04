@@ -46,7 +46,7 @@ picolibc_sources(
   llround_64.c
   lrint_64.c
   lround_64.c
-  s_sqrt.c
+  sqrt_64.c
   copysign_32.c
   fabs_32.c
   finite_32.c
@@ -60,5 +60,5 @@ picolibc_sources(
   llround_32.c
   lrint_32.c
   lround_32.c
-  sf_sqrt.c
+  sqrt_32.c
   )

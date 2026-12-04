@@ -47,5 +47,5 @@ sqrt(double x)
 _MATH_ALIAS_d_d(sqrt)
 
 #else
-#include "../../math/s_sqrt.c"
+#include "../../math_two/power/sqrt_64.c"
 #endif

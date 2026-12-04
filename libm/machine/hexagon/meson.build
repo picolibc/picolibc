@@ -34,8 +34,8 @@
 #
 
 srcs_libm_machine = [
-  's_sqrt.c',
-  'sf_sqrt.c',
+  'sqrt_64.c',
+  'sqrt_32.c',
   'sf_fma.c',
   's_fma.c',
   'fmin_64.c',

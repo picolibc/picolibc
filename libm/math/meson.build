@@ -51,7 +51,6 @@ srcs_math = [
     's_erf.c',
     's_exp.c',
     's_exp2.c',
-    's_hypot.c',
     's_lgamma.c',
     's_log.c',
     's_log10.c',
@@ -59,7 +58,6 @@ srcs_math = [
     's_sin.c',
     's_sincos.c',
     's_sinh.c',
-    's_sqrt.c',
     's_tan.c',
     's_tanh.c',
     's_tgamma.c',
@@ -75,7 +73,6 @@ srcs_math = [
     'sf_erf.c',
     'sf_exp.c',
     'sf_exp2.c',
-    'sf_hypot.c',
     'sf_lgamma.c',
     'sf_log.c',
     'sf_log10.c',
@@ -84,13 +81,11 @@ srcs_math = [
     'sf_sin.c',
     'sf_sincos.c',
     'sf_sinh.c',
-    'sf_sqrt.c',
     'sf_tan.c',
     'sf_tanh.c',
     'sf_tgamma.c',
     'sr_lgamma.c',
     'srf_lgamma.c',
-    'sl_hypot.c',
 ]
 
 srcs_math_use = []

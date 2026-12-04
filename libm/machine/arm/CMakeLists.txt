@@ -42,8 +42,8 @@ picolibc_sources(
   nearbyint_32.c
   rint_32.c
   round_32.c
-  s_sqrt.c
-  sf_sqrt.c
+  sqrt_64.c
+  sqrt_32.c
   trunc_32.c
   s_fma_arm.c
   sf_fma_arm.c

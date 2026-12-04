@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: BSD-3-Clause
  *
- * Copyright © 2022 Keith Packard
+ * Copyright © 2020 Keith Packard
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -33,10 +33,24 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_ld.h"
+#include "fdlibm.h"
 
-#if LDBL_MANT_DIG == 64 || LDBL_MANT_DIG == 113
+#if defined(__riscv_fsqrt) && __riscv_flen >= 32
 
-#include "common/s_cbrtl.c"
+float
+sqrtf(float x)
+{
+    float result;
+#ifdef __MATH_ERRNO
+    if (isless(x, 0.0f))
+        return __math_invalidf(x);
+#endif
+    __asm__("fsqrt.s %0, %1" : "=f"(result) : "f"(x));
+    return result;
+}
 
+_MATH_ALIAS_f_f(sqrt)
+
+#else
+#include "../../math_two/power/sqrt_32.c"
 #endif
