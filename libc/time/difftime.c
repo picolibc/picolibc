@@ -49,5 +49,9 @@ in all implementations.
 double
 difftime(time_t tim1, time_t tim2)
 {
+#ifdef _NEED_FLOAT64
     return int64_to_float64(tim1 - tim2);
+#else
+    return (double)(tim1 - tim2);
+#endif
 }
