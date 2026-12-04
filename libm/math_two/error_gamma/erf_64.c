@@ -38,15 +38,9 @@
 
 #if defined(float_t)
 
-#define ERF_SMALL_N   10
-#define ERF_MID_LO    float_f(0.75)
-#define ERF_MID_INVW  float_f(8.0)
-#define ERF_MID_K     10
-#define ERF_MID_N     11
-#define ERF_TAIL_LO   float_f(2.0)
-#define ERF_TAIL_INVW float_f(32.0)
-#define ERF_TAIL_K    16
-#define ERF_TAIL_N    9
+#define ERF_SMALL_N 10
+#define ERF_MID_LO  float_f(0.75)
+#define ERF_TAIL_LO float_f(2.0)
 /* erfc(x) < 2^-54 above ERF_ONE, under half the smallest subnormal above ERFC_MAX */
 #define ERF_ONE  float_f(5.9215871957945083)
 #define ERFC_MAX float_f(27.226017111108366)
@@ -66,6 +60,356 @@ static const float_t erf_small_coef[ERF_SMALL_N + 1] = {
     float_f(0x1.b946a8baf31fdp-20), float_f(-0x1.57b0f705297e9p-23),
     float_f(0x1.91aea81cda7f7p-27),
 };
+
+/* when the library is built for size, fewer and wider intervals at higher degree */
+#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+
+#define ERF_MID_INVW float_f(4.0)
+#define ERF_MID_K    5
+#define ERF_MID_N    15
+
+/*
+ * erf(x) = E + Q(x - c) for each interval, with E = round(erf(c)) and Q
+ * from Sollya
+ */
+static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
+    /*
+     * E = 0x1.91724951b8fc6p-1;
+     * fpminimax(erf((x + (0.875))) - E,
+     * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
+     * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.125; 0.125], floating, absolute)
+     * error 2^-62.5
+     */
+    {
+     float_f(0x1.91724951b8fc6p-1),
+     float_f(-0x1.279fcf39583cap-55),
+     float_f(0x1.0cab61f084b93p-1),
+     float_f(-0x1.d62beb64e8441p-2),
+     float_f(0x1.7c9d756a11c44p-4),
+     float_f(0x1.cc60567d7860bp-4),
+     float_f(-0x1.1350f4b302baep-4),
+     float_f(-0x1.53bb4a56fd5fbp-7),
+     float_f(0x1.30ac25245bbd6p-6),
+     float_f(-0x1.e3f4e5dfd25edp-10),
+     float_f(-0x1.aaf1bda3734ecp-9),
+     float_f(0x1.d6f21b52e5a5cp-11),
+     float_f(0x1.be58ed9de46bbp-12),
+     float_f(-0x1.9e194a8108957p-13),
+     float_f(-0x1.7b6fb9006d62ap-10),
+     float_f(0x1.c0b92a4391c1fp-14),
+     float_f(0x1.76f761e4651fbp-6),
+     },
+    /*
+     * E = 0x1.c6dad2829ec62p-1;
+     * fpminimax(erf((x + (1.125))) - E,
+     * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
+     * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.125; 0.125], floating, absolute)
+     * error 2^-62.1
+     */
+    {
+     float_f(0x1.c6dad2829ec62p-1),
+     float_f(-0x1.ab6b4c6f15daap-57),
+     float_f(0x1.45e99bcbb7915p-2),
+     float_f(-0x1.6ea6cf452e838p-2),
+     float_f(0x1.4cb3cf0aa106ep-3),
+     float_f(0x1.ca50831679996p-6),
+     float_f(-0x1.f65d15f47659fp-5),
+     float_f(0x1.fd1c6c143afc7p-7),
+     float_f(0x1.3acc834b507ap-7),
+     float_f(-0x1.8b43c82eed044p-8),
+     float_f(-0x1.7a746f68791a4p-12),
+     float_f(0x1.2e58ecf4e773bp-10),
+     float_f(-0x1.f7317b3215d9ep-14),
+     float_f(-0x1.33095ae1715a8p-13),
+     float_f(-0x1.26ee0e24e9c02p-9),
+     float_f(0x1.b6ec76a1bc501p-14),
+     float_f(0x1.336c1cecf8009p-5),
+     },
+    /*
+     * E = 0x1.e5768c3b4a3fcp-1;
+     * fpminimax(erf((x + (1.375))) - E,
+     * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
+     * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.125; 0.125], floating, absolute)
+     * error 2^-64.8
+     */
+    {
+     float_f(0x1.e5768c3b4a3fcp-1),
+     float_f(0x1.8b68720ccd34ep-57),
+     float_f(0x1.5ce595c455b0ap-3),
+     float_f(-0x1.dfbbadedf5d2ep-3),
+     float_f(0x1.4374d82e04d18p-3),
+     float_f(-0x1.f3b8d52d353ddp-6),
+     float_f(-0x1.f572c4c985763p-6),
+     float_f(0x1.6b16f52c2439dp-6),
+     float_f(-0x1.73ff9da5a6a27p-10),
+     float_f(-0x1.174046c037b2ep-8),
+     float_f(0x1.9d9d3f69ba648p-10),
+     float_f(0x1.534c93477cdfcp-12),
+     float_f(-0x1.5bad479453dbdp-12),
+     float_f(0x1.e8f4edad8ec32p-16),
+     float_f(-0x1.0e9e70ec2f589p-12),
+     float_f(-0x1.4eb8ec1526dc6p-16),
+     float_f(0x1.3ccbda7d29431p-8),
+     },
+    /*
+     * E = 0x1.f4f693b67bd77p-1;
+     * fpminimax(erf((x + (1.625))) - E,
+     * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
+     * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.125; 0.125], floating, absolute)
+     * error 2^-66.3
+     */
+    {
+     float_f(0x1.f4f693b67bd77p-1),
+     float_f(-0x1.3a22ab0a0b261p-56),
+     float_f(0x1.499d478bca735p-4),
+     float_f(-0x1.0bcfca21947dbp-3),
+     float_f(0x1.d6631e1a28f17p-4),
+     float_f(-0x1.974c036867432p-5),
+     float_f(-0x1.17d430bf5d42cp-9),
+     float_f(0x1.d857f2c53fb97p-7),
+     float_f(-0x1.954aafedc6c8ap-8),
+     float_f(-0x1.2e43f43713775p-11),
+     float_f(0x1.71cb389ecfc4cp-10),
+     float_f(-0x1.7541e0f6c767fp-12),
+     float_f(-0x1.0222c0ed01022p-13),
+     float_f(0x1.6e893faa590dbp-14),
+     float_f(-0x1.c02f3e353a7c8p-14),
+     float_f(-0x1.063104a5a2069p-21),
+     float_f(0x1.b2c8571884093p-10),
+     },
+    /*
+     * E = 0x1.fbe61eef4cf6ap-1;
+     * fpminimax(erf((x + (1.875))) - E,
+     * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
+     * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.125; 0.125], floating, absolute)
+     * error 2^-64.9
+     */
+    {
+     float_f(0x1.fbe61eef4cf6ap-1),
+     float_f(0x1.15dd5766a9259p-55),
+     float_f(0x1.12ceb37ff9bc3p-5),
+     float_f(-0x1.01a1c847fa207p-4),
+     float_f(0x1.143d1c6f4f1dep-4),
+     float_f(-0x1.5a316520b82fdp-5),
+     float_f(0x1.779b1e55a16fep-7),
+     float_f(0x1.0d099c7bfb3d5p-8),
+     float_f(-0x1.42fcb7d544a2p-8),
+     float_f(0x1.76ff55c14cecbp-10),
+     float_f(0x1.7bc1d0621c992p-12),
+     float_f(-0x1.991948e8c70a6p-12),
+     float_f(0x1.52d8ad6fc3458p-14),
+     float_f(0x1.2abc1f41d8f11p-15),
+     float_f(-0x1.3c925b27d04f2p-12),
+     float_f(0x1.2804f08d07a7ep-17),
+     float_f(0x1.2971d8530e544p-8),
+     },
+};
+
+#define ERF_TAIL_INVW float_f(16.0)
+#define ERF_TAIL_K    8
+#define ERF_TAIL_N    12
+
+/*
+ * x e^(x^2) erfc(x) = G(1/x - c) for each interval of 1/x, G from Sollya
+ * with its constant term to twice the precision, split in two
+ */
+static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
+    /*
+     * fpminimax(exp(1/((x + (0.03125)))^2) * erfc(1/((x + (0.03125)))) /
+     * ((x + (0.03125))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
+     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [0.005112277888824013; 0.03125], floating, relative)
+     * relative error 2^-81.5
+     */
+    {
+     float_f(0x1.20b966d77b904p-1),
+     float_f(0x1.5270edc3c9e84p-56),
+     float_f(-0x1.2005991c724c2p-6),
+     float_f(-0x1.1e5773d857affp-2),
+     float_f(0x1.ac0ef7f197bd3p-5),
+     float_f(0x1.a1adf882d45a8p-2),
+     float_f(-0x1.89828060cc8bcp-3),
+     float_f(-0x1.eb74c0a8cb421p-1),
+     float_f(0x1.bbc38e7502999p-1),
+     float_f(0x1.81752408d3129p+1),
+     float_f(-0x1.26e627619a02fp+2),
+     float_f(-0x1.75c42f57e45dap+3),
+     float_f(0x1.0ff39ce2e6623p+5),
+     float_f(-0x1.0d7b7999cc172p+2),
+     },
+    /*
+     * fpminimax(exp(1/((x + (0.09375)))^2) * erfc(1/((x + (0.09375)))) /
+     * ((x + (0.09375))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
+     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.03125; 0.03125], floating, relative)
+     * relative error 2^-65.8
+     */
+    {
+     float_f(0x1.1f9cad4692118p-1),
+     float_f(-0x1.1720dd97fbeacp-56),
+     float_f(-0x1.a63c0e125f0c2p-5),
+     float_f(-0x1.0b33e864604p-2),
+     float_f(0x1.241b32224e94dp-3),
+     float_f(0x1.34cde567ff908p-2),
+     float_f(-0x1.cd628ee7b21f4p-2),
+     float_f(-0x1.7967e33381dfbp-2),
+     float_f(0x1.8c708c48ae6dep+0),
+     float_f(-0x1.4c7e167eb424ap-2),
+     float_f(-0x1.4c395818e742cp+2),
+     float_f(0x1.dc9560852f0a1p+2),
+     float_f(0x1.a808bf271c689p+3),
+     float_f(-0x1.b1f7a52b855d5p+5),
+     },
+    /*
+     * fpminimax(exp(1/((x + (0.15625)))^2) * erfc(1/((x + (0.15625)))) /
+     * ((x + (0.15625))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
+     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.03125; 0.03125], floating, relative)
+     * relative error 2^-64.4
+     */
+    {
+     float_f(0x1.1d75f320922dap-1),
+     float_f(-0x1.0e9589776361p-58),
+     float_f(-0x1.50d023ba57de4p-4),
+     float_f(-0x1.d3865e175434p-3),
+     float_f(0x1.9863bda98773bp-3),
+     float_f(0x1.36571835696d1p-3),
+     float_f(-0x1.e58bbb2271c16p-2),
+     float_f(0x1.8d12f09cc3e27p-3),
+     float_f(0x1.ceb7d312ae9b5p-1),
+     float_f(-0x1.c33db148381fap+0),
+     float_f(-0x1.d0dd5055a7c54p-4),
+     float_f(0x1.862fa5b13f06p+2),
+     float_f(-0x1.3aa29f9360551p+3),
+     float_f(-0x1.4002729432323p+2),
+     },
+    /*
+     * fpminimax(exp(1/((x + (0.21875)))^2) * erfc(1/((x + (0.21875)))) /
+     * ((x + (0.21875))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
+     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.03125; 0.03125], floating, relative)
+     * relative error 2^-66.1
+     */
+    {
+     float_f(0x1.1a6611b6a78a9p-1),
+     float_f(-0x1.2d6c4899fda34p-56),
+     float_f(-0x1.bba8a71aa2444p-4),
+     float_f(-0x1.81ed52a6e2a62p-3),
+     float_f(0x1.c2c78f30cc8f6p-3),
+     float_f(0x1.519e7c124e913p-6),
+     float_f(-0x1.66de816505bc3p-2),
+     float_f(0x1.a302d7b14f1ebp-2),
+     float_f(0x1.129853dbea93dp-3),
+     float_f(-0x1.27d3ce836d307p+0),
+     float_f(0x1.a42429264a9f5p+0),
+     float_f(0x1.58ee768754f98p-3),
+     float_f(-0x1.4878fa167ceb7p+2),
+     float_f(0x1.470166b6161b7p+3),
+     },
+    /*
+     * fpminimax(exp(1/((x + (0.28125)))^2) * erfc(1/((x + (0.28125)))) /
+     * ((x + (0.28125))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
+     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.03125; 0.03125], floating, relative)
+     * relative error 2^-64.6
+     */
+    {
+     float_f(0x1.1695505bb594ep-1),
+     float_f(0x1.6ced9caaeca7cp-56),
+     float_f(-0x1.08cbe15755732p-3),
+     float_f(-0x1.2df9a9e16a574p-3),
+     float_f(0x1.b56c1a2f00f7cp-3),
+     float_f(-0x1.098b4078193bbp-4),
+     float_f(-0x1.970022c2d767dp-3),
+     float_f(0x1.7edc87c4217ccp-2),
+     float_f(-0x1.d12d402c899c6p-3),
+     float_f(-0x1.60136eb50c157p-2),
+     float_f(0x1.1905381624fd8p+0),
+     float_f(-0x1.5077e6d0c7c27p+0),
+     float_f(-0x1.20cccee04e71fp-2),
+     float_f(0x1.c04e88a2486d2p+1),
+     },
+    /*
+     * fpminimax(exp(1/((x + (0.34375)))^2) * erfc(1/((x + (0.34375)))) /
+     * ((x + (0.34375))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
+     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.03125; 0.03125], floating, relative)
+     * relative error 2^-66.1
+     */
+    {
+     float_f(0x1.122d51467a0c6p-1),
+     float_f(0x1.361b1c25329f4p-56),
+     float_f(-0x1.2992e5581ff74p-3),
+     float_f(-0x1.bfcc4d36df76fp-4),
+     float_f(0x1.87cb31ed67149p-3),
+     float_f(-0x1.b72a940267908p-4),
+     float_f(-0x1.47e76b94717e3p-4),
+     float_f(0x1.0576e4f0a3d5ep-2),
+     float_f(-0x1.2030fc4bd1e8bp-2),
+     float_f(0x1.e8cc6d08ea9aep-5),
+     float_f(0x1.8e77037c5d8b1p-2),
+     float_f(-0x1.b46d1ad813d4dp-1),
+     float_f(0x1.a6abf9428afap-1),
+     float_f(0x1.4229a59ddb38cp-7),
+     },
+    /*
+     * fpminimax(exp(1/((x + (0.40625)))^2) * erfc(1/((x + (0.40625)))) /
+     * ((x + (0.40625))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
+     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.03125; 0.03125], floating, relative)
+     * relative error 2^-64.0
+     */
+    {
+     float_f(0x1.0d54f258fc60fp-1),
+     float_f(-0x1.0bce9dcf61654p-55),
+     float_f(-0x1.4131acff2e12fp-3),
+     float_f(-0x1.37c085352c4fdp-4),
+     float_f(0x1.4cbfb8b8665a2p-3),
+     float_f(-0x1.e9cae7a86764ep-4),
+     float_f(-0x1.89ab93cb095dbp-8),
+     float_f(0x1.27aae165f4842p-3),
+     float_f(-0x1.bd6100809ba49p-3),
+     float_f(0x1.4e689013ccc65p-3),
+     float_f(0x1.273b96c80ecddp-5),
+     float_f(-0x1.4bebc0160b4d5p-2),
+     float_f(0x1.a4cb57b3d4817p-3),
+     float_f(-0x1.be77212df6p-3),
+     },
+    /*
+     * fpminimax(exp(1/((x + (0.46875)))^2) * erfc(1/((x + (0.46875)))) /
+     * ((x + (0.46875))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
+     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
+     * [-0.03125; 0.03125], floating, relative)
+     * relative error 2^-66.4
+     */
+    {
+     float_f(0x1.082e296bf2d7ep-1),
+     float_f(-0x1.f71e97a573bc2p-55),
+     float_f(-0x1.510489ad608e8p-3),
+     float_f(-0x1.8cc8c7160c878p-5),
+     float_f(0x1.1044a0cb7b3dfp-3),
+     float_f(-0x1.d5ba0b3342a3ep-4),
+     float_f(0x1.0a7878fefa6a2p-5),
+     float_f(0x1.126112cca7d75p-4),
+     float_f(-0x1.1a7aabfa94693p-3),
+     float_f(0x1.28db651497707p-3),
+     float_f(-0x1.2d377143e344bp-4),
+     float_f(-0x1.02bcc0ef68032p-4),
+     float_f(0x1.270e695ec5237p-2),
+     float_f(-0x1.7fef22088d23dp-2),
+     },
+};
+
+#else
+
+#define ERF_MID_INVW  float_f(8.0)
+#define ERF_MID_K     10
+#define ERF_MID_N     11
 
 /*
  * erf(x) = E + Q(x - c) for each interval, with E = round(erf(c)) and Q
@@ -293,6 +637,10 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.f42c3736f6f19p-15),
      },
 };
+
+#define ERF_TAIL_INVW float_f(32.0)
+#define ERF_TAIL_K    16
+#define ERF_TAIL_N    9
 
 /*
  * x e^(x^2) erfc(x) = G(1/x - c) for each interval of 1/x, G from Sollya
@@ -620,6 +968,8 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.1446bf53cb2d6p-5),
      },
 };
+
+#endif
 
 /* erfc(x) for 0 <= x < ERF_TAIL_LO: e^-x^2 H(x - c) in ERFC_H_K intervals of width 1/ERFC_H_INVW */
 #define ERFC_H_INVW float_f(2.0)
