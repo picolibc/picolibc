@@ -125,12 +125,29 @@ erf_tail(float_t ax)
     return name(exp)(-(ax * ax)) * ((c[0] + (c[1] + dq)) * t);
 }
 
+#if !(FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
+/*
+ * e^-(ax^2) g, rounded once: x^2 = h + l exactly, e^-(h + l) from the
+ * exp core as a pair times 2^k, the product with g rounded once in
+ * exp_scale, subnormal results included. Shared by erfc_tail and erfc_h
+ */
+static float_t
+erfc_exp_mul(float_t ax, ff_t g)
+{
+    ff_t    x2 = f_mul_f(ax, ax), u, e;
+    float_t th, tl;
+    int32_t n = exp_reduce_exact(-x2.hi, &th, &tl);
+
+    u = f_add_f(th, tl - x2.lo);
+    e = exp_kernel_ff(u.hi, u.lo, (int)(n & (EXP_N - 1)));
+    return exp_scale(ff_mul_ff_fast(e, g), exp_k(n), 0);
+}
+#endif
+
 /*
  * erfc(ax) for ax >= ERF_TAIL_LO, finite: erfc(x) = e^-x^2 G(t) / ax.
- * With double hardware, the float version evaluates it in double.
- * Elsewhere e^-(h + l), x^2 = h + l exactly, comes from the exp core as
- * a pair times 2^k, G(t) / ax as a pair, and their product rounds once
- * in exp_scale, subnormal results included.
+ * With double hardware, the float version evaluates it in double;
+ * elsewhere G(t) / ax as a pair goes to erfc_exp_mul.
  */
 static float_t
 erfc_tail(float_t ax)
@@ -147,14 +164,9 @@ erfc_tail(float_t ax)
     }
 #else
     {
-        float_t gt = c[1] + q, g = c[0] + gt, gl = (c[0] - g) + gt, th, tl;
-        ff_t    r = ff_div_ff_fast((ff_t) { .hi = g, .lo = gl }, f_to_ff(ax));
-        ff_t    x2 = f_mul_f(ax, ax), u, e;
-        int32_t n = exp_reduce_exact(-x2.hi, &th, &tl);
+        float_t gt = c[1] + q, g = c[0] + gt, gl = (c[0] - g) + gt;
 
-        u = f_add_f(th, tl - x2.lo);
-        e = exp_kernel_ff(u.hi, u.lo, (int)(n & (EXP_N - 1)));
-        return exp_scale(ff_mul_ff_fast(e, r), exp_k(n), 0);
+        return erfc_exp_mul(ax, ff_div_ff_fast((ff_t) { .hi = g, .lo = gl }, f_to_ff(ax)));
     }
 #endif
 }
@@ -192,17 +204,11 @@ erfc_h(float_t ax)
 #else
     {
         /* H = c0 + c1 d + d^2 q, c0 + c1 d exactly as a pair */
-        ff_t    p = f_mul_f(c[2], d), h = f_add_f(c[0], p.hi), x2 = f_mul_f(ax, ax), u, e;
-        float_t th, tl;
-        int32_t n;
+        ff_t p = f_mul_f(c[2], d), h = f_add_f(c[0], p.hi);
 
         h.lo += c[1] + p.lo + d * (d * q);
         /* both pairs carry a large low part; normalize one for the product */
-        h = f_add_f_fast(h.hi, h.lo);
-        n = exp_reduce_exact(-x2.hi, &th, &tl);
-        u = f_add_f(th, tl - x2.lo);
-        e = exp_kernel_ff(u.hi, u.lo, (int)(n & (EXP_N - 1)));
-        return exp_scale(ff_mul_ff_fast(e, h), exp_k(n), 0);
+        return erfc_exp_mul(ax, f_add_f_fast(h.hi, h.lo));
     }
 #endif
 }
