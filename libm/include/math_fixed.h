@@ -243,16 +243,24 @@ __recip32(uint32_t d)
 }
 
 /*
- * atanhf(x) for |x| in [2^-12, 1). Below 1/4, x (1 + s/3 + ... +
- * s^6/13) with s = x^2; otherwise ln((1 + x) / (1 - x)) / 2 with the
+ * atanhf(x) for |x| in [2^-12, 1). Below 1/4, x (1 + p) from a
+ * polynomial in s = x^2; otherwise ln((1 + x) / (1 - x)) / 2 with the
  * quotient to 32 bits, from the logf core with base e^2
  */
 static __always_inline float
 __math_atanhf_fixed(uint32_t ix)
 {
-    /* 1 / (2n + 1) as Q32, n from 6 down to 1 */
-    static const uint32_t atanh_c[6]
-        = { 0x13b13b14, 0x1745d174, 0x1c71c71c, 0x24924925, 0x33333333, 0x55555555 };
+    /*
+     * atanh(x)/x − 1 in s = x² ≤ 2^-4, as Q32, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-4];
+     *   f = atanh(sqrt(x)) / sqrt(x) - 1;
+     *   p = fpminimax(f, [|1,...,5|], [|32,32,32,32,32|], I, fixed, absolute);
+     *   for i from 5 to 1 by -1 do print(round(coeff(p, i) * 2^32, 300, RN));
+     */
+    static const uint32_t atanh_c[5]
+        = { 458335748U, 472379734U, 613720981U, 858991321U, 1431655775U };
     uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
     uint32_t m = (ax & 0x7fffff) | 0x800000, a, b, q;
     int      e = (int)(ax >> 23) - 127, la, lb, i;
@@ -263,7 +271,7 @@ __math_atanhf_fixed(uint32_t ix)
         uint32_t s = __mulhi32(xx, xx);
         uint32_t p = atanh_c[0];
 
-        for (i = 1; i < 6; i++)
+        for (i = 1; i < 5; i++)
             p = atanh_c[i] + __mulhi32(p, s);
         p = __mulhi32(p, s);
         return __math_u64_to_float(((uint64_t)m << 32) + (uint64_t)m * p, e - 55, sign);
@@ -373,21 +381,28 @@ __math_logf_sum(uint32_t m, uint32_t q, int e, int sh)
 }
 
 /*
- * asinhf(x) for |x| >= 2^-12. Below 1/4, x (1 + p) from the series in
+ * asinhf(x) for |x| >= 2^-12. Below 1/4, x (1 + p) from a polynomial in
  * s = x^2; up to 2^12, ln(|x| + sqrt(x^2 + 1)) with x^2 + 1 exact and
  * its square root to 32 bits; beyond, ln(2 |x|)
  */
 static __always_inline float
 __math_asinhf_fixed(uint32_t ix)
 {
-    /* (-1)^n (2n)! / (4^n (n!)^2 (2n + 1)) as Q31, n from 6 down to 1 */
-    static const int32_t asinh_c[6]
-        = { 37264778, -48043846, 65244729, -95869806, 161061274, -357913941 };
-    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    uint32_t m = (ax & 0x7fffff) | 0x800000;
-    int      e = (int)(ax >> 23) - 127, i, sh;
-    uint64_t n;
-    float    r;
+    /*
+     * asinh(x)/x − 1 in s = x² ≤ 2^-4, as Q31, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-4];
+     *   f = asinh(sqrt(x)) / sqrt(x) - 1;
+     *   p = fpminimax(f, [|1,...,4|], [|31,31,31,31|], I, fixed, absolute);
+     *   for i from 4 to 1 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     */
+    static const int32_t asinh_c[4] = { 58464942, -95522875, 161054183, -357913896 };
+    uint32_t             ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t             m = (ax & 0x7fffff) | 0x800000;
+    int                  e = (int)(ax >> 23) - 127, i, sh;
+    uint64_t             n;
+    float                r;
 
     if (e < -2) {
         /* x as Q32, s = x^2 as Q32 */
@@ -395,7 +410,7 @@ __math_asinhf_fixed(uint32_t ix)
         uint32_t s = __mulhi32(xx, xx);
         int32_t  p = asinh_c[0];
 
-        for (i = 1; i < 6; i++)
+        for (i = 1; i < 4; i++)
             p = asinh_c[i] + __sumulhi32(p, s);
         p = __sumulhi32(p, s);
         return __math_u64_to_float(((uint64_t)m << 31) + (uint64_t)((int64_t)m * p), e - 54, sign);
@@ -412,15 +427,23 @@ __math_asinhf_fixed(uint32_t ix)
 }
 
 /*
- * acoshf(x) for finite x > 1. Below 1 + 2^-5, sqrt(2d) (1 + p) from the
- * series in d = x - 1; up to 2^12, ln(x + sqrt(x^2 - 1)) with x^2 - 1
+ * acoshf(x) for finite x > 1. Below 1 + 2^-5, sqrt(2d) (1 + p) from a
+ * polynomial in d = x - 1; up to 2^12, ln(x + sqrt(x^2 - 1)) with x^2 - 1
  * exact and its square root to 32 bits; beyond, ln(2x)
  */
 static __always_inline float
 __math_acoshf_fixed(uint32_t ix)
 {
-    /* acosh(1 + d) / sqrt(2d) - 1 = d (b1 + b2 d + ...): b_n as Q31, n from 5 down to 1 */
-    static const int32_t acosh_c[5] = { -1501370, 4077796, -11983726, 40265318, -178956971 };
+    /*
+     * acosh(1 + d)/√(2d) − 1 for d ≤ 2^-5, as Q31, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-5];
+     *   f = acosh(1 + x) / sqrt(2 * x) - 1;
+     *   p = fpminimax(f, [|1,...,4|], [|31,31,31,31|], I, fixed, absolute);
+     *   for i from 4 to 1 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     */
+    static const int32_t acosh_c[4] = { 4020272, -11984322, 40265359, -178956971 };
     uint32_t             m = (ix & 0x7fffff) | 0x800000;
     int                  e = (int)(ix >> 23) - 127, i, sh;
     uint64_t             n;
@@ -433,7 +456,7 @@ __math_acoshf_fixed(uint32_t ix)
 
         sh = (int)stdc_leading_zeros((uint64_t)k) & ~1;
         q = __math_isqrt64((uint64_t)k << sh);
-        for (i = 1; i < 5; i++)
+        for (i = 1; i < 4; i++)
             p = acosh_c[i] + __sumulhi32(p, d);
         p = __sumulhi32(p, d);
         return __math_u64_to_float(((uint64_t)q << 31) + (uint64_t)((int64_t)q * p), -42 - sh / 2,
@@ -449,19 +472,28 @@ __math_acoshf_fixed(uint32_t ix)
 }
 /*
  * log1p(x) for 2^-24 <= |x|, x > -1, finite. For |x| < 2^-5, x (1 + d)
- * from the series of log(1 + x) / x - 1 in 1.31 fixed point; otherwise
+ * from a polynomial for log(1 + x) / x - 1 in 1.31 fixed point; otherwise
  * 1 + x, exact in 25.39 fixed point, rounded to 32 bits for the logf
  * code.
  */
 static __always_inline float
 __math_logbp1f_fixed(uint32_t ix, uint32_t k, uint32_t g)
 {
-    /* (-1)^n / (n + 1) as Q31, n from 8 down to 1 */
-    static const int32_t log1p_c[8] = { 238609294, -268435456, 306783378, -357913941,
-                                        429496730, -536870912, 715827883, -1073741824 };
-    uint32_t             ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    uint32_t             m = (ax & 0x7fffff) | 0x800000;
-    int                  e = (int)(ax >> 23) - 127, i;
+    /*
+     * ln(1 + x)/x − 1 for |x| ≤ 2^-5, as Q31, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [-2^-5; 2^-5];
+     *   f = 0;
+     *   for n from 2 to 30 do f = f + (-1)^(n + 1) * x^(n - 1) / n;
+     *   p = fpminimax(f, [|1,...,6|], [|31,31,31,31,31,31|], I, fixed, absolute);
+     *   for i from 6 to 1 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     */
+    static const int32_t log1p_c[6]
+        = { 307821512, -358308014, 429495615, -536870777, 715827883, -1073741824 };
+    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t m = (ax & 0x7fffff) | 0x800000;
+    int      e = (int)(ax >> 23) - 127, i;
 
     if (e < -5) {
         /* x as Q31 */
@@ -471,7 +503,7 @@ __math_logbp1f_fixed(uint32_t ix, uint32_t k, uint32_t g)
 
         if (sign)
             xx = -xx;
-        for (i = 1; i < 8; i++)
+        for (i = 1; i < 6; i++)
             p = log1p_c[i] + (int32_t)(((int64_t)p * xx) >> 31);
         p = (int32_t)(((int64_t)p * xx) >> 31);
         /* |x| (1 + p) */

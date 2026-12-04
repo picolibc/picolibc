@@ -112,12 +112,21 @@ log2_fixed(uint32_t ix, int64_t *l)
      * needs only 32 bits
      */
     z32 = (int32_t)(z >> 31);
-    s = -268435456;
-    s = 306783378 + (int32_t)(((int64_t)s * z32) >> 31);
-    s = -357913941 + (int32_t)(((int64_t)s * z32) >> 31);
-    s = 429496730 + (int32_t)(((int64_t)s * z32) >> 31);
-    s = -536870912 + (int32_t)(((int64_t)s * z32) >> 31);
-    s = 715827883 + (int32_t)(((int64_t)s * z32) >> 31);
+    /*
+     * s = (ln(1 + z)/z − 1 + z/2)/z² for z in [−2^-6, 2^-5], as Q31, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [-2^-6; 2^-5];
+     *   f = 0;
+     *   for n from 3 to 30 do f = f + (-1)^(n + 1) * x^(n - 1) / n;
+     *   p = fpminimax(f, [|2,...,6|], [|31,31,31,31,31|], I, fixed, absolute);
+     *   for i from 6 to 2 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     */
+    s = 295052216;
+    s = -357945260 + (int32_t)(((int64_t)s * z32) >> 31);
+    s = 429502190 + (int32_t)(((int64_t)s * z32) >> 31);
+    s = -536870921 + (int32_t)(((int64_t)s * z32) >> 31);
+    s = 715827882 + (int32_t)(((int64_t)s * z32) >> 31);
     d = -(z >> 1) + (__smul64x32s(smulhi64(z, z) << 2, s) << 1);
 
     sh = 62;
