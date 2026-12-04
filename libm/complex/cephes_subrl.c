@@ -60,6 +60,14 @@ _cchshl(long double x, long double *c, long double *s)
 #define MACHEPL 1.1e-19L
 #endif
 
+#ifdef _LDBL_EQ_DBL
+/* long double is double, whatever its format */
+long double
+_redupil(long double x)
+{
+    return _redupi(x);
+}
+#else
 #if __LDBL_MANT_DIG__ == 53
 /* pi/2 split into two binary64 values */
 #define PIO2_HI         0x1.921fb54442d18p+0L
@@ -115,6 +123,7 @@ _redupil(long double x)
     }
     return (long double)y[0] + (long double)y[1];
 }
+#endif /* _LDBL_EQ_DBL */
 
 /* Taylor series expansion for cosh(2y) - cos(2x) */
 
