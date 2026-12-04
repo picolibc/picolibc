@@ -1,4 +1,4 @@
-/* e_sqrt.c -- define __ieee754_sqrt
+/* sqrt_64.c -- define sqrt
    Copyright (c) 2015 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without

@@ -271,7 +271,7 @@ typedef union {
 /* Get a 32 bit int from a float.  */
 
 /*
- * Debian gcc-powerpc64-linux-gnu 4:16.1.0-1 miscompiles sf_pow.c with
+ * Debian gcc-powerpc64-linux-gnu 4:16.1.0-1 miscompiled the float pow with
  *
  *  -mfloat128-hardware -mvsx -mcpu=power9 -Wno-psabi
  *

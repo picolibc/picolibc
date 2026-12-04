@@ -1,4 +1,4 @@
-/* ef_sqrt.c -- define __ieee754_sqrtf
+/* sqrt_32.c -- define sqrtf
    Copyright (c) 2015 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without

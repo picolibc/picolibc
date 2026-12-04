@@ -263,7 +263,7 @@ __math_i64_to_float(int64_t v, int e)
     return __math_u64_to_float(v < 0 ? -(uint64_t)v : (uint64_t)v, e, v < 0 ? 0x80000000 : 0);
 }
 
-/* log_b(m 2^(e - 31)), m in [2^31, 2^32), in sf_log.c */
+/* log_b(m 2^(e - 31)), m in [2^31, 2^32), in log_32_fixed.c */
 HIDDEN float   __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g);
 
 /* ln(m 2^(e - 63)), m in [2^63, 2^64), as v 2^*re, in log_32_fixed.c */

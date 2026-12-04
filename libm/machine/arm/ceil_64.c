@@ -1,4 +1,4 @@
-/* s_ceil.c -- define ceil
+/* ceil_64.c -- define ceil
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without

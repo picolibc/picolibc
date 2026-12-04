@@ -1,4 +1,4 @@
-/* s_llrint.c -- define llrint
+/* llrint_64.c -- define llrint
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without

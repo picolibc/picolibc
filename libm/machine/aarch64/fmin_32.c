@@ -1,4 +1,4 @@
-/* sf_fmin.c -- define fminf
+/* fmin_32.c -- define fminf
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without

@@ -1,4 +1,4 @@
-/* sf_lrint.c -- define lrintf
+/* lrint_32.c -- define lrintf
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without

@@ -1,4 +1,4 @@
-/* s_fmax.c -- define fmax
+/* fmax_64.c -- define fmax
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without

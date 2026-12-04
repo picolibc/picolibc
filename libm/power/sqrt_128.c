@@ -48,7 +48,7 @@
 
 /*
  * binary128 sqrtl using only integer arithmetic, computing the root
- * one bit at a time like sqrt and sqrtf in libm/math. The significand
+ * one bit at a time like the bitwise sqrt and sqrtf. The significand
  * and the partial root are held in the _u128 type from local-int128.h.
  */
 
@@ -79,8 +79,8 @@ name(sqrt)(float_t x)
     /* take care of Inf and NaN */
     if (((hx >> EXP_SHIFT) & EXP_MASK) == EXP_MASK) {
         if ((int64_t)hx < 0 && !isnan(x))
-            return __math_invalidl(x); /* sqrt(-inf)=sNaN */
-        return clang_barrier_nan(x) + x;                  /* sqrt(NaN)=NaN, sqrt(+inf)=+inf */
+            return __math_invalidl(x);     /* sqrt(-inf)=sNaN */
+        return clang_barrier_nan(x) + x; /* sqrt(NaN)=NaN, sqrt(+inf)=+inf */
     }
 
     /* take care of zero and -ves */

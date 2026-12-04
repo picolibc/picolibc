@@ -1,4 +1,4 @@
-/* sf_trunc.c -- define truncf
+/* trunc_32.c -- define truncf
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without

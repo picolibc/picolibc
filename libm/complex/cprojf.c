@@ -31,7 +31,7 @@
 
 #include "local-complex.h"
 
-#include "../common/fdlibm.h"
+#include "fdlibm.h"
 
 /*
  * cprojf(float complex z)

@@ -1,4 +1,4 @@
-/* sf_fabs.c -- define fabsf
+/* fabs_32.c -- define fabsf
    Copyright (c) 2015 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without
