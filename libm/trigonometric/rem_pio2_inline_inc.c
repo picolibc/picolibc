@@ -64,7 +64,7 @@ name(_rem_pio2)(float_t x)
         }
         res.lo = (r - res.hi) - w;
     } else {
-        res = name(_rem_pio2_large)(t);
+        res = name(_rem_pio2_large)(t, 0);
     }
     if (x < 0) {
         res.hi = -res.hi;

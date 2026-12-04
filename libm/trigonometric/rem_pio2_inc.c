@@ -56,7 +56,7 @@ rem_pio2_bits16(const uint32_t *a, int lo)
 }
 
 trig_rem_t
-name(_rem_pio2_large)(float_t t)
+name(_rem_pio2_large)(float_t t, int sc)
 {
     trig_rem_t res;
     uint32_t   m[RP_L], a[RP_L + RP_WT];
@@ -64,17 +64,18 @@ name(_rem_pio2_large)(float_t t)
     ff_t       r;
     int        e, s, j0, p, i, j, n, top, neg = 0;
 
-    /* t = f 2^e, f = m / 2^(32 RP_L) */
+    /* t 2^sc = f 2^e, f = m / 2^(32 RP_L) */
     f = name(frexp)(t, &e);
+    e += sc;
     for (i = 0; i < RP_L; i++) {
         f *= float_f(0x1p32);
         m[i] = (uint32_t)f;
         f -= (float_t)m[i];
     }
 
-    /* words of 2/pi before j0 only add multiples of 4 */
+    /* words of 2/pi before j0 only add multiples of 8 */
     s = e - 32 * RP_L;
-    j0 = s >= 2 ? (s - 2) / 32 : 0;
+    j0 = s >= 3 ? (s - 3) / 32 : 0;
     for (i = 0; i < RP_L + RP_WT; i++)
         a[i] = 0;
     for (i = RP_L - 1; i >= 0; i--) {
@@ -93,7 +94,7 @@ name(_rem_pio2_large)(float_t t)
     /* a = t 2/pi 2^p, p bits of fraction */
     p = 32 * (j0 + RP_WT) - s;
     n = 0;
-    for (i = 1; i >= 0; i--) {
+    for (i = 2; i >= 0; i--) {
         n <<= 1;
         if (p + i < 32 * (RP_L + RP_WT))
             n |= (a[(p + i) >> 5] >> ((p + i) & 31)) & 1;
@@ -133,7 +134,7 @@ name(_rem_pio2_large)(float_t t)
             break;
     if (top < 0) {
         res.hi = res.lo = float_f(0.0);
-        res.n = (float_t)(n & 3);
+        res.n = (float_t)(n & 7);
         return res;
     }
     r = f_to_ff(float_f(0.0));
@@ -152,6 +153,6 @@ name(_rem_pio2_large)(float_t t)
     }
     res.hi = r.hi;
     res.lo = r.lo;
-    res.n = (float_t)(n & 3);
+    res.n = (float_t)(n & 7);
     return res;
 }

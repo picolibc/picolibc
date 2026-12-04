@@ -55,7 +55,7 @@ typedef struct {
     float_t hi, lo, n;
 } trig_rem_t;
 
-/* Payne-Hanek reduction for t >= RP_CW_MAX, out of line */
-trig_rem_t name(_rem_pio2_large)(float_t t);
+/* Payne-Hanek reduction of t 2^sc for t >= RP_CW_MAX, n mod 8, out of line */
+trig_rem_t name(_rem_pio2_large)(float_t t, int sc);
 
 #endif /* _TRIG_H_ */
