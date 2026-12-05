@@ -36,6 +36,7 @@
 #include <complex.h>
 #include <math.h>
 #include <stdio.h>
+#include "test-math-group.h"
 
 /*
  * Special values of the complex functions from C Annex G.6. Results
