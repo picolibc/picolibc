@@ -1396,6 +1396,34 @@ Files: empty-libs/meson.build
  libc/string/strerror.c
  libc/time/timespec_get.c
  libc/time/timespec_getres.c
+ libm/bessel/bessel.h
+ libm/bessel/bessel_32.c
+ libm/bessel/bessel_32_64.c
+ libm/bessel/bessel_64.c
+ libm/bessel/bessel_64_fixed.c
+ libm/bessel/bessel_dbl_inc.c
+ libm/bessel/bessel_fixed.h
+ libm/bessel/bessel_inc.c
+ libm/bessel/j0_32.c
+ libm/bessel/j0_32_64.c
+ libm/bessel/j0_32_fixed.c
+ libm/bessel/j0_64.c
+ libm/bessel/j0_64_fixed.c
+ libm/bessel/j1_32.c
+ libm/bessel/j1_32_64.c
+ libm/bessel/j1_32_fixed.c
+ libm/bessel/j1_64.c
+ libm/bessel/j1_64_fixed.c
+ libm/bessel/y0_32.c
+ libm/bessel/y0_32_64.c
+ libm/bessel/y0_32_fixed.c
+ libm/bessel/y0_64.c
+ libm/bessel/y0_64_fixed.c
+ libm/bessel/y1_32.c
+ libm/bessel/y1_32_64.c
+ libm/bessel/y1_32_fixed.c
+ libm/bessel/y1_64.c
+ libm/bessel/y1_64_fixed.c
  libm/classification/iscanonical_128.c
  libm/classification/iscanonical_80.c
  libm/classification/iscanonical_inc.c
@@ -5541,11 +5569,7 @@ Files: libc/string/wcsnlen.c
 Copyright: 2003, Artem B. Bityuckiy (dedekind@mail.ru).
 License: Other-23
 
-Files: libm/bessel/j0_32.c
- libm/bessel/j0_64.c
- libm/bessel/j1_32.c
- libm/bessel/j1_64.c
- libm/bessel/jn_32.c
+Files: libm/bessel/jn_32.c
  libm/bessel/jn_64.c
  libm/classification/finite_32.c
  libm/classification/finite_64.c
