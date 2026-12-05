@@ -127,6 +127,17 @@ static const float_t log_hp_c[LOG_HP_N] = {
 };
 #endif
 
+/*
+ * below this, log1p_hp uses the series directly; for 80-bit, whose
+ * 64-bit coefficients leave the series 2^-66.6 short, only where r^2
+ * keeps that below what compoundn's large powers can see
+ */
+#if FLOAT_LEN == 80
+#define LOG1P_HP_SERIES float_f(0x1p-10)
+#else
+#define LOG1P_HP_SERIES float_f(0x1p-6)
+#endif
+
 /* log(1 + rh + rl) for |rh| < 2^-5.4, rl tiny, as a pair */
 static __always_inline ff_t
 log1p_hp_r(float_t rh, float_t rl)
@@ -233,7 +244,7 @@ log1p_hp(float_t x)
     ff_t    u, l;
     float_t e;
 
-    if (name(fabs)(x) < float_f(0x1p-6))
+    if (name(fabs)(x) < LOG1P_HP_SERIES)
         return log1p_hp_r(x, 0);
     /* 1 + x = u.hi (1 + e) exactly, then log(u.hi) + e - e^2/2 */
     u = f_add_f(float_f(1.0), x);
