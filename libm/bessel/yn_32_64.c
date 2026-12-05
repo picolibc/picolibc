@@ -37,19 +37,29 @@
 #define WANT_FLOAT32
 #include "local-libm.h"
 
-#if defined(float_t) && __SIZEOF_DOUBLE__ == 8                  \
-    && (defined(__HAVE_HW_DOUBLE) || !defined(__HAVE_HW_FLOAT))
+#if defined(float_t) && __SIZEOF_DOUBLE__ == 8
 
-/* float in double, where double is in hardware or neither is */
+/* float in double, for the same results as yn */
 float
 ynf(int n, float x)
 {
-    float r = (float)yn(n, (double)x);
+    float r;
 
+    /* without double hardware, float raises the exceptions */
+    if (isnan(x))
+        return clang_barrier_nan(x) + x;
+    if (x <= 0) {
+        if (x == 0)
+            return __math_divzerof(!(n < 0 && (n & 1)));
+        return __math_invalidf(x);
+    }
+    if (isinf(x))
+        return 0.0f;
+    r = (float)yn(n, (double)x);
     /* overflows float */
-    if (isinf(r) && !isinf(x) && x > 0)
+    if (isinf(r))
         return __math_oflowf(r < 0);
-    return r;
+    return __math_inexactf(r);
 }
 
 _MATH_ALIAS_f_if(yn)

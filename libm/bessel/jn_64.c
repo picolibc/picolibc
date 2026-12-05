@@ -37,7 +37,7 @@
 #define WANT_FLOAT64
 #include "local-libm.h"
 
-#if defined(float_t) && !defined(__MATH_FIXED)
+#if defined(float_t)
 
 #define BES_Y_TINY float_f(0x1p-36)
 #define BES_TWO_PI                                                                          \

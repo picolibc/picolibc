@@ -137,20 +137,20 @@ name(yn)(int n, float_t x)
     if (isinf(x))
         return float_f(0.0);
     if (n == 0)
-        return BES(_bes_y)(x, &BES(_bes_tab0));
+        return name(y0)(x);
     if (n == 1) {
-        float_t r = BES(_bes_y)(x, &BES(_bes_tab1));
+        float_t r = name(y1)(x);
 
         return neg ? -r : r;
     }
     xi = bes_n_recip(x);
     if (x < BES_Y_TINY) {
         /* Y1 = -2/(π x) and Y0 hardly matters */
-        a = BES(_bes_jy_ff)(x, 1, &BES(_bes_tab0));
+        a = BES(_bes_jy_hp)(x, 1, &BES(_bes_hp0));
         b = bes_n_neg(ff_mul_ff(xi, BES_TWO_PI));
     } else {
-        a = BES(_bes_jy_ff)(x, 1, &BES(_bes_tab0));
-        b = BES(_bes_jy_ff)(x, 1, &BES(_bes_tab1));
+        a = BES(_bes_jy_hp)(x, 1, &BES(_bes_hp0));
+        b = BES(_bes_jy_hp)(x, 1, &BES(_bes_hp1));
     }
     for (k = 1; k < n; k++) {
         c = bes_n_step(a, b, k, xi);
@@ -188,9 +188,9 @@ name(jn)(int n, float_t x)
     if (isinf(x))
         return float_f(0.0);
     if (n == 0)
-        return BES(_bes_j)(x, &BES(_bes_tab0));
+        return name(j0)(x);
     if (n == 1) {
-        float_t r = BES(_bes_j)(x, &BES(_bes_tab1));
+        float_t r = name(j1)(x);
 
         return neg ? -r : r;
     }
@@ -198,8 +198,8 @@ name(jn)(int n, float_t x)
         return neg ? -x : x;
     xi = bes_n_recip(x);
     if (x >= (float_t)n) {
-        a = BES(_bes_jy_ff)(x, 0, &BES(_bes_tab0));
-        b = BES(_bes_jy_ff)(x, 0, &BES(_bes_tab1));
+        a = BES(_bes_jy_hp)(x, 0, &BES(_bes_hp0));
+        b = BES(_bes_jy_hp)(x, 0, &BES(_bes_hp1));
         for (k = 1; k < n; k++) {
             c = bes_n_step(a, b, k, xi);
             a = b;
@@ -244,8 +244,8 @@ name(jn)(int n, float_t x)
     }
     /* a ∝ J(0), b ∝ J(1): J(n) = c J(r)/a or b, r the larger */
     {
-        ff_t j0 = BES(_bes_jy_ff)(x, 0, &BES(_bes_tab0));
-        ff_t j1 = BES(_bes_jy_ff)(x, 0, &BES(_bes_tab1));
+        ff_t j0 = BES(_bes_jy_hp)(x, 0, &BES(_bes_hp0));
+        ff_t j1 = BES(_bes_jy_hp)(x, 0, &BES(_bes_hp1));
 
         if (name(fabs)(j0.hi) >= name(fabs)(j1.hi))
             c = ff_mul_ff(c, ff_div_ff_fast(j0, a));

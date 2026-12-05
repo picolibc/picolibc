@@ -37,14 +37,23 @@
 #define WANT_FLOAT32
 #include "local-libm.h"
 
-#if defined(float_t) && __SIZEOF_DOUBLE__ == 8                  \
-    && (defined(__HAVE_HW_DOUBLE) || !defined(__HAVE_HW_FLOAT))
+#if defined(float_t) && __SIZEOF_DOUBLE__ == 8
 
-/* float in double, where double is in hardware or neither is */
+/* float in double, for the same results as jn */
 float
 jnf(int n, float x)
 {
-    return (float)jn(n, (double)x);
+    float r;
+
+    /* without double hardware, float raises the exceptions */
+    if (isnan(x))
+        return clang_barrier_nan(x) + x;
+    if (isinf(x))
+        return 0.0f;
+    r = (float)jn(n, (double)x);
+    if (x == 0)
+        return r;
+    return __math_inexactf(r);
 }
 
 _MATH_ALIAS_f_if(jn)

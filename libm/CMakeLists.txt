@@ -499,11 +499,21 @@ picolibc_sources(
   bessel/y1_32_fixed.c
   bessel/j1_32_64.c
   bessel/y1_32_64.c
+  bessel/bessel_hp_64.c
+  bessel/jyhp0_64.c
+  bessel/jyhp1_64.c
   bessel/jn_64.c
-  bessel/jn_64_fixed.c
-  bessel/yn_64_fixed.c
+  bessel/bessel_hp_80.c
+  bessel/jyhp0_80.c
+  bessel/jyhp1_80.c
   bessel/jn_80.c
+  bessel/bessel_hp_128.c
+  bessel/jyhp0_128.c
+  bessel/jyhp1_128.c
   bessel/jn_128.c
+  bessel/bessel_hp_32.c
+  bessel/jyhp0_32.c
+  bessel/jyhp1_32.c
   bessel/jn_32.c
   bessel/jn_32_64.c
   bessel/yn_32_64.c
