@@ -38,40 +38,32 @@
  * compoundn, which multiply the log by up to 2^63
  */
 
-#if FLOAT_LEN == 32
-#define LOG_HP_N 5
 /*
- * (ln(1 + r)/r − 1 + r/2)/r² for |r| < 2^-5.4 in 24-bit precision, from Sollya:
+ * (ln(1 + r)/r − 1 + r/2)/r² for |r| < 2^-5.4, n coefficients of b bits, from
+ * Sollya after setting n and b as given for each format below:
  *
  *   prec = 300!;
  *   display = hexadecimal!;
  *   I = [-2^(-5.4); 2^(-5.4)];
  *   g = 0;
- *   for n from 3 to 60 do g = g + (-1)^(n + 1) * x^(n - 3) / n;
+ *   for k from 3 to 60 do g = g + (-1)^(k + 1) * x^(k - 3) / k;
  *   M = [||]; F = [||];
- *   for i from 0 to 4 do { M = M :. i; F = F :. 24; };
+ *   for i from 0 to n - 1 do { M = M :. i; F = F :. b; };
  *   p = fpminimax(g, M, F, I, floating, absolute);
- *   for i from 0 to 4 do print(coeff(p, i));
+ *   print("static const float_t log_hp_c[LOG_HP_N] = {");
+ *   for i from 0 to n - 1 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
  */
+#if FLOAT_LEN == 32
+#define LOG_HP_N 5
+/* Sollya above with n = 5; b = 24; */
 static const float_t log_hp_c[LOG_HP_N] = {
     float_f(0x1.555556p-2),  float_f(-0x1.fffffep-3), float_f(0x1.997472p-3),
     float_f(-0x1.55863ap-3), float_f(0x1.f3b8f6p-3),
 };
 #elif FLOAT_LEN == 64
 #define LOG_HP_N 9
-/*
- * (ln(1 + r)/r − 1 + r/2)/r² for |r| < 2^-5.4 in 53-bit precision, from Sollya:
- *
- *   prec = 300!;
- *   display = hexadecimal!;
- *   I = [-2^(-5.4); 2^(-5.4)];
- *   g = 0;
- *   for n from 3 to 60 do g = g + (-1)^(n + 1) * x^(n - 3) / n;
- *   M = [||]; F = [||];
- *   for i from 0 to 8 do { M = M :. i; F = F :. 53; };
- *   p = fpminimax(g, M, F, I, floating, absolute);
- *   for i from 0 to 8 do print(coeff(p, i));
- */
+/* Sollya above with n = 9; b = 53; */
 static const float_t log_hp_c[LOG_HP_N] = {
     float_f(0x1.5555555555555p-2),  float_f(-0x1.ffffffffffff6p-3), float_f(0x1.999999999d764p-3),
     float_f(-0x1.5555555590d49p-3), float_f(0x1.249248c3fc894p-3),  float_f(-0x1.fffff4397e44cp-4),
@@ -79,19 +71,7 @@ static const float_t log_hp_c[LOG_HP_N] = {
 };
 #elif FLOAT_LEN == 80
 #define LOG_HP_N 10
-/*
- * (ln(1 + r)/r − 1 + r/2)/r² for |r| < 2^-5.4 in 64-bit precision, from Sollya:
- *
- *   prec = 300!;
- *   display = hexadecimal!;
- *   I = [-2^(-5.4); 2^(-5.4)];
- *   g = 0;
- *   for n from 3 to 60 do g = g + (-1)^(n + 1) * x^(n - 3) / n;
- *   M = [||]; F = [||];
- *   for i from 0 to 9 do { M = M :. i; F = F :. 64; };
- *   p = fpminimax(g, M, F, I, floating, absolute);
- *   for i from 0 to 9 do print(coeff(p, i));
- */
+/* Sollya above with n = 10; b = 64; */
 static const float_t log_hp_c[LOG_HP_N] = {
     float_f(0x1.5555555555555556p-2), float_f(-0x1.0000000000000006p-2),
     float_f(0x1.999999999997e31ap-3), float_f(-0x1.55555555554fe572p-3),
@@ -101,19 +81,7 @@ static const float_t log_hp_c[LOG_HP_N] = {
 };
 #else
 #define LOG_HP_N 18
-/*
- * (ln(1 + r)/r − 1 + r/2)/r² for |r| < 2^-5.4 in 113-bit precision, from Sollya:
- *
- *   prec = 300!;
- *   display = hexadecimal!;
- *   I = [-2^(-5.4); 2^(-5.4)];
- *   g = 0;
- *   for n from 3 to 60 do g = g + (-1)^(n + 1) * x^(n - 3) / n;
- *   M = [||]; F = [||];
- *   for i from 0 to 17 do { M = M :. i; F = F :. 113; };
- *   p = fpminimax(g, M, F, I, floating, absolute);
- *   for i from 0 to 17 do print(coeff(p, i));
- */
+/* Sollya above with n = 18; b = 113; */
 static const float_t log_hp_c[LOG_HP_N] = {
     float_f(0x1.5555555555555555555555555555p-2), float_f(-0x1.0000000000000000000000000001p-2),
     float_f(0x1.99999999999999999999999a367ap-3), float_f(-0x1.555555555555555555555552b507p-3),

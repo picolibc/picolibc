@@ -41,13 +41,14 @@
 #include "exp_32_fixed.h"
 
 /*
- * sinh(x) / x - 1 = c1 w + c2 w^2 + ... for w = x^2 <= 1, coefficients scaled by 2^32
+ * sinh(x) / x - 1 = c1 w + c2 w^2 + ... for w = x^2 <= 1, coefficients scaled by 2^32,
+ * absolute error 2^-33.8, from Sollya:
  *
- * Sollya:
- *   p = fpminimax(sinh(sqrt(x))/sqrt(x) - 1, [|1,2,3,4|],
- *                 [|32,32,32,32|],
+ *   prec = 300!;
+ *   p = fpminimax(sinh(sqrt(x))/sqrt(x) - 1, [|1,2,3,4|], [|32,32,32,32|],
  *                 [2^-60; 1], fixed, absolute);
- * absolute error 2^-33.8
+ *   print("static const uint32_t sinh_c[4] = {", coeff(p, 4) * 2^32, ",", coeff(p, 3) * 2^32,
+ *         ",", coeff(p, 2) * 2^32, ",", coeff(p, 1) * 2^32, "};");
  */
 static const uint32_t sinh_c[4] = { 12110, 851937, 35791476, 715827874 };
 

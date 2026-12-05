@@ -39,22 +39,23 @@
 #if defined(float_t)
 
 /*
- * sinh(x) = x + x^3 (s1 + s2 x^2 + ...) for |x| <= 1/2
+ * sinh(x) = x + x^3 (s1 + s2 x^2 + ...) for |x| <= 1/2, relative error 2^-75.2,
+ * from Sollya:
  *
- * Sollya:
- *   p = fpminimax(sinh(x), [|3,5,7,9,11,13,15|],
- *                  [|doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
- * [2^-40; 1/2], floating, relative, x); relative error 2^-75.2
+ *   prec = 500!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(sinh(x), [|3,5,7,9,11,13,15|], [|doubleextended...|],
+ *                 [2^-40; 1/2], floating, relative, x);
+ *   print("static const float_t sinh_poly[SINH_POLY_N] = {");
+ *   for i from 3 to 15 by 2 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
  */
 #define SINH_POLY_N 7
 static const float_t sinh_poly[SINH_POLY_N] = {
-    float_f(0x1.5555555555555556p-3),  /* x^3 */
-    float_f(0x1.1111111111110e54p-7),  /* x^5 */
-    float_f(0x1.a01a01a01a122a26p-13), /* x^7 */
-    float_f(0x1.71de3a553b03b152p-19), /* x^9 */
-    float_f(0x1.ae645720dd828138p-26), /* x^11 */
-    float_f(0x1.61233ceb1d3745aep-33), /* x^13 */
-    float_f(0x1.b0a1109cdf7a7a7ep-41), /* x^15 */
+    float_f(0x1.5555555555555556p-3),  float_f(0x1.1111111111110e54p-7),
+    float_f(0x1.a01a01a01a122a26p-13), float_f(0x1.71de3a553b03b152p-19),
+    float_f(0x1.ae645720dd828138p-26), float_f(0x1.61233ceb1d3745aep-33),
+    float_f(0x1.b0a1109cdf7a7a7ep-41),
 };
 
 #include "exp_core_80.h"

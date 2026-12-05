@@ -34,13 +34,36 @@
 #define N (1 << POW_LOG_TABLE_BITS)
 
 const struct pow_log_data __pow_log_data = {
+/* ln2 rounded to a multiple of 2^-43, then the rest rounded to double */
 .ln2hi = 0x1.62e42fefa3800p-1,
 .ln2lo = 0x1.ef35793c76730p-45,
 .poly = {
 #if N == 128 && POW_LOG_POLY_ORDER == 8
-// relative error: 0x1.11922ap-70
-// in -0x1.6bp-8 0x1.6bp-8
-// Coefficients are scaled to match the scaling during evaluation.
+/*
+ * log1p(r) = r - r²/2 + r³ (A[1]/-2 + ...) with relative error 0x1.11922ap-70 for
+ * |r| <= 0x1.6bp-8, the coefficients scaled to match the scaling during
+ * evaluation, from Sollya (ARM's greedy fit: remez, round the lowest
+ * coefficient to double, fix it, repeat):
+ *
+ *   prec = 165!;
+ *   display = hexadecimal!;
+ *   deg = 7;
+ *   a = -0x1.6bp-8;
+ *   b = 0x1.6bp-8;
+ *   f = 0;
+ *   for i from 0 to 60 do f = f + (-x)^i / (i + 1);
+ *   approx = proc(poly, d) {
+ *       return remez(1 - poly(x) / f(x), deg - d, [a; b], x^d / f(x), 1e-10);
+ *   };
+ *   poly = 1;
+ *   for i from 1 to deg do {
+ *       p = roundcoefficients(approx(poly, i), [|D...|]);
+ *       poly = poly + x^i * coeff(p, 0);
+ *   };
+ *   S = [|"-2", "-2", "4", "4", "-8", "-8"|];
+ *   print(coeff(poly, 1) @ ",");
+ *   for i from 2 to deg do print(coeff(poly, i) @ " * " @ S[i - 2] @ ",");
+ */
 -0x1p-1,
 0x1.555555555556p-2 * -2,
 -0x1.0000000000006p-2 * -2,
@@ -59,7 +82,7 @@ const struct pow_log_data __pow_log_data = {
  *   f = 0;
  *   for n from 3 to 40 do f = f + (-1)^(n + 1) * x^(n - 1) / n;
  *   p = fpminimax(f, [|2,...,9|], [|53,53,53,53,53,53,53,53|], I, floating, absolute);
- *   for i from 2 to 9 do print(-2 * coeff(p, i));
+ *   for i from 2 to 9 do print(-2 * coeff(p, i) @ ",");
  */
 -0x1.5555555555555p-1,
 0x1p-1,
@@ -71,28 +94,65 @@ const struct pow_log_data __pow_log_data = {
 0x1.99b32b4e952acp-3,
 #endif
 },
-/* Algorithm:
-
-	x = 2^k z
-	log(x) = k ln2 + log(c) + log(z/c)
-	log(z/c) = poly(z/c - 1)
-
-where z is in [0x1.69555p-1; 0x1.69555p0] which is split into N subintervals
-and z falls into the ith one, then table entries are computed as
-
-	tab[i].invc = 1/c
-	tab[i].logc = round(0x1p43*log(c))/0x1p43
-	tab[i].logctail = (double)(log(c) - logc)
-
-where c is chosen near the center of the subinterval such that 1/c has only a
-few precision bits so z/c - 1 is exactly representible as double:
-
-	1/c = center < 1 ? round(N/center)/N : round(2*N/center)/N/2
-
-Note: |z/c - 1| < 1/N for the chosen c, |log(c) - logc - logctail| < 0x1p-97,
-the last few bits of logc are rounded away so k*ln2hi + logc has no rounding
-error and the interval for z is selected such that near x == 1, where log(x)
-is tiny, large cancellation error is avoided in logc + poly(z/c - 1).  */
+/*
+ * Algorithm:
+ *
+ *      x = 2^k z
+ *      log(x) = k ln2 + log(c) + log(z/c)
+ *      log(z/c) = poly(z/c - 1)
+ *
+ * where z is in [0x1.69555p-1; 0x1.69555p0] which is split into N subintervals
+ * and z falls into the ith one, then table entries are computed as
+ *
+ *      tab[i].invc = 1/c
+ *      tab[i].logc = round(0x1p43*log(c))/0x1p43
+ *      tab[i].logctail = (double)(log(c) - logc)
+ *
+ * where c is chosen near the center of the subinterval such that 1/c has only a
+ * few precision bits so z/c - 1 is exactly representible as double:
+ *
+ *      1/c = center < 1 ? round(N/center)/N : round(2*N/center)/N/2
+ *
+ * Note: |z/c - 1| < 1/N for the chosen c, |log(c) - logc - logctail| < 0x1p-97,
+ * the last few bits of logc are rounded away so k*ln2hi + logc has no rounding
+ * error and the interval for z is selected such that near x == 1, where log(x)
+ * is tiny, large cancellation error is avoided in logc + poly(z/c - 1).
+ *
+ * The A() lines for N = 2^lb, from "nickle gen.5c lb" with gen.5c:
+ *
+ *   int lb = string_to_integer(argv[1]);
+ *   int n = 1 << lb;
+ *   int off = 0x3fe6955500000000;
+ *   rational exact(real x) { return x == 0 ? 0 : mantissa(x) * 2**exponent(x); }
+ *   int rne(rational q) {
+ *           int f = floor(q + 1/2);
+ *           if (f - q == 1/2 && f % 2 != 0)
+ *                   f--;
+ *           return f;
+ *   }
+ *   rational dbl(real x) { return exact(imprecise(x, 53)); }
+ *   string hex(rational x) {
+ *           if (x == 0)
+ *                   return "0x0.0000000000000p+0";
+ *           string s = x < 0 ? "-" : "";
+ *           x = abs(x);
+ *           int e = 0;
+ *           while (x >= 2**(e + 1)) e++;
+ *           while (x < 2**e) e--;
+ *           return sprintf("%s0x1.%013xp%s%d", s, x / 2**e * 2**52 - 2**52,
+ *                          e < 0 ? "-" : "+", abs(e));
+ *   }
+ *   rational fromb(int b) { return ((b & (2**52 - 1)) | 2**52) * 2**((b >> 52) - 1075); }
+ *   for (int i = 0; i < n; i++) {
+ *           rational lo = fromb(off + (i << (52 - lb)));
+ *           rational hi = fromb(off + ((i + 1) << (52 - lb)));
+ *           rational c = (lo + hi) / 2;
+ *           rational invc = c < 1 ? rne(n / c) / n : rne(2 * n / c) / n / 2;
+ *           real l = -Math::log(imprecise(invc, 256));
+ *           rational logc = rne(exact(l) * 2**43) / 2**43;
+ *           printf("A(%s, %s, %s)\n", hex(invc), hex(logc), hex(dbl(exact(l) - logc)));
+ *   }
+ */
 .tab = {
 #ifdef POW_LOG_PAD
 #define A(a, b, c) { a, 0, b, c },
@@ -100,6 +160,7 @@ is tiny, large cancellation error is avoided in logc + poly(z/c - 1).  */
 #define A(a, b, c) { a, b, c },
 #endif
 #if N == 128
+/* nickle gen.5c 7 */
 A(0x1.6a00000000000p+0, -0x1.62c82f2b9c800p-2, 0x1.ab42428375680p-48)
 A(0x1.6800000000000p+0, -0x1.5d1bdbf580800p-2, -0x1.ca508d8e0f720p-46)
 A(0x1.6600000000000p+0, -0x1.5767717455800p-2, -0x1.362a4d5b6506dp-45)
@@ -229,6 +290,7 @@ A(0x1.7000000000000p-1, 0x1.522ae0738a000p-2, 0x1.ebe708164c759p-45)
 A(0x1.6e00000000000p-1, 0x1.57bf753c8d000p-2, 0x1.fadedee5d40efp-46)
 A(0x1.6c00000000000p-1, 0x1.5d5bddf596000p-2, -0x1.a0b2a08a465dcp-47)
 #elif N == 64
+/* nickle gen.5c 6 */
 A(0x1.6800000000000p+0, -0x1.5d1bdbf580800p-2, -0x1.ca508d8e0f720p-46)
 A(0x1.6400000000000p+0, -0x1.51aad872df800p-2, -0x1.684e49eb067d5p-49)
 A(0x1.6000000000000p+0, -0x1.4618bc21c6000p-2, 0x1.3d82f484c84ccp-46)
@@ -266,7 +328,7 @@ A(0x1.0800000000000p+0, -0x1.f829b0e780000p-6, -0x1.980267c7e09e4p-45)
 A(0x1.0800000000000p+0, -0x1.f829b0e780000p-6, -0x1.980267c7e09e4p-45)
 A(0x1.0400000000000p+0, -0x1.fc0a8b0fc0000p-7, -0x1.f1e7cf6d3a69cp-50)
 A(0x1.0400000000000p+0, -0x1.fc0a8b0fc0000p-7, -0x1.f1e7cf6d3a69cp-50)
-A(0x1.0000000000000p+0, 0x0p+0, 0x0p+0)
+A(0x1.0000000000000p+0, 0x0.0000000000000p+0, 0x0.0000000000000p+0)
 A(0x1.f800000000000p-1, 0x1.0205658938000p-6, -0x1.3dc5b06e2f7d2p-45)
 A(0x1.f000000000000p-1, 0x1.0415d89e74000p-5, 0x1.111c05cf1d753p-47)
 A(0x1.ec00000000000p-1, 0x1.466aed42e0000p-5, -0x1.c167375bdfd28p-45)

@@ -50,10 +50,13 @@ static const __uint32_t B1 = 715094163; /* B1 = (682-0.03306235651)*2**20 */
  * r^(-1/3) for r = t^3 / x in [0.9097, 1.0992], with relative error
  * 2^-24.0, from Sollya:
  *
- *   prec = 200;
+ *   prec = 200!;
+ *   display = hexadecimal!;
  *   I = [0.9097; 1.0992];
  *   p = fpminimax(x^(-1/3), 4, [|double...|], I, floating, relative);
- *   dirtyinfnorm(p * x^(1/3) - 1, I);  (2^-24.0)
+ *   print("static const __float64 P0 = _F_64(" @ coeff(p, 0) @ "), P1 = _F_64(" @ coeff(p, 1)
+ *         @ "), P2 = _F_64(" @ coeff(p, 2) @ "), P3 = _F_64(" @ coeff(p, 3) @ "), P4 = _F_64("
+ *         @ coeff(p, 4) @ ");");
  */
 static const __float64  P0 = _F_64(0x1.df62cbaf65965p0), P1 = _F_64(-0x1.df293e6a22313p0),
                        P2 = _F_64(0x1.9a0ec1896fa0cp0), P3 = _F_64(-0x1.7dafaade7be59p-1),

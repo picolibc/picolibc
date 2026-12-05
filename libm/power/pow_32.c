@@ -32,7 +32,53 @@
  * rounding mode and raises the exceptions.
  */
 
-/* c ~ 2^13 / v for 64 intervals of v in [0x3f330000, 0x3fb30000) */
+/*
+ * The log and exp2 tables below, from "nickle gen.5c log_c", "nickle gen.5c log_t"
+ * and "nickle gen.5c exp2" with gen.5c:
+ *
+ *   string which = argv[1];
+ *   int off = 0x3f330000;
+ *   int rne(rational q) {
+ *           int f = floor(q + 1/2);
+ *           if (f - q == 1/2 && f % 2 != 0)
+ *                   f--;
+ *           return f;
+ *   }
+ *   rational fromf(int b) { return ((b & 0x7fffff) | 0x800000) * 2**((b >> 23) - 150); }
+ *   real ln2 = Math::log(imprecise(2, 256));
+ *   int[64] c;
+ *   int[64] t;
+ *   for (int i = 0; i < 64; i++) {
+ *           rational lo = fromf(off + (i << 17)), hi = fromf(off + ((i + 1) << 17));
+ *           c[i] = lo <= 1 && 1 < hi ? 8192 : rne(2 * 8192 / (lo + hi));
+ *           real l = -Math::log(imprecise(c[i] / 8192, 256)) / ln2 * 2**55;
+ *           t[i] = c[i] == 8192 ? 0 : rne(mantissa(l) * 2**exponent(l));
+ *   }
+ *   if (which == "log_c") {
+ *           printf("static const uint16_t log_c[64] = {");
+ *           for (int i = 0; i < 64; i++)
+ *                   printf("%s %d", i == 0 ? "" : ",", c[i]);
+ *           printf(" };\n");
+ *   } else if (which == "log_t") {
+ *           printf("static const int64_t log_t[64] = {");
+ *           for (int i = 0; i < 64; i++)
+ *                   printf("%s %dLL", i == 0 ? "" : ",", t[i]);
+ *           printf(" };\n");
+ *   } else {
+ *           printf("static const uint32_t exp2_tab[32] = {");
+ *           for (int j = 0; j < 32; j++) {
+ *                   real e = Math::exp(imprecise(j / 32, 256) * ln2) * 2**32 - 2**32;
+ *                   int v = j == 0 ? 0 : rne(mantissa(e) * 2**exponent(e));
+ *                   printf("%s 0x%08x", j == 0 ? "" : ",", v);
+ *           }
+ *           printf(" };\n");
+ *   }
+ */
+
+/*
+ * c ~ 2^13 / v for 64 intervals of v in [0x3f330000, 0x3fb30000), 2^13 for
+ * the one holding 1, from nickle gen.5c log_c
+ */
 static const uint16_t log_c[64]
     = { 11651, 11523, 11398, 11275, 11155, 11038, 10923, 10810, 10700, 10592, 10486, 10382, 10280,
         10180, 10082, 9986,  9892,  9800,  9709,  9620,  9533,  9447,  9362,  9279,  9198,  9118,
@@ -40,7 +86,7 @@ static const uint16_t log_c[64]
         8066,  7944,  7825,  7710,  7598,  7490,  7384,  7282,  7182,  7085,  6991,  6899,  6809,
         6722,  6637,  6554,  6473,  6394,  6317,  6242,  6168,  6096,  6026,  5958,  5891 };
 
-/* -log2(c / 2^13) as Q55 */
+/* -log2(c / 2^13) as Q55, from nickle gen.5c log_t */
 static const int64_t log_t[64] = { -18308615632258450LL, -17734409693706792LL, -17167472364481686LL,
                                    -16603504081918983LL, -16047330428294219LL, -15499270350187193LL,
                                    -14954888052544746LL, -14414361574138343LL, -13882730501142972LL,
@@ -64,7 +110,7 @@ static const int64_t log_t[64] = { -18308615632258450LL, -17734409693706792LL, -
                                    15360978940267503LL,  15961299039176802LL,  16551182296208368LL,
                                    17139012677132561LL };
 
-/* 2^(j/32) - 1 as Q32 */
+/* 2^(j/32) - 1 as Q32, from nickle gen.5c exp2 */
 static const uint32_t exp2_tab[32]
     = { 0x00000000, 0x059b0d31, 0x0b5586d0, 0x11301d01, 0x172b83c8, 0x1d487317, 0x2387a6e7,
         0x29e9df52, 0x306fe0a3, 0x371a7374, 0x3dea64c1, 0x44e08606, 0x4bfdad53, 0x5342b56a,
@@ -105,13 +151,17 @@ log2_int(uint32_t ix, int64_t *l)
      * polynomial for (log2(1 + z) - z log2(e)) / z^2 + 3/4, from
      * Sollya:
      *
-     *   prec = 300;
+     *   prec = 300!;
      *   R = (log2(1 + x) - x / log(2)) / x^2 + 3/4;
      *   I = [-2^-7; 2^-7];
      *   p = fpminimax(R, 3, [|36,31,31,31|], I, fixed, absolute);
-     *   dirtyinfnorm(x * (p - R), I);  (2^-40.1)
+     *   print("s = " @ coeff(p, 3) * 2^31 @ ";");
+     *   for i from 2 to 1 by -1 do
+     *       print("s = " @ coeff(p, i) * 2^31 @ " + (int32_t)(((int64_t)s * z) >> 37);");
+     *   print("r = " @ coeff(p, 0) * 2^36 @ " + (uint32_t)(int32_t)(((int64_t)s * z) >> 32);");
      *
-     * with the constant term scaled by 2^36 and the others by 2^31
+     * with the constant term scaled by 2^36 and the others by 2^31, and
+     * x (p - R) under 2^-40.1
      */
     s = 619666026;
     s = -774572562 + (int32_t)(((int64_t)s * z) >> 37);
@@ -214,13 +264,15 @@ powf(float x, float y)
      * and q = 2^r - 1, r < 1/32, from a minimax polynomial, from
      * Sollya:
      *
-     *   prec = 300;
+     *   prec = 300!;
      *   E = 2^x - 1;
      *   J = [2^-40; 2^-5];
      *   q = fpminimax(E, [|1,2,3|], [|32,32,32|], J, fixed, absolute);
-     *   dirtyinfnorm(q - E, J);  (2^-33.5)
+     *   print("q = " @ coeff(q, 2) * 2^32 @ " + (uint32_t)(((uint64_t)" @ coeff(q, 3) * 2^32
+     *         @ " * r) >> 32);");
+     *   print("q = " @ coeff(q, 1) * 2^32 @ "u + (uint32_t)(((uint64_t)q * r) >> 32);");
      *
-     * with the coefficients scaled by 2^32
+     * with the coefficients scaled by 2^32, and q - E under 2^-33.5
      */
     f = (uint32_t)t;
     k = (int32_t)(t >> 32);

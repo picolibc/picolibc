@@ -82,7 +82,9 @@ log2_fixed(uint32_t ix, int64_t *l)
      *   f = 0;
      *   for n from 3 to 30 do f = f + (-1)^(n + 1) * x^(n - 1) / n;
      *   p = fpminimax(f, [|2,...,6|], [|31,31,31,31,31|], I, fixed, absolute);
-     *   for i from 6 to 2 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     *   print("s = " @ coeff(p, 6) * 2^31 @ ";");
+     *   for i from 5 to 2 by -1 do
+     *       print("s = " @ coeff(p, i) * 2^31 @ " + (int32_t)(((int64_t)s * z32) >> 31);");
      */
     s = 295052216;
     s = -357945260 + (int32_t)(((int64_t)s * z32) >> 31);
@@ -106,7 +108,7 @@ log2_fixed(uint32_t ix, int64_t *l)
     }
     /* log2(1 + z) = z (1 + d) log2(e) */
     w = z + (__smulhi64(z, d) << 2);
-    w = __smulhi64(w, 6653256548922161246LL) << 2;
+    w = __smulhi64(w, 6653256548922161246LL) << 2; /* log2(e) as Q62 */
     if (sh == 62 && (e != 0 || j != 0)) {
         w = ((int64_t)e << 55) + __math_logf_fixed_t[j] + (w >> 7);
         sh = 55;

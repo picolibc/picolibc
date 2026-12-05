@@ -41,13 +41,14 @@
 #include "exp_32_fixed.h"
 
 /*
- * tanh(x) / x - 1 = c1 w + c2 w^2 + ... for w = x^2 <= 0.09, coefficients scaled by 2^32
+ * tanh(x) / x - 1 = c1 w + c2 w^2 + ... for w = x^2 <= 0.09, coefficients scaled by 2^32,
+ * absolute error 2^-33.2, from Sollya:
  *
- * Sollya:
- *   p = fpminimax(tanh(sqrt(x))/sqrt(x) - 1, [|1,2,3,4|],
- *                 [|32,32,32,32|],
+ *   prec = 300!;
+ *   p = fpminimax(tanh(sqrt(x))/sqrt(x) - 1, [|1,2,3,4|], [|32,32,32,32|],
  *                 [2^-60; 0.09], fixed, absolute);
- * absolute error 2^-33.2
+ *   print("static const int32_t tanh_c[4] = {", coeff(p, 4) * 2^32, ",", coeff(p, 3) * 2^32,
+ *         ",", coeff(p, 2) * 2^32, ",", coeff(p, 1) * 2^32, "};");
  */
 static const int32_t tanh_c[4] = { 86053231, -231208329, 572645099, -1431655607 };
 
@@ -82,6 +83,7 @@ name(tanh)(float x)
                                    sign);
     }
     {
+        /* 2 |x| log2(e), log2(e) = 0x5c551d94ae0bf85e as Q62 */
         uint32_t mm = exp2_fixed(__math_mulf_q32(ax, 0x5c551d94ae0bf85eULL, 0) * 2, &k);
 
         /* d = e^(2|x|) + 1 as Q30, 2 / d as Q32 */

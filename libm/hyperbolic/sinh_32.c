@@ -40,19 +40,22 @@
     && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
 
 /*
- * sinh(x) = x + x^3 (s1 + s2 x^2 + ...) for |x| <= 1/2
+ * sinh(x) = x + x^3 (s1 + s2 x^2 + ...) for |x| <= 1/2, relative error 2^-32.8,
+ * from Sollya:
  *
- * Sollya:
- *   p = fpminimax(sinh(x), [|3,5,7|],
- *                  [|single,single,single|], [2^-40; 1/2],
- *                  floating, relative, x);
- * relative error 2^-32.8
+ *   prec = 300!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(sinh(x), [|3,5,7|], [|single...|],
+ *                 [2^-40; 1/2], floating, relative, x);
+ *   print("static const float_t sinh_poly[SINH_POLY_N] = {");
+ *   for i from 3 to 7 by 2 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
  */
 #define SINH_POLY_N 3
 static const float_t sinh_poly[SINH_POLY_N] = {
-    float_f(0x1.555556p-3),  /* x^3 */
-    float_f(0x1.110fbcp-7),  /* x^5 */
-    float_f(0x1.a2b288p-13), /* x^7 */
+    float_f(0x1.555556p-3),
+    float_f(0x1.110fbcp-7),
+    float_f(0x1.a2b288p-13),
 };
 
 #include "exp_core_32.h"

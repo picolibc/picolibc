@@ -35,7 +35,22 @@
 
 #include "fdlibm.h"
 
-/* 1/√a in Q15 at the middle of each eighth of [1, 4) */
+/*
+ * 1/√a in Q15 at the middle of each eighth of [1, 4), from nickle:
+ *
+ *   int rne(rational q) {
+ *           int f = floor(q + 1/2);
+ *           if (f - q == 1/2 && f % 2 != 0)
+ *                   f--;
+ *           return f;
+ *   }
+ *   printf("const uint16_t __math_rsqrt_tab[24] = {\n");
+ *   for (int i = 0; i < 24; i++) {
+ *           real r = 1 / Math::sqrt(imprecise(1 + (2 * i + 1) / 16, 128)) * 2**15;
+ *           printf("0x%04x,\n", rne(mantissa(r) * 2**exponent(r)));
+ *   }
+ *   printf("};\n");
+ */
 const uint16_t __math_rsqrt_tab[24] = {
     0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5, 0x5921, 0x568b, 0x542c, 0x51fc,
     0x4ff6, 0x4e14, 0x4c53, 0x4aaf, 0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082,

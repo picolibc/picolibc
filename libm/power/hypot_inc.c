@@ -101,6 +101,10 @@
 #define HYPOT_UNSMALLER float_f(0x1p-12500)
 #endif
 
+/*
+ * bit-pattern reciprocal seeds (the 1/x analogue of the 0x5f3759df 1/√x
+ * trick): magic - bits(h) is 1/h to a few bits before the Newton steps
+ */
 #if FLOAT_LEN == 32
 #define HYPOT_RECIP_MAGIC 0x7ef311c3U
 #elif FLOAT_LEN == 64

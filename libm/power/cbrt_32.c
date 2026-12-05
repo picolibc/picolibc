@@ -27,10 +27,12 @@ static const __uint32_t B1 = 0x2a510000;
  * r^(-1/3) for r = t^3 / x in [0.9097, 1.0992], with relative error
  * 2^-14.7, enough for the 12-bit t below, from Sollya:
  *
- *   prec = 200;
+ *   prec = 200!;
+ *   display = hexadecimal!;
  *   I = [0.9097; 1.0992];
  *   p = fpminimax(x^(-1/3), 2, [|single...|], I, floating, relative);
- *   dirtyinfnorm(p * x^(1/3) - 1, I);  (2^-14.7)
+ *   print("static const float P0 = " @ coeff(p, 0) @ "f, P1 = " @ coeff(p, 1) @ "f, P2 = "
+ *         @ coeff(p, 2) @ "f;");
  */
 static const float      P0 = 0x1.8e469ap0f, P1 = -0x1.8dd782p-1f, P2 = 0x1.c52b02p-3f;
 
