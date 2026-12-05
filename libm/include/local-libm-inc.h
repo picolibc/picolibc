@@ -199,6 +199,31 @@ f_add_f_fast(float_t x, float_t y)
     return (ff_t) { .hi = s, .lo = t };
 }
 
+#define f_scale_tiny name(f_scale_tiny_)
+
+/*
+ * (hi + lo) / s for s a power of two, |hi| > |lo|, where the result may
+ * be subnormal: rounded once at the subnormal spacing (scaled by s, at
+ * FLOAT_MIN s), with the rounding remainder halved and kept so that the
+ * final division raises inexact and underflow and rounds in the current
+ * direction
+ */
+static libm_inline float_t
+f_scale_tiny(float_t hi, float_t lo, float_t s)
+{
+    float_t c = name(copysign)(FLOAT_MIN * s, hi);
+
+    if (name(fabs)(hi) >= name(fabs)(c))
+        return (hi + lo) / s;
+
+    ff_t    v = f_add_f_fast(c, hi);
+    float_t w = v.lo + lo;
+    float_t r = v.hi + w;
+    float_t rem = w - (r - v.hi);
+
+    return ((r - c) + rem * float_f(0.5)) / s;
+}
+
 #define f_add_f name(f_add_f_)
 
 static libm_inline ff_t

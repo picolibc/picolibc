@@ -54,6 +54,10 @@ name(tanpi)(float_t x)
     /* keep the sign of zero */
     if (x == 0)
         return x;
+#ifndef TRIG_DOUBLE_32
+    if (ax < FLOAT_MIN * PI_TINY_SCALE)
+        return pi_times_tiny(x);
+#endif
 
     /* tan(pi r) for even k, -1 / tan(pi r) for odd k */
     k = pi_reduce(ax, &r);

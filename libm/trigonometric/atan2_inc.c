@@ -118,7 +118,12 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
         q = ay / ax;
 #ifdef ITRIG_PI_SCALE
         if (!xneg) {
-            /* y / x as a pair, then / pi */
+            /* y / x as a pair, then / pi; scale tiny y so q x stays exact */
+            if (ay < FLOAT_MIN * ITRIG_PI_TINY_SCALE
+                && ax < FLOAT_MAX / (ITRIG_PI_TINY_SCALE * ITRIG_PI_TINY_SCALE)) {
+                ay *= ITRIG_PI_TINY_SCALE * ITRIG_PI_TINY_SCALE;
+                ax *= ITRIG_PI_TINY_SCALE * ITRIG_PI_TINY_SCALE;
+            }
             p = f_mul_f(q, ax);
             q = ITRIG_RET(q, ((ay - p.hi) - p.lo) / ax);
             return signbit(y) ? -q : q;
