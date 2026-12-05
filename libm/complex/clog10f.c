@@ -1,14 +1,21 @@
 /* Copyright (c) 2016 Yaakov Selkowitz <yselkowi@redhat.com> */
 #define _GNU_SOURCE
+#define CX_FLOAT
+#define CX_LOG10
 #include "local-complex.h"
 
-float complex
-clog10f(float complex z)
-{
-    float p, rr;
+#ifdef CX_IMPL
 
-    rr = cabsf(z);
-    p = log10f(rr);
-    rr = atan2f(cimagf(z), crealf(z)) * 0x1.bcb7b2p-2f; /* 1 / log(10) */
-    return CMPLXF(p, rr);
+#include "clog_inc.c"
+
+cfloat_t
+name(clog10)(cfloat_t z)
+{
+    return name(cx_clog)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(clog10)
+
+#endif

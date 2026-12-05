@@ -36,8 +36,42 @@
 /*
  * log |z| for finite x, y >= 0, not both zero: log(x² + y²) / 2 with
  * x² + y² an exact pair, through log1p of x² + y² - 1 when that is
- * within [-1/2, 1], summed without rounding
+ * within [-1/2, 1], summed without rounding. With CX_LOG10, the
+ * logarithms are base 10: CX_LOGE is log10(e) and CX_SCALE_LOG +
+ * CX_SCALE_LOG_LO is k log10(2) for CX_BIG_SCALE = 2^-k.
  */
+
+#ifdef CX_LOG10
+#define CX_LOG_FN   name(log10)
+#define CX_LOGP1_FN name(log10p1)
+#if FLOAT_LEN == 32
+#define CX_LOGE         float_f(0x1.bcb7b2p-2)
+#define CX_LOGE_LO      float_f(-0x1.5b235ep-27)
+#define CX_SCALE_LOG    float_f(0x1.39123ap+4)
+#define CX_SCALE_LOG_LO float_f(-0x1.0f040cp-23)
+#elif FLOAT_LEN == 64
+#define CX_LOGE         float_f(0x1.bcb7b1526e50ep-2)
+#define CX_LOGE_LO      float_f(0x1.95355baaafad3p-57)
+#define CX_SCALE_LOG    float_f(0x1.34db55a47c9bcp+7)
+#define CX_SCALE_LOG_LO float_f(-0x1.ae90bb869c79fp-50)
+#elif FLOAT_LEN == 80
+#define CX_LOGE         float_f(0x1.bcb7b1526e50e32ap-2)
+#define CX_LOGE_LO      float_f(0x1.aadd557d699ee192p-68)
+#define CX_SCALE_LOG    float_f(0x1.344ad7139fefac3p+11)
+#define CX_SCALE_LOG_LO float_f(0x1.313757db6373b572p-54)
+#else
+#define CX_LOGE         float_f(0x1.bcb7b1526e50e32a6ab7555f5a68p-2)
+#define CX_LOGE_LO      float_f(-0x1.1e6e08e5cfedd1b2efee2e0695d8p-116)
+#define CX_SCALE_LOG    float_f(0x1.344ad7139fefac30989babedb1bap+11)
+#define CX_SCALE_LOG_LO float_f(-0x1.2a34d9199d13603ee26db553de5dp-104)
+#endif
+#else
+#define CX_LOG_FN       name(log)
+#define CX_LOGP1_FN     name(log1p)
+#define CX_LOGE         float_f(1.0)
+#define CX_SCALE_LOG    CX_SCALE_LN2
+#define CX_SCALE_LOG_LO CX_SCALE_LN2_LO
+#endif
 
 /* the sum of n <= 8 terms as a pair, from their nonoverlapping expansion */
 static ff_t
@@ -87,7 +121,7 @@ name(cx_log_abs)(float_t x, float_t y)
             float_t terms[5] = { float_f(-1.0), mm.hi, nn.hi, mm.lo, nn.lo };
 
             d = name(cx_sum)(terms, 5);
-            return (name(log1p)(d.hi) + d.lo / (float_f(1.0) + d.hi)) * float_f(0.5);
+            return (CX_LOGP1_FN(d.hi) + d.lo / (float_f(1.0) + d.hi) * CX_LOGE) * float_f(0.5);
         }
     }
     if (m > CX_BIG) {
@@ -105,9 +139,9 @@ name(cx_log_abs)(float_t x, float_t y)
     mm = f_mul_f_fast(m, m);
     nn = f_mul_f_fast(n, n);
     d = ff_add_ff_fast(mm, nn);
-    s = (name(log)(d.hi) + d.lo / d.hi) * float_f(0.5);
+    s = (CX_LOG_FN(d.hi) + d.lo / d.hi * CX_LOGE) * float_f(0.5);
     if (scale != 0)
-        s = scale * CX_SCALE_LN2 + (s + scale * CX_SCALE_LN2_LO);
+        s = scale * CX_SCALE_LOG + (s + scale * CX_SCALE_LOG_LO);
     return s;
 }
 
@@ -115,15 +149,23 @@ static __unused cfloat_t
 name(cx_clog)(cfloat_t z)
 {
     float_t x = cre_f(z), y = cim_f(z);
-    float_t ax = name(fabs)(x), ay = name(fabs)(y), rx;
+    float_t ax = name(fabs)(x), ay = name(fabs)(y), rx, ry;
+#ifdef CX_LOG10
+    ff_t t;
+#endif
 
     if (isinf(ax) || isinf(ay))
         rx = (float_t)INFINITY;
     else if (isnan(x) || isnan(y))
         rx = x + y;
     else if (ax == 0 && ay == 0)
-        rx = name(log)(ax);
+        rx = CX_LOG_FN(ax);
     else
         rx = name(cx_log_abs)(ax, ay);
-    return cmplx_f(rx, name(atan2)(y, x));
+    ry = name(atan2)(y, x);
+#ifdef CX_LOG10
+    t = f_mul_f_fast(ry, CX_LOGE);
+    ry = name(copysign)(t.hi + (t.lo + ry * CX_LOGE_LO), ry);
+#endif
+    return cmplx_f(rx, ry);
 }
