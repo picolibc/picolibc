@@ -45,12 +45,15 @@
 #include "../exponential/log_core_32.h"
 
 #define BES_HP
-#define BES_TINY    float_f(0x1p-12)
-#define BES_Y_TINY  float_f(0x1p-18)
-#define BES_S_HI    float_f(2.0)
-#define BES_B       float_f(7.0)
-#define BES_A_HI    float_f(0x1p60)
-#define BES_SMALL_H float_f(0.25)
+/* log(2) as a pair, LOG_LN2_HI has only 16 bits */
+#define BES_HP_LN2_HI float_f(0x1.62e43p-1)
+#define BES_HP_LN2_LO float_f(-0x1.05c61p-29)
+#define BES_TINY      float_f(0x1p-12)
+#define BES_Y_TINY    float_f(0x1p-18)
+#define BES_S_HI      float_f(2.0)
+#define BES_B         float_f(7.0)
+#define BES_A_HI      float_f(0x1p60)
+#define BES_SMALL_H   float_f(0.25)
 
 /* 2/π and √(2/π) as pairs */
 #define BES_TWO_PI      ((two_t) { .hi = float_f(0x1.45f306p-1), .lo = float_f(0x1.b9391p-26) })

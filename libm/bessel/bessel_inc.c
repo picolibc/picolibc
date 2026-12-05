@@ -64,7 +64,9 @@
  */
 
 #include "../trigonometric/trig.h"
+#ifndef BES_HP
 #include "../exponential/log_ff_inc.c"
+#endif
 #include "bessel.h"
 
 #ifndef BES_HP
@@ -145,9 +147,13 @@ bes_log_hp(two_t q)
     r = two_mul_two_special(r, u);
     r.hi *= float_f(2.0);
     r.lo *= float_f(2.0);
-    return two_add_two(
-        r,
-        two_mul_two_special(f_to_two((float_t)k), (two_t) { .hi = LOG_LN2_HI, .lo = LOG_LN2_LO }));
+#ifndef BES_HP_LN2_HI
+#define BES_HP_LN2_HI LOG_LN2_HI
+#define BES_HP_LN2_LO LOG_LN2_LO
+#endif
+    return two_add_two(r,
+                       two_mul_two_special(f_to_two((float_t)k),
+                                           (two_t) { .hi = BES_HP_LN2_HI, .lo = BES_HP_LN2_LO }));
 }
 #endif
 
