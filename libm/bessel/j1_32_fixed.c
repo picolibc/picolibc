@@ -41,11 +41,19 @@
 #if defined(float_t) && defined(BES_FIXED_32)
 
 /*
- * The tables from bgen.5c, in j0_64.c, each coefficient c = (-1)^(es & 1)
- * m 2^(es >> 1), with 128 bits (m 2^64 + lo) for the first np
+ * The tables from bgen.5c, as j0_64.c describes, each coefficient c =
+ * (-1)^(es & 1) m 2^(es >> 1), with 128 bits (m 2^64 + lo) for the
+ * first np. The bounds and centers are the bits of the doubles with
+ * the float values, and a_c, m_c and a_hi those of BES_A_C, BES_M_C
+ * and BES_A_HI in bessel_32.c, with no a_mid (an_c = a_c, unused).
  */
 
-/* error 2^-41: nickle bgen.5c s 1 0 2 0 6 0 y | sollya */
+/*
+ * error 2^-41, from:
+ *
+ *   nickle bgen.5c s 1 0 2 0 6 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t j1s_m[] = {
     0x8000000000000000ULL, 0xffffffff98bc0fa8ULL, 0xaaaaaa8cd7b2c751ULL, 0xe38e2d4706874859ULL,
     0xb60947d73770fa56ULL, 0xc1cb75058a05adddULL, 0x8aeab4e0205993e6ULL,
@@ -54,7 +62,12 @@ static const int16_t j1s_es[] = {
     -128, -135, -144, -155, -168, -181, -196,
 };
 
-/* error 2^-35: nickle bgen.5c j 1 2 5.3314427735250325 3.8317059702075125 11 0 y | sollya */
+/*
+ * error 2^-35, from:
+ *
+ *   nickle bgen.5c j 1 2 5.3314427735250325 3.8317059702075125 11 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t j1z1_m[] = {
     0x84f06966712d77d9ULL, 0xce367a7c026660c2ULL, 0xd7452032c4fcc7c5ULL, 0xdac4e8c006f6cb0bULL,
     0xa9ba9fdb9413ba1fULL, 0x9259ad7780d81d9cULL, 0xb724fda5c2d4eeaaULL, 0xc1d3dc483b94d7c1ULL,
@@ -64,7 +77,12 @@ static const int16_t j1z1_es[] = {
     -175, -129, -136, -136, -141, -143, -152, -156, -163, -167, -176, -182,
 };
 
-/* error 2^-47: nickle bgen.5c j 1 5.3314427735250325 7 7.0155866698156188 11 0 y | sollya */
+/*
+ * error 2^-47, from:
+ *
+ *   nickle bgen.5c j 1 5.3314427735250325 7 7.0155866698156188 11 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t j1z2_m[] = {
     0xec2857e8594e4b40ULL, 0x99a8c558e794407cULL, 0xaf387c0af82c870bULL, 0xc0641d45af1cf757ULL,
     0xcd25a235475e8959ULL, 0x89fdf71ef6f32ee3ULL, 0x83981097da18b150ULL, 0xbca650dcfdba922bULL,
@@ -74,7 +92,12 @@ static const int16_t j1z2_es[] = {
     -176, -130, -137, -135, -144, -144, -151, -155, -164, -168, -177, -181,
 };
 
-/* error 2^-37: nickle bgen.5c g 1 0 3.6830228565851777 2.1971413260310171 13 0 y | sollya */
+/*
+ * error 2^-37, from:
+ *
+ *   nickle bgen.5c g 1 0 3.6830228565851777 2.1971413260310171 13 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t y1g0_m[] = {
     0xcbadc5f621c47fbdULL, 0xca407899323f83fdULL, 0x8a1981e2fead737fULL, 0x9beb9261f3c7f6edULL,
     0x9afa0cc8309e8bb5ULL, 0xaefebc952f29fc4fULL, 0xe3ad38b4601546f6ULL, 0xaecc20f3e0729129ULL,
@@ -85,7 +108,12 @@ static const int16_t y1g0_es[] = {
     -174, -128, -130, -135, -135, -143, -146, -152, -155, -163, -168, -176, -181, -189,
 };
 
-/* error 2^-38: nickle bgen.5c g 1 3.6830228565851777 7 5.4296810407941347 13 0 y | sollya */
+/*
+ * error 2^-38, from:
+ *
+ *   nickle bgen.5c g 1 3.6830228565851777 7 5.4296810407941347 13 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t y1g1_m[] = {
     0xd6ca77733f338dfeULL, 0xd072422a7cc2e783ULL, 0xaebc292b7f5d8259ULL, 0xcd9a48ca87eb67acULL,
     0xe6a15b765c646a26ULL, 0xe7127cb16abcc442ULL, 0xaf9f2c4ab598d8e2ULL, 0xd009e6abeffd3685ULL,
@@ -96,7 +124,12 @@ static const int16_t y1g1_es[] = {
     -170, -125, -131, -132, -138, -141, -145, -154, -156, -169, -169, -181, -184, -194,
 };
 
-/* error 2^-63: nickle bgen.5c a 1 7 0 0x1.4p-7 18 0 y | sollya */
+/*
+ * error 2^-63, from:
+ *
+ *   nickle bgen.5c a 1 7 0 0x1.4p-7 18 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t a1_m[] = {
     0xbf3260a70ad780a9ULL, 0xa12ea3ab953e049fULL, 0xa122ca275cf0fcbdULL, 0xc902acc0db7811a6ULL,
     0xddf3323b5d367f0dULL, 0xb23612db0f09a77cULL, 0xba746717d7d623b8ULL, 0xedd3b99124bd99b6ULL,
@@ -109,7 +142,12 @@ static const int16_t a1_es[] = {
     -66,  -55,  -46,  -35,  -26,  -18,  -8,   11,  22,
 };
 
-/* error 2^-42: nickle bgen.5c m 1 7 0 0x1.4p-7 7 0 y | sollya */
+/*
+ * error 2^-42, from:
+ *
+ *   nickle bgen.5c m 1 7 0 0x1.4p-7 7 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t m1_m[] = {
     0xedac5f544b1c4eb0ULL, 0xbc58114c61477315ULL, 0xb171ebbea39a9355ULL, 0x969d02c75d545227ULL,
     0x81635e2feb267422ULL, 0xad955ac2111138fdULL, 0xac4deea8656e6d89ULL, 0xc1cdee4037372872ULL,

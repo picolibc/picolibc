@@ -54,6 +54,7 @@ _cchsh(double x, double *c, double *s)
     }
 }
 
+/* relative size of the last term ending the series, about 2^-53 */
 #define MACHEP 1.1e-16
 
 /* with 32-bit double, the nearest multiple of pi as for float */

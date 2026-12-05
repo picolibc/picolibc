@@ -361,12 +361,16 @@ bes_atanh2(bes_xf_t q)
     return xf_mul(q, xf_make(p, -61, 0));
 }
 
-/* ln 2 and √2, 2^-64 and 2^-63, and 1/√2 has the same bits */
+/*
+ * ln 2 and √2, 2^-64 and 2^-63, and 1/√2 has the same bits; 2/π and
+ * √(2/π), 2^-64; each rounded to nearest. π/4 to 128 bits, the high
+ * 64 (2^-64) truncated, the low 64 (2^-128) rounded
+ */
 #define BES_LN2     0xb17217f7d1cf79acULL
 #define BES_SQRT2   0xb504f333f9de6484ULL
-#define BES_TWO_PI  0xa2f9836e4e44152aULL /* 2/π, 2^-64 */
-#define BES_SQ_2_PI 0xcc42299ea1b28468ULL /* √(2/π), 2^-64 */
-#define BES_PIO4_HI 0xc90fdaa22168c234ULL /* π/4, 2^-64 */
+#define BES_TWO_PI  0xa2f9836e4e44152aULL
+#define BES_SQ_2_PI 0xcc42299ea1b28468ULL
+#define BES_PIO4_HI 0xc90fdaa22168c234ULL
 #define BES_PIO4_LO 0xc4c6628b80dc1cd1ULL
 
 /* ln(v) for v > 0 */

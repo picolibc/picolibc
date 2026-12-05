@@ -207,16 +207,17 @@ __math_isqrt64(uint64_t s)
 
 /*
  * (1 + u)^(-1/3) for u in [0, 1) as 0.32, giving Q30, with error
- * 2^-17.6, from Sollya:
+ * 2^-17.6, the coefficients scaled by 2^30, times 2^(-r/3) from the
+ * table that gives a^(-1/3) for a = (1 + u) 2^r; from Sollya:
  *
- *   prec = 200;
+ *   prec = 200!;
  *   U = [0; 1];
  *   f = (1 + x)^(-1/3);
  *   p = fpminimax(f, 5, [|30,30,30,30,30,30|], U, fixed, absolute);
- *   dirtyinfnorm(p - f, U);
- *
- * with the coefficients scaled by 2^30. Times 2^(-r/3) from the table
- * that gives a^(-1/3) for a = (1 + u) 2^r.
+ *   print("    int32_t p = " @ coeff(p, 5) * 2^30 @ ";");
+ *   print("");
+ *   for i from 4 to 0 by -1 do
+ *       print("    p = " @ coeff(p, i) * 2^30 @ " + (int32_t)(((int64_t)p * u) >> 32);");
  */
 static __always_inline uint32_t
 __math_cbrt_rsqrt3(uint32_t u, int r)
@@ -344,7 +345,8 @@ __math_atanhf_fixed(uint32_t ix)
      *   I = [2^-60; 2^-4];
      *   f = atanh(sqrt(x)) / sqrt(x) - 1;
      *   p = fpminimax(f, [|1,...,5|], [|32,32,32,32,32|], I, fixed, absolute);
-     *   for i from 5 to 1 by -1 do print(round(coeff(p, i) * 2^32, 300, RN));
+     *   for i from 5 to 2 by -1 do print(round(coeff(p, i) * 2^32, 300, RN) @ "U,");
+     *   print(round(coeff(p, 1) * 2^32, 300, RN) @ "U");
      */
     static const uint32_t atanh_c[5]
         = { 458335748U, 472379734U, 613720981U, 858991321U, 1431655775U };
@@ -468,7 +470,7 @@ __math_logf_sum(uint32_t m, uint32_t q, int e, int sh)
         r >>= 1;
         e++;
     }
-    return __math_logf_core((uint32_t)r, e, 0xb17217f8, 0);
+    return __math_logf_core((uint32_t)r, e, 0xb17217f8, 0); /* ln 2 as Q32 */
 }
 
 /*
@@ -486,7 +488,8 @@ __math_asinhf_fixed(uint32_t ix)
      *   I = [2^-60; 2^-4];
      *   f = asinh(sqrt(x)) / sqrt(x) - 1;
      *   p = fpminimax(f, [|1,...,4|], [|31,31,31,31|], I, fixed, absolute);
-     *   for i from 4 to 1 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     *   for i from 4 to 2 by -1 do print(round(coeff(p, i) * 2^31, 300, RN) @ ",");
+     *   print(round(coeff(p, 1) * 2^31, 300, RN));
      */
     static const int32_t asinh_c[4] = { 58464942, -95522875, 161054183, -357913896 };
     uint32_t             ax = ix & 0x7fffffff, sign = ix & 0x80000000;
@@ -512,7 +515,7 @@ __math_asinhf_fixed(uint32_t ix)
         sh = (int)stdc_leading_zeros(n) & ~1;
         r = __math_logf_sum(m, __math_isqrt64(n << sh), e, sh);
     } else {
-        r = __math_logf_core(m << 8, e + 1, 0xb17217f8, 0);
+        r = __math_logf_core(m << 8, e + 1, 0xb17217f8, 0); /* ln 2 as Q32 */
     }
     return asfloat(asuint(r) | sign);
 }
@@ -532,7 +535,8 @@ __math_acoshf_fixed(uint32_t ix)
      *   I = [2^-60; 2^-5];
      *   f = acosh(1 + x) / sqrt(2 * x) - 1;
      *   p = fpminimax(f, [|1,...,4|], [|31,31,31,31|], I, fixed, absolute);
-     *   for i from 4 to 1 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     *   for i from 4 to 2 by -1 do print(round(coeff(p, i) * 2^31, 300, RN) @ ",");
+     *   print(round(coeff(p, 1) * 2^31, 300, RN));
      */
     static const int32_t acosh_c[4] = { 4020272, -11984322, 40265359, -178956971 };
     uint32_t             m = (ix & 0x7fffff) | 0x800000;
@@ -559,7 +563,7 @@ __math_acoshf_fixed(uint32_t ix)
         sh = (int)stdc_leading_zeros(n) & ~1;
         return __math_logf_sum(m, __math_isqrt64(n << sh), e, sh);
     }
-    return __math_logf_core(m << 8, e + 1, 0xb17217f8, 0);
+    return __math_logf_core(m << 8, e + 1, 0xb17217f8, 0); /* ln 2 as Q32 */
 }
 /*
  * log1p(x) for 2^-24 <= |x|, x > -1, finite. For |x| < 2^-5, x (1 + d)
@@ -578,7 +582,8 @@ __math_logbp1f_fixed(uint32_t ix, uint32_t k, uint32_t g)
      *   f = 0;
      *   for n from 2 to 30 do f = f + (-1)^(n + 1) * x^(n - 1) / n;
      *   p = fpminimax(f, [|1,...,6|], [|31,31,31,31,31,31|], I, fixed, absolute);
-     *   for i from 6 to 1 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     *   for i from 6 to 2 by -1 do print(round(coeff(p, i) * 2^31, 300, RN) @ ",");
+     *   print(round(coeff(p, 1) * 2^31, 300, RN));
      */
     static const int32_t log1p_c[6]
         = { 307821512, -358308014, 429495615, -536870777, 715827883, -1073741824 };
@@ -634,7 +639,7 @@ __math_logbp1f_fixed(uint32_t ix, uint32_t k, uint32_t g)
 static __always_inline float
 __math_log1pf_fixed(uint32_t ix)
 {
-    return __math_logbp1f_fixed(ix, 0xb17217f8, 0);
+    return __math_logbp1f_fixed(ix, 0xb17217f8, 0); /* ln 2 as Q32 */
 }
 /*
  * cbrt(x) for the bits of finite, non-zero x. Write |x| = a 2^(3q),
@@ -670,7 +675,7 @@ __math_cbrtf_fixed(uint32_t ix)
         ay3 = (uint32_t)(((uint64_t)a * y3) >> 28);
         /* y += y (1 - a y^3) / 3 */
         d = (int32_t)(0x80000000U - ay3);
-        y += (uint32_t)(int32_t)((((int64_t)y * d) >> 31) * 0x55555555 >> 32);
+        y += (uint32_t)(int32_t)((((int64_t)y * d) >> 31) * 0x55555555 >> 32); /* 1/3 as Q32 */
     }
     y2 = (uint32_t)(((uint64_t)y * y) >> 31);
     /*
@@ -941,7 +946,11 @@ __math_cosm1_fixed(uint64_t w)
      *   I = [2^-60; (pi/4)^2];
      *   f = cos(sqrt(x)) - 1;
      *   p = fpminimax(f, [|1,...,8|], [|63,63,63,63,63,63,63,63|], I, fixed, absolute);
-     *   for i from 8 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     *   print("    p = " @ round(coeff(p, 8) * 2^63, 300, RN) @ ";");
+     *   for i from 7 to 6 by -1 do
+     *       print("    p = " @ round(coeff(p, i) * 2^63, 300, RN) @ " + __smulhi32x64(p, w);");
+     *   for i from 5 to 1 by -1 do
+     *       print("    p = " @ round(coeff(p, i) * 2^63, 300, RN) @ " + __smulhi64u(p, w);");
      */
     p = 437349;
     p = -105795512 + __smulhi32x64(p, w);
@@ -1085,7 +1094,8 @@ __math_log_series(int64_t z)
      *   f = 0;
      *   for n from 3 to 40 do f = f + (-1)^(n + 1) * x^(n - 1) / n;
      *   p = fpminimax(f, [|2,...,10|], [|63,63,63,63,63,31,31,31,31|], I, fixed, absolute);
-     *   for i from 10 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     *   for i from 10 to 3 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
+     *   print(round(coeff(p, 2) * 2^63, 300, RN) @ "LL");
      */
     static const int64_t log_d[9]
         = { 840485345609908224LL,   -924282343693221888LL,  1024817082732118016LL,
@@ -1125,7 +1135,17 @@ __math_log_series(int64_t z)
 static __always_inline __float64
 __math_log_fixed(__float64 x, uint64_t k, int64_t c)
 {
-    /* −ln c as Q63 */
+    /*
+     * −ln c as Q63, c ≈ 1/v as Q10 for v at the middle of each interval
+     * and 1 next to 1 (__math_log_fixed_c), from nickle:
+     *
+     *   for (int j = 0; j < 32; j++) {
+     *       real v = (1 + (j + 0.5) / 32) / (j < 16 ? 1 : 2);
+     *       int  c = j == 0 || j == 31 ? 1024 : floor(1024 / v + 0.5);
+     *       real l = -log(imprecise(c / 1024, 300));
+     *       printf("%dLL%s\n", floor(l * 2**63 + 0.5), j < 31 ? "," : "");
+     *   }
+     */
     static const int64_t log_t[32] = { 0LL,
                                        423925875920989854LL,
                                        691843485545768373LL,
@@ -1216,6 +1236,7 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
         int64_t  w = log_t[j] + z + (__smulhi64(z, d) << 1);
         uint64_t wf = (uint64_t)w << 1;
 
+        /* ln(2) bits 1 to 64 */
         lo = ae * 0xb17217f7d1cf79abULL + x2;
         hi = __mulhi64(ae, 0xb17217f7d1cf79abULL) + (lo < x2);
         if (e < 0) {
@@ -1485,7 +1506,8 @@ __math_asinh_fixed(uint64_t ix)
      *   I = [2^-60; 2^-8];
      *   f = asinh(sqrt(x)) / sqrt(x) - 1;
      *   p = fpminimax(f, [|1,...,6|], [|63,63,63,63,63,63|], I, fixed, absolute);
-     *   for i from 6 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     *   for i from 6 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
+     *   print(round(coeff(p, 1) * 2^63, 300, RN) @ "LL");
      */
     static const int64_t asinh_c[6]
         = { 158334336779103511LL,  -206337777272279298LL, 280223953805409248LL,
@@ -1511,6 +1533,7 @@ __math_asinh_fixed(uint64_t ix)
         return __math_u64_to_double(m, e - 62, sign);
     }
     if (e >= 27) {
+        /* ln(2 |x|), ln 2 as Q63 */
         y = __math_log_c(asfloat64(ax), 6393154322601327830LL);
     } else {
         /* x^2 = (h:l) 2^(2e - 124) */
@@ -1547,7 +1570,8 @@ __math_acosh_fixed(uint64_t ix)
      *   I = [2^-60; 2^-4];
      *   f = acosh(1 + x) / sqrt(2 * x) - 1;
      *   p = fpminimax(f, [|1,...,8|], [|63,63,63,63,63,63,63,63|], I, fixed, absolute);
-     *   for i from 8 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     *   for i from 8 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
+     *   print(round(coeff(p, 1) * 2^63, 300, RN) @ "LL");
      */
     static const int64_t acosh_c[8] = { 370391434474068LL,    -1001079972638013LL,
                                         2500476630870404LL,   -6448324316857768LL,
@@ -1571,6 +1595,7 @@ __math_acosh_fixed(uint64_t ix)
         q += (uint64_t)__smulhi64u(p, q) * 2;
         return __math_u64_to_double(q, -26 - sh / 2 - 32, 0);
     }
+    /* ln(2x), ln 2 as Q63 */
     if (e >= 27)
         return __math_log_c(asfloat64(ix), 6393154322601327830LL);
     /* x^2 - 1 = (h:l - 2^(124 - 2e)) 2^(2e - 124) */
@@ -1591,7 +1616,8 @@ __math_atan_series(uint64_t s)
      *   I = [2^-60; 2^-8];
      *   f = atan(sqrt(x)) / sqrt(x) - 1;
      *   p = fpminimax(f, [|1,...,5|], [|63,63,63,31,31|], I, fixed, absolute);
-     *   for i from 5 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     *   for i from 5 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
+     *   print(round(coeff(p, 1) * 2^63, 300, RN) @ "LL");
      */
     static const int64_t atan_c[5]
         = { -830370328260640768LL, 1024784415210864640LL, -1317624509295117559LL,
@@ -1622,7 +1648,13 @@ __math_atan_series(uint64_t s)
 static __always_inline __float64
 __math_atan2_pi_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign, int pi)
 {
-    /* atan(j/16) as Q64 */
+    /*
+     * atan(j/16) as Q64, from nickle:
+     *
+     *   for (int j = 0; j <= 16; j++)
+     *       printf("0x%016xULL%s\n", floor(atan(imprecise(j / 16, 300)) * 2**64 + 0.5),
+     *              j < 16 ? "," : "");
+     */
     static const uint64_t atan_t[17]
         = { 0x0000000000000000ULL, 0x0ffaaddb967ef4e3ULL, 0x1fd5ba9aac2f6dc6ULL,
             0x2f72f6979cb6044dULL, 0x3eb6ebf25901bac5ULL, 0x4d89dcdc1faf2f35ULL,
@@ -1686,6 +1718,7 @@ __math_atan2_pi_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign, int pi
         if (!sw && !xneg)
             return __math_u64_to_double_pi(pi, v, -62, ysign);
     }
+    /* π/2 and π as Q62 */
     if (sw)
         v = 0x6487ed5110b4611aULL - v;
     if (xneg)
@@ -1770,7 +1803,8 @@ __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
      *     c = round(coeff(interpolate(X, Y), m - 1), prec, RN);
      *     h = h - c * x^(m - 1); C = nearestint(c * 2^63) .: C;
      *   };
-     *   for c in C do print(c);
+     *   for i from 0 to 12 do print(C[i] @ ",");
+     *   print(C[13]);
      */
     static const int64_t asin_c[14]
         = { 384307168202282128, 43234556422773863, 6433713752881327, 1094624917134215,
@@ -1795,7 +1829,7 @@ __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
         m += (uint64_t)__smulhi64u(p, m) * 2;
         if (!acos)
             return __math_u64_to_double_pi(pi, m, e - 62, sign);
-        v = m >> -e; /* as Q62 */
+        v = m >> -e; /* as Q62, π/2 as Q62 */
         v = sign ? 0x6487ed5110b4611aULL + v : 0x6487ed5110b4611aULL - v;
         return __math_u64_to_double_pi(pi, v, -62, 0);
     }
@@ -1825,7 +1859,7 @@ __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
         w += (uint64_t)__smulhi64u(p, w) * 2;
         if (acos && !sign)
             return __math_u64_to_double_pi(pi, w, h - 60, 0);
-        /* 2 asin(sqrt(z)) as Q62 */
+        /* 2 asin(sqrt(z)) as Q62, π and π/2 as Q62 */
         v = h + 2 >= 0 ? w << (h + 2) : w >> -(h + 2);
         if (acos)
             return __math_u64_to_double_pi(pi, 0xc90fdaa22168c235ULL - v, -62, 0);
@@ -1974,7 +2008,19 @@ __math_log2p1_q126(__u128 zz, int64_t z)
 static __always_inline int
 __math_log2_q(uint64_t ix, __u128 *l)
 {
-    /* −log₂ c as Q116 */
+    /*
+     * −log₂ c as Q116, two's complement, c as for log_t in
+     * __math_log_fixed, from nickle:
+     *
+     *   for (int j = 0; j < 32; j++) {
+     *       real v = (1 + (j + 0.5) / 32) / (j < 16 ? 1 : 2);
+     *       int  c = j == 0 || j == 31 ? 1024 : floor(1024 / v + 0.5);
+     *       real l = -log(imprecise(c / 1024, 300)) / log(imprecise(2, 300));
+     *       int  t = floor(l * 2**116 + 0.5) % 2**128;
+     *       printf("{ 0x%016xULL, 0x%016xULL }%s\n", floor(t / 2**64), t % 2**64,
+     *              j < 31 ? "," : "");
+     *   }
+     */
     static const __u128 pow_t[32] = {
         { 0x0000000000000000ULL, 0x0000000000000000ULL },
         { 0x00010f9a634663adULL, 0xccbd61136d37f123ULL },
@@ -2416,7 +2462,8 @@ __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t 
      *   for k from 1 to 40 do { t = t / (k + 1); f = f + t * x^k; };
      *   F = [||]; for k from 1 to 13 do F = F :. 63;
      *   p = fpminimax(f, [|1,...,13|], F, I, fixed, absolute);
-     *   for i from 13 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     *   for i from 13 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
+     *   print(round(coeff(p, 1) * 2^63, 300, RN) @ "LL");
      */
     static const int64_t expm1_c[13]
         = { 106216380LL,          1487290996LL,        19255252842LL,        231062852035LL,
@@ -2493,6 +2540,7 @@ HIDDEN __float64 __math_expbm1(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh
 static __always_inline __float64
 __math_expm1_fixed(uint64_t ix)
 {
+    /* log2(e) to 128 bits, Q127 */
     return __math_expbm1(ix, 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, 0, 0);
 }
 /*
@@ -2620,7 +2668,8 @@ __math_tanh_fixed(uint64_t ix)
      *   I = [2^-60; 0.09];
      *   f = tanh(sqrt(x)) / sqrt(x) - 1;
      *   p = fpminimax(f, [|1,...,9|], [|63,63,63,63,63,63,63,63,63|], I, fixed, absolute);
-     *   for i from 9 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     *   for i from 9 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
+     *   print(round(coeff(p, 1) * 2^63, 300, RN) @ "LL");
      */
     static const int64_t tanh_c[9]
         = { -1844723974576668LL,   5375944790425729LL,    -13420895698547913LL,
@@ -2630,7 +2679,7 @@ __math_tanh_fixed(uint64_t ix)
     uint64_t m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
     int      e = (int)(ax >> 52) - 1023, i, k, lz;
 
-    if (ax < 0x3fd3333333333333ULL) {
+    if (ax < 0x3fd3333333333333ULL) { /* |x| < 0.3 */
         /* x as Q63, w = x^2 as Q64 */
         uint64_t xx = e + 1 >= 0 ? m << (e + 1) : m >> -(e + 1);
         uint64_t w = __mulhi64(xx, xx) << 2;
@@ -2643,7 +2692,7 @@ __math_tanh_fixed(uint64_t ix)
         return __math_u64_to_double(m, e - 62, sign);
     }
     {
-        /* 2 |x| log2(e) as k + f / 2^64 */
+        /* 2 |x| log2(e) as k + f / 2^64, log2(e) to 128 bits, Q127 */
         uint64_t f = __math_mul_fixed(ax, 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, &k);
         uint64_t mm, dh, dl, q;
 
@@ -2696,6 +2745,7 @@ __math_cbrt_fixed(uint64_t ix)
         uint32_t y3 = (uint32_t)(((uint64_t)y2_32 * y32) >> 31);
         int32_t  d32 = (int32_t)(0x80000000U - (uint32_t)(((uint64_t)a32 * y3) >> 28));
 
+        /* 0x55555555: 1/3 as Q32 */
         y32 += (uint32_t)(int32_t)((((int64_t)y32 * d32) >> 31) * 0x55555555 >> 32);
     }
     /* one 64-bit step: y += y (1 - a y^3) / 3, y as Q63 */
@@ -2705,7 +2755,7 @@ __math_cbrt_fixed(uint64_t ix)
     {
         uint64_t t = __mulhi64(y, (int64_t)d < 0 ? -d : d) << 1;
 
-        t = __mulhi64(t, 0x5555555555555556ULL);
+        t = __mulhi64(t, 0x5555555555555556ULL); /* 1/3, rounded up */
         y = (int64_t)d < 0 ? y - t : y + t;
     }
     y2 = __mulhi64(y, y) << 1;
@@ -2758,7 +2808,8 @@ __math_sinh_fixed(uint64_t ix, int cosh)
      *   r = remez(f, [|1,...,7|], I);
      *   c = (nearestint(round(coeff(r, 1) * 2^63, 300, RN)) + 4) * 2^-63;
      *   p = c * x + fpminimax(f - c * x, [|2,...,7|], [|63,63,63,63,63,63|], I, fixed, absolute);
-     *   for i from 7 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     *   for i from 7 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ ",");
+     *   print(round(coeff(p, 1) * 2^63, 300, RN));
      */
     static const uint64_t sinh_c[7]
         = { 7157639,          1481016009,        231065058166,       25417140688522,
@@ -2781,6 +2832,7 @@ __math_sinh_fixed(uint64_t ix, int cosh)
         return __math_u64_to_double(m, e - 62, sign);
     }
     {
+        /* |x| log2(e), log2(e) to 128 bits, Q127 */
         uint64_t f = __math_mul_fixed(ax, 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, &k);
         uint64_t mm = __math_exp2_mant(f); /* e^|x| = mm 2^(k - 62) */
         /* e^-|x| in units of 2^(k - 62), from 2^126 / mm */

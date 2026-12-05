@@ -41,11 +41,19 @@
 #if defined(float_t) && defined(BES_FIXED_32)
 
 /*
- * The tables from bgen.5c, in j0_64.c, each coefficient c = (-1)^(es & 1)
- * m 2^(es >> 1), with 128 bits (m 2^64 + lo) for the first np
+ * The tables from bgen.5c, as j0_64.c describes, each coefficient c =
+ * (-1)^(es & 1) m 2^(es >> 1), with 128 bits (m 2^64 + lo) for the
+ * first np. The bounds and centers are the bits of the doubles with
+ * the float values, and a_c, m_c and a_hi those of BES_A_C, BES_M_C
+ * and BES_A_HI in bessel_32.c, with no a_mid (an_c = a_c, unused).
  */
 
-/* error 2^-37: nickle bgen.5c s 0 0 2 0 6 0 y | sollya */
+/*
+ * error 2^-37, from:
+ *
+ *   nickle bgen.5c s 0 0 2 0 6 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t j0s_m[] = {
     0x8000000000000000ULL, 0xfffffffdda34e387ULL, 0xffffff6ca0dd2ef2ULL, 0xe38e1dde6f0b2307ULL,
     0xe38993b279f6d9ddULL, 0x9139ae8a3a7bfd83ULL, 0xf05c64342ea7945bULL,
@@ -54,7 +62,12 @@ static const int16_t j0s_es[] = {
     -126, -131, -140, -149, -162, -173, -190,
 };
 
-/* error 2^-44: nickle bgen.5c j 0 2 3.8317059702075125 2.4048255576957729 11 0 y | sollya */
+/*
+ * error 2^-44, from:
+ *
+ *   nickle bgen.5c j 0 2 3.8317059702075125 2.4048255576957729 11 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t j0z1_m[] = {
     0xf262474f8ad6de31ULL, 0x84e6da1772fa81b7ULL, 0xdd0ef4d5b7c0cc30ULL, 0xe7d744237a2391a4ULL,
     0x8dd8e488f810af4fULL, 0x8fcc932ed9d5a625ULL, 0x8a9bee10a691a3c1ULL, 0xb76b1321ba3220dfULL,
@@ -64,7 +77,12 @@ static const int16_t j0z1_es[] = {
     -176, -127, -134, -136, -139, -143, -150, -156, -161, -167, -176, -184,
 };
 
-/* error 2^-35: nickle bgen.5c j 0 3.8317059702075125 7 5.5200781102863106 11 0 y | sollya */
+/*
+ * error 2^-35, from:
+ *
+ *   nickle bgen.5c j 0 3.8317059702075125 7 5.5200781102863106 11 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t j0z2_m[] = {
     0xd240bdfe1490dcabULL, 0xae37302a350800f3ULL, 0xfc7b9d300a1d46eeULL, 0xd90a8622a382113bULL,
     0x97bffc14ea4eb3deULL, 0x93f197a16299f059ULL, 0xb7b0cf2839c06004ULL, 0xc321e31d828b0894ULL,
@@ -74,7 +92,12 @@ static const int16_t j0z2_es[] = {
     -178, -130, -137, -135, -142, -144, -151, -155, -164, -168, -175, -181,
 };
 
-/* error 2^-50: nickle bgen.5c g 0 0 2.1971413260310171 0.89357696627916749 13 0 y | sollya */
+/*
+ * error 2^-50, from:
+ *
+ *   nickle bgen.5c g 0 0 2.1971413260310171 0.89357696627916749 13 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t y0g0_m[] = {
     0xc9d11a07f2ac0750ULL, 0x9ac157e0f1471892ULL, 0xf296d81adb1f91f8ULL, 0xdbb2749ac0e098b1ULL,
     0xb102f2e1ccef28cdULL, 0xaf09eede2ae53802ULL, 0xbd1bbc7448e23553ULL, 0x82e755976539a1b6ULL,
@@ -85,8 +108,12 @@ static const int16_t y0g0_es[] = {
     -180, -130, -134, -135, -139, -144, -150, -153, -161, -168, -174, -179, -187, -196,
 };
 
-/* error 2^-43: nickle bgen.5c g 0 2.1971413260310171 5.4296810407941347 3.957678419314858 13 0 y |
- * sollya */
+/*
+ * error 2^-43, from:
+ *
+ *   nickle bgen.5c g 0 2.1971413260310171 5.4296810407941347 3.957678419314858 13 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t y0g1_m[] = {
     0xaf1f82acebf07303ULL, 0xad30ee8e534a5428ULL, 0x8e3bb6ed3df4da47ULL, 0xf3ed8c56e214dce2ULL,
     0x88c676d702d7cdcdULL, 0xa017b557b18eef16ULL, 0xaa2f2680f68a2708ULL, 0xe70286a2073b1789ULL,
@@ -97,7 +124,12 @@ static const int16_t y0g1_es[] = {
     -176, -129, -136, -138, -148, -145, -153, -158, -164, -169, -177, -184, -192, -197,
 };
 
-/* error 2^-57: nickle bgen.5c g 0 5.4296810407941347 7 7.0860510603017728 13 0 y | sollya */
+/*
+ * error 2^-57, from:
+ *
+ *   nickle bgen.5c g 0 5.4296810407941347 7 7.0860510603017728 13 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t y0g2_m[] = {
     0xbc54a2693fea6949ULL, 0x8be1121582eefbf0ULL, 0x8e7255a4accd77aaULL, 0x8f7254414c473e24ULL,
     0xc1621085211c2934ULL, 0xa99d30af62c8c340ULL, 0xe24bf1875621056aULL, 0xd4de23b3c5ea4a66ULL,
@@ -108,7 +140,12 @@ static const int16_t y0g2_es[] = {
     -177, -130, -137, -135, -146, -146, -159, -157, -169, -170, -180, -183, -191, -202,
 };
 
-/* error 2^-61: nickle bgen.5c a 0 7 0 0x1.4p-7 18 0 y | sollya */
+/*
+ * error 2^-61, from:
+ *
+ *   nickle bgen.5c a 0 7 0 0x1.4p-7 18 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t a0_m[] = {
     0xfebc7026e8238dfeULL, 0xfb892eaafbf66cb1ULL, 0xafb029206abc3d74ULL, 0x84fee8db4f7a5b86ULL,
     0xa264f686421cc11aULL, 0x8a0c2152fe476f00ULL, 0x95b955b769244c56ULL, 0xc3bfdadc7b8703a1ULL,
@@ -121,7 +158,12 @@ static const int16_t a0_es[] = {
     -67,  -58,  -45,  -36,  -25,  -17,  -7,   10,  23,
 };
 
-/* error 2^-43: nickle bgen.5c m 0 7 0 0x1.4p-7 7 0 y | sollya */
+/*
+ * error 2^-43, from:
+ *
+ *   nickle bgen.5c m 0 7 0 0x1.4p-7 7 0 y |
+ *       sollya | nickle bgen.5c
+ */
 static const uint64_t m0_m[] = {
     0x9d885e1580a2e6e7ULL, 0xf847ed9ad8e3f79bULL, 0xb8cce4af688cb0c8ULL, 0xc3a9cd724c08e43aULL,
     0xbb9c867d09a7a3c3ULL, 0x85c58671825888dcULL, 0x8a7bcb8236f07e3aULL, 0x9fc6d7e8396d1f02ULL,

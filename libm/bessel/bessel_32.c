@@ -45,6 +45,14 @@
 #include "../trigonometric/cos_kernel_32.h"
 #include "../exponential/log_core_32.h"
 
+/*
+ * J is 1 - x²/4 or x/2 - x³/16 below BES_TINY and Y1 -2/(πx) below
+ * BES_Y_TINY; S below BES_S_HI, the zero-centered polynomials below
+ * BES_B, then the phase and modulus, α dropped above BES_A_HI;
+ * BES_A_C and BES_M_C are the centers of the phase and modulus
+ * polynomials (C of bgen.5c, in j0_64.c); sin(h) takes α in pairs
+ * for |h| below BES_SMALL_H
+ */
 #define BES_TINY    float_f(0x1p-12)
 #define BES_Y_TINY  float_f(0x1p-18)
 #define BES_S_HI    float_f(2.0)

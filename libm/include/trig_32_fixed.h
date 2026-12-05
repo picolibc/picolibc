@@ -71,15 +71,15 @@ trig_fixed_reduce(uint32_t ix, int64_t *r)
 
 /*
  * sin(r) / r - 1 as signed 0.32 for w = r^2 as 0.32, minimax with
- * error 2^-36.8, from Sollya:
+ * error 2^-36.8, the coefficients scaled by 2^32, from Sollya:
  *
- *   prec = 300;
+ *   prec = 300!;
  *   W = [2^-60; (pi/4)^2];
  *   S = sin(sqrt(x)) / sqrt(x) - 1;
  *   p = fpminimax(S, [|1,2,3,4|], [|32,32,32,32|], W, fixed, absolute);
- *   dirtyinfnorm(p - S, W);
- *
- * with the coefficients scaled by 2^32
+ *   print("    int32_t p = " @ coeff(p, 4) * 2^32 @ ";");
+ *   print("");
+ *   for i from 3 to 1 by -1 do print("    p = " @ coeff(p, i) * 2^32 @ " + __sumulhi32(p, w);");
  */
 static inline int32_t
 trig_fixed_sin_poly(uint32_t w)
@@ -94,15 +94,15 @@ trig_fixed_sin_poly(uint32_t w)
 
 /*
  * cos(r) - 1 as signed 0.32 for w = r^2 as 0.32, minimax with error
- * 2^-34.0, from Sollya:
+ * 2^-34.0, the coefficients scaled by 2^32, from Sollya:
  *
- *   prec = 300;
+ *   prec = 300!;
  *   W = [2^-60; (pi/4)^2];
  *   C = cos(sqrt(x)) - 1;
  *   p = fpminimax(C, [|1,2,3,4|], [|32,32,32,32|], W, fixed, absolute);
- *   dirtyinfnorm(p - C, W);
- *
- * with the coefficients scaled by 2^32
+ *   print("    int32_t p = " @ coeff(p, 4) * 2^32 @ ";");
+ *   print("");
+ *   for i from 3 to 1 by -1 do print("    p = " @ coeff(p, i) * 2^32 @ " + __sumulhi32(p, w);");
  */
 static inline int32_t
 trig_fixed_cos_poly(uint32_t w)

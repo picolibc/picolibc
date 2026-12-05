@@ -52,6 +52,7 @@ _cchshl(long double x, long double *c, long double *s)
     }
 }
 
+/* relative size of the last term ending the series */
 #ifndef __vax__
 #define MACHEPL 1.1e-38L
 #else
