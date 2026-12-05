@@ -4695,6 +4695,20 @@ makemathname(has_oflow)(void)
 #define EXCEPTION_SKIP 0
 #endif
 
+/*
+ * Under FLT_EVAL_METHOD 1 (float) or 2 (float and double) the code
+ * evaluates in a wider format, where a tiny result may not underflow
+ * until it is rounded on return, which then can be exact (C23 7.12.1p6)
+ */
+#undef EXCESS_EVAL
+#if defined(TEST_FLOAT) && (__FLT_EVAL_METHOD__ == 1 || __FLT_EVAL_METHOD__ == 2)
+#define EXCESS_EVAL 1
+#elif defined(TEST_DOUBLE) && __FLT_EVAL_METHOD__ == 2
+#define EXCESS_EVAL 1
+#else
+#define EXCESS_EVAL 0
+#endif
+
 static bool
 makemathname(check_except)(void)
 {
@@ -4833,9 +4847,11 @@ makemathname(run_tests)(void)
                 mask &= ~FE_INVALID;
 
             /* underflow can be set for inexact operations */
-            if (expect_except & FE_INEXACT)
+            if (expect_except & FE_INEXACT) {
                 mask &= ~FE_UNDERFLOW;
-            else if (!(makemathname(tests)[t].flags & FLAG_CHECK_INEXACT))
+                if (EXCESS_EVAL)
+                    expect_except &= ~FE_UNDERFLOW;
+            } else if (!(makemathname(tests)[t].flags & FLAG_CHECK_INEXACT))
                 mask &= ~FE_INEXACT;
 
             if ((except & (expect_except | mask)) != expect_except) {

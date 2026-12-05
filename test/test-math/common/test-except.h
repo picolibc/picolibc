@@ -134,12 +134,17 @@ qnan_compare_signals(void)
  * 'skip' where exceptions can't be checked either way
  */
 static inline int
-check_except(int exc, int err, int want_exc, int want_err, int flags, bool noexcept, bool skip)
+check_except(int exc, int err, int want_exc, int want_err, int flags, bool noexcept, bool skip,
+             bool excess)
 {
     int bad = 0;
 
     if ((math_errhandling & MATH_ERREXCEPT) && !noexcept) {
         int mask = TEST_EXCEPT;
+
+        /* a tiny result rounded only from the wider format may not underflow */
+        if (excess && (want_exc & FE_INEXACT))
+            want_exc &= ~FE_UNDERFLOW;
 
         /* a quiet NaN may raise FE_INVALID where compares do */
         if ((flags & F_QNAN) && qnan_compare_signals())
@@ -201,6 +206,24 @@ print_except(int bad, int exc, int err, int want_exc, int want_err)
 #define NOEXCEPT128 false
 #endif
 
+/*
+ * Under FLT_EVAL_METHOD 1 (float) or 2 (float and double) the code
+ * evaluates in a wider format, where a tiny result may not underflow
+ * until it is rounded on return, which then can be exact (C23 7.12.1p6)
+ */
+#if defined(__FLT_EVAL_METHOD__) && (__FLT_EVAL_METHOD__ == 1 || __FLT_EVAL_METHOD__ == 2)
+#define EXCESS32 true
+#else
+#define EXCESS32 false
+#endif
+#if defined(__FLT_EVAL_METHOD__) && __FLT_EVAL_METHOD__ == 2
+#define EXCESS64 true
+#else
+#define EXCESS64 false
+#endif
+#define EXCESS80  false
+#define EXCESS128 false
+
 /* math-float-path=fixed raises exceptions the hardware path doesn't */
 #ifdef __MATH_FLOAT_PATH_FIXED
 #define SKIPEXCEPT32 true
@@ -216,36 +239,37 @@ print_except(int bad, int exc, int err, int want_exc, int want_err)
  * Run the special vectors in vec for format N; 'call' evaluates the
  * function for argument '_x' of entry 'v'. Sets ret to 0 on failure
  */
-#define TEST_SPECIALS(N, vec, call, bound)                                                         \
-    for (size_t _s = 0; _s < count(vec); _s++) {                                                   \
-        const __typeof__(vec[0]) *v = &vec[_s];                                                    \
-        if ((v->flags & F_DENORM) && !has_denorm(v->y))                                            \
-            continue;                                                                              \
-        /*                                                                                         \
-         * volatile keeps the compiler from evaluating the call at compile time; the               \
-         * argument is copied as bytes, as loading a signaling NaN into an FP register             \
-         * (m68k, x87) would quiet it before feclearexcept                                         \
-         */                                                                                        \
-        volatile __typeof__(v->x) _x;                                                              \
-        for (size_t _b = 0; _b < sizeof(_x); _b++)                                                 \
-            ((volatile unsigned char *)&_x)[_b] = ((const unsigned char *)&v->x)[_b];              \
-        errno = 0;                                                                                 \
-        feclearexcept(FE_ALL_EXCEPT);                                                              \
-        volatile binary##N _y = call;                                                              \
-        int                _exc = fetestexcept(TEST_EXCEPT);                                       \
-        int                _err = errno;                                                           \
-        ulp_t              _ulp = ulp##N(_y, v->y);                                                \
-        if ((v->flags & F_ZEROSIGN) && _y == 0 && signbit(_y) != signbit(v->y))                    \
-            _ulp = MAX_ULP;                                                                        \
-        if (_ulp > max_ulp)                                                                        \
-            max_ulp = _ulp;                                                                        \
-        int _bad = check_except(_exc, _err, v->exc, v->err, v->flags, NOEXCEPT##N, SKIPEXCEPT##N); \
-        if (_ulp > (bound) || _bad) {                                                              \
-            ret = 0;                                                                               \
-            printf("  special %zu " FMT##N " got " FMT##N " want " FMT##N " ulp %" PRIdULP "\n",   \
-                   _s + 1, P##N(v->x), P##N(_y), P##N(v->y), _ulp);                                \
-            print_except(_bad, _exc, _err, v->exc, v->err);                                        \
-        }                                                                                          \
+#define TEST_SPECIALS(N, vec, call, bound)                                                        \
+    for (size_t _s = 0; _s < count(vec); _s++) {                                                  \
+        const __typeof__(vec[0]) *v = &vec[_s];                                                   \
+        if ((v->flags & F_DENORM) && !has_denorm(v->y))                                           \
+            continue;                                                                             \
+        /*                                                                                        \
+         * volatile keeps the compiler from evaluating the call at compile time; the              \
+         * argument is copied as bytes, as loading a signaling NaN into an FP register            \
+         * (m68k, x87) would quiet it before feclearexcept                                        \
+         */                                                                                       \
+        volatile __typeof__(v->x) _x;                                                             \
+        for (size_t _b = 0; _b < sizeof(_x); _b++)                                                \
+            ((volatile unsigned char *)&_x)[_b] = ((const unsigned char *)&v->x)[_b];             \
+        errno = 0;                                                                                \
+        feclearexcept(FE_ALL_EXCEPT);                                                             \
+        volatile binary##N _y = call;                                                             \
+        int                _exc = fetestexcept(TEST_EXCEPT);                                      \
+        int                _err = errno;                                                          \
+        ulp_t              _ulp = ulp##N(_y, v->y);                                               \
+        if ((v->flags & F_ZEROSIGN) && _y == 0 && signbit(_y) != signbit(v->y))                   \
+            _ulp = MAX_ULP;                                                                       \
+        if (_ulp > max_ulp)                                                                       \
+            max_ulp = _ulp;                                                                       \
+        int _bad = check_except(_exc, _err, v->exc, v->err, v->flags, NOEXCEPT##N, SKIPEXCEPT##N, \
+                                EXCESS##N);                                                       \
+        if (_ulp > (bound) || _bad) {                                                             \
+            ret = 0;                                                                              \
+            printf("  special %zu " FMT##N " got " FMT##N " want " FMT##N " ulp %" PRIdULP "\n",  \
+                   _s + 1, P##N(v->x), P##N(_y), P##N(v->y), _ulp);                               \
+            print_except(_bad, _exc, _err, v->exc, v->err);                                       \
+        }                                                                                         \
     }
 
 #endif /* _TEST_EXCEPT_H_ */
