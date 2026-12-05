@@ -73,27 +73,21 @@ QUICKREF
 
 */
 
+#define CX_DOUBLE
 #include "local-complex.h"
 
-double complex
-cpow(double complex a, double complex z)
-{
-    double complex w;
-    double         x, y, r, theta, absa, arga;
+#ifdef CX_IMPL
 
-    x = creal(z);
-    y = cimag(z);
-    absa = cabs(a);
-    if (absa == 0.0) {
-        return CMPLX(0, 0);
-    }
-    arga = carg(a);
-    r = pow(absa, x);
-    theta = x * arga;
-    if (y != 0.0) {
-        r = r * exp(-y * arga);
-        theta = theta + y * log(absa);
-    }
-    w = CMPLX(r * cos(theta), r * sin(theta));
-    return w;
+#include "cpow_inc.c"
+
+cfloat_t
+name(cpow)(cfloat_t a, cfloat_t w)
+{
+    return name(cx_cpow)(a, w);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS2(cpow)
+
+#endif
