@@ -66,7 +66,7 @@ name(NAME)(const float_t *x, const float_t *y)
         if (f_is_nan(xi))
             xi.parts64.msw ^= FLOAT_SNAN_BIT;
         if (f_is_nan(yi))
-            xi.parts64.msw ^= FLOAT_SNAN_BIT;
+            yi.parts64.msw ^= FLOAT_SNAN_BIT;
     }
 
     NORMALIZE(xi);
