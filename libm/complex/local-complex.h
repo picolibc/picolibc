@@ -209,6 +209,29 @@ cim_f(cfloat_t z)
 #define CX_FOUR_SQRT_MIN float_f(0x1p-8189)
 #endif
 
+/*
+ * CX_SQRT_EPS is a power of two near sqrt(eps); squares stay finite
+ * below CX_BIG and normal above 1 / CX_BIG, and CX_BIG_SCALE = 2^-k
+ * brings values below it
+ */
+#if FLOAT_LEN == 32
+#define CX_SQRT_EPS  float_f(0x1p-12)
+#define CX_BIG       float_f(0x1p62)
+#define CX_BIG_SCALE float_f(0x1p-65)
+#elif FLOAT_LEN == 64
+#define CX_SQRT_EPS  float_f(0x1p-26)
+#define CX_BIG       float_f(0x1p510)
+#define CX_BIG_SCALE float_f(0x1p-513)
+#elif FLOAT_LEN == 80
+#define CX_SQRT_EPS  float_f(0x1p-32)
+#define CX_BIG       float_f(0x1p8190)
+#define CX_BIG_SCALE float_f(0x1p-8193)
+#else
+#define CX_SQRT_EPS  float_f(0x1p-56)
+#define CX_BIG       float_f(0x1p8190)
+#define CX_BIG_SCALE float_f(0x1p-8193)
+#endif
+
 #endif
 
 #endif /* _LOCAL_COMPLEX_H_ */

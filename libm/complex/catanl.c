@@ -29,46 +29,24 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-catanl(long double complex z)
+#include "catanh_inc.c"
+
+cfloat_t
+name(catan)(cfloat_t z)
 {
-    long double complex w;
-    long double         a, t, x, x2, y;
+    /* -i catanh(i z), which the symmetries of catanh make a swap */
+    cfloat_t w = name(cx_catanh)(cmplx_f(cim_f(z), cre_f(z)));
 
-    x = creall(z);
-    y = cimagl(z);
-
-    if ((x == 0.0L) && (y > 1.0L))
-        goto ovrf;
-
-    x2 = x * x;
-    a = 1.0L - x2 - (y * y);
-    if (a == 0.0L)
-        goto ovrf;
-
-    t = 0.5L * atan2l(2.0L * x, a);
-    w = _redupil(t);
-
-    t = y - 1.0L;
-    a = x2 + (t * t);
-    if (a == 0.0L)
-        goto ovrf;
-
-    t = y + 1.0L;
-    a = (x2 + (t * t)) / a;
-    w = w + (0.25L * logl(a)) * (long double complex)I;
-    return w;
-
-ovrf:
-#if 0
-    mtherr ("catanl", OVERFLOW);
-#endif
-    w = CMPLXL(HUGE_VALL, HUGE_VALL);
-    return w;
+    return cmplx_f(cim_f(w), cre_f(w));
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(catan)
 
 #endif

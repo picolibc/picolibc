@@ -32,40 +32,24 @@
  * Marco Atzeri <marco_atzeri@yahoo.it>
  */
 
+#define CX_FLOAT
 #include "local-complex.h"
 
-float complex
-catanf(float complex z)
+#ifdef CX_IMPL
+
+#include "catanh_inc.c"
+
+cfloat_t
+name(catan)(cfloat_t z)
 {
-    float complex w;
-    float         a, t, x, x2, y;
+    /* -i catanh(i z), which the symmetries of catanh make a swap */
+    cfloat_t w = name(cx_catanh)(cmplx_f(cim_f(z), cre_f(z)));
 
-    x = crealf(z);
-    y = cimagf(z);
-
-    if ((x == 0.0f) && (y > 1.0f))
-        goto ovrf;
-
-    x2 = x * x;
-    a = 1.0f - x2 - (y * y);
-
-    t = 0.5f * atan2f(2.0f * x, a);
-    w = _redupif(t);
-
-    t = y - 1.0f;
-    a = x2 + (t * t);
-    if (a == 0.0f)
-        goto ovrf;
-
-    t = y + 1.0f;
-    a = (x2 + (t * t)) / a;
-    w = w + (0.25f * logf(a)) * I;
-    return w;
-
-ovrf:
-#if 0
-    mtherr ("catan", OVERFLOW);
-#endif
-    w = CMPLXF(HUGE_VALF, HUGE_VALF);
-    return w;
+    return cmplx_f(cim_f(w), cre_f(w));
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(catan)
+
+#endif
