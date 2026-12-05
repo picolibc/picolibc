@@ -36,11 +36,6 @@
 #define _DEFAULT_SOURCE
 #include <sys/types.h>
 
-#ifdef __PICOLIBC__
-#define SKIP_BINARY80
-#define SKIP_BINARY128
-#endif
-
 #define TEST_VECTORS "test-jn.h"
 #define TEST_FUNC    jn
 
