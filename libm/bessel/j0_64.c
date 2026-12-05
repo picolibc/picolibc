@@ -514,8 +514,8 @@ const BES(_bes_tab_t) BES(_bes_tab0) = {
     .nu = 0,
 };
 
-double
-j0(double x)
+float_t
+name(j0)(float_t x)
 {
     return BES(_bes_j)(x, &BES(_bes_tab0));
 }

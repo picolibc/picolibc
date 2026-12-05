@@ -241,8 +241,8 @@ const bes_xtab_t      __bes_xtab1 = {
 };
 
 /* without double hardware, exceptions or rounding modes, in fixed point */
-__float64
-j1(__float64 x)
+float_t
+name(j1)(float_t x)
 {
     uint64_t ux = asuint64(x), ax = ux & 0x7fffffffffffffffULL;
     bes_xf_t r;

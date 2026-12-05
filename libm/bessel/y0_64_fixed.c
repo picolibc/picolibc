@@ -41,8 +41,8 @@
 #if defined(float_t) && defined(__MATH_FIXED)
 
 /* without double hardware, exceptions or rounding modes, in fixed point */
-__float64
-y0(__float64 x)
+float_t
+name(y0)(float_t x)
 {
     uint64_t ux = asuint64(x);
     bes_xf_t r;

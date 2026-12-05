@@ -41,8 +41,8 @@
 
 #include "bessel.h"
 
-double
-y1(double x)
+float_t
+name(y1)(float_t x)
 {
     return BES(_bes_y)(x, &BES(_bes_tab1));
 }
