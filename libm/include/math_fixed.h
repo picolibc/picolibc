@@ -1673,19 +1673,19 @@ __math_atan2_pi_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign, int pi
         sw = 1;
     }
     if (ay < 0x0010000000000000ULL) {
-        int sh = (int)stdc_leading_zeros(ay) - 11;
+        int lz = (int)stdc_leading_zeros(ay);
 
-        ma = ay << sh;
-        ea = 1 - sh;
+        ma = (ay << (lz & 63)) >> 11; /* ay is non-zero, so lz < 64 */
+        ea = 12 - lz;
     } else {
         ma = (ay & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
         ea = (int)(ay >> 52);
     }
     if (ax < 0x0010000000000000ULL) {
-        int sh = (int)stdc_leading_zeros(ax) - 11;
+        int lz = (int)stdc_leading_zeros(ax);
 
-        mb = ax << sh;
-        eb = 1 - sh;
+        mb = (ax << (lz & 63)) >> 11; /* ax is non-zero, so lz < 64 */
+        eb = 12 - lz;
     } else {
         mb = (ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
         eb = (int)(ax >> 52);
