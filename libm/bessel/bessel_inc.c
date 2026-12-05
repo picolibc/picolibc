@@ -344,3 +344,22 @@ BES(_bes_y)(float_t x, const BES(_bes_tab_t) * t)
         return v.hi + v.lo;
     }
 }
+
+/*
+ * J(x) (y = 0) or Y(x) (y = 1) as a pair, for jn and yn, for finite x
+ * > 0 (x ≥ BES_Y_TINY for Y1)
+ */
+ff_t
+BES(_bes_jy_ff)(float_t x, int y, const BES(_bes_tab_t) * t)
+{
+    if (x >= BES_B)
+        return bes_asym(x, y, t);
+    if (y)
+        return bes_y_ff(x, t);
+    if (x < BES_TINY) {
+        if (t->nu)
+            return (ff_t) { .hi = float_f(0.5) * x, .lo = float_f(-0.0625) * x * x * x };
+        return (ff_t) { .hi = float_f(1.0), .lo = float_f(-0.25) * x * x };
+    }
+    return bes_j_ff(x, t);
+}

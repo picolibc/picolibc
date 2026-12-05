@@ -64,5 +64,6 @@ typedef struct {
 
 float_t BES(_bes_j)(float_t x, const BES(_bes_tab_t) * t);
 float_t BES(_bes_y)(float_t x, const BES(_bes_tab_t) * t);
+ff_t    BES(_bes_jy_ff)(float_t x, int y, const BES(_bes_tab_t) * t);
 
 extern const BES(_bes_tab_t) BES(_bes_tab0), BES(_bes_tab1);

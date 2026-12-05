@@ -84,6 +84,7 @@ typedef struct {
 
 HIDDEN bes_xf_t         __bes_j_fixed(uint64_t ux, const bes_xtab_t *t);
 HIDDEN bes_xf_t         __bes_y_fixed(uint64_t ux, const bes_xtab_t *t);
+HIDDEN bes_xf_t         __bes_n_fixed(int n, uint64_t ux, int y);
 
 extern const bes_xtab_t __bes_xtab0, __bes_xtab1, __bes_xtab0f, __bes_xtab1f;
 

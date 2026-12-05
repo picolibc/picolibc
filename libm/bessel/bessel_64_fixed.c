@@ -546,4 +546,76 @@ __bes_y_fixed(uint64_t ux, const bes_xtab_t *t)
     return xf_add(l, g);
 }
 
+/* 2k/x b - a, for the recurrences, in 128 bits where the rounding errors would add up */
+static bes_xd_t
+bes_n_step(bes_xd_t a, bes_xd_t b, int k, bes_xd_t xi)
+{
+    a.s ^= 1;
+    return xd_add(xd_mul(xd_mul(xd_xf(xf_make((uint64_t)(2 * k), 0, 0)), xi), b), a);
+}
+
+/*
+ * J(n, x) (y = 0) or Y(n, x) (y = 1) for n ≥ 2 and finite x > 0: Y and
+ * J for x ≥ n by forward recurrence, J below by backward recurrence
+ * from the continued fraction for J(n)/J(n-1), normalized by J0 or J1.
+ * The wide exponent needs no rescaling
+ */
+bes_xf_t
+__bes_n_fixed(int n, uint64_t ux, int y)
+{
+    bes_xf_t x = xf_double(ux), nf = xf_make((uint64_t)n, 0, 0), r, j0, j1;
+    bes_xd_t a, b, c, xi = xd_xf(xf_recip(x)), one = xd_norm(0x8000000000000000ULL, 0, -127, 0);
+    int      k, m;
+
+    /* 1/x by a Newton step, xi += xi (1 - x xi) */
+    a = xd_mul(xd_xf(x), xi);
+    a.s ^= 1;
+    xi = xd_add(xi, xd_mul(xi, xd_add(one, a)));
+
+    if (y || x.e > nf.e || (x.e == nf.e && x.m >= nf.m)) {
+        a = xd_xf(y ? __bes_y_fixed(ux, &__bes_xtab0) : __bes_j_fixed(ux, &__bes_xtab0));
+        b = xd_xf(y ? __bes_y_fixed(ux, &__bes_xtab1) : __bes_j_fixed(ux, &__bes_xtab1));
+        for (k = 1; k < n; k++) {
+            c = bes_n_step(a, b, k, xi);
+            a = b;
+            b = c;
+            /* Y grows from here on, past any double */
+            if (b.e > 2048)
+                break;
+        }
+        return xf_xd(b);
+    }
+
+    /*
+     * J(n)/J(n-1) = 1/(2n/x - 1/(2(n+1)/x - ...)), from k = m down.
+     * J(k)/J(k-1) < x/k, so with n/x > 2^d the tail past m = n + 128/d
+     * is below 2^-128
+     */
+    k = nf.e - x.e - 1;
+    m = n + 2 * 64 + 16;
+    if (k > 0)
+        m = n + (2 * 64 + k - 1) / k;
+    r = xf_zero;
+    for (k = m; k >= n; k--)
+        r = xf_recip(xf_xd(bes_n_step(xd_xf(r), one, k, xi)));
+
+    /* backward from J(n) = r, J(n-1) = 1 to J(1), J(0) */
+    a = one;
+    b = xd_xf(r);
+    for (k = n - 1; k >= 1; k--) {
+        c = bes_n_step(b, a, k, xi);
+        b = a;
+        a = c;
+        /* J(n) underflows any double */
+        if (r.e - a.e < -4096)
+            return xf_zero;
+    }
+    /* a ∝ J(0), b ∝ J(1): scale by whichever is larger */
+    j0 = __bes_j_fixed(ux, &__bes_xtab0);
+    j1 = __bes_j_fixed(ux, &__bes_xtab1);
+    if (j0.e > j1.e || (j0.e == j1.e && j0.m >= j1.m))
+        return xf_mul(r, xf_mul(j0, xf_recip(xf_xd(a))));
+    return xf_mul(r, xf_mul(j1, xf_recip(xf_xd(b))));
+}
+
 #endif

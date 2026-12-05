@@ -1406,6 +1406,7 @@ Files: empty-libs/meson.build
  libm/bessel/bessel_dbl_inc.c
  libm/bessel/bessel_fixed.h
  libm/bessel/bessel_inc.c
+ libm/bessel/bessel_n_inc.c
  libm/bessel/j0_128.c
  libm/bessel/j0_32.c
  libm/bessel/j0_32_64.c
@@ -1420,6 +1421,12 @@ Files: empty-libs/meson.build
  libm/bessel/j1_64.c
  libm/bessel/j1_64_fixed.c
  libm/bessel/j1_80.c
+ libm/bessel/jn_128.c
+ libm/bessel/jn_32.c
+ libm/bessel/jn_32_64.c
+ libm/bessel/jn_64.c
+ libm/bessel/jn_64_fixed.c
+ libm/bessel/jn_80.c
  libm/bessel/y0_128.c
  libm/bessel/y0_32.c
  libm/bessel/y0_32_64.c
@@ -1434,6 +1441,8 @@ Files: empty-libs/meson.build
  libm/bessel/y1_64.c
  libm/bessel/y1_64_fixed.c
  libm/bessel/y1_80.c
+ libm/bessel/yn_32_64.c
+ libm/bessel/yn_64_fixed.c
  libm/classification/iscanonical_128.c
  libm/classification/iscanonical_80.c
  libm/classification/iscanonical_inc.c
@@ -5579,9 +5588,7 @@ Files: libc/string/wcsnlen.c
 Copyright: 2003, Artem B. Bityuckiy (dedekind@mail.ru).
 License: Other-23
 
-Files: libm/bessel/jn_32.c
- libm/bessel/jn_64.c
- libm/classification/finite_32.c
+Files: libm/classification/finite_32.c
  libm/classification/finite_64.c
  libm/classification/isinf_32.c
  libm/classification/isinf_64.c
