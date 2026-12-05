@@ -55,15 +55,15 @@
 #define WANT_FLOAT64
 #define CX_IMPL
 #elif __DBL_MANT_DIG__ == 24
-#define CX_ALIAS(f)                                    \
-    double complex f(double complex z)                 \
-    {                                                  \
-        return (double complex)f##f((float complex)z); \
+#define CX_ALIAS(fn)                                    \
+    double complex fn(double complex z)                 \
+    {                                                   \
+        return (double complex)fn##f((float complex)z); \
     }
-#define CX_ALIAS2(f)                                                     \
-    double complex f(double complex z, double complex w)                 \
-    {                                                                    \
-        return (double complex)f##f((float complex)z, (float complex)w); \
+#define CX_ALIAS2(fn)                                                     \
+    double complex fn(double complex z, double complex w)                 \
+    {                                                                     \
+        return (double complex)fn##f((float complex)z, (float complex)w); \
     }
 #endif
 #elif defined(CX_LONG_DOUBLE) && defined(__HAVE_LONG_DOUBLE)
