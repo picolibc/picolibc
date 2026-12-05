@@ -309,9 +309,9 @@ f_mul_f(float_t x, float_t y)
         float_t t2 = xs.hi * ys.lo + t1;
         float_t t3 = xs.lo * ys.hi + t2;
         float_t r2 = xs.lo * ys.lo + t3;
-        hi = ldexp_f(r1, xexp + yexp);
+        hi = ldexp_no_errno_f(r1, xexp + yexp);
         if (isfinite(hi))
-            lo = ldexp_f(r2, xexp + yexp);
+            lo = ldexp_no_errno_f(r2, xexp + yexp);
     }
     return (ff_t) { .hi = hi, .lo = lo };
 #endif
