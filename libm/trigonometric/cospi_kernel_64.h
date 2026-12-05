@@ -37,9 +37,16 @@
 
 /* cos(pi x) = 1 - pi^2/2 x^2 + x^4 (C0 + x^2 C1 + ...) for |x| <= 1/4 */
 /*
- * Sollya:
- *   p = fpminimax(cos(pi*x), [|4,6,8,10,12,14|], [|double,double,double,double,double,double|],
- * [2^-60;1/4], floating, relative, 1 - pi^2/2*x^2); relative error 2^-63.9
+ * minimax with relative error 2^-63.9 on [2^-60, 1/4], from Sollya:
+ *
+ *   prec = 600!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(cos(pi*x), [|4,6,8,10,12,14|],
+ *                 [|double...|], [2^-60;1/4], floating, relative, 1 - pi^2/2*x^2);
+ *   print("static const float_t cospi_coef[COSPI_N] = {");
+ *   for i from 4 to 14 by 2 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
+ *   quit;
  */
 #define COSPI_N 6
 static const float_t cospi_coef[COSPI_N] = {

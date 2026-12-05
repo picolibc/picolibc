@@ -87,7 +87,10 @@ itrig_inv_pi(float_t h, float_t l)
 #endif
 
 #if FLOAT_LEN == 32 && defined(__MATHF_FIXED) && defined(ITRIG_PI_SCALE)
-/* v 2^e / pi for the fixed point kernels, error at most 3 in v */
+/*
+ * v 2^e / pi for the fixed point kernels, error at most 3 in v; ch:cl
+ * is 2^64/pi rounded to nearest
+ */
 static __always_inline float
 itrig_fixed_inv_pi(uint64_t v, int e, uint32_t sign)
 {

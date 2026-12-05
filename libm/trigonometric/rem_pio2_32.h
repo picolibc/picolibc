@@ -40,7 +40,50 @@
 #define RP_WT     6
 #define RP_CHUNKS 4
 
-/* n < 2^7 below RP_CW_MAX, so n times the 17-bit pieces of pi/2 is exact */
+/*
+ * n < 2^7 below RP_CW_MAX, so n times the 17-bit pieces of pi/2 is exact.
+ * 2/pi; pi/2 in three 17-bit pieces P1, P2 and P3, each followed by the
+ * rest of pi/2 rounded to the format, PnT; and pi/2 and pi/4 as hi + lo,
+ * from nickle:
+ *
+ *   int p = 24, k = 17;
+ *   int ex(real x) {
+ *       int e = 0;
+ *       real a = abs(x);
+ *       while (a >= 2) { a /= 2; e++; }
+ *       while (a < 1) { a *= 2; e--; }
+ *       return e;
+ *   }
+ *   real rnd(real x, int b) {
+ *       int e = ex(x);
+ *       return sign(x) * floor(abs(x) * 2**(b - 1 - e) + 1/2) * 2**(e - b + 1);
+ *   }
+ *   string hexf(real x) {
+ *       int e = ex(x);
+ *       string d = sprintf("%032x", floor((abs(x) * 2**-e - 1) * 2**128));
+ *       while (String::length(d) > 0 && d[String::length(d) - 1] == '0')
+ *           d = String::substr(d, 0, String::length(d) - 1);
+ *       return sprintf("%s0x1%s%sp%s%d", x < 0 ? "-" : "", d == "" ? "" : ".", d,
+ *                      e >= 0 ? "+" : "", e);
+ *   }
+ *   void def(string n, real v) {
+ *       printf("#define %-10s float_f(%s)\n", n, hexf(v));
+ *   }
+ *   real pio2 = pi_value(600) / 2;
+ *   real p1 = rnd(pio2, k), p2 = rnd(pio2 - p1, k), p3 = rnd(pio2 - p1 - p2, k);
+ *   def("RP_INVPIO2", rnd(1 / pio2, p));
+ *   def("RP_P1", p1);
+ *   def("RP_P1T", rnd(pio2 - p1, p));
+ *   def("RP_P2", p2);
+ *   def("RP_P2T", rnd(pio2 - p1 - p2, p));
+ *   def("RP_P3", p3);
+ *   def("RP_P3T", rnd(pio2 - p1 - p2 - p3, p));
+ *   real hi = rnd(pio2, p), lo = rnd(pio2 - hi, p);
+ *   def("RP_PIO2_HI", hi);
+ *   def("RP_PIO2_LO", lo);
+ *   def("RP_PIO4_HI", hi / 2);
+ *   def("RP_PIO4_LO", lo / 2);
+ */
 #define RP_NTYPE   int32_t
 #define RP_CW_MAX  float_f(0x1p7)
 #define RP_INVPIO2 float_f(0x1.45f306p-1)

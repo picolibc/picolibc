@@ -45,10 +45,16 @@
  * asin(sqrt(s/4)) / sqrt(s/4) - 1 = s (c0 + c1 s + ...) for s in [0, 1],
  * as Q32
  *
- * Sollya:
+ * minimax with absolute error 2^-34.6 on [2^-60, 1], from Sollya:
+ *
+ *   prec = 600!;
  *   p = fpminimax(asin(sqrt(x/4))/sqrt(x/4) - 1, [|1,2,3,4,5,6,7|],
  *                 [|32,32,32,32,32,32,32|], [2^-60;1], fixed, absolute);
- * absolute error 2^-34.6
+ *   print("static const uint32_t asin_c[7] = {");
+ *   for i from 1 to 6 do print("    " @ coeff(p, i) * 2^32 @ ",");
+ *   print("    " @ coeff(p, 7) * 2^32);
+ *   print("};");
+ *   quit;
  */
 static const uint32_t asin_c[7] = { 178956977, 20132502, 2997232, 504691, 104059, 7176, 9302 };
 
@@ -79,6 +85,7 @@ name(_asin_fixed)(uint32_t ix, int acos)
         if (!acos)
             return ITRIG_FIXED_ROUND(a64, e - 55, sign);
         v = e + 7 >= 0 ? a64 << (e + 7) : a64 >> -(e + 7);
+        /* pi/2 as Q62, rounded to nearest */
         v = sign ? 0x6487ed5110b4611aULL + v : 0x6487ed5110b4611aULL - v;
         return ITRIG_FIXED_ROUND(v, -62, 0);
     }
@@ -102,7 +109,7 @@ name(_asin_fixed)(uint32_t ix, int acos)
         a64 = ((uint64_t)sq << 32) + (uint64_t)sq * p;
         if (acos && !sign)
             return ITRIG_FIXED_ROUND(a64, h - 61, 0);
-        /* 2 asin(w) as Q62 */
+        /* 2 asin(w) as Q62; pi and pi/2 as Q62, rounded to nearest */
         v = a64 >> -(h + 1);
         if (acos)
             return ITRIG_FIXED_ROUND(0xc90fdaa22168c235ULL - v, -62, 0);

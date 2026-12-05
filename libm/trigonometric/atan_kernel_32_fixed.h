@@ -44,10 +44,15 @@
 /*
  * atan(t) / t - 1 = s (c0 + c1 s + ...) for s = t^2 in [0, 1], as Q32
  *
- * Sollya:
+ * minimax with absolute error 2^-34.0 on [2^-60, 1], from Sollya:
+ *
+ *   prec = 600!;
  *   p = fpminimax(atan(sqrt(x))/sqrt(x) - 1, [|1,2,3,4,5,6,7,8,9,10,11|],
  *                 [|32,32,32,32,32,32,32,32,32,32,32|], [2^-60;1], fixed, absolute);
- * absolute error 2^-34.0
+ *   print("static const int32_t atan_p[ATAN_P_N] = {");
+ *   for i from 1 to 11 do print("    " @ coeff(p, i) * 2^32 @ ",");
+ *   print("};");
+ *   quit;
  */
 #define ATAN_P_N 11
 static const int32_t atan_p[ATAN_P_N] = {
@@ -134,7 +139,7 @@ name(_atan2_fixed)(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign)
         return asfloat(ysign | (uint32_t)v);
 #endif
     }
-    /* As Q62 */
+    /* As Q62; pi/2 and pi as Q62, rounded to nearest */
     v = d >= 64 ? 0 : v >> d;
     if (sw)
         v = 0x6487ed5110b4611aULL - v;

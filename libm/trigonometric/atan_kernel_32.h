@@ -43,9 +43,16 @@
 
 /* atan(t) = t + t^3 (A0 + t^2 A1 + ...) for |t| <= 7/16 */
 /*
- * Sollya:
- *   p = fpminimax(atan(x), [|3,5,7,9,11|], [|single,single,single,single,single|], [2^-60;7/16],
- * floating, relative, x); relative error 2^-29.6
+ * minimax with relative error 2^-29.6 on [2^-60, 7/16], from Sollya:
+ *
+ *   prec = 600!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(atan(x), [|3,5,7,9,11|],
+ *                 [|single...|], [2^-60;7/16], floating, relative, x);
+ *   print("static const float_t atan_coef[ATAN_N] = {");
+ *   for i from 3 to 11 by 2 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
+ *   quit;
  */
 #define ATAN_N 5
 static const float_t atan_coef[ATAN_N] = {

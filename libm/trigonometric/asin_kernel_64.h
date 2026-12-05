@@ -46,10 +46,16 @@
  * (asin(sqrt(z)) / sqrt(z) - 1) / z for z <= 1/4
  */
 /*
- * Sollya:
+ * minimax with relative error 2^-55.9 on [2^-60, 1/2], from Sollya:
+ *
+ *   prec = 600!;
+ *   display = hexadecimal!;
  *   p = fpminimax(asin(x), [|3,5,7,9,11,13,15,17,19,21,23,25|],
- * [|double,double,double,double,double,double,double,double,double,double,double,double|],
- * [2^-60;1/2], floating, relative, x); relative error 2^-55.9
+ *                 [|double...|], [2^-60;1/2], floating, relative, x);
+ *   print("static const float_t asin_coef[ASIN_N] = {");
+ *   for i from 3 to 25 by 2 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
+ *   quit;
  */
 #define ASIN_N 12
 static const float_t asin_coef[ASIN_N] = {

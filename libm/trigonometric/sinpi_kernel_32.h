@@ -37,9 +37,16 @@
 
 /* sin(pi x) = pi x + x^3 (S0 + x^2 S1 + ...) for |x| <= 1/4 */
 /*
- * Sollya:
- *   p = fpminimax(sin(pi*x), [|3,5,7,9|], [|single,single,single,single|], [2^-60;1/4], floating,
- * relative, pi*x); relative error 2^-33.1
+ * minimax with relative error 2^-33.1 on [2^-60, 1/4], from Sollya:
+ *
+ *   prec = 600!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(sin(pi*x), [|3,5,7,9|],
+ *                 [|single...|], [2^-60;1/4], floating, relative, pi*x);
+ *   print("static const float_t sinpi_coef[SINPI_N] = {");
+ *   for i from 3 to 9 by 2 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
+ *   quit;
  */
 #define SINPI_N 4
 static const float_t sinpi_coef[SINPI_N] = {

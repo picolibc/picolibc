@@ -39,10 +39,14 @@
  * cos(x) = 1 - x^2/2 + x^4 (C1 + x^2 C2 + ...), minimax with relative
  * error 2^-63.9 on [-pi/4, pi/4], from Sollya:
  *
- *   prec = 500;
- *   p = fpminimax(cos(x), [|4,6,8,10,12,14|], [|double...|],
- *                 [2^-40;pi/4], floating, relative, 1 - x^2/2);
- *   dirtyinfnorm(p / cos(x) - 1, [2^-40;pi/4]);
+ *   prec = 500!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(cos(x), [|4,6,8,10,12,14|],
+ *                 [|double...|], [2^-40;pi/4], floating, relative, 1 - x^2/2);
+ *   print("static const float_t cos_coef[COS_N] = {");
+ *   for i from 4 to 14 by 2 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
+ *   quit;
  */
 #define COS_N 6
 static const float_t cos_coef[COS_N] = {

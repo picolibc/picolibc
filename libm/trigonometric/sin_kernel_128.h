@@ -39,10 +39,14 @@
  * sin(x) = x + x^3 (S1 + x^2 S2 + ...), minimax with relative
  * error 2^-124.5 on [-pi/4, pi/4], from Sollya:
  *
- *   prec = 500;
- *   p = fpminimax(sin(x), [|3,5,7,9,11,13,15,17,19,21,23,25|], [|quad...|],
- *                 [2^-40;pi/4], floating, relative, x);
- *   dirtyinfnorm(p / sin(x) - 1, [2^-40;pi/4]);
+ *   prec = 500!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(sin(x), [|3,5,7,9,11,13,15,17,19,21,23,25|],
+ *                 [|quad...|], [2^-40;pi/4], floating, relative, x);
+ *   print("static const float_t sin_coef[SIN_N] = {");
+ *   for i from 3 to 25 by 2 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
+ *   quit;
  */
 #define SIN_N 12
 static const float_t sin_coef[SIN_N] = {

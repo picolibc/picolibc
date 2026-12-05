@@ -39,10 +39,14 @@
  * tan(x) = x + x^3 (T1 + x^2 T2 + ...), minimax with relative
  * error 2^-29.1 on [-0.67434, 0.67434], from Sollya:
  *
- *   prec = 500;
- *   p = fpminimax(tan(x), [|3,5,7,9,11,13|], [|single...|],
- *                 [2^-40;0.67434], floating, relative, x);
- *   dirtyinfnorm(p / tan(x) - 1, [2^-40;0.67434]);
+ *   prec = 500!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(tan(x), [|3,5,7,9,11,13|],
+ *                 [|single...|], [2^-40;0.67434], floating, relative, x);
+ *   print("static const float_t tan_coef[TAN_N] = {");
+ *   for i from 3 to 13 by 2 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
+ *   quit;
  */
 #define TAN_N   6
 #define TAN_BIG float_f(0.67434)
