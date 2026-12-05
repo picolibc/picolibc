@@ -1,0 +1,78 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+ * Fixed point J and Y of orders 0 and 1, for targets without double
+ * hardware, exceptions or rounding modes: the algorithm of
+ * bessel_inc.c with 64-bit (and, for the phase near zeros, 128-bit)
+ * mantissas in integers instead of double pairs.
+ */
+
+#ifndef _BESSEL_FIXED_H_
+#define _BESSEL_FIXED_H_
+
+/* (-1)^s m 2^e, m normalized to 64 bits, or 0 */
+typedef struct {
+    uint64_t m;
+    int      e, s;
+} bes_xf_t;
+
+/*
+ * c[0] + c[1] v + ... + c[n] v^n, each c[i] = (-1)^(es[i] & 1) m[i]
+ * 2^(es[i] >> 1); the first np have 128 bits, m[i] 2^64 + lo[i]
+ */
+typedef struct {
+    const uint64_t *m, *lo;
+    const int16_t  *es;
+    signed char     n, np;
+} bes_xp_t;
+
+/* the tables for one order; bounds and centers are the bits of doubles */
+typedef struct {
+    bes_xp_t        s;
+    const uint64_t *jb, *jc, *yb, *yc;
+    const bes_xp_t *j, *y;
+    /* phase below and above a_mid (a_mid 0 for one piece), modulus */
+    bes_xp_t        an, a, m;
+    uint64_t        a_mid, an_c, a_c, m_c, a_hi;
+    signed char     j_k, y_k, nu;
+} bes_xtab_t;
+
+HIDDEN bes_xf_t         __bes_j_fixed(uint64_t ux, const bes_xtab_t *t);
+HIDDEN bes_xf_t         __bes_y_fixed(uint64_t ux, const bes_xtab_t *t);
+
+extern const bes_xtab_t __bes_xtab0, __bes_xtab1, __bes_xtab0f, __bes_xtab1f;
+
+#endif /* _BESSEL_FIXED_H_ */

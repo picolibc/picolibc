@@ -37,7 +37,7 @@
 #define WANT_FLOAT64
 #include "local-libm.h"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__MATH_FIXED)
 
 #include "bessel.h"
 
@@ -60,9 +60,13 @@
  *   int    nu = string_to_integer(argv[2]);
  *   int    n = string_to_integer(argv[6]);
  *   int    np = string_to_integer(argv[7]);
- *   bool   fl = argv[8] == "f";
- *   string fp = fl ? "48" : "DD";
- *   string f1 = fl ? "SG" : "D";
+ *   # d double, f float, x and y the same in fixed point
+ *   bool   fl = argv[8] == "f" || argv[8] == "y";
+ *   bool   fx = argv[8] == "x" || argv[8] == "y";
+ *   string fp = fx ? "128" : fl ? "48" : "DD";
+ *   string f1 = fx ? "64" : fl ? "SG" : "D";
+ *   # the value and slope at a zero are fixed to more bits than the rest
+ *   string fq = fx ? "128" : np > 0 ? fp : f1;
  *   bool   z = k == "j" || k == "g";
  *   real   pi = pi_value(Q);
  *   # the center, in the format
@@ -132,9 +136,9 @@
  *   printf(";\nI = [%a; %a];\n", lo, hi);
  *   # fix the value and slope at the zero, or the value at 0
  *   if (z)
- *       printf("q = round(coeff(F, 0), %s, RN) + round(coeff(F, 1), %s, RN) * x;\n", fp, fp);
+ *       printf("q = round(coeff(F, 0), %s, RN) + round(coeff(F, 1), %s, RN) * x;\n", fq, fq);
  *   else if (k == "s")
- *       printf("q = round(coeff(F, 0), %s, RN);\n", fp);
+ *       printf("q = round(coeff(F, 0), %s, RN);\n", fq);
  *   else
  *       printf("q = 0;\n");
  *   int m = z ? 2 : k == "s" ? 1 : 0;
@@ -145,7 +149,10 @@
  *   printf("|], I, floating, %s, q);\n", rel ? "relative" : "absolute");
  *   printf("print(\"error\", dirtyinfnorm(%s, I));\n", rel ? "p / F - 1" : "p - F");
  *   printf("for i from 0 to %d do {\n", n);
- *   printf("    h = %s(coeff(p, i)); print(h, %s(coeff(p, i) - h));\n};\n", f1, f1);
+ *   if (fx)
+ *       printf("    print(coeff(p, i));\n};\n");
+ *   else
+ *       printf("    h = %s(coeff(p, i)); print(h, %s(coeff(p, i) - h));\n};\n", f1, f1);
  */
 
 /*

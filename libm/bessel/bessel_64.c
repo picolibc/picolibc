@@ -37,7 +37,7 @@
 #define WANT_FLOAT64
 #include "local-libm.h"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__MATH_FIXED)
 
 #include "../trigonometric/rem_pio2_64.h"
 #include "../trigonometric/sin_kernel_64.h"

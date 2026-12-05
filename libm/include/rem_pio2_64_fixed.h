@@ -43,14 +43,14 @@
 #define PIO2_LO 0xc4c6628b80dc1cd1ULL
 
 /*
- * Reduce finite |x| >= pi/4 with integer arithmetic, returning n mod 8
- * with |x| - n pi/2 = (-1)^neg h:l 2^(e - 64), h:l normalized
+ * Reduce finite |x| 2^sc >= pi/4, x the bits of a double, with integer
+ * arithmetic, returning n mod 8 with |x| 2^sc - n pi/2 = (-1)^neg h:l
+ * 2^(e - 64), h:l normalized
  */
 static __always_inline int
-rem_pio2_q(__float64 x, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
+rem_pio2_qs(uint64_t ux, int sc, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
 {
-    uint64_t        ux = asuint64(x);
-    int             e = (int)((ux >> 52) & 0x7ff) - 1023;
+    int             e = (int)((ux >> 52) & 0x7ff) - 1023 + sc;
     uint64_t        m = (ux & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
     uint32_t        ml = (uint32_t)m, mh = (uint32_t)(m >> 32);
     int             pos = e + 9;
@@ -130,6 +130,13 @@ rem_pio2_q(__float64 x, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
     *re = e;
     *rneg = neg;
     return n;
+}
+
+/* the same for x */
+static __always_inline int
+rem_pio2_q(__float64 x, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
+{
+    return rem_pio2_qs(asuint64(x), 0, rh, rl, re, rneg);
 }
 
 #endif /* _REM_PIO2_64_FIXED_H_ */

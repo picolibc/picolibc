@@ -38,7 +38,8 @@
 #include "local-libm.h"
 
 #if defined(float_t) && defined(HAVE_FLOAT32) && __SIZEOF_DOUBLE__ == 8 \
-    && (defined(__HAVE_HW_DOUBLE) || !defined(__HAVE_HW_FLOAT))
+    && (defined(__HAVE_HW_DOUBLE) || !defined(__HAVE_HW_FLOAT))         \
+    && !(defined(__MATHF_FIXED) && defined(__MATH_FIXED))
 
 #define BES(a) a##_32_64
 #include "bessel.h"
