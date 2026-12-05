@@ -46,6 +46,13 @@
 #include <stdbool.h>
 #include "test-math-group.h"
 
+#ifdef __sh__
+#if !(defined(__SH4__) || defined(__SH4_SINGLE__) || defined(__SH4_SINGLE_ONLY__))
+/* The GDB simulator has no FPU rounding modes or exceptions */
+#define GDB_SIMULATOR
+#endif
+#endif
+
 #define N_MODES 4
 
 static const int modes[N_MODES] = {
@@ -139,6 +146,10 @@ mode_ok(int m, bool is_float)
 {
     if (modes[m] == -1)
         return false;
+#ifdef GDB_SIMULATOR
+    if (m != 0)
+        return false;
+#endif
 #ifdef __DOUBLE_NOROUND
     if (!is_float && m != 0)
         return false;
@@ -155,7 +166,7 @@ static bool
 check_inexact(bool is_float)
 {
     (void)is_float;
-#if !defined(FE_INEXACT)
+#if !defined(FE_INEXACT) || defined(GDB_SIMULATOR)
     return false;
 #else
 #ifdef __DOUBLE_NOEXCEPT
