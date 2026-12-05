@@ -55,6 +55,20 @@ bes_poly(const float_t *c, int n, float_t v)
     return r;
 }
 
+/* the polynomial for x among k pieces, its center in *cc and degree in *n */
+static const float_t *
+bes_piece(float_t x, const float_t *b, const float_t *ctr, const float_t *coef,
+          const signed char *pn, int k, float_t *cc, int *n)
+{
+    int i;
+
+    for (i = 0; i < k - 1 && x >= b[i]; i++)
+        coef += pn[i] + 1;
+    *cc = ctr[i];
+    *n = pn[i];
+    return coef;
+}
+
 /* J(x) for 0 ≤ x < BES_B */
 static float_t
 bes_j_dbl(float_t x, const BES(_bes_tab_t) * t)
@@ -95,8 +109,9 @@ bes_y_dbl(float_t x, const BES(_bes_tab_t) * t)
 static float_t
 bes_asym(float_t x, int y, const BES(_bes_tab_t) * t)
 {
-    float_t h, hl, s = float_f(0.0), z, v, mu;
-    int     n, i;
+    float_t        h, hl, s = float_f(0.0), z, v, mu, cc;
+    const float_t *c;
+    int            n, i, cn;
 
     /* x - n π/4, from 2x - n π/2 */
     if (x < float_f(0.5) * RP_CW_MAX) {
@@ -117,7 +132,8 @@ bes_asym(float_t x, int y, const BES(_bes_tab_t) * t)
     /* θ = n π/4 + h - (2ν + 1) π/4 with h = x - n π/4 + α, α = A(s - c)/x, s = 1/x² */
     if (x < BES_A_HI) {
         s = float_f(1.0) / (x * x);
-        hl += float_f(2.0) * bes_poly(t->a, t->a_n, s - BES_A_C) / x;
+        c = bes_piece(x, t->ab, t->ac, t->a, t->a_n, t->a_k, &cc, &cn);
+        hl += float_f(2.0) * bes_poly(c, cn, s - cc) / x;
     }
     h = float_f(0.5) * (h + hl);
     n -= 1 + 2 * t->nu;
@@ -149,7 +165,8 @@ bes_asym(float_t x, int y, const BES(_bes_tab_t) * t)
         v = -v;
 
     /* M = √(2/π) (1 + μ) / √x, μ = U(s - c) */
-    mu = bes_poly(t->m, t->m_n, s - BES_M_C);
+    c = bes_piece(x, t->mb, t->mc, t->m, t->m_n, t->m_k, &cc, &cn);
+    mu = bes_poly(c, cn, s - cc);
     return v * (BES_SQRT_TWO_PI * (float_f(1.0) + mu)) / name(sqrt)(x);
 }
 

@@ -58,8 +58,6 @@
 #define BES_S_HI    float_f(2.0)
 #define BES_B       float_f(7.0)
 #define BES_A_HI    float_f(0x1p60)
-#define BES_A_C     float_f(0x1.4p-7)
-#define BES_M_C     float_f(0x1.4p-7)
 #define BES_SMALL_H float_f(0.25)
 
 /* 2/π and √(2/π) as pairs */

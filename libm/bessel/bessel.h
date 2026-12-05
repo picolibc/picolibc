@@ -46,17 +46,20 @@
 
 typedef struct {
     /* J(x) = x^nu S(x²) */
-    const float_t *s;
+    const float_t     *s;
     /* J(x) = P(x - c) and Y(x) = 2/π log(x/c) J(x) + G(x - c)/x^nu: interval bounds, centers */
-    const float_t *jb, *jc, *j;
-    const float_t *yb, *yc, *y;
+    const float_t     *jb, *jc, *j;
+    const float_t     *yb, *yc, *y;
     /* log of the first center of Y */
-    float_t        lnc_hi, lnc_lo;
-    /* phase below and above BES_A_MID (an unused without it), modulus */
-    const float_t *an, *a, *m;
-    /* degrees, intervals and leading pairs */
-    signed char    s_n, s_np, j_k, j_n, j_np, y_k, y_n, y_np, an_n, an_np, a_n, a_np, m_n;
-    signed char    nu;
+    float_t            lnc_hi, lnc_lo;
+    /*
+     * the phase and modulus above BES_B in pieces: upper bounds of x,
+     * centers in 1/x², and for each piece its polynomial's degree and
+     * leading pairs, the polynomials one after another
+     */
+    const float_t     *ab, *ac, *a, *mb, *mc, *m;
+    const signed char *a_n, *a_np, *m_n;
+    signed char        s_n, s_np, j_k, j_n, j_np, y_k, y_n, y_np, a_k, m_k, nu;
 } BES(_bes_tab_t);
 
 float_t BES(_bes_j)(float_t x, const BES(_bes_tab_t) * t);

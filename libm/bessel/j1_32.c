@@ -42,13 +42,12 @@
 
 #include "bessel.h"
 
-/* the tables, bounds, centers and lnc come from bgen.5c, as j0_64.c describes */
+/* the tables come from bgen.5c, in j0_64.c */
 
 /*
  * J1(x) = x S(x²) for x < BES_S_HI, relative error 2^-41, from:
  *
- *   nickle bgen.5c s 1 0 2 0 6 4 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c s 1 0 2 0 6 4 f | sollya
  */
 #define BES_S_N  6
 #define BES_S_NP 4
@@ -64,12 +63,10 @@ static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
 /*
  * J1(x) = P(x - c) around each zero c for x < BES_B, from:
  *
- *   nickle bgen.5c j 1 2 5.3314427735250325 3.8317059702075125 11 7 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c j 1 2 5.3314427735250325 3.8317059702075125 11 7 f | sollya
  *   (error 2^-35)
  *
- *   nickle bgen.5c j 1 5.3314427735250325 7 7.0155866698156188 11 7 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c j 1 5.3314427735250325 7 7.0155866698156188 11 7 f | sollya
  *   (error 2^-47)
  */
 #define BES_J_K  2
@@ -97,12 +94,10 @@ static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
  * Y1(x) = 2/π log(x/c) J1(x) + G(x - c) / x around each zero c for x <
  * BES_B, from:
  *
- *   nickle bgen.5c g 1 0 3.6830228565851777 2.1971413260310171 13 10 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c g 1 0 3.6830228565851777 2.1971413260310171 13 10 f | sollya
  *   (error 2^-37)
  *
- *   nickle bgen.5c g 1 3.6830228565851777 7 5.4296810407941347 13 10 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c g 1 3.6830228565851777 7 5.4296810407941347 13 10 f | sollya
  *   (error 2^-38)
  */
 #define BES_Y_K  2
@@ -130,15 +125,16 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
 };
 
 /*
- * θ - x + 3π/4 = A(1/x² - 0x1.4p-7)/x for x >= BES_B, relative error 2^-49,
- * from:
+ * θ - x + 3π/4 = A(1/x² - c)/x in pieces above BES_B, from:
  *
- *   nickle bgen.5c a 1 7 0 0x1.4p-7 18 7 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c a 1 7 0 0x1.4p-7 18 7 f | sollya
+ *   (relative error 2^-49)
  */
-#define BES_A_N  18
-#define BES_A_NP 7
-static const float_t bes_a_coef[BES_A_N + 1 + BES_A_NP] = {
+static const float_t     bes_a_bnd[] = { float_f(0.0) };
+static const float_t     bes_a_ctr[] = { float_f(0x1.4p-7) };
+static const signed char bes_a_n[] = { 18 };
+static const signed char bes_a_np[] = { 7 };
+static const float_t     bes_a_coef[] = {
     float_f(0x1.7e64c2p-2),  float_f(-0x1.63d4ap-27),  float_f(-0x1.425d48p-3),
     float_f(0x1.51abecp-28), float_f(0x1.424594p-2),   float_f(0x1.19569p-28),
     float_f(-0x1.92055ap0),  float_f(0x1.157c2p-28),   float_f(0x1.bbe70cp3),
@@ -151,13 +147,15 @@ static const float_t bes_a_coef[BES_A_N + 1 + BES_A_NP] = {
 };
 
 /*
- * M √(πx/2) - 1 = U(1/x² - 0x1.4p-7) for x ≥ BES_B, error 2^-35, from:
+ * M √(πx/2) - 1 = U(1/x² - c) in pieces above BES_B, from:
  *
- *   nickle bgen.5c m 1 7 0 0x1.4p-7 7 0 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c m 1 7 0 0x1.4p-7 7 0 f | sollya
+ *   (error 2^-35)
  */
-#define BES_M_N 7
-static const float_t bes_m_coef[BES_M_N + 1] = {
+static const float_t     bes_m_bnd[] = { float_f(0.0) };
+static const float_t     bes_m_ctr[] = { float_f(0x1.4p-7) };
+static const signed char bes_m_n[] = { 7 };
+static const float_t     bes_m_coef[] = {
     float_f(0x1.db58bep-10), float_f(0x1.78b022p-3), float_f(-0x1.62e252p-3),
     float_f(0x1.2d5522p-1),  float_f(-0x1.06523ep2), float_f(0x1.4675bp5),
     float_f(-0x1.80adaap8),  float_f(0x1.4b3f1ap14),
@@ -173,9 +171,15 @@ const BES(_bes_tab_t) BES(_bes_tab1) = {
     .y = bes_y_coef,
     .lnc_hi = float_f(0x1.930644p-1),
     .lnc_lo = float_f(-0x1.7aae6ap-26),
-    .an = bes_a_coef,
+    .ab = bes_a_bnd,
+    .ac = bes_a_ctr,
     .a = bes_a_coef,
+    .a_n = bes_a_n,
+    .a_np = bes_a_np,
+    .mb = bes_m_bnd,
+    .mc = bes_m_ctr,
     .m = bes_m_coef,
+    .m_n = bes_m_n,
     .s_n = BES_S_N,
     .s_np = BES_S_NP,
     .j_k = BES_J_K,
@@ -184,9 +188,8 @@ const BES(_bes_tab_t) BES(_bes_tab1) = {
     .y_k = BES_Y_K,
     .y_n = BES_Y_N,
     .y_np = BES_Y_NP,
-    .a_n = BES_A_N,
-    .a_np = BES_A_NP,
-    .m_n = BES_M_N,
+    .a_k = 1,
+    .m_k = 1,
     .nu = 1,
 };
 

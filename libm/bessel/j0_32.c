@@ -42,13 +42,12 @@
 
 #include "bessel.h"
 
-/* the tables, bounds, centers and lnc come from bgen.5c, as j0_64.c describes */
+/* the tables come from bgen.5c, in j0_64.c */
 
 /*
  * J0(x) = S(x²) for x < BES_S_HI, relative error 2^-37, from:
  *
- *   nickle bgen.5c s 0 0 2 0 6 4 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c s 0 0 2 0 6 4 f | sollya
  */
 #define BES_S_N  6
 #define BES_S_NP 4
@@ -64,12 +63,10 @@ static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
 /*
  * J0(x) = P(x - c) around each zero c for x < BES_B, from:
  *
- *   nickle bgen.5c j 0 2 3.8317059702075125 2.4048255576957729 11 7 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c j 0 2 3.8317059702075125 2.4048255576957729 11 7 f | sollya
  *   (error 2^-44)
  *
- *   nickle bgen.5c j 0 3.8317059702075125 7 5.5200781102863106 11 7 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c j 0 3.8317059702075125 7 5.5200781102863106 11 7 f | sollya
  *   (error 2^-35)
  */
 #define BES_J_K  2
@@ -97,16 +94,13 @@ static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
  * Y0(x) = 2/π log(x/c) J0(x) + G(x - c) around each zero c for x <
  * BES_B, from:
  *
- *   nickle bgen.5c g 0 0 2.1971413260310171 0.89357696627916749 13 10 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c g 0 0 2.1971413260310171 0.89357696627916749 13 10 f | sollya
  *   (error 2^-50)
  *
- *   nickle bgen.5c g 0 2.1971413260310171 5.4296810407941347 3.957678419314858 13 10 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c g 0 2.1971413260310171 5.4296810407941347 3.957678419314858 13 10 f | sollya
  *   (error 2^-43)
  *
- *   nickle bgen.5c g 0 5.4296810407941347 7 7.0860510603017728 13 10 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c g 0 5.4296810407941347 7 7.0860510603017728 13 10 f | sollya
  *   (error 2^-57)
  */
 #define BES_Y_K  3
@@ -143,15 +137,16 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
 };
 
 /*
- * θ - x + 1π/4 = A(1/x² - 0x1.4p-7)/x for x >= BES_B, relative error 2^-50,
- * from:
+ * θ - x + 1π/4 = A(1/x² - c)/x in pieces above BES_B, from:
  *
- *   nickle bgen.5c a 0 7 0 0x1.4p-7 18 7 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c a 0 7 0 0x1.4p-7 18 7 f | sollya
+ *   (relative error 2^-50)
  */
-#define BES_A_N  18
-#define BES_A_NP 7
-static const float_t bes_a_coef[BES_A_N + 1 + BES_A_NP] = {
+static const float_t     bes_a_bnd[] = { float_f(0.0) };
+static const float_t     bes_a_ctr[] = { float_f(0x1.4p-7) };
+static const signed char bes_a_n[] = { 18 };
+static const signed char bes_a_np[] = { 7 };
+static const float_t     bes_a_coef[] = {
     float_f(-0x1.fd78ep-4),   float_f(-0x1.37412p-30), float_f(0x1.f7125ep-5),
     float_f(-0x1.5410f4p-30), float_f(-0x1.5f6052p-3), float_f(-0x1.e89e5p-30),
     float_f(0x1.09fdd2p0),    float_f(-0x1.8709dp-27), float_f(-0x1.44ca12p3),
@@ -164,13 +159,15 @@ static const float_t bes_a_coef[BES_A_N + 1 + BES_A_NP] = {
 };
 
 /*
- * M √(πx/2) - 1 = U(1/x² - 0x1.4p-7) for x ≥ BES_B, error 2^-38, from:
+ * M √(πx/2) - 1 = U(1/x² - c) in pieces above BES_B, from:
  *
- *   nickle bgen.5c m 0 7 0 0x1.4p-7 7 0 f |
- *       sollya | nickle bgen.5c
+ *   nickle bgen.5c m 0 7 0 0x1.4p-7 7 0 f | sollya
+ *   (error 2^-38)
  */
-#define BES_M_N 7
-static const float_t bes_m_coef[BES_M_N + 1] = {
+static const float_t     bes_m_bnd[] = { float_f(0.0) };
+static const float_t     bes_m_ctr[] = { float_f(0x1.4p-7) };
+static const signed char bes_m_n[] = { 7 };
+static const float_t     bes_m_coef[] = {
     float_f(-0x1.3b10bcp-11), float_f(-0x1.f08fdcp-5), float_f(0x1.719958p-4),
     float_f(-0x1.873c1p-2),   float_f(0x1.78616p1),    float_f(-0x1.18214ap5),
     float_f(0x1.f2e87ap8),    float_f(-0x1.ceefc2p10),
@@ -186,9 +183,15 @@ const BES(_bes_tab_t) BES(_bes_tab0) = {
     .y = bes_y_coef,
     .lnc_hi = float_f(-0x1.cce4b4p-4),
     .lnc_lo = float_f(0x1.89b114p-29),
-    .an = bes_a_coef,
+    .ab = bes_a_bnd,
+    .ac = bes_a_ctr,
     .a = bes_a_coef,
+    .a_n = bes_a_n,
+    .a_np = bes_a_np,
+    .mb = bes_m_bnd,
+    .mc = bes_m_ctr,
     .m = bes_m_coef,
+    .m_n = bes_m_n,
     .s_n = BES_S_N,
     .s_np = BES_S_NP,
     .j_k = BES_J_K,
@@ -197,9 +200,8 @@ const BES(_bes_tab_t) BES(_bes_tab0) = {
     .y_k = BES_Y_K,
     .y_n = BES_Y_N,
     .y_np = BES_Y_NP,
-    .a_n = BES_A_N,
-    .a_np = BES_A_NP,
-    .m_n = BES_M_N,
+    .a_k = 1,
+    .m_k = 1,
     .nu = 0,
 };
 
