@@ -29,19 +29,21 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-clogl(long double complex z)
+#include "clog_inc.c"
+
+cfloat_t
+name(clog)(cfloat_t z)
 {
-    long double p, rr;
-
-    rr = cabsl(z);
-    p = logl(rr);
-    rr = atan2l(cimagl(z), creall(z));
-    return CMPLXL(p, rr);
+    return name(cx_clog)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(clog)
 
 #endif

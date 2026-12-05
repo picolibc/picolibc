@@ -232,6 +232,21 @@ cim_f(cfloat_t z)
 #define CX_BIG_SCALE float_f(0x1p-8193)
 #endif
 
+/* CX_SCALE_LN2 + CX_SCALE_LN2_LO is k ln 2 for CX_BIG_SCALE = 2^-k */
+#if FLOAT_LEN == 32
+#define CX_SCALE_LN2    float_f(0x1.686fcp+5)
+#define CX_SCALE_LN2_LO float_f(0x1.5ec45ap-20)
+#elif FLOAT_LEN == 64
+#define CX_SCALE_LN2    float_f(0x1.6395a2079b70cp+8)
+#define CX_SCALE_LN2_LO float_f(0x1.689fc8a571cffp-47)
+#elif FLOAT_LEN == 80
+#define CX_SCALE_LN2    float_f(0x1.62ef4711231c105p+12)
+#define CX_SCALE_LN2_LO float_f(-0x1.a2f7f5297d33a6e4p-53)
+#else
+#define CX_SCALE_LN2    float_f(0x1.62ef4711231c104f2e84056b4166p+12)
+#define CX_SCALE_LN2_LO float_f(0x1.646f66d4ac08bcc4af33b7967c44p-103)
+#endif
+
 #endif
 
 #endif /* _LOCAL_COMPLEX_H_ */

@@ -74,15 +74,21 @@ QUICKREF
 
 */
 
+#define CX_DOUBLE
 #include "local-complex.h"
 
-double complex
-clog(double complex z)
-{
-    double p, rr;
+#ifdef CX_IMPL
 
-    rr = cabs(z);
-    p = log(rr);
-    rr = atan2(cimag(z), creal(z));
-    return CMPLX(p, rr);
+#include "clog_inc.c"
+
+cfloat_t
+name(clog)(cfloat_t z)
+{
+    return name(cx_clog)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(clog)
+
+#endif
