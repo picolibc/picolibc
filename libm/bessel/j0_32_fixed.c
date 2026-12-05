@@ -36,9 +36,9 @@
 #define WANT_FLOAT32
 #include "local-libm.h"
 
-#if defined(float_t) && defined(__MATHF_FIXED) && defined(__MATH_FIXED)
-
 #include "bessel_fixed.h"
+
+#if defined(float_t) && defined(BES_FIXED_32)
 
 /*
  * The tables from bgen.5c, in j0_64.c, each coefficient c = (-1)^(es & 1)

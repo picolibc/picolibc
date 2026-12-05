@@ -60,6 +60,13 @@ typedef struct {
 
 static const bes_xf_t xf_zero = { 0, -100000, 0 };
 
+/* the add and multiply out of line when optimizing for size, inline for speed */
+#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+#define bes_xf_op static
+#else
+#define bes_xf_op static __always_inline
+#endif
+
 static __always_inline bes_xf_t
 xf_make(uint64_t m, int e, int s)
 {
@@ -96,8 +103,8 @@ xf_neg(bes_xf_t a)
     return a;
 }
 
-/* *r = a b, out of line and through pointers, which costs less than copying the structs */
-static void
+/* *r = a b, through pointers, which costs less out of line than copying the structs */
+bes_xf_op void
 xf_mul_p(bes_xf_t *r, const bes_xf_t *a, const bes_xf_t *b)
 {
     uint64_t h;
@@ -127,7 +134,7 @@ xf_mul(bes_xf_t a, bes_xf_t b)
 }
 
 /* *r = a + b */
-static void
+bes_xf_op void
 xf_add_p(bes_xf_t *r, const bes_xf_t *a, const bes_xf_t *b)
 {
     uint64_t am = a->m, bm = b->m, m;

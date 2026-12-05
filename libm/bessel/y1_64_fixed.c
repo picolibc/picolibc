@@ -36,9 +36,9 @@
 #define WANT_FLOAT64
 #include "local-libm.h"
 
-#if defined(float_t) && defined(__MATH_FIXED)
-
 #include "bessel_fixed.h"
+
+#if defined(float_t) && defined(__MATH_FIXED)
 
 /* without double hardware, exceptions or rounding modes, in fixed point */
 __float64

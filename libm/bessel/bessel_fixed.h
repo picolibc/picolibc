@@ -43,6 +43,18 @@
 #ifndef _BESSEL_FIXED_H_
 #define _BESSEL_FIXED_H_
 
+/*
+ * Float without hardware uses this code too, or plain double (j0_32_64.c
+ * and friends), whichever is smaller with -Os and faster otherwise: the
+ * fixed point code where there is a 32x32 -> 64 multiply, plain double
+ * where there isn't
+ */
+#if defined(__MATHF_FIXED) && defined(__MATH_FIXED)                      \
+    && (defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)) \
+        == defined(__MATH_NO_MUL32X64)
+#define BES_FIXED_32
+#endif
+
 /* (-1)^s m 2^e, m normalized to 64 bits, or 0 */
 typedef struct {
     uint64_t m;
