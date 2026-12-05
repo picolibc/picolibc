@@ -106,7 +106,10 @@ except_name(int e)
     return s + 1;
 }
 
-/* Whether comparing a quiet NaN raises FE_INVALID, as QEMU's m68k FCMP does */
+/*
+ * Whether comparing a quiet NaN raises FE_INVALID, as older QEMU m68k
+ * FCMP does; fixed QEMU no longer does, kept for older QEMU in CI
+ */
 static inline bool
 qnan_compare_signals(void)
 {
@@ -218,8 +221,14 @@ print_except(int bad, int exc, int err, int want_exc, int want_err)
         const __typeof__(vec[0]) *v = &vec[_s];                                                    \
         if ((v->flags & F_DENORM) && !has_denorm(v->y))                                            \
             continue;                                                                              \
-        /* volatile keeps the compiler from evaluating the call at compile time */                 \
-        volatile __typeof__(v->x) _x = v->x;                                                       \
+        /*                                                                                         \
+         * volatile keeps the compiler from evaluating the call at compile time; the               \
+         * argument is copied as bytes, as loading a signaling NaN into an FP register             \
+         * (m68k, x87) would quiet it before feclearexcept                                         \
+         */                                                                                        \
+        volatile __typeof__(v->x) _x;                                                              \
+        for (size_t _b = 0; _b < sizeof(_x); _b++)                                                 \
+            ((volatile unsigned char *)&_x)[_b] = ((const unsigned char *)&v->x)[_b];              \
         errno = 0;                                                                                 \
         feclearexcept(FE_ALL_EXCEPT);                                                              \
         volatile binary##N _y = call;                                                              \
