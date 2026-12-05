@@ -216,6 +216,7 @@ set(tests_common
   test-math-funcs
   test-math_h
   test-rounding-mode
+  test-snan
   test-tgmath
 )
 
@@ -270,6 +271,9 @@ foreach(dir IN LISTS tests_dirs)
     endforeach()
   endif()
 endforeach()
+
+# test-snan calls the functions, not their builtins
+target_compile_options(test-snan PRIVATE -fno-builtin)
 
 # test-rounding-mode needs a second source file
 target_sources(test-rounding-mode PRIVATE common/test-rounding-mode-sub.c)
