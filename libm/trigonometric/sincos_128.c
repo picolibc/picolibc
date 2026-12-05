@@ -43,4 +43,9 @@
 #include "cos_kernel_128.h"
 #include "rem_pio2_128.h"
 #include "sincos_inc.c"
+
+/* gcc calls sincos for paired sinl and cosl as __sincosieee128 with -mabi=ieeelongdouble */
+#if defined(__LONG_DOUBLE_IEEE128__) && defined(__strong_reference)
+__strong_reference(sincosl, __sincosieee128);
+#endif
 #endif
