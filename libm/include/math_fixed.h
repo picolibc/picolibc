@@ -263,7 +263,7 @@ __math_u64_to_float(uint64_t a, int e, uint32_t sign)
 {
     int lz = (int)stdc_leading_zeros(a);
 
-    a <<= lz;
+    a <<= lz & 63; /* a is non-zero, so lz < 64 */
     return asfloat(sign
                    | (((uint32_t)(e - lz + 63 + 126) << 23) + (uint32_t)(a >> 40)
                       + (uint32_t)((a >> 39) & 1)));
@@ -884,7 +884,7 @@ __math_u64_to_double(uint64_t a, int e, uint64_t sign)
 {
     int lz = (int)stdc_leading_zeros(a);
 
-    a <<= lz;
+    a <<= lz & 63; /* a is non-zero, so lz < 64 */
     return asfloat64(sign | (((uint64_t)(e - lz + 63 + 1022) << 52) + (a >> 11) + ((a >> 10) & 1)));
 }
 
