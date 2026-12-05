@@ -79,7 +79,7 @@ name(sqrt)(float_t x)
     /* take care of Inf and NaN */
     if ((se & EXP_MASK) == EXP_MASK) {
         if ((se & 0x8000) && (mx << 1) == 0)
-            return __math_invalidl(x);     /* sqrt(-inf)=sNaN */
+            return __math_invalidl(x);   /* sqrt(-inf)=sNaN */
         return clang_barrier_nan(x) + x; /* sqrt(NaN)=NaN, sqrt(+inf)=+inf */
     }
 
