@@ -237,8 +237,10 @@ test_extra_src = {
   'test-rounding-mode': files(['common/test-rounding-mode-sub.c']),
   }
 
+# gcc believes sin, cos and tan never set errno
 test_extra_c_args = {
   'test-copysign': arg_fnobuiltin,
+  'test-cos': arg_fnobuiltin,
   'test-drem': arg_fnobuiltin,
   'test-fdim': arg_fnobuiltin,
   'test-finite': arg_fnobuiltin,
@@ -263,6 +265,8 @@ test_extra_c_args = {
   'test-snan': arg_fnobuiltin,
   'test-rounding-mode': arg_fnobuiltin,
   'test-scalb': arg_fnobuiltin,
+  'test-sin': arg_fnobuiltin,
+  'test-tan': arg_fnobuiltin,
   'test-trunc': arg_fnobuiltin
 }
 
