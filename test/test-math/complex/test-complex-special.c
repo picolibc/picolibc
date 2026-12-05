@@ -241,8 +241,13 @@ main(void)
 {
     CHECKS(double, );
     CHECKS(float, f);
-/* m68k long double is emulated, and qemu mishandles it; other tests skip it too */
-#if defined(_TEST_LONG_DOUBLE) && !defined(__m68k__)
+/*
+ * m68k long double is emulated, and qemu mishandles it; other tests
+ * skip it too. Without long double math, picolibc lacks most of the
+ * long double complex functions
+ */
+#if defined(_TEST_LONG_DOUBLE) && !defined(__m68k__)                \
+    && (defined(__HAVE_LONG_DOUBLE_MATH) || !defined(__PICOLIBC__))
     CHECKS(long double, l);
 #endif
     if (errors) {
