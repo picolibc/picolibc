@@ -102,21 +102,13 @@
 #pragma GCC diagnostic ignored "-Wanalyzer-use-of-uninitialized-value"
 #endif
 
-void  _cchshf(float, float *, float *);
-float _redupif(float);
-float _ctansf(float complex);
+void _cchshf(float, float *, float *);
+void _cchsh(double, double *, double *);
+void _cchshl(long double, long double *, long double *);
 
 /* Float literals, as -frounding-math leaves (float)M_PI for run time */
 #define M_PIF   0x1.921fb6p+1f
 #define M_PI_2F 0x1.921fb6p+0f
-
-void        _cchsh(double, double *, double *);
-double      _redupi(double);
-double      _ctans(double complex);
-
-void        _cchshl(long double, long double *, long double *);
-long double _redupil(long double);
-long double _ctansl(long double complex);
 
 /* π and π/2 */
 #define M_PIL   3.14159265358979323846264338327950280e+00L

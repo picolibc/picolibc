@@ -32,22 +32,24 @@
  * Marco Atzeri <marco_atzeri@yahoo.it>
  */
 
+#define CX_FLOAT
 #include "local-complex.h"
 
-float complex
-ctanf(float complex z)
+#ifdef CX_IMPL
+
+#include "ctanh_inc.c"
+
+cfloat_t
+name(ctan)(cfloat_t z)
 {
-    float d;
+    /* -i ctanh(i z), which the symmetries of ctanh make a swap */
+    cfloat_t w = name(cx_ctanh)(cmplx_f(cim_f(z), cre_f(z)));
 
-    d = cosf(2.0f * crealf(z)) + coshf(2.0f * cimagf(z));
-
-    if (fabsf(d) < 0.25f)
-        d = _ctansf(z);
-
-    if (d == 0.0f) {
-        /* mtherr ("ctan", OVERFLOW); */
-        return CMPLXF(HUGE_VALF, HUGE_VALF);
-    }
-
-    return CMPLXF(sinf(2.0f * crealf(z)) / d, sinhf(2.0f * cimagf(z)) / d);
+    return cmplx_f(cim_f(w), cre_f(w));
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(ctan)
+
+#endif

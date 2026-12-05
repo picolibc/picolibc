@@ -29,26 +29,24 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-ctanl(long double complex z)
+#include "ctanh_inc.c"
+
+cfloat_t
+name(ctan)(cfloat_t z)
 {
-    long double d;
+    /* -i ctanh(i z), which the symmetries of ctanh make a swap */
+    cfloat_t w = name(cx_ctanh)(cmplx_f(cim_f(z), cre_f(z)));
 
-    d = cosl(2.0L * creall(z)) + coshl(2.0L * cimagl(z));
-
-    if (fabsl(d) < 0.25L)
-        d = _ctansl(z);
-
-    if (d == 0.0L) {
-        /* mtherr ("ctan", OVERFLOW); */
-        return CMPLXL(HUGE_VALL, HUGE_VALL);
-    }
-
-    return CMPLXL(sinl(2.0L * creall(z)) / d, sinhl(2.0L * cimagl(z)) / d);
+    return cmplx_f(cim_f(w), cre_f(w));
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(ctan)
 
 #endif

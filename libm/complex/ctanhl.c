@@ -29,19 +29,21 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-ctanhl(long double complex z)
+#include "ctanh_inc.c"
+
+cfloat_t
+name(ctanh)(cfloat_t z)
 {
-    long double x, y, d;
-
-    x = creall(z);
-    y = cimagl(z);
-    d = coshl(2.0L * x) + cosl(2.0L * y);
-    return CMPLXL(sinhl(2.0L * x) / d, sinl(2.0L * y) / d);
+    return name(cx_ctanh)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(ctanh)
 
 #endif

@@ -1466,12 +1466,8 @@ Files: empty-libs/meson.build
  libm/complex/cexp_inc.c
  libm/complex/clog_inc.c
  libm/complex/cpow_inc.c
+ libm/complex/ctanh_inc.c
  libm/complex/local-complex.h
- libm/complex/redupi_128.c
- libm/complex/redupi_32.c
- libm/complex/redupi_64.c
- libm/complex/redupi_80.c
- libm/complex/redupi_inc.c
  libm/error_gamma/erf_128.c
  libm/error_gamma/erf_32.c
  libm/error_gamma/erf_32_fixed.c
