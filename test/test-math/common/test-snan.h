@@ -352,20 +352,7 @@ TEST_FN(void)
     COMP("pown(snan, 0)", FN(pown)(s, 0LL));
     COMP("pown(snan, 2)", FN(pown)(s, 2LL));
     COMP("rootn", FN(rootn)(s, 3LL));
-    /* C23 F.10.4.6 has compoundn(x, 0) return 1 for any NaN; take that or a quiet NaN */
-    {
-        volatile T _r;
-        take_except();
-        _r = FN(compoundn)(s, 0LL);
-        int _e = take_except();
-        if (_r == 1) {
-            checks++;
-            if (!(_e & FE_INVALID))
-                gap(TNAME, "compoundn(snan, 0)", "no invalid");
-        } else {
-            FN(check_comp)("compoundn(snan, 0)", &_r, _e);
-        }
-    }
+    COMP("compoundn(snan, 0)", FN(compoundn)(s, 0LL));
     COMP("jn", FN(jn)(2, s));
     COMP("yn", FN(yn)(2, s));
     COMP("nexttoward", FN(nexttoward)(s, 1.0L));
