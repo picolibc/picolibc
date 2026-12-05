@@ -164,12 +164,13 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "ccosh",         .b32 = 1,  .b64 = 1,   .b80 = 1,   .b128 = 1  },
     { .name = "csin",          .b32 = 1,  .b64 = 1,   .b80 = 1,   .b128 = 1  },
     { .name = "csinh",         .b32 = 1,  .b64 = 1,   .b80 = 1,   .b128 = 1  },
-    { .name = "ctan",          .b32 = 1,  .b64 = 1,   .b80 = 1,   .b128 = 1  },
-    { .name = "ctanh",         .b32 = 1,  .b64 = 1,   .b80 = 1,   .b128 = 1  },
+    { .name = "ctan",          .b32 = 3,  .b64 = 3,   .b80 = 2,   .b128 = 2  },
+    { .name = "ctanh",         .b32 = 3,  .b64 = 3,   .b80 = 2,   .b128 = 2  },
 
     /* Complex exp/log functions */
     { .name = "cexp",          .b32 = 1,  .b64 = 1,   .b80 = 1,   .b128 = 1  },
     { .name = "clog",          .b32 = 1,  .b64 = 1,   .b80 = 1,   .b128 = 1  },
+    { .name = "clog10",        .b32 = 1,  .b64 = 1,   .b80 = 1,   .b128 = 1  },
     { .name = "cpow",          .b32 = 1,  .b64 = 1,   .b80 = 1,   .b128 = 1  },
 
     /* Complex misc functions */
@@ -298,12 +299,13 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "ccosh",         .b32 = 1,       .b64 = 1,       .b80 = 1,       .b128 = 1       },
     { .name = "csin",          .b32 = 1,       .b64 = 1,       .b80 = 1,       .b128 = 1       },
     { .name = "csinh",         .b32 = 1,       .b64 = 1,       .b80 = 1,       .b128 = 1       },
-    { .name = "ctan",          .b32 = 1,       .b64 = 2,       .b80 = 3,       .b128 = 2       },
-    { .name = "ctanh",         .b32 = 1,       .b64 = 2,       .b80 = 3,       .b128 = 2       },
+    { .name = "ctan",          .b32 = 2,       .b64 = 2,       .b80 = 3,       .b128 = 2       },
+    { .name = "ctanh",         .b32 = 2,       .b64 = 2,       .b80 = 3,       .b128 = 2       },
 
     /* Complex exp/log functions */
     { .name = "cexp",          .b32 = 1,       .b64 = 1,       .b80 = 1,       .b128 = 1       },
     { .name = "clog",          .b32 = 1,       .b64 = 1,       .b80 = 1,       .b128 = 1       },
+    { .name = "clog10",        .b32 = 1,       .b64 = 1,       .b80 = 2,       .b128 = 2       },
     { .name = "cpow",          .b32 = 169,     .b64 = 146,     .b80 = MAX_ULP, .b128 = MAX_ULP },
 
     /* Complex misc functions */

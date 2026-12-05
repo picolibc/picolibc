@@ -35,6 +35,23 @@
 
 load "../common/test-complex.5c"
 
+/* Worst cases found by an accuracy search against MPFR */
+complex[] worst_values = {
+	/* binary32 */
+	cmplx(-0x1.599340p+6, -0x1.06512ap-9),
+	cmplx(-0x1.9eb0b2p+5, -0x1.f1e5acp-4),
+	cmplx(0x1.46bdaep+4, -0x1.a3392cp-24),
+	cmplx(-0x1.599172p+6, 0x1.3c2a3cp-25),
+	/* binary64 */
+	cmplx(0x1.857f7b7c1f98f0p+5, -0x1.b5a428c4fbfb50p-31),
+	cmplx(0x1.1475cc9eee5580p+4, -0x1.3c22bad58d8180p-44),
+	cmplx(0x1.78fdb9effea480p+4, 0x1.1e9cef4962ceb0p-20),
+	cmplx(-0x1.a4f931b69c3e40p+6, -0x1.515c906adb9e00p-15),
+	/* large |y|, where the old code returned NaN */
+	cmplx(0x1.54d1588c9e78ep+15, 0x1.7cda0eb72c9cep+10),
+	cmplx(-0x1.b560372d29c870p+86, 0x1.79cc7a69f11f30p+2),
+};
+
 void
 main()
 {
@@ -48,6 +65,8 @@ main()
 			compute_complex_one(x, Complex::tan);
 		}
 	}
+	for (int i = 0; i < dim(worst_values); i++)
+		compute_complex_one(worst_values[i], Complex::tan);
 }
 
 main();

@@ -33,6 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define _GNU_SOURCE
 #include <complex.h>
 #include <math.h>
 #include <stdio.h>
@@ -87,6 +88,15 @@ static int errors;
         CHECK(type, cexp##s, -0.0, -0.0, 1.0, -0.0);    \
         CHECK(type, clog##s, 1.0, 0.0, 0.0, 0.0);       \
         CHECK(type, clog##s, 1.0, -0.0, 0.0, -0.0);     \
+        CHECK(type, clog10##s, 1.0, 0.0, 0.0, 0.0);     \
+        CHECK(type, clog10##s, 1.0, -0.0, 0.0, -0.0);   \
+        CHECK(type, ctanh##s, 0.0, 0.0, 0.0, 0.0);      \
+        CHECK(type, ctanh##s, -0.0, -0.0, -0.0, -0.0);  \
+        CHECK(type, ctanh##s, 1e4, 1.0, 1.0, 0.0);      \
+        CHECK(type, ctanh##s, -1e4, 2.0, -1.0, -0.0);   \
+        CHECK(type, ctan##s, 0.0, -0.0, 0.0, -0.0);     \
+        CHECK(type, ctan##s, 1.0, 1e4, 0.0, 1.0);       \
+        CHECK(type, ctan##s, 2.0, -1e4, -0.0, -1.0);    \
     } while (0)
 
 /*
@@ -184,6 +194,31 @@ static int errors;
         CHECK(type, clog##s, nan, 2.0, nan, nan);       \
         CHECK(type, clog##s, nan, inf, inf, nan);       \
         CHECK(type, clog##s, nan, nan, nan, nan);       \
+        /* clog10 as clog */                            \
+        CHECK(type, clog10##s, 0.0, 0.0, -inf, 0.0);    \
+        CHECK(type, clog10##s, inf, 2.0, inf, 0.0);     \
+        CHECK(type, clog10##s, nan, inf, inf, nan);     \
+        CHECK(type, clog10##s, 2.0, nan, nan, nan);     \
+        /* G.6.2.6 */                                   \
+        CHECK(type, ctanh##s, 0.0, inf, 0.0, nan);      \
+        CHECK(type, ctanh##s, 2.0, inf, nan, nan);      \
+        CHECK(type, ctanh##s, 0.0, nan, 0.0, nan);      \
+        CHECK(type, ctanh##s, 2.0, nan, nan, nan);      \
+        CHECK(type, ctanh##s, inf, 1.0, 1.0, 0.0);      \
+        CHECK(type, ctanh##s, inf, 2.0, 1.0, -0.0);     \
+        CHECK(type, ctanh##s, -inf, -1.0, -1.0, -0.0);  \
+        CHECKU(type, ctanh##s, inf, inf, 1.0, 0.0);     \
+        CHECKU(type, ctanh##s, inf, nan, 1.0, 0.0);     \
+        CHECK(type, ctanh##s, nan, 0.0, nan, 0.0);      \
+        CHECK(type, ctanh##s, nan, -0.0, nan, -0.0);    \
+        CHECK(type, ctanh##s, nan, 2.0, nan, nan);      \
+        CHECK(type, ctanh##s, nan, nan, nan, nan);      \
+        /* ctan(z) = -i ctanh(iz) */                    \
+        CHECK(type, ctan##s, 1.0, inf, 0.0, 1.0);       \
+        CHECK(type, ctan##s, 2.0, inf, -0.0, 1.0);      \
+        CHECK(type, ctan##s, inf, 2.0, nan, nan);       \
+        CHECK(type, ctan##s, nan, 0.0, nan, 0.0);       \
+        CHECK(type, ctan##s, 0.0, nan, 0.0, nan);       \
     } while (0)
 #endif
 
