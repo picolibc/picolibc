@@ -107,6 +107,15 @@ SECTIONS
 
 	} >@TEXT_MEM@ AT>@TEXT_MEM@ :@TEXT_PHDR@
 
+	/* CALLT table, then the code it points to */
+	.call_table_data : ALIGN(2) {
+		PROVIDE(__ctbp = .);
+		*(.call_table_data)
+	} >@TEXT_MEM@ AT>@TEXT_MEM@ :@TEXT_PHDR@
+	.call_table_text : {
+		*(.call_table_text)
+	} >@TEXT_MEM@ AT>@TEXT_MEM@ :@TEXT_PHDR@
+
 @CPP@	/* additional sections when compiling with C++ exception support */
 @CPP@	.except_ordered : {
 @CPP@		*(.gcc_except_table *.gcc_except_table.*)

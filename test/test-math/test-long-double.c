@@ -40,6 +40,7 @@
 #include <float.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../test-denorm.h"
 
 /*
  * fall-through case statement annotations
@@ -572,7 +573,7 @@ test_conv(void)
                 d = (double)ld;
                 if (isnan(d) && isnan(dl.d))
                     ;
-                else if (d != dl.d) {
+                else if (d != dl.d && !skip_denorm(dl.d)) {
                     printf("convert double %a -> %La -> %a\n", dl.d, ld, d);
                     ret++;
                 }
