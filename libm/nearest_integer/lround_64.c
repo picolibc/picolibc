@@ -123,7 +123,8 @@ lround64(__float64 x)
     if (sizeof(long) == 4 && sign == 1 && result == LONG_MIN)
         __math_set_invalid();
 
-    return sign * result;
+    /* the magnitude of LONG_MIN overflows a signed product */
+    return sign < 0 ? (long int)(0UL - (unsigned long int)result) : result;
 }
 
 _MATH_ALIAS_j_d(lround)

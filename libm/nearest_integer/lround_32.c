@@ -44,7 +44,8 @@ lroundf(float x)
         return sign == 1 ? LONG_MAX : LONG_MIN;
     }
 
-    return sign * result;
+    /* the magnitude of LONG_MIN overflows a signed product */
+    return sign < 0 ? (long int)(0UL - (unsigned long int)result) : result;
 }
 
 _MATH_ALIAS_j_f(lround)

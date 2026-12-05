@@ -94,7 +94,8 @@ lrintf(float x)
         }
         return (long int)x;
     }
-    return sx ? -result : result;
+    /* the magnitude of LONG_MIN overflows a signed negation */
+    return sx ? (long int)(0UL - (unsigned long int)result) : result;
 #endif
 }
 

@@ -125,7 +125,8 @@ llrint64(__float64 x)
         return (long long)x;
     }
 
-    return sx ? -result : result;
+    /* the magnitude of LLONG_MIN overflows a signed negation */
+    return sx ? (long long int)(0ULL - (unsigned long long int)result) : result;
 #endif
 }
 
