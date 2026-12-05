@@ -48,6 +48,22 @@ static TEST_CONST struct {
 #undef REAL_ULP
 };
 
+#if defined(TEST_HAS_SPECIAL) && !defined(TEST_FUNC_REF)
+static TEST_CONST struct {
+    binary32      x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_32_special[] = {
+#define TEST_SPECIAL
+#define REAL(r32, r64, r80, r80m, r128)     r32
+#define REAL_ULP(r32, r64, r80, r80m, r128) r32
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef TEST_SPECIAL
+};
+#endif
+
 static int
 test_binary32(void)
 {
@@ -78,6 +94,9 @@ test_binary32(void)
                    P32(test_32_vec[i].x), P32(y), P32(test_32_vec[i].y), ulp);
         }
     }
+#if defined(TEST_HAS_SPECIAL) && !defined(TEST_FUNC_REF)
+    TEST_SPECIALS(32, test_32_special, TEST_FUNC_32(_x), math_ulp_binary32)
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -95,6 +114,22 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#if defined(TEST_HAS_SPECIAL) && !defined(TEST_FUNC_REF)
+static TEST_CONST struct {
+    binary64      x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_64_special[] = {
+#define TEST_SPECIAL
+#define REAL(r32, r64, r80, r80m, r128)     r64
+#define REAL_ULP(r32, r64, r80, r80m, r128) r64
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary64(void)
@@ -126,6 +161,9 @@ test_binary64(void)
                    P64(test_64_vec[i].x), P64(y), P64(test_64_vec[i].y), ulp);
         }
     }
+#if defined(TEST_HAS_SPECIAL) && !defined(TEST_FUNC_REF)
+    TEST_SPECIALS(64, test_64_special, TEST_FUNC_64(_x), math_ulp_binary64)
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -144,6 +182,22 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#if defined(TEST_HAS_SPECIAL) && !defined(TEST_FUNC_REF)
+static TEST_CONST struct {
+    binary80      x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_80_special[] = {
+#define TEST_SPECIAL
+#define REAL(r32, r64, r80, r80m, r128)     REAL80(r80, r80m)
+#define REAL_ULP(r32, r64, r80, r80m, r128) REAL80(r80, r80m)
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary80(void)
@@ -176,6 +230,9 @@ test_binary80(void)
                    P80(test_80_vec[i].x), P80(y), P80(test_80_vec[i].y), ulp);
         }
     }
+#if defined(TEST_HAS_SPECIAL) && !defined(TEST_FUNC_REF)
+    TEST_SPECIALS(80, test_80_special, TEST_FUNC_80(_x), math_ulp_binary80)
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -194,6 +251,22 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#if defined(TEST_HAS_SPECIAL) && !defined(TEST_FUNC_REF)
+static TEST_CONST struct {
+    binary128     x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_128_special[] = {
+#define TEST_SPECIAL
+#define REAL(r32, r64, r80, r80m, r128)     r128
+#define REAL_ULP(r32, r64, r80, r80m, r128) r128
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary128(void)
@@ -224,6 +297,9 @@ test_binary128(void)
                    P128(test_128_vec[i].x), P128(y), P128(test_128_vec[i].y), ulp);
         }
     }
+#if defined(TEST_HAS_SPECIAL) && !defined(TEST_FUNC_REF)
+    TEST_SPECIALS(128, test_128_special, TEST_FUNC_128(_x), math_ulp_binary128)
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }

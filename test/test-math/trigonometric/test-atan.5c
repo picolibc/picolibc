@@ -171,6 +171,7 @@ real[] worst_values = {
 void
 main()
 {
+	special_real_one(min_arg, min_arg, E_UNDERFLOW | E_INEXACT, 0, F_UFLOW_ERRNO | F_DENORM);
 	worst_real_one(worst_values, atan);
         for (int i = 0; i < dim(test_values); i++)
                 compute_real_one(test_values[i], atan);

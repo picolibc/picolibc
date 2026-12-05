@@ -1,3 +1,4 @@
+#ifndef TEST_SPECIAL
 { .x = REAL(FN32(-0x1.eb800cp-4), FN64(-0x1.eb800cp-4), FN80(-0x1.eb800cp-4), FN80M(-0x1.eb800cp-4), FN128(-0x1.eb800cp-4)), .y = REAL(FN32(-0x1.95698ap-2), FN64(-0x1.95698afeb1a64p-2), FN80(-0x1.95698afeb1a63a8cp-2), FN80M(-0x1.95698afeb1a63a8cp-2), FN128(-0x1.95698afeb1a63a8b8f78c1afbe1ep-2)) },
 { .x = REAL(FN32(-0x1.f7a0a6p-4), FN64(-0x1.f7a0a6p-4), FN80(-0x1.f7a0a6p-4), FN80M(-0x1.f7a0a6p-4), FN128(-0x1.f7a0a6p-4)), .y = REAL(FN32(-0x1.a07898p-2), FN64(-0x1.a07898feb1cdfp-2), FN80(-0x1.a07898feb1cdf55cp-2), FN80M(-0x1.a07898feb1cdf55cp-2), FN128(-0x1.a07898feb1cdf55c233e7fe15689p-2)) },
 { .x = REAL(FN32(0x1.f308c4p-4), FN64(0x1.f308c4p-4), FN80(0x1.f308c4p-4), FN80M(0x1.f308c4p-4), FN128(0x1.f308c4p-4)), .y = REAL(FN32(0x1.9c45d4p-2), FN64(0x1.9c45d4feb2326p-2), FN80(0x1.9c45d4feb23266a6p-2), FN80M(0x1.9c45d4feb23266a6p-2), FN128(0x1.9c45d4feb23266a54627d6091fb3p-2)) },
@@ -633,6 +634,21 @@
 { .x = REAL(FN32(-0x1.2de17cp124), FN64(-0x1.2de17b2104a28p124), FN80(-0x1.2de17b2104a27fdap124), FN80M(-0x1.2de17b2104a27fdap124), FN128(-0x1.2de17b2104a27fda381160aa1b92p124)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)) },
 { .x = REAL(FN32(0x1.3cf98ep125), FN64(0x1.3cf98e15de777p125), FN80(0x1.3cf98e15de776ca6p125), FN80M(0x1.3cf98e15de776ca6p125), FN128(0x1.3cf98e15de776ca52145724c368cp125)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)) },
 { .x = REAL(FN32(-0x1.3cf98ep125), FN64(-0x1.3cf98e15de777p125), FN80(-0x1.3cf98e15de776ca6p125), FN80M(-0x1.3cf98e15de776ca6p125), FN128(-0x1.3cf98e15de776ca52145724c368cp125)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)) },
+#define TEST_HAS_SPECIAL
+#else
+{ .x = REAL(NAN, NAN, NAN, NAN, NAN), .y = REAL(NAN, NAN, NAN, NAN, NAN), .exc = 0, .err = 0, .flags = F_QNAN },
+{ .x = REAL(FN32(__builtin_nans)(""), FN64(__builtin_nans)(""), FN80(__builtin_nans)(""), FN80M(__builtin_nans)(""), FN128(__builtin_nans)("")), .y = REAL(NAN, NAN, NAN, NAN, NAN), .exc = FE_INVALID, .err = 0, .flags = 0 },
+{ .x = REAL(INFINITY, INFINITY, INFINITY, INFINITY, INFINITY), .y = REAL(NAN, NAN, NAN, NAN, NAN), .exc = FE_INVALID, .err = EDOM, .flags = 0 },
+{ .x = REAL(-INFINITY, -INFINITY, -INFINITY, -INFINITY, -INFINITY), .y = REAL(NAN, NAN, NAN, NAN, NAN), .exc = FE_INVALID, .err = EDOM, .flags = 0 },
+{ .x = REAL(FN32(0x1p1), FN64(0x1p1), FN80(0x1p1), FN80M(0x1p1), FN128(0x1p1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .exc = 0, .err = 0, .flags = F_ZEROSIGN },
+{ .x = REAL(FN32(0x1.8p1), FN64(0x1.8p1), FN80(0x1.8p1), FN80M(0x1.8p1), FN128(0x1.8p1)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .exc = 0, .err = 0, .flags = F_ZEROSIGN },
+{ .x = REAL(FN32(-0x1p1), FN64(-0x1p1), FN80(-0x1p1), FN80M(-0x1p1), FN128(-0x1p1)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .exc = 0, .err = 0, .flags = F_ZEROSIGN },
+{ .x = REAL(FN32(-0x1.8p1), FN64(-0x1.8p1), FN80(-0x1.8p1), FN80M(-0x1.8p1), FN128(-0x1.8p1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .exc = 0, .err = 0, .flags = F_ZEROSIGN },
+{ .x = REAL(FN32(0x1.4p1), FN64(0x1.4p1), FN80(0x1.4p1), FN80M(0x1.4p1), FN128(0x1.4p1)), .y = REAL(INFINITY, INFINITY, INFINITY, INFINITY, INFINITY), .exc = FE_DIVBYZERO, .err = ERANGE, .flags = 0 },
+{ .x = REAL(FN32(0x1.cp1), FN64(0x1.cp1), FN80(0x1.cp1), FN80M(0x1.cp1), FN128(0x1.cp1)), .y = REAL(-INFINITY, -INFINITY, -INFINITY, -INFINITY, -INFINITY), .exc = FE_DIVBYZERO, .err = ERANGE, .flags = 0 },
+{ .x = REAL(FN32(-0x1.4p1), FN64(-0x1.4p1), FN80(-0x1.4p1), FN80M(-0x1.4p1), FN128(-0x1.4p1)), .y = REAL(-INFINITY, -INFINITY, -INFINITY, -INFINITY, -INFINITY), .exc = FE_DIVBYZERO, .err = ERANGE, .flags = 0 },
+{ .x = REAL(FN32(-0x1.cp1), FN64(-0x1.cp1), FN80(-0x1.cp1), FN80M(-0x1.cp1), FN128(-0x1.cp1)), .y = REAL(INFINITY, INFINITY, INFINITY, INFINITY, INFINITY), .exc = FE_DIVBYZERO, .err = ERANGE, .flags = 0 },
+#endif
 /*
  * SPDX-License-Identifier: BSD-3-Clause
  *

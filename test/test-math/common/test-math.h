@@ -905,4 +905,6 @@ TEST_FUNC_128(binary128 x, binary128 y)
 
 #endif /* TEST_FUNC_REMQUO_QUO */
 
+#include "test-except.h"
+
 #endif /* _TEST_MATH_H_ */

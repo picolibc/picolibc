@@ -35,6 +35,15 @@
 
 int prec = 2048;
 
+/*
+ * Output is collected here and printed by vectors_end, which the
+ * Makefile runs after each generator, so that special vectors can
+ * follow the regular ones
+ */
+file vectors_stdout = stdout;
+file vectors_out = File::string_write();
+stdout = vectors_out;
+
 int arg_prec;
 
 exception nan();
@@ -578,10 +587,21 @@ is_nan(real x)
 	return abs(x) >= nan_arg;
 }
 
+/* Signaling NaN arguments are larger still */
+const real snan_arg = 0x1p300000;
+
+bool
+is_snan(real x)
+{
+	return abs(x) >= snan_arg;
+}
+
 void
 print_one_arg(real x, int i)
 {
-	if (is_nan(x))
+	if (is_snan(x))
+		printf("%s%s(__builtin_nans)(\"\")", x > 0 ? "" : "-", real_convs[i].macro);
+	else if (is_nan(x))
 		printf("%sNAN", x > 0 ? "" : "-");
 	else
 		print_one_real(x, i);
@@ -1047,4 +1067,121 @@ sweep_pairs(real lo, real hi, real ratio, real(real, real) f)
 			}
 		}
 	}
+}
+
+/*
+ * Special vectors also check the exceptions and errno a call
+ * produces. Each lists the exceptions (E_*), errno (ERR_*) and flags
+ * (F_*); the vectors file holds them under TEST_SPECIAL and defines
+ * TEST_HAS_SPECIAL when there are any
+ */
+const int E_INVALID = 1;
+const int E_DIVBYZERO = 2;
+const int E_OVERFLOW = 4;
+const int E_UNDERFLOW = 8;
+const int E_INEXACT = 16;
+
+const int ERR_EDOM = 1;
+const int ERR_ERANGE = 2;
+
+const int F_ZEROSIGN = 1;		/* the sign of a zero result matters */
+const int F_INEXACT = 2;		/* FE_INEXACT is checked too */
+const int F_UFLOW_ERRNO = 4;		/* errno may be ERANGE on underflow (C23 7.12.1p6) */
+const int F_DENORM = 8;			/* needs subnormals */
+const int F_QNAN = 16;			/* has a quiet NaN argument, set automatically */
+
+/* Special arguments for each format's largest finite and smallest subnormal values */
+const real max_arg = 0x1p150000;
+const real min_arg = 0x1p-150000;
+
+string[...] special_rows = {};
+
+string
+bits_string(int v, string[*] names, string none)
+{
+	string s = "";
+	for (int i = 0; i < dim(names); i++)
+		if ((v & (1 << i)) != 0)
+			s = s == "" ? names[i] : s + " | " + names[i];
+	return s == "" ? none : s;
+}
+
+string
+special_fields(int exc, int err, int flags)
+{
+	return sprintf(", .exc = %s, .err = %s, .flags = %s",
+		       bits_string(exc, (string[*]) { "FE_INVALID", "FE_DIVBYZERO", "FE_OVERFLOW",
+						     "FE_UNDERFLOW", "FE_INEXACT" }, "0"),
+		       bits_string(err, (string[*]) { "EDOM", "ERANGE" }, "0"),
+		       bits_string(flags, (string[*]) { "F_ZEROSIGN", "F_INEXACT", "F_UFLOW_ERRNO",
+						       "F_DENORM", "F_QNAN" }, "0"));
+}
+
+real
+special_arg(real x, int i)
+{
+	if (abs(x) == max_arg)
+		return copysign(real_convs[i].max, x);
+	if (abs(x) == min_arg)
+		return copysign(real_convs[i].min_denorm, x);
+	if (is_nan(x))
+		return x;
+	return arg_conv(x, i);
+}
+
+/* Capture what f prints as a special vector row */
+void
+special_row(void() f, int exc, int err, int flags)
+{
+	file save = stdout;
+	file s = File::string_write();
+	stdout = s;
+	f();
+	stdout = save;
+	string row = File::string_string(s);
+	/* replace the closing " },\n" with the special fields */
+	special_rows[dim(special_rows)] = String::substr(row, 0, String::length(row) - 4) +
+		special_fields(exc, err, flags) + " },\n";
+}
+
+result_t
+special_result(real y, int i)
+{
+	if (is_nan(y))
+		return (result_t) { .n = ◊ };
+	if (abs(y) >= plus_inf)
+		return (result_t) { .i = y < 0 };
+	return (result_t) { .r = special_arg(y, i) };
+}
+
+/* f(x) = y, raising exc and setting errno to err */
+void
+special_real_one(real x, real y, int exc, int err, int flags)
+{
+	if (is_nan(x) && !is_snan(x))
+		flags |= F_QNAN;
+	special_row(void func() {
+			real[nformat] xp;
+			result_t[nformat] yp;
+			for (int i = 0; i < nformat; i++) {
+				xp[i] = special_arg(x, i);
+				yp[i] = special_result(y, i);
+			}
+			print_real(xp, yp);
+		}, exc, err, flags);
+}
+
+void
+vectors_end()
+{
+	stdout = vectors_stdout;
+	string body = File::string_string(vectors_out);
+	if (dim(special_rows) == 0) {
+		printf("%s", body);
+		return;
+	}
+	printf("#ifndef TEST_SPECIAL\n%s#define TEST_HAS_SPECIAL\n#else\n", body);
+	for (int i = 0; i < dim(special_rows); i++)
+		printf("%s", special_rows[i]);
+	printf("#endif\n");
 }
