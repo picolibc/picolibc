@@ -92,7 +92,14 @@ name(cx_asin_kernel)(float_t x, float_t y, float_t *re, bool is_acos, bool neg)
     ff_t    yp = f_add_f(y, float_f(1.0));
     ff_t    c = f_add_f(y, float_f(-1.0));
     ff_t    R, S, A, P, Q, H, am1, amy, t;
-    float_t num, den, den_lo = 0, d;
+    float_t num, den, den_lo, d;
+#ifdef __sh__
+    /* keep gcc from loading this with fldi0 in double precision mode */
+    static const volatile float_t zero = float_f(0.0);
+    den_lo = zero;
+#else
+    den_lo = 0;
+#endif
 
     if (y < 1)
         c = (ff_t) { .hi = -c.hi, .lo = -c.lo };
