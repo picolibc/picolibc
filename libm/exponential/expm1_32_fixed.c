@@ -78,6 +78,7 @@ name(expm1)(float x)
                                    sign);
     }
     {
+        /* x log2(e), with log2(e) as Q62 */
         uint32_t mm = exp2_fixed(__math_mulf_q32(ix, 0x5c551d94ae0bf85eULL, 0), &k);
 
         if (k > 28) /* 1 is under 2^-5 ulp: e^x - 1 rounds as e^x */

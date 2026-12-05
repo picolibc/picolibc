@@ -38,6 +38,7 @@
 #ifndef _EXP_INC_H_
 #define _EXP_INC_H_
 
+/* ln(2) */
 #define EXP_LN2 float_f(0.693147180559945309417232121458176568)
 
 /* just under ln(2), exact so thresholds fold even with -frounding-math */

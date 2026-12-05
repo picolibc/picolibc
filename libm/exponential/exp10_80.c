@@ -39,7 +39,7 @@
 
 #if defined(float_t)
 
-/* log10(2)/32 in pieces of 44, 44 and 64 bits, from MPFR */
+/* log10(2)/32 in pieces of 44, 44 and 64 bits */
 #define EXP10_LG2N1   float_f(0x1.34413509f7ap-7)
 #define EXP10_LG2N2   float_f(-0x1.0cee0ed4ca8p-59)
 #define EXP10_LG2N3   float_f(0x1.6f922f04d5a618a8p-107)

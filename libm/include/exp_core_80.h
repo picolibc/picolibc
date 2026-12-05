@@ -43,12 +43,23 @@
  */
 
 /*
- * exp(x) - 1 = x + x^2 (c2 + c3 x + ...) for |x| <= ln(2)/64
+ * exp(x) - 1 = x + x^2 (c2 + c3 x + ...) for |x| <= ln(2)/64, relative error 2^-77.5,
+ * from Sollya:
  *
- * Sollya:
- *   p = fpminimax(exp(x) - 1, [|2,3,4,5,6,7,8|],
- *                  [|doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
- * [-log(2)/64; log(2)/64], floating, relative, x); relative error 2^-77.5
+ *   prec = 500!;
+ *   display = hexadecimal!;
+ *   n = 8;
+ *   p = fpminimax(exp(x) - 1, [|2,...,n|], [|doubleextended...|], [-log(2)/64; log(2)/64],
+ *                 floating, relative, x);
+ *   s = "*";
+ *   for i from 2 to n do {
+ *       display = decimal!;
+ *       e = "" @ i;
+ *       display = hexadecimal!;
+ *       t = "";
+ *       if i < n then t = " \\";
+ *       print("C(float_f(" @ coeff(p, i) @ ")) /" @ s @ " x^" @ e @ " " @ s @ "/" @ t);
+ *   };
  */
 #define EXP_POLY_N 7
 #define EXP_POLY(C)                                \
@@ -60,7 +71,31 @@
     C(float_f(0x1.a01a56ff3c28caeap-13)) /* x^7 */ \
     C(float_f(0x1.a01a3555cef230bp-16))  /* x^8 */
 
-/* 2^(j/32) as hi + lo, from MPFR */
+/*
+ * 2^(j/32) as hi + lo, from nickle:
+ *
+ *   # bits in each of hi and lo
+ *   int p = 64;
+ *   int Q = 400;
+ *   # the C spelling of a hex float
+ *   string c(real x) {
+ *       if (x == 0)
+ *           return "0x0p+0";
+ *       string s = sprintf("%a", x);
+ *       int i = String::index(s, "p") + 1;
+ *       if (s[i] == '-')
+ *           return s;
+ *       return String::substr(s, 0, i) + "+" + String::substr(s, i, String::length(s) - i);
+ *   }
+ *   for (int j = 0; j < 32; j++) {
+ *       real v = 2 ** imprecise(j / 32, Q);
+ *       real h = imprecise(v, p);
+ *       real l = imprecise(v - h, p);
+ *       # a backslash continues the macro
+ *       string e = j < 31 ? " " + String::new(92) : "";
+ *       printf("C(float_f(%s), float_f(%s))%s\n", c(h), c(l), e);
+ *   }
+ */
 #define EXP_N 32
 #define EXP_TAB(C)                                                          \
     C(float_f(0x1p+0), float_f(0x0p+0))                                     \

@@ -38,7 +38,7 @@
 
 #if defined(float_t)
 
-/* ln(2) as hi + lo, from MPFR */
+/* ln(2) as hi + lo */
 #define EXP2_LN2_HI float_f(0x1.62e42fefa39ef358p-1)
 #define EXP2_LN2_LO float_f(-0x1.b0e2633fe0684a86p-67)
 

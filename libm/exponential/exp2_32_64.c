@@ -39,7 +39,7 @@
 #if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
     && __SIZEOF_DOUBLE__ == 8
 
-/* ln(2) as hi + lo, from MPFR */
+/* ln(2) as hi + lo */
 #define EXP2_LN2_HI float_f(0x1.62e43p-1)
 #define EXP2_LN2_LO float_f(-0x1.05c61p-29)
 

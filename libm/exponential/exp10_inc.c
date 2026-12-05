@@ -35,6 +35,7 @@
 
 #include "exp_core_inc.h"
 
+/* log10(2) */
 #define EXP10_LG2 float_f(0.301029995663981195213738894724493027)
 
 /*

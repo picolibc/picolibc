@@ -40,7 +40,7 @@
 #if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
     && __SIZEOF_DOUBLE__ == 8
 
-/* log10(2)/32 in pieces of 11, 11 and 24 bits, from MPFR */
+/* log10(2)/32 in pieces of 11, 11 and 24 bits */
 #define EXP10_LG2N1   float_f(0x1.344p-7)
 #define EXP10_LG2N2   float_f(0x1.35p-23)
 #define EXP10_LG2N3   float_f(0x1.3ef3fep-36)

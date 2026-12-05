@@ -43,7 +43,15 @@
 HIDDEN uint64_t
 __math_exp2_mant(uint64_t f)
 {
-    /* 2^(j/32) as Q62 */
+    /*
+     * 2^(j/32) as Q62, from nickle:
+     *
+     *   # 2^(j/32) rounded to Q62, 4 to a line
+     *   for (int j = 0; j < 32; j++) {
+     *       int v = floor(2 ** imprecise(62 + j / 32, 400) + 1/2);
+     *       printf("0x%016xULL%s", v, j == 31 ? "\n" : j % 4 == 3 ? ",\n" : ", ");
+     *   }
+     */
     static const uint64_t exp2_q62[32] = {
         0x4000000000000000ULL, 0x4166c34c5615d0ecULL, 0x42d561b3e6243d8aULL, 0x444c0740496d4294ULL,
         0x45cae0f1f545eb73ULL, 0x47521cc5a2e6a9e0ULL, 0x48e1e9b9d588e19bULL, 0x4a7a77d47f7b84b1ULL,
@@ -63,9 +71,10 @@ __math_exp2_mant(uint64_t f)
      *
      *   prec = 300!;
      *   I = [2^-60; 2^-5];
-     *   f = 2^x - 1;
-     *   p = fpminimax(f, [|1,...,7|], [|64,64,64,64,64,64,64|], I, fixed, absolute);
-     *   for i from 7 to 1 by -1 do print(round(coeff(p, i) * 2^64, 300, RN));
+     *   p = fpminimax(2^x - 1, [|1,...,7|], [|64,64,64,64,64,64,64|], I, fixed, absolute);
+     *   print("p = " @ coeff(p, 7) * 2^64 @ "ULL;");
+     *   for i from 6 to 1 by -1 do
+     *       print("p = " @ coeff(p, i) * 2^64 @ "ULL + __mulhi64(p, r);");
      */
     p = 284417074821159ULL;
     p = 2841295239473321ULL + __mulhi64(p, r);

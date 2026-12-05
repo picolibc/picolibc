@@ -39,6 +39,7 @@
 
 #if defined(float_t) && !defined(__MATH_FIXED)
 
+/* ln(2) as hi + lo */
 #define LOG_N_HI float_f(0x1.62e42fefa39efp-1)
 #define LOG_N_LO float_f(0x1.abc9e3b39803fp-56)
 #define FUNC     exp2m1

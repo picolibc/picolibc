@@ -41,7 +41,7 @@
 
 #include "exp_32_fixed.h"
 
-/* exp10(x) = 2^(x log2(10)), with log2(10) as Q62 from Sollya */
+/* exp10(x) = 2^(x log2(10)), with log2(10) as Q62 */
 float
 name(exp10)(float x)
 {
