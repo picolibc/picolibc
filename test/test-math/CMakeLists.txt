@@ -195,6 +195,7 @@ set(tests_complex
   test-ccosh
   test-cexp
   test-clog
+  test-complex-special
   test-cpow
   test-csin
   test-csinh

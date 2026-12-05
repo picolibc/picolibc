@@ -35,6 +35,24 @@
 
 load "../common/test-complex.5c"
 
+/* Worst cases found by an accuracy search against MPFR */
+complex[*][2] worst_values = {
+	/* binary32 */
+	{ cmplx(-0x1.4131a0p-4, -0x1.5e9770p+2), cmplx(-0x1.1c79c0p+4, 0x1.fe2864p+2) },
+	{ cmplx(-0x1.958c42p-6, -0x1.85f1e8p-1), cmplx(-0x1.81eac2p+3, -0x1.06f864p+1) },
+	{ cmplx(-0x1.000006p+0, 0x1.6d589cp-1), cmplx(0x1.0627b0p+5, 0) },
+	{ cmplx(0x1.f0084cp-5, 0x1.b91deap+2), cmplx(-0x1.51f40cp+3, 0x1.5c0402p-2) },
+	{ cmplx(-0x1.7094c2p-3, 0x1.f7a3d8p-1), cmplx(0x1.395144p+4, -0x1.0f62c0p+4) },
+	{ cmplx(0x1.6bc604p-4, 0x1.5ff366p-4), cmplx(0x1.0fd55ap+4, -0x1.cd5ae8p+2) },
+	/* binary64 */
+	{ cmplx(-0x1.501cd24787ae30p-1, -0x1.823a7488cdbd10p-1), cmplx(0x1.476e3aff836340p+3, 0x1.97067587939c00p-1) },
+	{ cmplx(-0x1.9d59597a351e00p-1, 0x1.2e22feddf32570p-1), cmplx(0x1.30ef01fdd91240p+3, 0x1.264ded68cbf8c0p+4) },
+	{ cmplx(-0x1.e2871092241af0p-1, -0x1.5668e8ef0f67c0p-2), cmplx(-0x1.e0626154cb2500p+2, -0x1.71164181397e20p+2) },
+	{ cmplx(-0x1.99df8ad3500790p+1, -0x1.74fc0a11bf1fa0p-6), cmplx(0x1.b0000000000000p+4, 0) },
+	{ cmplx(0x1.caf270c8e869f0p-1, -0x1.b2a68d47b90370p+2), cmplx(-0x1.62c976605c6290p-3, 0x1.507c5d82a87160p-5) },
+	{ cmplx(0x1.d23f27258421d0p-2, -0x1.c7d91e31f4b630p-1), cmplx(-0x1.17bb59157d0800p+6, 0) },
+};
+
 void
 main()
 {
@@ -55,6 +73,8 @@ main()
 			}
 		}
 	}
+	for (int i = 0; i < dim(worst_values); i++)
+		compute_complex_complex(worst_values[i][0], worst_values[i][1], Complex::pow);
 }
 
 main();

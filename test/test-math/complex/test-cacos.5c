@@ -35,6 +35,24 @@
 
 load "../common/test-complex.5c"
 
+/* Worst cases found by an accuracy search against MPFR */
+complex[] worst_values = {
+	/* binary32 */
+	cmplx(0x1.1de3a2p+2, 0x1.428090p-5),
+	cmplx(0x1.f2e8acp-1, 0x1.cc27b8p-3),
+	cmplx(0x1.0fd658p+1, -0x1.a1baf6p-2),
+	cmplx(0x1.ffb64ep-1, 0x1.b9f828p-67),
+	cmplx(-0x1.a951f4p-1, -0x1.be5ceep-41),
+	cmplx(0x1.ffedf4p-1, 0x1.f97f00p-131),
+	/* binary64 */
+	cmplx(0x1.75032ef5dccd40p-1, -0x1.5eb8c279e1bcb0p-1),
+	cmplx(0x1.ca43b3ad65faf0p-1, -0x1.00bf47cb61b7d0p+0),
+	cmplx(0x1.00000000000000p+0, -0x1.0003621c341d70p+0),
+	cmplx(-0x1.ffffffffffbe60p-1, 0x1.89b9ddbebe6400p-1014),
+	cmplx(-0x1.badb7fbf78f920p-1, 0x1.89f39afead78f0p-1010),
+	cmplx(0x1.d911b2a73611a0p-1, -0x1.433007afbc2ca0p-302),
+};
+
 void
 main()
 {
@@ -48,6 +66,8 @@ main()
 			compute_complex_one(x, Complex::acos);
 		}
 	}
+	for (int i = 0; i < dim(worst_values); i++)
+		compute_complex_one(worst_values[i], Complex::acos);
 }
 
 main();

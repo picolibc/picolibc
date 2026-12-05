@@ -2368,6 +2368,7 @@ Files: empty-libs/meson.build
  test/test-environ.c
  test/test-hosted-exit-fail.c
  test/test-math/common/test-add.c
+ test/test-math/complex/test-complex-special.c
  test/test-math/exponential/test-scalbn.5c
  test/test-math/exponential/test-scalbn.c
  test/test-posix/test-alarm.c
