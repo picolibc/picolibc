@@ -38,6 +38,17 @@
 #ifdef float_t
 
 /*
+ * The sums with c must round to float_t; under FLT_EVAL_METHOD 1 or 2
+ * they would keep the fraction in the wider format
+ */
+#if (FLOAT_LEN == 32 && (__FLT_EVAL_METHOD__ == 1 || __FLT_EVAL_METHOD__ == 2)) \
+    || (FLOAT_LEN == 64 && __FLT_EVAL_METHOD__ == 2)
+#define rem_half_round(x) barrier_float((float_t)(x))
+#else
+#define rem_half_round(x) (x)
+#endif
+
+/*
  * finite x, |x| >= 1, as k/2 + y, |y| <= 1/4, returning k & 3; exact
  * in any rounding mode by adding and subtracting REM_HALF_C
  */
@@ -53,11 +64,11 @@ name(_rem_half)(float_t x, float_t *y)
         *y = float_f(0.0);
         if (ax >= c * float_f(2.0))
             return 0;
-        q = (ax * float_f(0.5) + c) - c;
+        q = rem_half_round(ax * float_f(0.5) + c) - c;
         return ax - q * float_f(2.0) != float_f(0.0) ? 2 : 0;
     }
     t = clang_barrier_float(ax) * float_f(2.0);
-    n = (t + c) - c;
+    n = rem_half_round(t + c) - c;
     d = t - n;
     /* ties go up, as floor(2 |x| + 1/2) would, so y is in [-1/4, 1/4) */
     if (d >= float_f(0.5)) {
@@ -67,7 +78,7 @@ name(_rem_half)(float_t x, float_t *y)
         n -= float_f(1.0);
         d += float_f(1.0);
     }
-    q = (n * float_f(0.25) + c) - c;
+    q = rem_half_round(n * float_f(0.25) + c) - c;
     k = (int)(n - q * float_f(4.0));
     d *= float_f(0.5);
     if (x < 0) {
