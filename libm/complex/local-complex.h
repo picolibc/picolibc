@@ -42,6 +42,58 @@
 #include <math.h>
 #include "math_config.h"
 
+/*
+ * CX_FLOAT, CX_DOUBLE and CX_LONG_DOUBLE select the generic code for
+ * that type's format (CX_IMPL), or an alias to the function of the
+ * same format in a narrower type
+ */
+#if defined(CX_FLOAT)
+#define WANT_FLOAT32
+#define CX_IMPL
+#elif defined(CX_DOUBLE)
+#if __DBL_MANT_DIG__ == 53
+#define WANT_FLOAT64
+#define CX_IMPL
+#elif __DBL_MANT_DIG__ == 24
+#define CX_ALIAS(f)                                    \
+    double complex f(double complex z)                 \
+    {                                                  \
+        return (double complex)f##f((float complex)z); \
+    }
+#define CX_ALIAS2(f)                                                     \
+    double complex f(double complex z, double complex w)                 \
+    {                                                                    \
+        return (double complex)f##f((float complex)z, (float complex)w); \
+    }
+#endif
+#elif defined(CX_LONG_DOUBLE) && defined(__HAVE_LONG_DOUBLE)
+#if __LDBL_MANT_DIG__ == 64
+#define WANT_FLOAT80
+#define CX_IMPL
+#elif __LDBL_MANT_DIG__ == 113
+#define WANT_FLOAT128
+#define CX_IMPL
+#elif __LDBL_MANT_DIG__ == __DBL_MANT_DIG__
+#define CX_ALIAS(f)                                       \
+    long double complex f##l(long double complex z)       \
+    {                                                     \
+        return (long double complex)f((double complex)z); \
+    }
+#define CX_ALIAS2(f)                                                         \
+    long double complex f##l(long double complex z, long double complex w)   \
+    {                                                                        \
+        return (long double complex)f((double complex)z, (double complex)w); \
+    }
+#elif __LDBL_MANT_DIG__ == 53
+#define WANT_FLOAT64
+#define CX_IMPL
+#endif
+#endif
+
+#ifdef CX_IMPL
+#include "local-libm.h"
+#endif
+
 #ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC
 #pragma GCC diagnostic ignored "-Wpragmas"
 #pragma GCC diagnostic ignored "-Wunknown-warning-option"
@@ -69,5 +121,94 @@ long double _ctansl(long double complex);
 /* π and π/2 */
 #define M_PIL   3.14159265358979323846264338327950280e+00L
 #define M_PI_2L 1.57079632679489661923132169163975140e+00L
+
+#if defined(CX_IMPL) && defined(float_t)
+
+/* complex functions generic over float_t */
+
+typedef __typeof__((float_t)0 + (float complex)0) cfloat_t;
+
+static inline cfloat_t
+cmplx_f(float_t re, float_t im)
+{
+    union {
+        cfloat_t c;
+        float_t  a[2];
+    } u;
+
+    u.a[0] = re;
+    u.a[1] = im;
+    return u.c;
+}
+
+static inline float_t
+cre_f(cfloat_t z)
+{
+    union {
+        cfloat_t c;
+        float_t  a[2];
+    } u;
+
+    u.c = z;
+    return u.a[0];
+}
+
+static inline float_t
+cim_f(cfloat_t z)
+{
+    union {
+        cfloat_t c;
+        float_t  a[2];
+    } u;
+
+    u.c = z;
+    return u.a[1];
+}
+
+/* CX_EPS is 2^(1-p); CX_PI_2 + CX_PI_2_LO is pi/2, CX_LN2 + CX_LN2_LO ln 2 */
+#if FLOAT_LEN == 32
+#define CX_EPS     float_f(0x1p-23)
+#define CX_PI_2    float_f(0x1.921fb6p+0)
+#define CX_PI_2_LO float_f(-0x1.777a5cp-25)
+#define CX_LN2     float_f(0x1.62e43p-1)
+#define CX_LN2_LO  float_f(-0x1.05c61p-29)
+#elif FLOAT_LEN == 64
+#define CX_EPS     float_f(0x1p-52)
+#define CX_PI_2    float_f(0x1.921fb54442d18p+0)
+#define CX_PI_2_LO float_f(0x1.1a62633145c07p-54)
+#define CX_LN2     float_f(0x1.62e42fefa39efp-1)
+#define CX_LN2_LO  float_f(0x1.abc9e3b39803fp-56)
+#elif FLOAT_LEN == 80
+#define CX_EPS     float_f(0x1p-63)
+#define CX_PI_2    float_f(0x1.921fb54442d1846ap+0)
+#define CX_PI_2_LO float_f(-0x1.d9cceba3f91f1976p-66)
+#define CX_LN2     float_f(0x1.62e42fefa39ef358p-1)
+#define CX_LN2_LO  float_f(-0x1.b0e2633fe0684a86p-67)
+#else
+#define CX_EPS     float_f(0x1p-112)
+#define CX_PI_2    float_f(0x1.921fb54442d18469898cc51701b8p+0)
+#define CX_PI_2_LO float_f(0x1.cd129024e088a67cc74020bbea64p-115)
+#define CX_LN2     float_f(0x1.62e42fefa39ef35793c7673007e6p-1)
+#define CX_LN2_LO  float_f(-0x1.2a17e1979b31ace93a4ebe5d148fp-117)
+#endif
+
+#define CX_RECIP_EPS (float_f(1.0) / CX_EPS)
+
+/* |z| below CX_SMALL leaves z³/6 under 2^-(p+3) |z|; CX_FOUR_SQRT_MIN is 4 sqrt(min) */
+#if FLOAT_LEN == 32
+#define CX_SMALL         float_f(0x1p-13)
+#define CX_FOUR_SQRT_MIN float_f(0x1p-61)
+#elif FLOAT_LEN == 64
+#define CX_SMALL         float_f(0x1p-28)
+#define CX_FOUR_SQRT_MIN float_f(0x1p-509)
+#elif FLOAT_LEN == 80
+#define CX_SMALL         float_f(0x1p-34)
+#define CX_FOUR_SQRT_MIN float_f(0x1p-8189)
+#else
+#define CX_SMALL         float_f(0x1p-58)
+#define CX_FOUR_SQRT_MIN float_f(0x1p-8189)
+#endif
+
+#endif
 
 #endif /* _LOCAL_COMPLEX_H_ */

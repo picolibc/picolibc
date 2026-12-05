@@ -1414,6 +1414,7 @@ Files: empty-libs/meson.build
  libm/comparison/totalordermag_32.c
  libm/comparison/totalordermag_64.c
  libm/comparison/totalordermag_80.c
+ libm/complex/casin_inc.c
  libm/complex/local-complex.h
  libm/complex/redupi_128.c
  libm/complex/redupi_32.c

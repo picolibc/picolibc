@@ -29,19 +29,21 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-casinhl(long double complex z)
+#include "casin_inc.c"
+
+cfloat_t
+name(casinh)(cfloat_t z)
 {
-    long double complex w;
-
-    /* -i * casinl(i * z) */
-    w = casinl(CMPLXL(-cimagl(z), creall(z)));
-    w = CMPLXL(cimagl(w), -creall(w));
-    return w;
+    return name(cx_casinh)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(casinh)
 
 #endif

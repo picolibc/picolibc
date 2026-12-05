@@ -76,17 +76,33 @@ QUICKREF
 
 */
 
+#define CX_DOUBLE
 #include "local-complex.h"
 
-double complex
-cacosh(double complex z)
-{
-    double complex w;
+#ifdef CX_IMPL
 
-#if 0 /* does not give the principal value */
-    w = CMPLX(0, cacos(z));
-#else
-    w = clog(z + csqrt(z + 1) * csqrt(z - 1));
-#endif
-    return w;
+#include "casin_inc.c"
+
+cfloat_t
+name(cacosh)(cfloat_t z)
+{
+    /* ±i cacos(z) */
+    cfloat_t w = name(cx_cacos)(z);
+    float_t  rx = cre_f(w), ry = cim_f(w);
+
+    if (isnan(rx) && isnan(ry))
+        return cmplx_f(ry, rx);
+    if (isnan(rx))
+        return cmplx_f(name(fabs)(ry), rx);
+    /* cacosh(±0 + i NaN) is NaN + i pi/2 */
+    if (isnan(ry))
+        return cmplx_f(ry, cre_f(z) == 0 ? rx : ry);
+    /* rx >= 0; copysign here trips a GCC 15 -Os bug on armv7 soft float */
+    return cmplx_f(name(fabs)(ry), signbit(cim_f(z)) ? -rx : rx);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(cacosh)
+
+#endif

@@ -32,24 +32,33 @@
  * Marco Atzeri <marco_atzeri@yahoo.it>
  */
 
+#define CX_FLOAT
 #include "local-complex.h"
 
-float complex
-cacoshf(float complex z)
+#ifdef CX_IMPL
+
+#include "casin_inc.c"
+
+cfloat_t
+name(cacosh)(cfloat_t z)
 {
-    float complex w;
-    float         x = crealf(z);
-    float         y = cimagf(z);
+    /* ±i cacos(z) */
+    cfloat_t w = name(cx_cacos)(z);
+    float_t  rx = cre_f(w), ry = cim_f(w);
 
-    if (y == 0.0f && x >= 1.0f) {
-        float w = acoshf(x);
-        return CMPLXF(w, 0.0f);
-    }
-
-#if 0 /* does not give the principal value */
-    w = CMPLXF(0, cacosf(z));
-#else
-    w = clogf(z + csqrtf(z + 1) * csqrtf(z - 1));
-#endif
-    return w;
+    if (isnan(rx) && isnan(ry))
+        return cmplx_f(ry, rx);
+    if (isnan(rx))
+        return cmplx_f(name(fabs)(ry), rx);
+    /* cacosh(±0 + i NaN) is NaN + i pi/2 */
+    if (isnan(ry))
+        return cmplx_f(ry, cre_f(z) == 0 ? rx : ry);
+    /* rx >= 0; copysign here trips a GCC 15 -Os bug on armv7 soft float */
+    return cmplx_f(name(fabs)(ry), signbit(cim_f(z)) ? -rx : rx);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(cacosh)
+
+#endif
