@@ -67,7 +67,8 @@ log2_fixed(uint32_t ix, int64_t *l)
         q = 24;
     }
     /* z = v c - 1 as Q62, exact */
-    z = ((int64_t)((uint64_t)m * __math_logf_fixed_c[j]) - ((int64_t)1 << (q + 31))) << (31 - q);
+    z = __math_shl64((int64_t)((uint64_t)m * __math_logf_fixed_c[j]) - ((int64_t)1 << (q + 31)),
+                     31 - q);
 
     /*
      * d = log(1 + z) / z - 1 = -z/2 + z^2 s as Q62; z^2 <= 2^-10, so s
@@ -91,7 +92,7 @@ log2_fixed(uint32_t ix, int64_t *l)
     s = 429502190 + (int32_t)(((int64_t)s * z32) >> 31);
     s = -536870921 + (int32_t)(((int64_t)s * z32) >> 31);
     s = 715827882 + (int32_t)(((int64_t)s * z32) >> 31);
-    d = -(z >> 1) + (__smul64x32s(__smulhi64(z, z) << 2, s) << 1);
+    d = -(z >> 1) + __math_shl64(__smul64x32s(__smulhi64(z, z) << 2, s), 1);
 
     sh = 62;
     if (e == 0 && (j == 0 || j == 31)) {
@@ -103,14 +104,14 @@ log2_fixed(uint32_t ix, int64_t *l)
             return 0;
         }
         lz = (int)stdc_leading_zeros((uint64_t)(z < 0 ? -z : z)) - 3;
-        z <<= lz;
+        z *= (int64_t)1 << lz; /* not a shift, as z may be negative */
         sh += lz;
     }
     /* log2(1 + z) = z (1 + d) log2(e) */
-    w = z + (__smulhi64(z, d) << 2);
-    w = __smulhi64(w, 6653256548922161246LL) << 2; /* log2(e) as Q62 */
+    w = z + __math_shl64(__smulhi64(z, d), 2);
+    w = __math_shl64(__smulhi64(w, 6653256548922161246LL), 2); /* log2(e) as Q62 */
     if (sh == 62 && (e != 0 || j != 0)) {
-        w = ((int64_t)e << 55) + __math_logf_fixed_t[j] + (w >> 7);
+        w = __math_shl64(e, 55) + __math_logf_fixed_t[j] + (w >> 7);
         sh = 55;
     }
     *l = w;

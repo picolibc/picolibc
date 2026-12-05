@@ -416,7 +416,7 @@ bes_rsqrt(bes_xf_t x)
     for (i = 0; i < 2; i++) {
         int64_t e = (int64_t)(0x1000000000000000ULL - __mulhi64(a, __mulhi64(r, r)));
 
-        r += (uint64_t)(__smulhi64u(e, r) << 3);
+        r += (uint64_t)__smulhi64u(e, r) << 3;
     }
     return xf_make(r, -63 - (k - odd) / 2, 0);
 }

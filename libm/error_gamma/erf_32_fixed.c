@@ -142,9 +142,9 @@ erf_fixed(uint32_t ix, int erfc)
         uint32_t xx = e + 9 >= 0 ? m << (e + 9) : -(e + 9) < 32 ? m >> -(e + 9) : 0;
         uint32_t s = __mulhi32(xx, xx);
 
-        p = (int64_t)erf_small_c[0] << 32;
+        p = __math_shl64(erf_small_c[0], 32);
         for (i = 1; i < (int)(sizeof(erf_small_c) / sizeof(erf_small_c[0])); i++)
-            p = ((int64_t)erf_small_c[i] << 32) + __smul64x32(p, s);
+            p = __math_shl64(erf_small_c[i], 32) + __smul64x32(p, s);
         /* erf |x| = r 2^(e - 54) */
         r = (uint64_t)m * (uint32_t)(p >> 31);
         if (!erfc)
@@ -169,9 +169,9 @@ erf_fixed(uint32_t ix, int erfc)
         int32_t        u = (int32_t)(m - (e < 3 ? 0xc00000 : 9489613)) * 512;
         const int32_t *c = erfc_c[e];
 
-        p = (int64_t)c[0] << 31;
+        p = __math_shl64(c[0], 31);
         for (i = 1; i <= erfc_deg[e]; i++)
-            p = ((int64_t)c[i] << 31) + 2 * __smul64x32s(p, u);
+            p = __math_shl64(c[i], 31) + 2 * __smul64x32s(p, u);
         /* erfc |x| = r 2^(k - 62 - e) */
         r = (uint64_t)em * (uint32_t)(p >> 31);
         if (erfc && !sign)

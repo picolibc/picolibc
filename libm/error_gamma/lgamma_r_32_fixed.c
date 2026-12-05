@@ -114,7 +114,7 @@ lg_stirling(uint32_t ax, int64_t a0, int ra, uint32_t sign)
     sh = -36 - eh;
     h += sh >= 0 ? (uint64_t)cw << sh : -sh >= 64 ? 0 : (uint64_t)cw >> -sh;
     sh = ra - eh;
-    h -= (uint64_t)(sh >= 0 ? a0 << sh : -sh >= 64 ? (a0 < 0 ? -1 : 0) : a0 >> -sh);
+    h -= (uint64_t)(sh >= 0 ? __math_shl64(a0, sh) : -sh >= 64 ? (a0 < 0 ? -1 : 0) : a0 >> -sh);
     return __math_round_float(h, eh, sign, 1);
 }
 
@@ -157,7 +157,7 @@ lg_neg_reduce(uint32_t ax, int *signgamp)
     r32 = lgr_c32[0];
     for (j = 1; j < LGR_N32; j++)
         r32 = lgr_c32[j] + __smulhi32(r32, u);
-    r = (int64_t)r32 << 13; /* Q49 to Q62 */
+    r = __math_shl64(r32, 13); /* Q49 to Q62 */
     for (j = 0; j < LGR_N64; j++)
         r = lgr_c64[j] + __smul64x32(r, (uint32_t)u) - (u < 0 ? r : 0);
     /* R P = h 2^(pe + 2) */

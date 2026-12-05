@@ -43,6 +43,13 @@
 #ifndef _MATH_FIXED_H_
 #define _MATH_FIXED_H_
 
+/* a << s for a signed a which may be negative, as a plain shift */
+static __always_inline int64_t
+__math_shl64(int64_t a, int s)
+{
+    return (int64_t)((uint64_t)a << s);
+}
+
 /* (a * b) >> 32 */
 static __always_inline uint32_t
 __mulhi32(uint32_t a, uint32_t b)
@@ -1114,11 +1121,11 @@ __math_log_series(int64_t z)
 
         for (i = 1; i < 4; i++)
             d32 = (int32_t)(log_d[i] >> 32) + (int32_t)(((int64_t)d32 * z32) >> 31);
-        d = (int64_t)d32 << 32;
+        d = __math_shl64(d32, 32);
     }
     for (; i < 9; i++)
-        d = log_d[i] + (__smulhi64(d, z) << 1);
-    d = -(z >> 1) + (__smulhi64(z, __smulhi64(d, z) << 1) << 1);
+        d = log_d[i] + __math_shl64(__smulhi64(d, z), 1);
+    d = -(z >> 1) + __math_shl64(__smulhi64(z, __math_shl64(__smulhi64(d, z), 1)), 1);
     return d;
 }
 
@@ -1233,7 +1240,7 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
     {
         uint64_t ae = (uint64_t)(e < 0 ? -e : e);
         uint64_t x2 = __mulhi64(ae, 0xc9e3b39803f2f6afULL); /* ln(2) bits 65 to 128 */
-        int64_t  w = log_t[j] + z + (__smulhi64(z, d) << 1);
+        int64_t  w = log_t[j] + z + __math_shl64(__smulhi64(z, d), 1);
         uint64_t wf = (uint64_t)w << 1;
 
         /* ln(2) bits 1 to 64 */
@@ -1630,7 +1637,7 @@ __math_atan_series(uint64_t s)
 
     for (i = 1; i < 2; i++)
         p32 = (int32_t)(atan_c[i] >> 32) + (int32_t)(((int64_t)p32 * s32) >> 32);
-    p = (int64_t)p32 << 32;
+    p = __math_shl64(p32, 32);
     for (; i < 5; i++)
         p = atan_c[i] + __smulhi64u(p, s);
     return __smulhi64u(p, s);
@@ -1985,7 +1992,7 @@ __math_log2p1_q126(__u128 zz, int64_t z)
 
         for (i = 1; i < 3; i++)
             q32 = (int32_t)((int64_t)pow_q[i].hi >> 31) + (int32_t)(((int64_t)q32 * z32) >> 31);
-        q64 = (int64_t)q32 << 32;
+        q64 = __math_shl64(q32, 32);
         for (; i < 8; i++)
             q64 = (int64_t)((pow_q[i].hi << 1) | (pow_q[i].lo >> 63)) + 2 * __smulhi64(q64, z);
         q.hi = (uint64_t)(q64 >> 1);
@@ -2090,7 +2097,7 @@ __math_log2_q(uint64_t ix, __u128 *l)
     q.lo = (q.lo >> 10) | (q.hi << 54);
     q.hi = (uint64_t)((int64_t)q.hi >> 10);
     q = __u128_add(q, pow_t[j]);
-    zz.hi = (uint64_t)((int64_t)e << 52);
+    zz.hi = (uint64_t)e << 52;
     zz.lo = 0;
     *l = __u128_add(q, zz);
     return 116;
@@ -2499,8 +2506,8 @@ __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t 
         if (sign)
             xx = -xx;
         for (i = 1; i < 13; i++)
-            p = expm1_c[i] + (__smulhi64(p, xx) << 1);
-        p = __smulhi64(p, xx) << 1;
+            p = expm1_c[i] + __math_shl64(__smulhi64(p, xx), 1);
+        p = __math_shl64(__smulhi64(p, xx), 1);
         /* |y| (1 + p), y = m 2^(e - 62) */
         m += (uint64_t)__smulhi64u(p, m) * 2;
         if (l) /* perhaps subnormal */
