@@ -45,4 +45,9 @@
 
 #include "atan_kernel_128.h"
 #include "atan2_inc.c"
+
+/* gcc expands cargl into a call to __atan2ieee128 with -mabi=ieeelongdouble */
+#if defined(__LONG_DOUBLE_IEEE128__) && defined(__strong_reference)
+__strong_reference(atan2l, __atan2ieee128);
+#endif
 #endif
