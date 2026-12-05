@@ -148,13 +148,17 @@ log_tab_finish(fuint_t iz, fuint_t tmp, int k, float_t mhi, float_t mlo, float_t
  * + y with y a float pair, not renormalized, as log_core_inc.c does.
  * Away from 1, r = z invc - 1 is carried as the exact pair (z invc - 1)
  * + the rounding error of z invc, r^2/2 exactly, and log(1 + r) - r +
- * r^2/2 from a longer polynomial than log_tab_poly, from Sollya:
+ * r^2/2 from a longer polynomial than log_tab_poly, relative error
+ * 2^-73.4, from Sollya:
  *
- *   fpminimax(log(1+x), [|3,4,5,6,7,8|], [|double...|],
- *             [-0x1.fe01fe01fep-9; 0x1.fe01fe01fep-9], floating, relative, x - x^2/2)
+ *   prec = 300!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(log(1+x), [|3,...,8|], [|double...|],
+ *                 [-0x1.fe01fe01fep-9; 0x1.fe01fe01fep-9], floating, relative, x - x^2/2);
+ *   for i from 3 to 8 do print("    float_f(" @ coeff(p, i) @ "),");
  *
- * relative error 2^-73.4, and logc + _log_tab_lo[i] for -log(invc),
- * so y is within about 2^-66 of log(z)
+ * and logc + _log_tab_lo[i] for -log(invc), so y is within about 2^-66
+ * of log(z)
  */
 static __always_inline int
 log_core(float_t x, ff_t *y, int maybe_subnormal)

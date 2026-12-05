@@ -38,7 +38,28 @@
 
 #if defined(float_t) && defined(__MATHF_FIXED)
 
-/* c ≈ 1/v for each interval of the mantissa, as Q31 below 16 and Q32 above */
+/*
+ * c for the 32 intervals of the mantissa, as Q from nickle fixed.5c Q, and
+ * with a second argument -log2(c) as Q55:
+ *
+ *   int q = string_to_integer(argv[1]);
+ *   # 1/v for v the middle of interval j of [1, 2), as Q, halved from j = 16 on,
+ *   # and 1 next to 1
+ *   int c(int j) {
+ *       if (j == 0 || j == 31)
+ *           return 2**q;
+ *       int s = j < 16 ? q : q + 1;
+ *       return floor(2**s / (1 + (j + 1/2) / 32) + 1/2);
+ *   }
+ *   for (int j = 0; j < 32; j++)
+ *       if (dim(argv) > 2)
+ *           printf("    %dLL,\n", floor(-Math::log2(imprecise(c(j) / 2**q, 200)) * 2**55 + 1/2));
+ *       else if (q == 31)
+ *           printf("    0x%08x,\n", c(j));
+ *       else
+ *           printf("    %d,\n", c(j));
+ */
+/* c ≈ 1/v for each interval of the mantissa, as Q31 below 16 and Q32 above: fixed.5c 31 */
 const uint32_t __math_logf_fixed_c[32] = {
     0x80000000, 0x7a44c6b0, 0x76b981db, 0x73615a24, 0x70381c0e, 0x6d3a06d4, 0x6a63bd82, 0x67b23a54,
     0x6522c3f3, 0x62b2e43e, 0x60606060, 0x5e293206, 0x5c0b8170, 0x5a05a05a, 0x58160581, 0x563b48c2,
@@ -46,7 +67,7 @@ const uint32_t __math_logf_fixed_c[32] = {
     0x90fdbc09, 0x8e78356d, 0x8c08c08c, 0x89ae408a, 0x8767ab5f, 0x85340853, 0x83126e98, 0x80000000,
 };
 
-/* −log₂ c as Q55 */
+/* −log₂ c as Q55: fixed.5c 31 t */
 const int64_t __math_logf_fixed_t[32] = {
     0LL,
     2381114022099632LL,

@@ -43,10 +43,26 @@
 
 #ifdef LOG_FMA_TABLE
 /*
- * -log(invc) - logc for each entry of _log_tab, from MPFR, which takes
- * log_core's pairs from the 2^-61 of the rounded logc to the 2^-66 the
- * rest of the core reaches. Kept apart from _log_tab, which log and its
- * relatives use without it.
+ * -log(invc) - logc for each entry of _log_tab, which takes log_core's
+ * pairs from the 2^-61 of the rounded logc to the 2^-66 the rest of the
+ * core reaches. Kept apart from _log_tab, which log and its relatives use
+ * without it. From nickle, reading the lines of _log_tab in log_tab_64.c:
+ *
+ *   # the C spelling of a double
+ *   string h(real x) {
+ *       string s = sprintf("%a", imprecise(x, 53));
+ *       int p = String::index(s, "p");
+ *       if (s[p + 1] != '-')
+ *           s = String::substr(s, 0, p + 1) + "+" +
+ *               String::substr(s, p + 1, String::length(s) - p - 1);
+ *       return s;
+ *   }
+ *   # -log(invc) - logc for each "{ invc, logc }," line of the table
+ *   while (!File::end(stdin)) {
+ *       string[*] w = String::wordsplit(gets(), " {,}");
+ *       real invc = string_to_real(w[0]), logc = string_to_real(w[1]);
+ *       printf("    float_f(%s),\n", h(-Math::log(imprecise(invc, 300)) - logc));
+ *   }
  */
 const float_t name(_log_tab_lo)[1 << LOG_TBITS] = {
     float_f(-0x1.dd14baeac71bbp-63), float_f(0x1.8d9eb4ea89c8ap-64),

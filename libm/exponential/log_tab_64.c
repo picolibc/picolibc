@@ -42,6 +42,83 @@
 #include "log_core_64.h"
 
 #ifdef LOG_FMA_TABLE
+/*
+ * invc and logc for each of n intervals of the double bits from
+ * 0x3fe6000000000000, invc near 1/c for c the interval center and logc =
+ * -log(invc) rounded, invc chosen so that logc is close; from nickle
+ * ltabd.5c 128, which takes about 20 minutes:
+ *
+ *   # invc moves by steps of 2^-52, alternately up and down, for up to 10^6
+ *   # steps, keeping the first with the least error in logc, stopping once
+ *   # that is under 2^-66, the error rounded to double for the comparisons;
+ *   # logc as a polynomial in the step k, evaluated by forward differences
+ *   # on integers in units of 2^-S
+ *   int n = string_to_integer(argv[1]), S = 260, D = 6;
+ *   # the C spelling of a double
+ *   string h(real x) {
+ *       string s = sprintf("%a", imprecise(x, 53));
+ *       int p = String::index(s, "p");
+ *       if (s[p + 1] != '-')
+ *           s = String::substr(s, 0, p + 1) + "+" +
+ *               String::substr(s, p + 1, String::length(s) - p - 1);
+ *       return s;
+ *   }
+ *   # e rounded to 53 bits
+ *   int r53(int e) {
+ *       int sh = 0;
+ *       while (e >> sh >= 2**53)
+ *           sh++;
+ *       if (sh == 0)
+ *           return e;
+ *       int q = e >> sh, t = e - (q << sh), half = 1 << (sh - 1);
+ *       if (t > half || t == half && q % 2 == 1)
+ *           q++;
+ *       return q << sh;
+ *   }
+ *   # the double with bits u
+ *   real f(int u) = ((u & (2**52 - 1)) | 2**52) * 2**((u >> 52) - 1075);
+ *   for (int i = 0; i < n; i++) {
+ *       int lo = 0x3fe6000000000000 + (i << 45);
+ *       real invc = imprecise(2 / (f(lo) + f(lo + 2**45)), 53);
+ *       real l0 = -Math::log(imprecise(invc, 400));
+ *       int sg = l0 < 0 ? -1 : 1;
+ *       int u = 2**(floor(Math::log2(abs(l0))) - 52 + S);
+ *       # -log(invc + k 2^-52) = l0 + sum (-t k)^m / m, t = 2^-52 / invc; side 0 is
+ *       # k = 0, -1, -2, ..., side 1 is k = 1, 2, ...
+ *       real t = 2**-52 / imprecise(invc, 400);
+ *       int[2, D + 1] d;
+ *       for (int s = 0; s < 2; s++) {
+ *           int x(int k) {
+ *               real v = l0;
+ *               for (int m = 1; m <= D; m++)
+ *                   v += (-t * k)**m / m;
+ *               return floor(sg * v * 2**S + 0.5);
+ *           }
+ *           int[D + 1] y = { [j] = x(s == 0 ? -j : j + 1) };
+ *           for (int m = 0; m <= D; m++) {
+ *               d[s, m] = y[0];
+ *               for (int j = 0; j < D - m; j++)
+ *                   y[j] = y[j + 1] - y[j];
+ *           }
+ *       }
+ *       int bk = 0, be = u;
+ *       for (int j = 0; j < 1000000; j++) {
+ *           int s = j & 1;
+ *           int r = d[s, 0] & (u - 1);
+ *           int e = min(r, u - r);
+ *           if (e < be && r53(e) < r53(be)) {
+ *               be = e;
+ *               bk = s == 0 ? -j // 2 : (j + 1) // 2;
+ *               if (r53(e) < 2**(S - 66))
+ *                   break;
+ *           }
+ *           for (int m = 0; m < D; m++)
+ *               d[s, m] += d[s, m + 1];
+ *       }
+ *       real c = invc + bk * 2**-52;
+ *       printf("    { %s, %s },\n", h(c), h(-Math::log(imprecise(c, 400))));
+ *   }
+ */
 const struct log_entry name(_log_tab)[1 << LOG_TBITS] = {
     { 0x1.734f0c5499f51p+0, -0x1.7cc7f7dc9736bp-2 },
     { 0x1.713786d9c7bf6p+0, -0x1.76feecb947141p-2 },
@@ -174,6 +251,7 @@ const struct log_entry name(_log_tab)[1 << LOG_TBITS] = {
 };
 #else
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+/* nickle logtab.5c 53 ih, logtab.5c in log_tab_32.c */
 const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.6ea28d118b474p+0), float_f(-0x1.6fcf4f65034fdp-2) },
     { float_f(0x1.63b0cda236e1cp+0), float_f(-0x1.50c6f1d11b97cp-2) },
@@ -209,6 +287,7 @@ const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.774baea317a3ap-1), float_f(0x1.3e10b167017cfp-2)  },
     { float_f(0x1.717a22ffd1d0cp-1), float_f(0x1.4e10c6bc8a061p-2)  },
 };
+/* nickle logtab.5c 53 f */
 const float name(_log_tab_lof)[LOG_N + 1] = {
     0x1.84afc8p-57f,  -0x1.94817ep-56f, 0x1.b5fb1ap-57f,  -0x1.4a4092p-58f, -0x1.d4da28p-57f,
     -0x1.cfe888p-57f, 0x1.0055cp-57f,   -0x1.7fcda8p-62f, 0x1.c39192p-60f,  -0x1.ce60c2p-59f,
@@ -219,6 +298,7 @@ const float name(_log_tab_lof)[LOG_N + 1] = {
     -0x1.aeb8e6p-56f, -0x1.875d5ep-59f, -0x1.7c0e9cp-56f,
 };
 #else
+/* nickle logtab.5c 53 cihl, logtab.5c in log_tab_32.c */
 const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.658p-1), float_f(0x1.6ea28d118b474p+0), float_f(-0x1.6fcf4f65034fdp-2),
      float_f(0x1.84afc8f39eba6p-57)                                                                       },

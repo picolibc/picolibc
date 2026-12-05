@@ -39,6 +39,7 @@
 
 #if defined(float_t) && !defined(__MATH_FIXED)
 
+/* log10p1, with 1/ln(10) = log10(e) as a pair */
 #define NAME       log10p1
 #define INVLOGN_HI float_f(0x1.bcb7b1526e50ep-2)
 #define INVLOGN_LO float_f(0x1.95355baaafad3p-57)

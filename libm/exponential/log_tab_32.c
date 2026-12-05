@@ -42,8 +42,37 @@
 #include "log_core_32.h"
 
 #if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+/*
+ * invc and logc for each of n intervals of the float bits from 0x3f330000,
+ * invc = 1/c rounded for c the interval center, or 1 for the interval holding
+ * 1, and logc = -log(invc) rounded, from nickle ltabf.5c n:
+ *
+ *   int n = string_to_integer(argv[1]), b = 0;
+ *   while (1 << b < n)
+ *       b++;
+ *   # the C spelling of a double
+ *   string h(real x) {
+ *       if (x == 0)
+ *           return "-0x0p+0";
+ *       string s = sprintf("%a", imprecise(x, 53));
+ *       int p = String::index(s, "p");
+ *       if (s[p + 1] != '-')
+ *           s = String::substr(s, 0, p + 1) + "+" +
+ *               String::substr(s, p + 1, String::length(s) - p - 1);
+ *       return s;
+ *   }
+ *   # the float with bits u
+ *   real f(int u) = ((u & 0x7fffff) | 0x800000) * 2**((u >> 23) - 150);
+ *   for (int i = 0; i < n; i++) {
+ *       int lo = 0x3f330000 + (i << (23 - b));
+ *       real zl = f(lo), zh = f(lo + (1 << (23 - b)));
+ *       real invc = zl <= 1 && 1 < zh ? 1 : imprecise(2 / (zl + zh), 53);
+ *       printf("    { %s, %s },\n", h(invc), h(-Math::log(imprecise(invc, 300))));
+ *   }
+ */
 const struct log_dentry name(_log_dtab)[1 << LOGD_BITS] = {
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+    /* nickle ltabf.5c 16 */
     { 0x1.661ec6a5122f9p+0, -0x1.57bf753c8d1fbp-2 },
     { 0x1.571ed3c506b3ap+0, -0x1.2bef07cdc9355p-2 },
     { 0x1.49539e3b2d067p+0, -0x1.01eae5626c691p-2 },
@@ -61,6 +90,7 @@ const struct log_dentry name(_log_dtab)[1 << LOGD_BITS] = {
     { 0x1.886e5f0abb04ap-1, 0x1.1058bf9ae4ad4p-2  },
     { 0x1.767dce434a9b1p-1, 0x1.404308686a7e4p-2  },
 #else
+    /* nickle ltabf.5c 64 */
     { 0x1.6c16c16c16c17p+0, -0x1.68ac83e9c6a15p-2 },
     { 0x1.6816816816817p+0, -0x1.5d5bddf595f31p-2 },
     { 0x1.642c8590b2164p+0, -0x1.522ae0738a3d7p-2 },
@@ -128,7 +158,46 @@ const struct log_dentry name(_log_dtab)[1 << LOGD_BITS] = {
 #endif
 };
 #else
+/*
+ * For each of 32 intervals of [11/16, 11/8): the center c, or 1 for the
+ * interval holding 1, 1/c, and log(c) as a pair, all to P bits, then a
+ * 33rd row, a copy of the last with c, the next interval's without; from
+ * nickle logtab.5c P COLS, COLS the columns: c, i for 1/c, h and l for the
+ * pair, or just f for the low parts as floats:
+ *
+ *   int p = string_to_integer(argv[1]), n = 32;
+ *   string cols = argv[2];
+ *   # the C spelling of x to b bits
+ *   string h(real x, int b) {
+ *       if (x == 0)
+ *           return "0x0p+0";
+ *       string s = sprintf("%a", imprecise(x, b));
+ *       int i = String::index(s, "p");
+ *       if (s[i + 1] != '-')
+ *           s = String::substr(s, 0, i + 1) + "+" +
+ *               String::substr(s, i + 1, String::length(s) - i - 1);
+ *       return s;
+ *   }
+ *   for (int i = 0; i <= n; i++) {
+ *       # with c, the last row repeats the one before; without, it is the next interval
+ *       int j = i == n && String::index(cols, "c") >= 0 ? n - 1 : i;
+ *       real w = 11 / 16 / n, z = 11 / 16 + j * w;
+ *       real c = z <= 1 && 1 < z + w ? 1 : z + w / 2;
+ *       real l = Math::log(imprecise(c, 1000));
+ *       real hi = imprecise(l, p);
+ *       real[*] v = { c, 1 / c, hi, l - hi };
+ *       if (cols == "f") {
+ *           printf("    %sf,\n", h(imprecise(v[3], p), 24));
+ *           continue;
+ *       }
+ *       printf("    {");
+ *       for (int k = 0; k < String::length(cols); k++)
+ *           printf(" float_f(%s)%s", h(v[String::index("cihl", String::substr(cols, k, 1))], p),
+ *                  k < String::length(cols) - 1 ? "," : " },\n");
+ *   }
+ */
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+/* nickle logtab.5c 24 ihl */
 const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.6ea28ep+0), float_f(-0x1.6fcf5p-2),  float_f(0x1.35f96p-27)   },
     { float_f(0x1.63b0cep+0), float_f(-0x1.50c6f2p-2), float_f(0x1.772342p-29)  },
@@ -165,6 +234,7 @@ const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.717a22p-1), float_f(0x1.4e10c6p-2),  float_f(0x1.79140cp-27)  },
 };
 #else
+/* nickle logtab.5c 24 cihl */
 const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.658p-1), float_f(0x1.6ea28ep+0), float_f(-0x1.6fcf5p-2),  float_f(0x1.35f96p-27)   },
     { float_f(0x1.708p-1), float_f(0x1.63b0cep+0), float_f(-0x1.50c6f2p-2),

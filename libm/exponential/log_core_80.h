@@ -43,13 +43,14 @@
 #define LOG_NEAR float_f(0x1p-5)
 
 /*
- * log(1 + r) = r - r^2/2 + r^3 (A0 + A1 r^1 + A2 r^2 + ...), from Sollya:
+ * log(1 + r) = r - r^2/2 + r^3 (A0 + A1 r^1 + A2 r^2 + ...), relative
+ * error 2^-72.1, from Sollya:
  *
- *   fpminimax(log(1+x), [|3,4,5,6,7,8,9,10|],
- * [|doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
- * [-0x1.04p-6;0x1.04p-6], floating, relative, x - x^2/2)
- *
- * relative error 2^-72.1
+ *   prec = 500!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(log(1+x), [|3,...,10|], [|doubleextended...|], [-0x1.04p-6;0x1.04p-6], floating,
+ *                 relative, x - x^2/2);
+ *   for i from 3 to 10 do print("    float_f(" @ coeff(p, i) @ "),");
  */
 #ifndef LOG_TAB_DEFINE
 #define LOG_A_N 8
@@ -62,13 +63,14 @@ static const float_t log_a[LOG_A_N] = {
 #endif
 
 /*
- * log(1 + r) = r - r^2/2 + r^3 (B0 + B1 r^1 + B2 r^2 + ...), from Sollya:
+ * log(1 + r) = r - r^2/2 + r^3 (B0 + B1 r^1 + B2 r^2 + ...), relative
+ * error 2^-74.5, from Sollya:
  *
- *   fpminimax(log(1+x), [|3,4,5,6,7,8,9,10,11,12|],
- * [|doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
- * [-0x1.0p-5;0x1.0p-5], floating, relative, x - x^2/2)
- *
- * relative error 2^-74.5
+ *   prec = 500!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(log(1+x), [|3,...,12|], [|doubleextended...|], [-0x1.0p-5;0x1.0p-5], floating,
+ *                 relative, x - x^2/2);
+ *   for i from 3 to 12 do print("    float_f(" @ coeff(p, i) @ "),");
  */
 #ifndef LOG_TAB_DEFINE
 #define LOG_B_N 10

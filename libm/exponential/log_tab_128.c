@@ -42,6 +42,7 @@
 #include "log_core_128.h"
 
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+/* nickle logtab.5c 113 ihl, logtab.5c in log_tab_32.c */
 const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.6ea28d118b474016ea28d118b474p+0), float_f(-0x1.6fcf4f65034fccf6a06e18c28b39p-2),
      float_f(0x1.210737680a75a1f5913f48a701a5p-118)                                                                },
@@ -110,6 +111,7 @@ const struct log_entry name(_log_tab)[LOG_N + 1] = {
      float_f(0x1.32a26a850ff04e4ace52c5edce51p-116)                                                                },
 };
 #else
+/* nickle logtab.5c 113 cihl, logtab.5c in log_tab_32.c */
 const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.658p-1), float_f(0x1.6ea28d118b474016ea28d118b474p+0),
      float_f(-0x1.6fcf4f65034fccf6a06e18c28b39p-2),

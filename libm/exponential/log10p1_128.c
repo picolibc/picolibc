@@ -35,6 +35,7 @@
 
 #define WANT_FLOAT128
 
+/* log10p1, with 1/ln(10) = log10(e) as a pair */
 #define NAME       log10p1
 #define INVLOGN_HI float_f(0x1.bcb7b1526e50e32a6ab7555f5a68p-2)
 #define INVLOGN_LO float_f(-0x1.1e6e08e5cfedd1b2efee2e0695d8p-116)

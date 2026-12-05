@@ -39,6 +39,7 @@
 
 #if defined(float_t) && !defined(__MATH_FIXED)
 
+/* log2p1, with 1/ln(2) = log2(e) as a pair */
 #define NAME       log2p1
 #define INVLOGN_HI float_f(0x1.71547652b82fep+0)
 #define INVLOGN_LO float_f(0x1.777d0ffda0d24p-56)

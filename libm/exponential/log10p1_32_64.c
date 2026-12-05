@@ -40,6 +40,7 @@
 #if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
     && __SIZEOF_DOUBLE__ == 8
 
+/* log10p1, with 1/ln(10) = log10(e) as a pair */
 #define NAME       log10p1
 #define INVLOGN_HI float_f(0x1.bcb7b2p-2)
 #define INVLOGN_LO float_f(-0x1.5b235ep-27)

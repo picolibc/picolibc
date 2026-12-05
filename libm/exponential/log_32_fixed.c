@@ -48,12 +48,13 @@ log_fixed_d(int64_t z, int q)
     int32_t z32, r;
 
     /*
-     * p(z) ~ (log(1 + z) / z - 1 + z/2) / z^2 as Q32, from Sollya:
+     * p(z) ~ (log(1 + z) / z - 1 + z/2) / z^2 as Q32, with z^2 times
+     * the error under 2^-30.9, from Sollya, coefficients from 0 up:
      *
-     *   fpminimax((log(1+x)/x - 1 + x/2)/x^2, [|0,1,2|], [|32,32,32|],
-     *             [-0x1p-6;0x1p-5], fixed, absolute)
-     *
-     * with z^2 times the error under 2^-30.9
+     *   prec = 300!;
+     *   p = fpminimax((log(1+x)/x - 1 + x/2)/x^2, [|0,1,2|], [|32,32,32|],
+     *                 [-0x1p-6;0x1p-5], fixed, absolute);
+     *   for i from 0 to 2 do print(coeff(p, i) * 2^32);
      */
     z32 = (int32_t)(z >> (q - 1));
     r = -1073906670 + __smulhi32(842845672, z32);
