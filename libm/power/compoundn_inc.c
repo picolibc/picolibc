@@ -43,8 +43,11 @@ name(compoundn)(float_t x, long long int k)
 {
     if (isless(x, -1))
         return kernel(__math_invalid)(x);
-    if (k == 0)
+    if (k == 0) {
+        if (issignaling(x))
+            return clang_barrier_nan(x) + x;
         return 1;
+    }
     if (isnan(x))
         return kernel(__math_invalid)(x);
     if (x == -1) {

@@ -51,7 +51,7 @@ name(compoundn)(float_t x, long long int k)
     if (ix > 0xbff0000000000000ULL && ax <= 0x7ff0000000000000ULL) /* x < -1 */
         return __math_invalid(x);
     if (k == 0)
-        return 1.0;
+        return issignaling64_inline(x) ? __math_quiet64(x) : 1.0;
     if (ax > 0x7ff0000000000000ULL)
         return __math_invalid(x);
     if (ix == 0xbff0000000000000ULL) {
