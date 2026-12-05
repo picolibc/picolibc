@@ -127,6 +127,12 @@ typedef __uint32_t fexcept_t;
 #define FE_TOWARDZERO (3)
 #define FE_UPWARD     (2)
 
+/* operations on signaling NaNs raise invalid (C23 F.2.2); not on
+   i386, where float and double results pass through x87 registers */
+#ifndef __i386__
+#define __FE_SNANS_ALWAYS_SIGNAL
+#endif
+
 /* Only Solaris and QNX implement fegetprec/fesetprec.  As Solaris, use the
    values defined by http://www.open-std.org/jtc1/sc22//WG14/www/docs/n752.htm
    QNX defines different values. */

@@ -66,6 +66,14 @@ typedef int fexcept_t;
      | FE_VXSNAN | FE_INVALID)
 #define FE_ALL_EXCEPT (FE_DIVBYZERO | FE_INEXACT | FE_ALL_INVALID | FE_OVERFLOW | FE_UNDERFLOW)
 
+/*
+ * operations on signaling NaNs raise invalid (C23 F.2.2); not with
+ * the IBM double-double long double, which has no math functions
+ */
+#if !defined(_SOFT_FLOAT) && !defined(__SPE__) && __LDBL_MANT_DIG__ != 106
+#define __FE_SNANS_ALWAYS_SIGNAL
+#endif
+
 /* Rounding modes */
 #define FE_TONEAREST  0x0000
 #define FE_TOWARDZERO 0x0001
