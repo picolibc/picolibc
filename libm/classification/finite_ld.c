@@ -35,6 +35,7 @@ finitel(long double e)
 {
     union IEEEl2bits u;
 
+    ld_in_memory(e);
     u.e = e;
     return (u.bits.exp != LDBL_INF_NAN_EXP);
 }

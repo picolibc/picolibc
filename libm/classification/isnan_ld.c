@@ -37,6 +37,7 @@ isnanl(long double e)
 {
     union IEEEl2bits u;
 
+    ld_in_memory(e);
     u.e = e;
 #if LDBL_NBIT != 0
 #if LDBL_NBIT_INF == 0

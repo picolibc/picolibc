@@ -37,6 +37,17 @@
 #include <math.h>
 #include <float.h>
 
+/*
+ * Keep the long double argument x in its own memory: gcc may copy it
+ * through the m68k FPU, which quiets a signaling NaN, raising
+ * FE_INVALID, and normalizes an unnormal
+ */
+#ifdef __m68k__
+#define ld_in_memory(x) __asm__("" : "+m"(x))
+#else
+#define ld_in_memory(x) ((void)0)
+#endif
+
 #if defined(__HAVE_LONG_DOUBLE_MATH) && defined(_NEED_FLOAT_HUGE)
 #define __HAVE_LD_SUPPORT
 #endif

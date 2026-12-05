@@ -31,6 +31,7 @@
 int
 __signbitl(long double e)
 {
+    ld_in_memory(e);
     return signbitl_inline(e);
 }
 

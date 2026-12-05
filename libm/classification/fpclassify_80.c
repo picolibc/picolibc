@@ -13,6 +13,7 @@ __fpclassifyl(long double x)
 {
     u_int32_t hx, lx, esx;
 
+    ld_in_memory(x);
     GET_LDOUBLE_WORDS(esx, hx, lx, x);
 
     esx &= 0x7fff;

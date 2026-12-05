@@ -35,6 +35,7 @@ isinfl(long double e)
 {
     union IEEEl2bits u;
 
+    ld_in_memory(e);
     u.e = e;
 #if LDBL_NBIT != 0 && LDBL_NBIT_INF == 0
     /* m68k inf can have either a 1 or 0 explicit one bit */

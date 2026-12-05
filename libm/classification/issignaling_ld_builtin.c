@@ -33,12 +33,13 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_config.h"
+#include "math_ld.h"
 
 #if defined(_NEED_FLOAT_HUGE) && defined(__HAVE_BUILTIN_ISSIGNALING)
 int
 __issignalingl(long double x)
 {
+    ld_in_memory(x);
     return __builtin_issignaling(x);
 }
 #endif
