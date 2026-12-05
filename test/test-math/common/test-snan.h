@@ -355,7 +355,9 @@ TEST_FN(void)
     COMP("compoundn(snan, 0)", FN(compoundn)(s, 0LL));
     COMP("jn", FN(jn)(2, s));
     COMP("yn", FN(yn)(2, s));
+#if defined(_TEST_LONG_DOUBLE) && defined(__HAVE_LONG_DOUBLE_MATH)
     COMP("nexttoward", FN(nexttoward)(s, 1.0L));
+#endif
     COMP("frexp", FN(frexp)(s, &iexp));
     COMP("modf", FN(modf)(s, (T *)&r2));
     COMP("remquo(snan, 1)", FN(remquo)(s, one, &iexp));

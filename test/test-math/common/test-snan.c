@@ -114,6 +114,7 @@ take_except(void)
 #define LGAMMA_R   lgamma_r
 #include "test-snan.h"
 
+#if defined(_TEST_LONG_DOUBLE) && defined(__HAVE_LONG_DOUBLE_MATH)
 #define T          long double
 #define SUF        l
 #define TNAME      "long double"
@@ -123,6 +124,7 @@ take_except(void)
 #define TEST_FN    test_snan_long_double
 #define LGAMMA_R   lgammal_r
 #include "test-snan.h"
+#endif
 
 int
 main(void)
@@ -133,7 +135,9 @@ main(void)
     }
     test_snan_float();
     test_snan_double();
+#if defined(_TEST_LONG_DOUBLE) && defined(__HAVE_LONG_DOUBLE_MATH)
     test_snan_long_double();
+#endif
     printf("%d gaps in %d checks\n", gaps, checks);
 #if defined(FE_SNANS_ALWAYS_SIGNAL) && defined(__PICOLIBC__)
     return gaps != 0;
