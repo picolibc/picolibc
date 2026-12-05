@@ -156,11 +156,24 @@ name(rsqrt)(float_t x)
 
     /* y (1 - d)^-1/2 = y (1 + d/2 + 3d²/8 + ...) */
     float_t c = y * d * (float_f(0.5) + float_f(0.375) * d);
-    float_t slack = y * RSQRT_SLACK;
     float_t t = y + c;
+
+#if FLOAT_LEN == 64 && __FLT_EVAL_METHOD__ == 2
+    /*
+     * evaluated in a wider format, y + c rounds twice and may land on
+     * the wrong side of a midpoint: pick from t and its neighbours
+     */
+    fuint_t u = f_touint(barrier_float(t));
+
+    t = name(rsqrt_round)(x, f_tofloat(u - 1), f_tofloat(u));
+    if (t == f_tofloat(u))
+        t = name(rsqrt_round)(x, t, f_tofloat(u + 1));
+#else
+    float_t slack = y * RSQRT_SLACK;
 
     if (y + (c + slack) != y + (c - slack))
         t = name(rsqrt_round)(x, y + (c - slack), y + (c + slack));
+#endif
     return t * scale;
 }
 
