@@ -42,16 +42,110 @@
 #include "bessel.h"
 
 /*
- * Each table comes from this nickle program, bgen.5c, which prints a
+ * Each table is the output of this nickle program, bgen.5c: it prints a
  * Sollya script fitting the function to a degree 100 (160 for q)
- * Chebyshev interpolant of nickle's Bessel functions at 1000 bits:
- * nickle bgen.5c K NU A B C N P F | sollya. K is s for J(x)/x^NU in x^2
- * on [0, B]; j for J(x) in x - C on [A, B], C a zero rounded to double
- * (to binary128 for q); g for x^NU (Y(x) - 2/pi log(x/C) J(x)) the
- * same; a for the phase and m for the modulus in 1/x^2 - C for x in
- * [A, B] (B = 0 for infinity). N is the degree, the first P
- * coefficients are pairs. F is d for double, f for float, x and y for
- * their fixed-point forms, l for 80-bit and q for binary128.
+ * Chebyshev interpolant of nickle's Bessel functions at 1000 bits, and,
+ * run with no arguments, prints the coefficients from the Sollya output
+ * as C:
+ *
+ *   nickle bgen.5c K NU A B C N P F | sollya | nickle bgen.5c
+ *
+ * K is s for J(x)/x^NU in x^2 on [0, B]; j for J(x) in x - C on [A, B],
+ * C a zero rounded to the format (to double for l); g for x^NU (Y(x) -
+ * 2/pi log(x/C) J(x)) the same; a for the phase and m for the modulus
+ * in 1/x^2 - C for x in [A, B] (B = 0 for infinity). N is the degree,
+ * the first P coefficients are pairs, F is d for double, f for float, e
+ * for float with each pair summed to one double, x and y for 64-bit
+ * fixed point fitted to double and float, l for 80-bit and q for
+ * binary128. The output is the initializer of the coefficient table, or
+ * of the m, lo (for P > 0) and es tables of fixed point, the error of
+ * the fit goes to stderr. The interval bounds (extrema) and centers
+ * (zeros) are the A, B and C arguments rounded to the format; lnc_hi +
+ * lnc_lo is ln of the first Y center, as a pair. The jn and yn tables
+ * are the same fits with higher degrees and more pairs.
+ *
+ *   # with no arguments, print the coefficients from the Sollya output as C
+ *   if (dim(argv) == 1) {
+ *       # |v| = m 2^e, 1 <= m < 2
+ *       int expo(rational v) {
+ *           int e = 0;
+ *           v = abs(v);
+ *           while (v >= 2) { v /= 2; e++; }
+ *           while (v < 1) { v *= 2; e--; }
+ *           return e;
+ *       }
+ *       # v rounded to b bits, to nearest even
+ *       rational rnd(rational v, int b) {
+ *           if (v == 0)
+ *               return 0;
+ *           rational s = 2**(b - 1 - expo(v)), t = v * s;
+ *           int f = floor(t);
+ *           if (t - f > 1/2 || (t - f == 1/2 && f % 2 == 1))
+ *               f++;
+ *           return f / s;
+ *       }
+ *       # C hex float, nd digits (0 for as few as needed), p+e when plus
+ *       string hexf(rational v, bool plus, int nd) {
+ *           if (v == 0)
+ *               return "0.0";
+ *           int e = expo(v);
+ *           rational f = abs(v) / 2**e - 1;
+ *           string s = (v < 0 ? "-" : "") + "0x1";
+ *           if (f != 0 || nd > 0)
+ *               s += ".";
+ *           for (int i = 0; f != 0 || i < nd; i++) {
+ *               f *= 16;
+ *               s += sprintf("%x", floor(f));
+ *               f -= floor(f);
+ *           }
+ *           return s + sprintf("p%s%d", plus && e >= 0 ? "+" : "", e);
+ *       }
+ *       string[] w = String::wordsplit(File::fgets(stdin), " ");
+ *       string fmt = w[0];
+ *       int np = string_to_integer(w[1]);
+ *       int bits = fmt == "d" ? 53 : fmt == "l" ? 64 : fmt == "q" ? 113 : 24;
+ *       rational[...] c = {};
+ *       while (!File::end(stdin)) {
+ *           w = String::wordsplit(File::fgets(stdin), " ");
+ *           if (w[0] == "error")
+ *               File::fprintf(stderr, "error 2^%d\n",
+ * expo(string_to_real(w[1]))); else c[dim(c)] = string_to_real(w[0]);
+ *       }
+ *       if (fmt == "x" || fmt == "y") {
+ *           # c = (-1)^(es & 1) m 2^(es >> 1), (m 2^64 + lo) for the first np
+ *           int[dim(c)] m, lo, es;
+ *           for (int i = 0; i < dim(c); i++) {
+ *               rational v = rnd(c[i], i < np ? 128 : 64);
+ *               int e = expo(v), t = floor(abs(v) * 2**(127 - e));
+ *               m[i] = floor(t / 2**64);
+ *               lo[i] = t % 2**64;
+ *               es[i] = v == 0 ? 0 : 2 * (e - 63) + (v < 0 ? 1 : 0);
+ *               printf("0x%016xULL,\n", m[i]);
+ *           }
+ *           if (np > 0) {
+ *               printf("\n");
+ *               for (int i = 0; i < np; i++)
+ *                   printf("0x%016xULL,\n", lo[i]);
+ *           }
+ *           printf("\n");
+ *           for (int i = 0; i < dim(c); i++)
+ *               printf("%d,\n", es[i]);
+ *       } else if (fmt == "e") {
+ *           # float pairs summed to one double
+ *           for (int i = 0; i < dim(c); i++)
+ *               printf("float_f(%s),\n", hexf(c[i], true, 13));
+ *       } else {
+ *           # the first np as a pair, hi and lo
+ *           for (int i = 0; i < dim(c); i++) {
+ *               rational h = rnd(c[i], bits);
+ *               printf("float_f(%s),\n", hexf(h, false, 0));
+ *               if (i < np)
+ *                   printf("float_f(%s),\n", hexf(rnd(c[i] - h, bits), false,
+ * 0));
+ *           }
+ *       }
+ *       exit(0);
+ *   }
  *
  *   # degree of the reference interpolant
  *   int    R = argv[8] == "q" ? 160 : 100;
@@ -61,21 +155,19 @@
  *   int    nu = string_to_integer(argv[2]);
  *   int    n = string_to_integer(argv[6]);
  *   int    np = string_to_integer(argv[7]);
- *   # d double, f float, x and y the same in fixed point, l 80-bit, q 128-bit
+ *   # d double, f float, e float printed as doubles, x and y fixed point,
+ *   # l 80-bit, q 128-bit
  *   string fm = argv[8];
- *   bool   fl = fm == "f" || fm == "y";
+ *   bool   fl = fm == "f" || fm == "e" || fm == "y";
  *   bool   fx = fm == "x" || fm == "y";
- *   string fp = fx ? "128" : fl ? "48" : fm == "l" ? "128" : fm == "q" ? "226" : "DD";
- *   string f1 = fx ? "64" : fl ? "SG" : fm == "l" ? "DE" : fm == "q" ? "QD" : "D";
- *   # the value and slope at a zero are fixed to more bits than the rest
- *   string fq = fx ? "128" : np > 0 ? fp : f1;
- *   bool   z = k == "j" || k == "g";
- *   real   pi = pi_value(Q);
- *   # the center, in the format
- *   real   c = imprecise(imprecise(string_to_real(argv[5]),
- *                                  fl ? 24 : fm == "l" ? 64 : fm == "q" ? 113 : 53), Q);
- *   real   lo = imprecise(string_to_real(argv[3]), Q);
- *   real   hi = imprecise(string_to_real(argv[4]), Q);
+ *   string fp = fx ? "128" : fl ? "48" : fm == "l" ? "128" : fm == "q" ? "226"
+ * : "DD"; string f1 = fx ? "64" : fl ? "SG" : fm == "l" ? "DE" : fm == "q" ?
+ * "QD" : "D"; # the value and slope at a zero are fixed to more bits than the
+ * rest string fq = fx ? "128" : np > 0 ? fp : f1; bool   z = k == "j" || k ==
+ * "g"; real   pi = pi_value(Q); # the center, in the format real   c =
+ * imprecise(imprecise(string_to_real(argv[5]), fl ? 24 : fm == "l" ? 64 : fm ==
+ * "q" ? 113 : 53), Q); real   lo = imprecise(string_to_real(argv[3]), Q); real
+ * hi = imprecise(string_to_real(argv[4]), Q);
  *
  *   # the function to fit at v
  *   real f(real v) {
@@ -127,7 +219,7 @@
  *   for (int i = R - 1; i >= 0; i--)
  *       for (int j = i; j < R; j++)
  *           p[j] -= p[j + 1] * v[i];
- *   printf("prec = 400; display = hexadecimal;\nF = ");
+ *   printf("prec = 400!; display = hexadecimal!;\nF = ");
  *   for (int i = 0; i <= R; i++)
  *       printf("%a + x * (", p[i]);
  *   printf("0");
@@ -163,18 +255,16 @@
  *       printf("%s%s", i > m ? ", " : "", i < np ? fp : f1);
  *   bool rel = k == "s" || k == "a";
  *   printf("|], I, floating, %s, q);\n", rel ? "relative" : "absolute");
- *   printf("print(\"error\", dirtyinfnorm(%s, I));\n", rel ? "p / F - 1" : "p - F");
- *   printf("for i from 0 to %d do {\n", n);
- *   if (fx)
- *       printf("    print(coeff(p, i));\n};\n");
- *   else
- *       printf("    h = %s(coeff(p, i)); print(h, %s(coeff(p, i) - h));\n};\n", f1, f1);
+ *   printf("print(\"%s %d\");\n", argv[8], np);
+ *   printf("print(\"error\", dirtyinfnorm(%s, I));\n", rel ? "p / F - 1" : "p -
+ * F"); printf("for i from 0 to %d do print(coeff(p, i));\n", n);
  */
 
 /*
  * J0(x) = S(x²) for x < BES_S_HI, relative error 2^-71, from:
  *
- *   nickle bgen.5c s 0 0 2 0 10 5 d | sollya
+ *   nickle bgen.5c s 0 0 2 0 10 5 d |
+ *       sollya | nickle bgen.5c
  */
 #define BES_S_N  10
 #define BES_S_NP 5
@@ -200,10 +290,12 @@ static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
 /*
  * J0(x) = P(x - c) around each zero c for x < BES_B, from:
  *
- *   nickle bgen.5c j 0 2 3.8317059702075125 2.4048255576957729 18 7 d | sollya
+ *   nickle bgen.5c j 0 2 3.8317059702075125 2.4048255576957729 18 7 d |
+ *       sollya | nickle bgen.5c
  *   (error 2^-82)
  *
- *   nickle bgen.5c j 0 3.8317059702075125 7 5.5200781102863106 18 7 d | sollya
+ *   nickle bgen.5c j 0 3.8317059702075125 7 5.5200781102863106 18 7 d |
+ *       sollya | nickle bgen.5c
  *   (error 2^-65)
  */
 #define BES_J_K  2
@@ -245,13 +337,15 @@ static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
  * Y0(x) = 2/π log(x/c) J0(x) + G(x - c) around each zero c for x <
  * BES_B, from:
  *
- *   nickle bgen.5c g 0 0 2.1971413260310171 0.89357696627916749 20 9 d | sollya
+ *   nickle bgen.5c g 0 0 2.1971413260310171 0.89357696627916749 20 9 d |
+ *       sollya | nickle bgen.5c
  *   (error 2^-85)
  *
- *   nickle bgen.5c g 0 2.1971413260310171 5.4296810407941347 3.957678419314858 20 9 d | sollya
- *   (error 2^-74)
+ *   nickle bgen.5c g 0 2.1971413260310171 5.4296810407941347 3.957678419314858
+ * 20 9 d | sollya | nickle bgen.5c (error 2^-74)
  *
- *   nickle bgen.5c g 0 5.4296810407941347 7 7.0860510603017728 20 9 d | sollya
+ *   nickle bgen.5c g 0 5.4296810407941347 7 7.0860510603017728 20 9 d |
+ *       sollya | nickle bgen.5c
  *   (error 2^-99)
  */
 #define BES_Y_K  3
@@ -313,10 +407,12 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
 /*
  * θ - x + 1π/4 = A(1/x² - c)/x in pieces above BES_B, from:
  *
- *   nickle bgen.5c a 0 7 16 0x1.9p-7 32 16 d | sollya
+ *   nickle bgen.5c a 0 7 16 0x1.9p-7 32 16 d |
+ *       sollya | nickle bgen.5c
  *   (relative error 2^-102, for x < 16.0)
  *
- *   nickle bgen.5c a 0 16 0 0x1p-9 24 10 d | sollya
+ *   nickle bgen.5c a 0 16 0 0x1p-9 24 10 d |
+ *       sollya | nickle bgen.5c
  *   (relative error 2^-106)
  */
 static const float_t     bes_a_bnd[] = { float_f(16.0) };
@@ -371,7 +467,8 @@ static const float_t     bes_a_coef[] = {
 /*
  * M √(πx/2) - 1 = U(1/x² - c) in pieces above BES_B, from:
  *
- *   nickle bgen.5c m 0 7 0 0x1.4p-7 14 0 d | sollya
+ *   nickle bgen.5c m 0 7 0 0x1.4p-7 14 0 d |
+ *       sollya | nickle bgen.5c
  *   (error 2^-60)
  */
 static const float_t     bes_m_bnd[] = { float_f(0.0) };

@@ -46,7 +46,8 @@
 /*
  * J0(x) = S(x²) for x < BES_S_HI, relative error 2^-90, from:
  *
- *   nickle bgen.5c s 0 0 2 0x0.0p+0 12 5 l | sollya
+ *   nickle bgen.5c s 0 0 2 0x0.0p+0 12 5 l |
+ *       sollya | nickle bgen.5c
  */
 #define BES_S_N  12
 #define BES_S_NP 5
@@ -74,10 +75,12 @@ static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
 /*
  * J0(x) = P(x - c) around each zero c for x < BES_B, from:
  *
- *   nickle bgen.5c j 0 2 3.8317059702075125 0x1.33d152e971b40p+1 21 7 l | sollya
+ *   nickle bgen.5c j 0 2 3.8317059702075125 0x1.33d152e971b40p+1 21 7 l |
+ *       sollya | nickle bgen.5c
  *   (error 2^-97)
  *
- *   nickle bgen.5c j 0 3.8317059702075125 7 0x1.6148f5b2c2e45p+2 21 7 l | sollya
+ *   nickle bgen.5c j 0 3.8317059702075125 7 0x1.6148f5b2c2e45p+2 21 7 l |
+ *       sollya | nickle bgen.5c
  *   (error 2^-80)
  */
 #define BES_J_K  2
@@ -122,13 +125,15 @@ static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
  * Y0(x) = 2/π log(x/c) J0(x) + G(x - c) around each zero c for x <
  * BES_B, from:
  *
- *   nickle bgen.5c g 0 0 2.1971413260310171 0x1.c982eb8d417eap-1 23 10 l | sollya
+ *   nickle bgen.5c g 0 0 2.1971413260310171 0x1.c982eb8d417eap-1 23 10 l |
+ *       sollya | nickle bgen.5c
  *   (error 2^-102)
  *
- *   nickle bgen.5c g 0 2.1971413260310171 5.4296810407941347 0x1.fa9534d98569cp+1 23 10 l | sollya
- *   (error 2^-89)
+ *   nickle bgen.5c g 0 2.1971413260310171 5.4296810407941347
+ * 0x1.fa9534d98569cp+1 23 10 l | sollya | nickle bgen.5c (error 2^-89)
  *
- *   nickle bgen.5c g 0 5.4296810407941347 7 0x1.c581dc4e72103p+2 23 10 l | sollya
+ *   nickle bgen.5c g 0 5.4296810407941347 7 0x1.c581dc4e72103p+2 23 10 l |
+ *       sollya | nickle bgen.5c
  *   (error 2^-113)
  */
 #define BES_Y_K  3
@@ -196,10 +201,12 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
 /*
  * θ - x + 1π/4 = A(1/x² - c)/x in pieces above BES_B, from:
  *
- *   nickle bgen.5c a 0 7 16 0x1.9p-7 45 22 l | sollya
+ *   nickle bgen.5c a 0 7 16 0x1.9p-7 45 22 l |
+ *       sollya | nickle bgen.5c
  *   (relative error 2^-128, for x < 16.0)
  *
- *   nickle bgen.5c a 0 16 0 0x1p-9 34 16 l | sollya
+ *   nickle bgen.5c a 0 16 0 0x1p-9 34 16 l |
+ *       sollya | nickle bgen.5c
  *   (relative error 2^-128)
  */
 static const float_t     bes_a_bnd[] = { float_f(16.0) };
@@ -272,7 +279,8 @@ static const float_t     bes_a_coef[] = {
 /*
  * M √(πx/2) - 1 = U(1/x² - c) in pieces above BES_B, from:
  *
- *   nickle bgen.5c m 0 7 0 0x1.4p-7 20 0 l | sollya
+ *   nickle bgen.5c m 0 7 0 0x1.4p-7 20 0 l |
+ *       sollya | nickle bgen.5c
  *   (error 2^-71)
  */
 static const float_t     bes_m_bnd[] = { float_f(0.0) };
