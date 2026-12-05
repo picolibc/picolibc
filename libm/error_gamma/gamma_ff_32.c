@@ -45,11 +45,10 @@
 
 /*
  * W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2) = t
- * P(t^2), P from Sollya:
- * fpminimax(F, [|0,1,2,3,4|], [|single,single,single,single,single|],
- * [8.271806125530277e-25; 0.015625], floating, relative), F =
- * W(sqrt(x))/sqrt(x), W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t +
- * log(2 pi)/2), in x = t^2 as a degree 60 Chebyshev interpolant from MPFR
+ * P(t^2) for t <= 1/LG_STIR, P from (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c w 32 4 0 8 0 0 f | sollya
+ *
  * relative error 2^-25.0
  */
 static const float_t lg_stir_coef[LG_STIR_N + 1] = {
@@ -65,12 +64,11 @@ static const float_t lg_stir_coef[LG_STIR_N + 1] = {
 #define LG_SPLIT_SCALE float_f(0x1p-24)
 
 /*
- * Gamma(y) for y in [1, 2] = 1 + (y - 1) Q(y - 1.5), Q from Sollya, the
- * first LG_GAM_M coefficients as float pairs:
- * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20|],
- * [|48,48,48,48,48,48,48,48,48,48,48,48,48,48,single,single,single,single,single,single,single|],
- * [-0.5; 0.5], floating, absolute), F = (Gamma(x + 1.5) - 1) / (x + 0.5)
- * as a degree 60 Chebyshev interpolant from MPFR
+ * Gamma(y) for y in [1, 2] = 1 + (y - 1) Q(y - 1.5), the first LG_GAM_M
+ * coefficients of Q as float pairs, from (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c q 32 20 14 1.5 0 0 f | sollya
+ *
  * absolute error 2^-51.3
  */
 #define LG_GAM_N 20

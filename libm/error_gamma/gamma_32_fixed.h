@@ -44,49 +44,107 @@
 
 #include "pi_32_fixed.h"
 
-/* BEGIN generated constants: gen_gamma_fixed.py in notes/size/libm-perf/erf-gen */
-
 /*
- * Gamma(2.5 + d) for d in [-1/2, 1/2] as Q30, highest degree first, from
- * Sollya:
+ * The constants below come from this nickle program, gfix.5c, which
+ * prints a Sollya script making fixed point minimax fits to degree 60
+ * (44 for 1/Gamma) Chebyshev interpolants of nickle's Gamma at 1000
+ * bits: nickle gfix.5c | sollya
  *
- *   fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|], [|30,30,30,30,30,30,30,30,30,30,30|], [-0.5;0.5],
- * fixed, absolute), F = Gamma(x + 2.5) as a degree 60 Chebyshev interpolant from MPFR
- *
- * absolute error 2^-33.046875
+ *   int  Q = 1000;
+ *   real pi = pi_value(Q);
+ *   real lg(real x) { return log(Math::gamma(x)); }
+ *   # print F = f on [a, b] in x - c as a degree r Chebyshev interpolant
+ *   void interp(real(real) f, real a, real b, real c, int r) {
+ *       real[r + 1] v, p;
+ *       for (int i = 0; i <= r; i++) {
+ *           v[i] = imprecise(a + (b - a) * (1 + cos(pi * (2 * i + 1) / (2 * r + 2))) / 2, Q);
+ *           p[i] = imprecise(f(v[i]), Q);
+ *           v[i] -= c;
+ *       }
+ *       for (int j = 1; j <= r; j++)
+ *           for (int i = r; i >= j; i--)
+ *               p[i] = (p[i] - p[i - 1]) / (v[i] - v[i - j]);
+ *       for (int i = r - 1; i >= 0; i--)
+ *           for (int j = i; j < r; j++)
+ *               p[j] -= p[j + 1] * v[i];
+ *       printf("F = ");
+ *       for (int i = 0; i <= r; i++)
+ *           printf("%a + x * (", p[i]);
+ *       printf("0");
+ *       for (int i = 0; i <= r; i++)
+ *           printf(")");
+ *       printf(";\n");
+ *   }
+ *   # fit F on I with monomials 0 ... n, coefficient i with q(i) fractional bits
+ *   void fit(int n, int(int) q, string I) {
+ *       printf("p = fpminimax(F, [|0,...,%d|], [|", n);
+ *       for (int i = 0; i <= n; i++)
+ *           printf("%s%d", i > 0 ? "," : "", q(i));
+ *       printf("|], %s, fixed, absolute);\n", I);
+ *   }
+ *   # print coefficients h down to l times 2^q(i), with suffix s; the int64
+ *   # ones (LL) are as in the table, which took them through a double
+ *   void coefs(int h, int l, int(int) q, string s) {
+ *       for (int i = h; i >= l; i--)
+ *           printf("write(\"%s\", round(coeff(p, %d) * 2^%d, %d, RN), \"%s\");\n",
+ *                  i == h ? " " : ", ", i, q(i), s == "LL" ? 53 : 64, s);
+ *   }
+ *   int q30(int i) { return 30; }
+ *   int q31(int i) { return 31; }
+ *   int q32(int i) { return 32; }
+ *   int qr(int i) { return i < 12 ? 62 : 49; }
+ *   printf("prec = 500!;\ndisplay = decimal!;\n");
+ *   # Gamma(2.5 + d), Q30
+ *   interp(Math::gamma, 2, 3, 2.5, 60);
+ *   fit(10, q30, "[-0.5;0.5]");
+ *   printf("write(\"#define GAMMA23_N 11\\n\");\n");
+ *   printf("write(\"static const int32_t gamma23_c[GAMMA23_N] = {\");\n");
+ *   coefs(10, 0, q30, "");
+ *   printf("write(\" };\\n#define LGK_N 8\\n\");\n");
+ *   printf("write(\"static const int32_t lgk_c[6][LGK_N] = {\\n\");\n");
+ *   # lgamma(x) / ((x - 1) (x - 2)) on [0.75 + k/4, 1 + k/4], Q31
+ *   for (int k = 0; k < 6; k++) {
+ *       real a = 3 / 4 + k / 4;
+ *       interp(func(real x) { return lg(x) / ((x - 1) * (x - 2)); }, a, a + 1 / 4, a + 1 / 8, 60);
+ *       fit(7, q31, "[-0.125;0.125]");
+ *       printf("write(\"    {\");\n");
+ *       coefs(7, 0, q31, "");
+ *       printf("write(\" },\\n\");\n");
+ *   }
+ *   # 1/Gamma(1.5 + u), u^12 and up as Q49, the rest as Q62
+ *   interp(func(real x) { return 1 / Math::gamma(x); }, 1, 2, 1.5, 44);
+ *   fit(15, qr, "[-0.5;0.5]");
+ *   printf("write(\"};\\n#define LGR_N32 4\\n\");\n");
+ *   printf("write(\"static const int32_t lgr_c32[LGR_N32] = {\");\n");
+ *   coefs(15, 12, qr, "");
+ *   printf("write(\" };\\n#define LGR_N64 12\\n\");\n");
+ *   printf("write(\"static const int64_t lgr_c64[LGR_N64] = {\");\n");
+ *   coefs(11, 0, qr, "LL");
+ *   # W(t) / t, W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2),
+ *   # in x = t^2 for t <= 1/35, Q32
+ *   interp(func(real x) {
+ *       real t = sqrt(x), y = 1 / t;
+ *       return (lg(y) - ((y - 1 / 2) * log(y) - y + log(2 * pi) / 2)) / t;
+ *   }, 2**-80, 1 / 35**2, 0, 60);
+ *   fit(1, q32, "[2^-80;0.000816326530612245]");
+ *   printf("write(\" };\\n#define LG_SW0 \", coeff(p, 0) * 2^32);\n");
+ *   printf("write(\"\\n#define LG_SW1 (\", coeff(p, 1) * 2^32, \")\\n\");\n");
+ *   # log(2 pi) / 2 - 1/2 as Q36, 1/e as Q32
+ *   printf("write(\"#define LG_C36  %dLL\\n\");\n",
+ *          floor((log(2 * pi) / 2 - 1 / 2) * 2**36 + 1 / 2));
+ *   printf("write(\"#define LG_INVE 0x%xU\\n\");\n", floor(2**32 / exp(imprecise(1, Q)) + 1 / 2));
  */
+
+/* Gamma(2.5 + d) for d in [-1/2, 1/2] as Q30, highest degree first, absolute error 2^-33.0 */
 #define GAMMA23_N 11
 static const int32_t gamma23_c[GAMMA23_N]
     = { 83150,     -6164,     800743,    1728634,    11160882,  30451851,
         117760518, 272592190, 702826931, 1003663550, 1427368373 };
 
 /*
- * lgamma(x) / ((x - 1) (x - 2)) on [0.75 + i/4, 1 + i/4] in d = x - c,
- * c the middle, as Q31, highest degree first, from Sollya:
- *
- *   fpminimax(F, [|0,1,2,3,4,5,6,7|], [|31,31,31,31,31,31,31,31|], [-0.125;0.125], fixed,
- * absolute), F = lgamma(x + 0.875) / ((x + 0.875 - 1) (x + 0.875 - 2)) on [0.75, 1.0], absolute
- * error 2^-33.5625
- *
- *   fpminimax(F, [|0,1,2,3,4,5,6,7|], [|31,31,31,31,31,31,31,31|], [-0.125;0.125], fixed,
- * absolute), F = lgamma(x + 1.125) / ((x + 1.125 - 1) (x + 1.125 - 2)) on [1.0, 1.25], absolute
- * error 2^-34.390625
- *
- *   fpminimax(F, [|0,1,2,3,4,5,6,7|], [|31,31,31,31,31,31,31,31|], [-0.125;0.125], fixed,
- * absolute), F = lgamma(x + 1.375) / ((x + 1.375 - 1) (x + 1.375 - 2)) on [1.25, 1.5], absolute
- * error 2^-32.21875
- *
- *   fpminimax(F, [|0,1,2,3,4,5,6,7|], [|31,31,31,31,31,31,31,31|], [-0.125;0.125], fixed,
- * absolute), F = lgamma(x + 1.625) / ((x + 1.625 - 1) (x + 1.625 - 2)) on [1.5, 1.75], absolute
- * error 2^-32.65625
- *
- *   fpminimax(F, [|0,1,2,3,4,5,6,7|], [|31,31,31,31,31,31,31,31|], [-0.125;0.125], fixed,
- * absolute), F = lgamma(x + 1.875) / ((x + 1.875 - 1) (x + 1.875 - 2)) on [1.75, 2.0], absolute
- * error 2^-32.46875
- *
- *   fpminimax(F, [|0,1,2,3,4,5,6,7|], [|31,31,31,31,31,31,31,31|], [-0.125;0.125], fixed,
- * absolute), F = lgamma(x + 2.125) / ((x + 2.125 - 1) (x + 2.125 - 2)) on [2.0, 2.25], absolute
- * error 2^-34.125 with each F a degree 60 Chebyshev interpolant from MPFR
+ * lgamma(x) / ((x - 1) (x - 2)) on [0.75 + i/4, 1 + i/4] in d = x - c, c
+ * the middle, as Q31, highest degree first, absolute errors 2^-33.6,
+ * 2^-34.4, 2^-32.2, 2^-32.7, 2^-32.5 and 2^-34.1
  */
 #define LGK_N 8
 static const int32_t lgk_c[6][LGK_N] = {
@@ -100,13 +158,8 @@ static const int32_t lgk_c[6][LGK_N] = {
 
 /*
  * 1/Gamma(1.5 + u) for u in [-1/2, 1/2], highest degree first, the
- * coefficients of u^12 and up as Q49, the rest as Q62, from Sollya:
- *
- *   fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
- * [|62,62,62,62,62,62,62,62,62,62,62,62,49,49,49,49|], [-0.5;0.5], fixed, absolute), F = 1/Gamma(x
- * + 1.5) as a degree 44 Chebyshev interpolant from MPFR
- *
- * absolute error 2^-60.796875
+ * coefficients of u^12 and up as Q49, the rest as Q62, absolute error
+ * 2^-60.8, 2^-55.7 with the Q62 values rounded to 53 bits as they are
  */
 #define LGR_N32 4
 static const int32_t lgr_c32[LGR_N32] = { 9455385, -50678731, 32699780, 1214034607 };
@@ -118,21 +171,13 @@ static const int64_t lgr_c64[LGR_N64] = {
 };
 
 /*
- * W(t) = t (LG_SW0 + LG_SW1 t^2) as Q32 for Stirling above 35, from Sollya:
- *
- *   fpminimax(F, [|0,1|], [|32,32|], [2^-80;0.000816326530612245], fixed, absolute),
- *   F = W(sqrt(x)) / sqrt(x), W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2), in
- * x = t^2, t <= 1/35, a degree 60 Chebyshev interpolant from MPFR
- *
- * absolute error 2^-33.578125
+ * W(t) = t (LG_SW0 + LG_SW1 t^2) as Q32 for Stirling above 35, absolute
+ * error 2^-33.6; log(2 pi) / 2 - 1/2 as Q36 and 1/e as Q32
  */
-#define LG_SW0 357913941
-#define LG_SW1 (-11927603)
-/* log(2 pi) / 2 - 1/2 as Q36, 1/e as Q32 */
+#define LG_SW0  357913941
+#define LG_SW1  (-11927603)
 #define LG_C36  28789236786LL
 #define LG_INVE 0x5e2d58d9U
-
-/* END generated constants */
 
 /* A positive value m 2^e, m in [2^31, 2^32) */
 typedef struct {

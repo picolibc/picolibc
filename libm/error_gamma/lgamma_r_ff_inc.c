@@ -42,6 +42,144 @@
  *   near the zeros with LG_ZERO_K
  * x <= -LG_NEG_N - 1: log(pi / |x sin(pi x)|) - lgamma(-x)
  */
+/*
+ * The lg_zeros tables come from this nickle program, zgen.5c: nickle
+ * zgen.5c P T WB prints LG_ZERO_N0, LG_ZERO_K and the table for values of
+ * P bits, lgamma(x) under 2^T near the zeros and w rounded to WB bits. It
+ * finds each zero by bisection and Newton's method, with lgamma, digamma
+ * and trigamma from Stirling's series at 800 bits.
+ *
+ *   int  P = string_to_integer(argv[1]);
+ *   int  T = string_to_integer(argv[2]);
+ *   int  WB = string_to_integer(argv[3]);
+ *   int  Q = 800;
+ *   real pi = pi_value(Q);
+ *   # v rounded to p bits
+ *   rational rnd(real v, int p) {
+ *       if (v == 0)
+ *           return 0;
+ *       int e = 0;
+ *       real a = abs(v);
+ *       while (2**e > a)
+ *           e--;
+ *       while (2**(e + 1) <= a)
+ *           e++;
+ *       rational r = floor(a * 2**(p - 1 - e) + 1 / 2) * 2**(e + 1 - p);
+ *       return v < 0 ? -r : r;
+ *   }
+ *   # C hex spelling of the p-bit value v
+ *   string hx(rational v, int p) {
+ *       if (v == 0)
+ *           return "float_f(0.0)";
+ *       string s = v < 0 ? "-" : "";
+ *       int e = 0;
+ *       v = abs(v);
+ *       while (2**e > v)
+ *           e--;
+ *       while (2**(e + 1) <= v)
+ *           e++;
+ *       int d = (p + 2) // 4;
+ *       int f = floor((v / 2**e - 1) * 16**d);
+ *       string h = "";
+ *       for (int i = 0; i < d; i++) {
+ *           h = sprintf("%x", f % 16) + h;
+ *           f //= 16;
+ *       }
+ *       while (h != "" && String::substr(h, String::length(h) - 1, 1) == "0")
+ *           h = String::substr(h, 0, String::length(h) - 1);
+ *       return sprintf("float_f(%s0x1%s%sp%s%d)", s, h == "" ? "" : ".", h, e < 0 ? "" : "+", e);
+ *   }
+ *   # Stirling's series coefficients B(2k + 2) / ((2k + 2) (2k + 1))
+ *   int K = 200;
+ *   rational[2 * K + 3] B;
+ *   B[0] = 1;
+ *   for (int m = 1; m <= 2 * K + 2; m++) {
+ *       rational s = 0, c = 1;
+ *       for (int j = 0; j < m; j++) {
+ *           s += c * B[j];
+ *           c = c * (m + 1 - j) / (j + 1);
+ *       }
+ *       B[m] = -s / (m + 1);
+ *   }
+ *   rational[K] S = { [k] = B[2 * k + 2] / ((2 * k + 2) * (2 * k + 1)) };
+ *   # lgamma, digamma and trigamma to q bits: Stirling's series at y + 120
+ *   # for y > 0, reflection below
+ *   int q = Q;
+ *   real[3] lgs(real y) {
+ *       if (y < 1 / 2) {
+ *           real[3] r = lgs(1 - y);
+ *           real s = sin(pi * y);
+ *           return (real[3]) { log(pi / abs(s)) - r[0], r[1] - pi * cos(pi * y) / s,
+ *                              pi * pi / (s * s) - r[2] };
+ *       }
+ *       real Y = imprecise(y, q) + 120, p = 1, d = 0, t = 0;
+ *       for (int i = 0; i < 120; i++) {
+ *           p *= y + i;
+ *           d += 1 / (y + i);
+ *           t += 1 / ((y + i) * (y + i));
+ *       }
+ *       real l = (Y - 1 / 2) * log(Y) - Y + log(2 * pi) / 2 - log(p);
+ *       real g = log(Y) - 1 / (2 * Y) - d;
+ *       real h = 1 / Y + 1 / (2 * Y * Y) + t;
+ *       real u = 1 / Y, v = u * u;
+ *       for (int k = 0; ; k++, u *= v) {
+ *           real c = S[k];
+ *           if (abs(c * u) < 2**-q)
+ *               break;
+ *           l += c * u;
+ *           g -= c * (2 * k + 1) * u / Y;
+ *           h += c * (2 * k + 1) * (2 * k + 2) * u / (Y * Y);
+ *       }
+ *       return (real[3]) { l, g, h };
+ *   }
+ *   # the zero of lgs(x)[j] in (a, b), where it changes sign once: bisect
+ *   # at 300 bits, then Newton's method with the derivative lgs(x)[j + 1]
+ *   real root(int j, real a, real b) {
+ *       q = 300;
+ *       bool up = lgs(b)[j] > 0;
+ *       for (int i = 0; i < 220; i++) {
+ *           real m = imprecise((a + b) / 2, q);
+ *           if ((lgs(m)[j] > 0) == up)
+ *               b = m;
+ *           else
+ *               a = m;
+ *       }
+ *       q = Q;
+ *       for (int i = 0; i < 6; i++) {
+ *           real[3] g = lgs(a);
+ *           a -= g[j] / g[j + 1];
+ *       }
+ *       return a;
+ *   }
+ *   string[...] rows = {};
+ *   int last = 0;
+ *   for (int n = 2; n < 40; n++) {
+ *       real a = -n - 1 + 2**-200, b = -n - 2**-200;
+ *       real m = root(1, a, b);
+ *       string r = "    {\n";
+ *       bool need = false;
+ *       for (int side = 0; side < 2; side++) {
+ *           real z = side == 0 ? root(0, a, m) : root(0, m, b);
+ *           real[3] g = lgs(z);
+ *           rational z0 = rnd(z, P), z1 = rnd(z - z0, P), z2 = rnd(z - z0 - z1, P);
+ *           rational c1h = rnd(g[1], P), c1l = rnd(g[1] - c1h, P);
+ *           rational w = rnd(2**T / abs(c1h), WB);
+ *           if (abs(z1) >= w)
+ *               w = 0;
+ *           else
+ *               need = true;
+ *           r += sprintf("        { %s, %s, %s, %s, %s, %s, %s },\n", hx(z0, P), hx(z1, P),
+ *                        hx(z2, P), hx(w, WB), hx(c1h, P), hx(c1l, P), hx(rnd(g[2] / 2, P), P));
+ *       }
+ *       if (need)
+ *           last = n;
+ *       rows[dim(rows)] = r + "    },\n";
+ *   }
+ *   printf("#define LG_ZERO_N0 2\n#define LG_ZERO_K  %d\n", last - 1);
+ *   for (int i = 0; i < last - 1; i++)
+ *       printf("%s", rows[i]);
+ */
+
 ff_t name(_lgamma_kernel_ff)(float_t xh, float_t xl);
 ff_t name(_gamma_ff)(float_t x, int *neg, int m);
 ff_t name(_gamma_log_ff)(float_t xh, float_t xl);
@@ -57,7 +195,10 @@ lg_sub(ff_t a, ff_t b)
 /*
  * when optimizing for size, use _gamma_ff instead of the kernel, with a
  * taylor series within LG_Z12_W of the zeros at 1 and 2; long double
- * always uses the kernel
+ * always uses the kernel. lgamma(1 + d) = -euler d + zeta(2)/2 d^2 -
+ * zeta(3)/3 d^3 and lgamma(2 + d) = (1 - euler) d + (zeta(2) - 1)/2 d^2 -
+ * (zeta(3) - 1)/3 d^3, each row the first coefficient as a pair (with the
+ * same low part) and the other two, rounded to the format
  */
 #if (defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)) && FLOAT_LEN <= 64
 #define LG_NO_KERNEL

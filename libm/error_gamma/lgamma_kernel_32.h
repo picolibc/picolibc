@@ -51,20 +51,15 @@
 static const signed char lg_zero[LG_K + LG_MID_K] = { 1, 1, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 /*
- * lgamma(x) = P(x - c), or (x - z) P(x - c) for the zero z = 1 or 2 at an
- * end of the interval, P from Sollya, with the constant term to twice the
- * precision, split in two, and with lgamma(x) computed by Sollya as
- * Stirling's series for lgamma(x + 30) less log(x (x + 1) ... (x + 29))
+ * lgamma(x) = P(x - c), c the middle of the interval [A, B], or (x - Z)
+ * P(x - c) for the zero Z = 1 or 2 at an end of it, P a relative minimax
+ * fit with the constant term to twice the precision, split in two. Each
+ * row is, with ggen.5c from gamma_ff_inc.c and Z = 0 for no zero:
+ *
+ *   nickle ggen.5c l 32 10 1 A B Z f | sollya
  */
 static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
-    /*
-     * [0.75, 1.0]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, relative), F = lgamma(x + 0.875) / (x +
-     * 0.875 - 1) on [0.75, 1.0] as a degree 60 Chebyshev interpolant from
-     * MPFR
-     * relative error 2^-31.1
-     */
+    /* [0.75, 1]: relative error 2^-31.1 */
     {
      float_f(-0x1.5fad62p-1),
      float_f(0x1.8c626cp-26),
@@ -79,14 +74,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(0x1.17d5d2p+2),
      float_f(-0x1.38b9e8p+3),
      },
-    /*
-     * [1.0, 1.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, relative), F = lgamma(x + 1.125) / (x +
-     * 1.125 - 1) on [1.0, 1.25] as a degree 60 Chebyshev interpolant from
-     * MPFR
-     * relative error 2^-30.1
-     */
+    /* [1, 1.25]: relative error 2^-30.1 */
     {
      float_f(-0x1.ebb5bep-2),
      float_f(0x1.96c47p-28),
@@ -101,13 +89,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(0x1.70edccp+2),
      float_f(-0x1.2077d6p+4),
      },
-    /*
-     * [1.25, 1.5]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, relative), F = lgamma(x + 1.375) on
-     * [1.25, 1.5] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-33.2
-     */
+    /* [1.25, 1.5]: relative error 2^-33.2 */
     {
      float_f(-0x1.e2535ap-4),
      float_f(0x1.9800cp-31),
@@ -122,13 +104,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(-0x1.34e386p-4),
      float_f(0x1.48b546p+1),
      },
-    /*
-     * [1.5, 1.75]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, relative), F = lgamma(x + 1.625) on [1.5,
-     * 1.75] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-29.7
-     */
+    /* [1.5, 1.75]: relative error 2^-29.7 */
     {
      float_f(-0x1.bf2d6p-4),
      float_f(-0x1.81c98p-30),
@@ -143,14 +119,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(-0x1.ac6c74p+0),
      float_f(0x1.989384p+1),
      },
-    /*
-     * [1.75, 2.0]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, relative), F = lgamma(x + 1.875) / (x +
-     * 1.875 - 2) on [1.75, 2.0] as a degree 60 Chebyshev interpolant from
-     * MPFR
-     * relative error 2^-31.2
-     */
+    /* [1.75, 2]: relative error 2^-31.2 */
     {
      float_f(0x1.8688dep-2),
      float_f(0x1.67b6ap-30),
@@ -165,14 +134,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(-0x1.0aa9eap+1),
      float_f(-0x1.0dfa08p+2),
      },
-    /*
-     * [2.0, 2.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, relative), F = lgamma(x + 2.125) / (x +
-     * 2.125 - 2) on [2.0, 2.25] as a degree 60 Chebyshev interpolant from
-     * MPFR
-     * relative error 2^-31.4
-     */
+    /* [2, 2.25]: relative error 2^-31.4 */
     {
      float_f(0x1.d92b3p-2),
      float_f(0x1.58385p-29),
@@ -187,13 +149,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(-0x1.22ed2p+1),
      float_f(-0x1.9c1f04p+1),
      },
-    /*
-     * [2.25, 2.5]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, relative), F = lgamma(x + 2.375) on
-     * [2.25, 2.5] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-28.9
-     */
+    /* [2.25, 2.5]: relative error 2^-28.9 */
     {
      float_f(0x1.9b07ccp-3),
      float_f(-0x1.454fc4p-28),
@@ -208,13 +164,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(-0x1.692ee4p+2),
      float_f(-0x1.10d0bep+5),
      },
-    /*
-     * [2.5, 2.75]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, relative), F = lgamma(x + 2.625) on [2.5,
-     * 2.75] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-29.5
-     */
+    /* [2.5, 2.75]: relative error 2^-29.5 */
     {
      float_f(0x1.815d9ep-2),
      float_f(-0x1.d5314p-30),
@@ -229,13 +179,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(-0x1.b9541cp+2),
      float_f(-0x1.bbf63ep+4),
      },
-    /*
-     * [2.75, 3.0]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, relative), F = lgamma(x + 2.875) on
-     * [2.75, 3.0] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-30.4
-     */
+    /* [2.75, 3]: relative error 2^-30.4 */
     {
      float_f(0x1.29707p-1),
      float_f(0x1.45fdap-26),
@@ -250,13 +194,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(0x1.691b1ep+2),
      float_f(0x1.19dd66p+4),
      },
-    /*
-     * [3.0, 3.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, relative), F = lgamma(x + 3.125) on [3.0,
-     * 3.25] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-34.5
-     */
+    /* [3, 3.25]: relative error 2^-34.5 */
     {
      float_f(0x1.9f8114p-1),
      float_f(-0x1.3670bp-27),
@@ -271,13 +209,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(-0x1.d9f4f2p-2),
      float_f(-0x1.f1db24p-1),
      },
-    /*
-     * [3.25, 4.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.5; 0.5], floating, relative), F = lgamma(x + 3.75) on [3.25,
-     * 4.25] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-28.7
-     */
+    /* [3.25, 4.25]: relative error 2^-28.7 */
     {
      float_f(0x1.7c9ff2p+0),
      float_f(0x1.d7512p-28),
@@ -292,13 +224,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(0x1.7172c4p-13),
      float_f(0x1.12cb0cp-12),
      },
-    /*
-     * [4.25, 5.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.5; 0.5], floating, relative), F = lgamma(x + 4.75) on [4.25,
-     * 5.25] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-30.2
-     */
+    /* [4.25, 5.25]: relative error 2^-30.2 */
     {
      float_f(0x1.677f44p+1),
      float_f(0x1.5758bcp-24),
@@ -313,13 +239,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(0x1.e68edcp-14),
      float_f(0x1.ef1dd2p-14),
      },
-    /*
-     * [5.25, 6.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.5; 0.5], floating, relative), F = lgamma(x + 5.75) on [5.25,
-     * 6.25] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-30.1
-     */
+    /* [5.25, 6.25]: relative error 2^-30.1 */
     {
      float_f(0x1.177846p+2),
      float_f(0x1.141204p-23),
@@ -334,13 +254,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(-0x1.a64ff2p-13),
      float_f(-0x1.4666acp-13),
      },
-    /*
-     * [6.25, 7.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.5; 0.5], floating, relative), F = lgamma(x + 6.75) on [6.25,
-     * 7.25] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-31.9
-     */
+    /* [6.25, 7.25]: relative error 2^-31.9 */
     {
      float_f(0x1.876b2ap+2),
      float_f(0x1.f2bfd8p-24),
@@ -355,13 +269,7 @@ static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
      float_f(0x1.499b22p-14),
      float_f(0x1.b0180cp-15),
      },
-    /*
-     * [7.25, 8.25]: fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
-     * [|48,single,single,single,single,single,single,single,single,single,single|],
-     * [-0.5; 0.5], floating, relative), F = lgamma(x + 7.75) on [7.25,
-     * 8.25] as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-31.1
-     */
+    /* [7.25, 8.25]: relative error 2^-31.1 */
     {
      float_f(0x1.00d08ep+3),
      float_f(0x1.038b3p-24),

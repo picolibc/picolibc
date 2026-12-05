@@ -41,6 +41,10 @@
 #if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
     && __SIZEOF_DOUBLE__ == 8
 
+/*
+ * lgamma(x) = -log|x| below LG_TINY, every x from LG_INT up is an integer,
+ * lgamma(x) = x (log(x) - 1) from LG_HUGE up
+ */
 #define LG_LO     float_f(0.75)
 #define LG_HI     float_f(3.25)
 #define LG_TINY   float_f(0x1p-41)
@@ -56,11 +60,10 @@
 
 /*
  * W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2) = t
- * P(t^2), P from Sollya:
- * fpminimax(F, [|0,1,2,3,4|], [|single,single,single,single,single|],
- * [8.271806125530277e-25; 0.015625], floating, relative), F =
- * W(sqrt(x))/sqrt(x), W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t +
- * log(2 pi)/2), in x = t^2 as a degree 60 Chebyshev interpolant from MPFR
+ * P(t^2) for t <= 1/LG_STIR, P from (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c w 32 4 0 8 0 0 d | sollya
+ *
  * relative error 2^-25.0
  */
 static const double lg_stir_coef[LG_STIR_N + 1] = {
@@ -68,12 +71,11 @@ static const double lg_stir_coef[LG_STIR_N + 1] = {
 };
 
 /*
- * For -LG_NEG_N - 1 < x < 0, Gamma(y) for y in [1, 2] = P(y - 1.5), P from
- * Sollya:
- * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20|],
- * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
- * [-0.5; 0.5], floating, relative), F = Gamma(x + 1.5) as a degree 60
- * Chebyshev interpolant from MPFR
+ * For -LG_NEG_N - 1 < x < 0, Gamma(y) for y in [1, 2] = P(y - 1.5), P
+ * from (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c g 64 20 0 1.5 0 0 d | sollya
+ *
  * relative error 2^-52.8
  */
 #define LG_GAM_N 20

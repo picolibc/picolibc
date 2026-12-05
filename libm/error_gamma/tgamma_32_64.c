@@ -56,12 +56,12 @@
 #define TG_STIR_N 8
 
 /*
- * Gamma(x) = x^(x - 1/2) e^-x S(1/x), S from Sollya, its constant term to
- * twice the precision, split in two, with W as for lgamma:
- * fpminimax(F, [|0,1,2,3,4,5,6,7,8|],
- * [|48,single,single,single,single,single,single,single,single|],
- * [8.271806125530277e-25; 0.125], floating, relative), F = sqrt(2 pi)
- * e^W(x) as a degree 60 Chebyshev interpolant from MPFR
+ * Gamma(x) = x^(x - 1/2) e^-x S(1/x), S(t) = sqrt(2 pi) e^W(t) with W as
+ * for lgamma, its constant term to twice the precision, split in two, from
+ * (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c s 32 8 1 8 0 0 d | sollya
+ *
  * relative error 2^-38.4
  */
 #define TG_STIR_COEF_LIST                                                                       \
@@ -69,10 +69,11 @@
         -0x1.cae9a4p-7, 0x1.2166ccp-3, -0x1.518a36p-1, 0x1.41e334p+0,
 
 /*
- * Gamma(x) for x in [2, 3] = G(x - 5/2), G from Sollya, its constant
- * term to twice the precision, split in two:
- * fpminimax(G, 10, [|48,single...|], [-0.5; 0.5], floating, relative),
- * G = Gamma(x + 5/2) as a degree 60 Chebyshev interpolant from MPFR
+ * Gamma(x) for x in [2, 3] = G(x - 5/2), its constant term to twice the
+ * precision, split in two, from (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c g 32 10 1 2.5 0 0 d | sollya
+ *
  * relative error 2^-32.9
  */
 #define TG_N 10

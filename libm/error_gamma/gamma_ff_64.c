@@ -43,12 +43,10 @@
 
 /*
  * W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2) = t
- * P(t^2), P from Sollya:
- * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10|],
- * [|double,double,double,double,double,double,double,double,double,double,double|],
- * [8.271806125530277e-25; 0.015625], floating, relative), F =
- * W(sqrt(x))/sqrt(x), W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t +
- * log(2 pi)/2), in x = t^2 as a degree 60 Chebyshev interpolant from MPFR
+ * P(t^2) for t <= 1/LG_STIR, P from (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c w 64 10 0 8 0 0 f | sollya
+ *
  * relative error 2^-54.0
  */
 static const float_t lg_stir_coef[LG_STIR_N + 1] = {
@@ -68,13 +66,11 @@ static const float_t lg_stir_coef[LG_STIR_N + 1] = {
 #define LG_SPLIT_SCALE float_f(0x1p-64)
 
 /*
- * Gamma(y) for y in [4, 5] = P(y - 4.5), P from Sollya, the first LG_GAM_M
- * coefficients as double pairs:
- * fpminimax(F,
- * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24|],
- * [|DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,D,D,D,D,D,D|],
- * [-0.5; 0.5], floating, relative), F = Gamma(x + 4.5) as a degree 90
- * Chebyshev interpolant from MPFR
+ * Gamma(y) for y in [4, 5] = P(y - 4.5), the first LG_GAM_M coefficients
+ * as pairs, from (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c g 64 24 19 4.5 0 0 f | sollya
+ *
  * relative error 2^-105.2
  */
 #define LG_GAM_N 24
@@ -87,22 +83,22 @@ static const ff_t lg_gam_ff[LG_GAM_M] = {
     { float_f(0x1.919734073b1e1p+1),  float_f(0x1.3bdac3949805ap-53)  },
     { float_f(0x1.28fa2eb44d22ep+0),  float_f(0x1.1b2affd56ce08p-55)  },
     { float_f(0x1.7bab82a609178p-2),  float_f(0x1.fd1181fac1e92p-56)  },
-    { float_f(0x1.ad2dbf1b0713ep-4),  float_f(0x1.9fbf4f2ada6cfp-58)  },
-    { float_f(0x1.b471c7382704p-6),   float_f(-0x1.e73ba0ec57a8fp-60) },
-    { float_f(0x1.944636ddfd4a1p-8),  float_f(-0x1.cee3bcc6664b3p-62) },
-    { float_f(0x1.58a8314ece20bp-10), float_f(0x1.940806cef982ap-64)  },
-    { float_f(0x1.10884c52a7f13p-12), float_f(-0x1.82dc83ec290c7p-66) },
-    { float_f(0x1.92952062e7ebp-15),  float_f(-0x1.e934f51fc8fdcp-70) },
-    { float_f(0x1.172851a4b0be2p-17), float_f(-0x1.044487900bd4p-71)  },
-    { float_f(0x1.6d6671a30f4b8p-20), float_f(0x1.a5a142eb46b3cp-76)  },
-    { float_f(0x1.c4e504af2397fp-23), float_f(0x1.67850b1ab7db8p-80)  },
-    { float_f(0x1.0b03339b65b7bp-25), float_f(-0x1.7e8c990c8a949p-79) },
-    { float_f(0x1.2bef700bbde6dp-28), float_f(0x1.6ed0e937c909bp-82)  },
-    { float_f(0x1.42b6f1583a627p-31), float_f(-0x1.2656d59012988p-87) },
+    { float_f(0x1.ad2dbf1b0713ep-4),  float_f(0x1.9fbf4f2ada6d2p-58)  },
+    { float_f(0x1.b471c7382704p-6),   float_f(-0x1.e73ba0ec57ad2p-60) },
+    { float_f(0x1.944636ddfd4a1p-8),  float_f(-0x1.cee3bcc667239p-62) },
+    { float_f(0x1.58a8314ece20bp-10), float_f(0x1.940806cf076eap-64)  },
+    { float_f(0x1.10884c52a7f13p-12), float_f(-0x1.82dc83ea9ed42p-66) },
+    { float_f(0x1.92952062e7ebp-15),  float_f(-0x1.e934f56c01ff8p-70) },
+    { float_f(0x1.172851a4b0be2p-17), float_f(-0x1.04448a8e19c7ep-71) },
+    { float_f(0x1.6d6671a30f4b8p-20), float_f(0x1.a5a22572b8a04p-76)  },
+    { float_f(0x1.c4e504af2397fp-23), float_f(0x1.67bbe2f7c74bp-80)   },
+    { float_f(0x1.0b03339b65b7bp-25), float_f(-0x1.7ebee150077dep-79) },
+    { float_f(0x1.2bef700bbde6dp-28), float_f(0x1.6a086850b16e3p-82)  },
+    { float_f(0x1.42b6f1583a627p-31), float_f(-0x1.2b985d1df067p-89)  },
 };
 static const float_t lg_gam_d[LG_GAM_N + 1 - LG_GAM_M] = {
-    float_f(0x1.4be84b17a562p-34),  float_f(0x1.498c0d3a7b315p-37), float_f(0x1.381a2de4f8672p-40),
-    float_f(0x1.21fda99da0f54p-43), float_f(0x1.ff918576d635bp-47), float_f(0x1.c559184d0fcb5p-50),
+    float_f(0x1.4be84b17a5621p-34), float_f(0x1.498c0d3a7b30cp-37), float_f(0x1.381a2de4f85fcp-40),
+    float_f(0x1.21fda99da1294p-43), float_f(0x1.ff918576d917cp-47), float_f(0x1.c559184cfffd8p-50),
 };
 
 #include "../exponential/log_core_64.h"

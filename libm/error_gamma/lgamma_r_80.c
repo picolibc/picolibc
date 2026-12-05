@@ -40,6 +40,9 @@
 
 #ifdef float_t
 
+/*
+ * lgamma(x) = -log|x| below LG_TINY, every x from LG_INT up is an integer
+ */
 #define LG_LO   float_f(0.75)
 #define LG_HI   float_f(3.25)
 #define LG_TINY float_f(0x1p-81)
@@ -60,7 +63,10 @@
  * + LG_ZERO_K - 1 that have long doubles within w = 2^-40 / |digamma(z)| of
  * them, where lgamma(x) is under 2^-40: z = z0 + z1 + z2 and lgamma(x) =
  * c1 d + c2 d^2 with d = x - z, c1 = digamma(z) as a pair and c2 =
- * trigamma(z) / 2, from MPFR; w = 0 where no value is that close
+ * trigamma(z) / 2; w = 0 where no value is that close. From (zgen.5c in
+ * lgamma_r_ff_inc.c):
+ *
+ *   nickle zgen.5c 64 -40 12
  */
 #define LG_ZERO_N0 2
 #define LG_ZERO_K  8

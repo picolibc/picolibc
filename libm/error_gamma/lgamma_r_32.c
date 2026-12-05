@@ -41,6 +41,9 @@
 #if defined(float_t) && !defined(__MATHF_FIXED)               \
     && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
 
+/*
+ * lgamma(x) = -log|x| below LG_TINY, every x from LG_INT up is an integer
+ */
 #define LG_LO     float_f(0.75)
 #define LG_HI     float_f(3.25)
 #define LG_TINY   float_f(0x1p-41)

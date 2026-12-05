@@ -126,6 +126,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
             return kernel(__math_divzero)(0);
         if (t > 0)
             *signgamp = -1;
+        /* pi / |x sin(pi x)| */
         nadj = lg_log(0x1.921fb54442d18p1 / fabs(t * xd));
         xd = ax;
         neg = 1;
