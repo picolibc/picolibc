@@ -36,6 +36,7 @@
 #include <complex.h>
 #include <math.h>
 #include <stdio.h>
+#include "test-math-group.h"
 
 /*
  * csqrt's special cases (C Annex G.6.4.2): the sign of a zero imaginary

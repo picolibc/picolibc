@@ -206,14 +206,17 @@ tests_dirs = {
   ],
 }
 
-tests = []
-test_dir = {}
+# With test-math-group, each section directory but common builds one
+# program running all of its tests, named on the command line or all
+test_math_group = get_option('test-math-group')
+if test_math_group == 'auto'
+  test_math_group = meson.get_external_property('test_math_group', true)
+else
+  test_math_group = test_math_group == 'true'
+endif
+
 test_inc = {}
 foreach dir, dir_tests : tests_dirs
-  tests += dir_tests
-  foreach t : dir_tests
-    test_dir += {t: dir}
-  endforeach
   test_inc += {dir: include_directories(dir, 'common')}
 endforeach
 
@@ -294,22 +297,52 @@ foreach params : targets
   _c_args = target_c_args + get_variable('test_c_args' + target, test_c_args)
   _link_args = target_c_args + _lib_files + get_variable('test_link_args' + target, test_link_args)
   _link_depends = get_variable('test_link_depends' + target, test_link_depends) + _libs
-  foreach t1 : tests
-    t1_src = test_dir[t1] / t1 + '.c'
-    test_file_name_arg=['-DTEST_FILE_NAME="' + t1 + target + '.txt"']
+  foreach dir, dir_tests : tests_dirs
+    if test_math_group and dir != 'common'
+      _group = ''
+      _group_libs = []
+      foreach t1 : dir_tests
+        t1_id = t1.substring(5).replace('-', '_')
+        _group += 'T(' + t1_id + ')'
+        _group_libs += static_library(t1 + target, [dir / t1 + '.c'] + test_extra_src.get(t1, []),
+                                      c_args: (printf_compile_args_d + test_extra_c_args.get(t1, []) + _c_args
+                                               + ['-DTEST_MATH_MAIN=test_math_' + t1_id]),
+                                      include_directories: [inc, test_inc[dir]],
+                                      build_by_default: false,
+                                      install: false)
+      endforeach
+      t1 = 'test-math-' + dir
+      test(t1 + target,
+           executable(t1 + target, ['common/test-math-group.c'] + test_lock_valid,
+                      c_args: printf_compile_args_d + _c_args + ['-DTEST_MATH_GROUP=' + _group],
+                      link_args: printf_link_args_d + _link_args,
+                      objects: _objs,
+                      link_depends:  _link_depends,
+                      link_with: _group_libs,
+                      include_directories: [inc]),
+           depends: bios_bin,
+           timeout: 120 * dir_tests.length(),
+           suite: 'test-math',
+           env: test_env)
+      continue
+    endif
+    foreach t1 : dir_tests
+      t1_src = dir / t1 + '.c'
+      test_file_name_arg=['-DTEST_FILE_NAME="' + t1 + target + '.txt"']
 
-    test(t1 + target,
-	 executable(t1 + target, [t1_src] + test_extra_src.get(t1, []) + test_lock_valid,
-		    c_args: printf_compile_args_d + test_file_name_arg + test_extra_c_args.get(t1, []) + _c_args,
-		    link_args: printf_link_args_d + _link_args,
-		    objects: _objs,
-		    link_depends:  _link_depends,
-                    link_with: test_extra_libs.get(t1, []),
-		    include_directories: [inc, test_inc[test_dir[t1]]]),
-         depends: bios_bin,
-	 timeout: 120,
-         suite: 'test-math',
-	 env: test_env)
+      test(t1 + target,
+           executable(t1 + target, [t1_src] + test_extra_src.get(t1, []) + test_lock_valid,
+                      c_args: printf_compile_args_d + test_file_name_arg + test_extra_c_args.get(t1, []) + _c_args,
+                      link_args: printf_link_args_d + _link_args,
+                      objects: _objs,
+                      link_depends:  _link_depends,
+                      link_with: test_extra_libs.get(t1, []),
+                      include_directories: [inc, test_inc[dir]]),
+           depends: bios_bin,
+           timeout: 120,
+           suite: 'test-math',
+           env: test_env)
+    endforeach
   endforeach
 
   if enable_exhaustive_math_tests
@@ -335,24 +368,54 @@ endforeach
 
 if enable_native_math_tests
 
-  foreach t1 : tests
-    if t1 in test_skip_native
+  foreach dir, dir_tests : tests_dirs
+    if test_math_group and dir != 'common'
+      _group = ''
+      _group_libs = []
+      foreach t1 : dir_tests
+        if t1 in test_skip_native
+          continue
+        endif
+        t1_id = t1.substring(5).replace('-', '_')
+        _group += 'T(' + t1_id + ')'
+        _group_libs += static_library(t1 + '-native', [dir / t1 + '.c'] + test_extra_src.get(t1, []),
+                                      c_args: native_c_args + ctype_c_args + ['-DTEST_MATH_MAIN=test_math_' + t1_id],
+                                      include_directories: test_inc[dir],
+                                      dependencies: native_lib_m,
+                                      build_by_default: false,
+                                      install: false)
+      endforeach
+      t1_name = 'test-math-' + dir + '-native'
+      test(t1_name,
+           executable(t1_name, ['common/test-math-group.c'],
+                      c_args: native_c_args + ['-DTEST_MATH_GROUP=' + _group],
+                      link_args: native_c_args,
+                      link_with: _group_libs,
+                      dependencies: native_lib_m),
+           timeout: 30 * dir_tests.length(),
+           suite: 'test-math',
+           env: test_env)
       continue
     endif
+    foreach t1 : dir_tests
+      if t1 in test_skip_native
+        continue
+      endif
 
-    t1_src = test_dir[t1] / t1 + '.c'
-    t1_name = t1 + '-native'
-    test_file_name_arg=['-DTEST_FILE_NAME="' + t1_name + '.txt"']
+      t1_src = dir / t1 + '.c'
+      t1_name = t1 + '-native'
+      test_file_name_arg=['-DTEST_FILE_NAME="' + t1_name + '.txt"']
 
-    test(t1_name,
-	 executable(t1_name, [t1_src] + test_extra_src.get(t1, []),
-		    c_args: native_c_args + test_file_name_arg + ctype_c_args,
-		    link_args: native_c_args,
-                    include_directories: test_inc[test_dir[t1]],
-                    dependencies: native_lib_m),
-         suite: 'test-math',
-         env: test_env
-        )
+      test(t1_name,
+           executable(t1_name, [t1_src] + test_extra_src.get(t1, []),
+                      c_args: native_c_args + test_file_name_arg + ctype_c_args,
+                      link_args: native_c_args,
+                      include_directories: test_inc[dir],
+                      dependencies: native_lib_m),
+           suite: 'test-math',
+           env: test_env
+          )
+    endforeach
   endforeach
 
   if enable_exhaustive_math_tests

@@ -14,6 +14,8 @@ cpu = 'msp430'
 endian = 'little'
 
 [properties]
+# too little memory for grouped math tests
+test_math_group = false
 skip_sanity_check = true
 librt = ['-lmul_none', '-lgcc']
 default_alignment = 2

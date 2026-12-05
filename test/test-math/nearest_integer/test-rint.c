@@ -44,6 +44,7 @@
 #include <fenv.h>
 #include <stdio.h>
 #include <stdbool.h>
+#include "test-math-group.h"
 
 #define N_MODES 4
 

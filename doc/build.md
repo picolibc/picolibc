@@ -87,6 +87,7 @@ testing the library using the host compiler and host C library.
 | tests-enable-posix-io       | true    | Include tests which require full POSIX API                                           |
 | test-long-double            | true    | Enable long double tests.                                                            |
 | test-stdin                  | false   | Include tests which require working stdin                                            |
+| test-math-group             | auto    | One math test program per section, not per function. auto: test_math_group cross property, else true |
 | test-machine                | qemu    | Target machine type for tests. AArch64 also supports 'fvp'                           |
 | use-hlt-semihosting         | false   | Selects the HLT trap instruction for semihosting on AArch32 targets with Armv8 or later |
 | use-stdlib                  | false   | Do not link tests with -nostdlib. Useful for native testing.                         |
