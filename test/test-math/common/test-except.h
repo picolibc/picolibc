@@ -249,7 +249,7 @@ print_except(int bad, int exc, int err, int want_exc, int want_err)
          * argument is copied as bytes, as loading a signaling NaN into an FP register            \
          * (m68k, x87) would quiet it before feclearexcept                                        \
          */                                                                                       \
-        volatile __typeof__(v->x) _x;                                                             \
+        volatile binary##N _x;                                                                    \
         for (size_t _b = 0; _b < sizeof(_x); _b++)                                                \
             ((volatile unsigned char *)&_x)[_b] = ((const unsigned char *)&v->x)[_b];             \
         errno = 0;                                                                                \
