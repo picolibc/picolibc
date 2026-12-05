@@ -52,11 +52,99 @@
 #define ERFC_MAX float_f(10.054194928818097)
 
 /*
- * erf(x) = x + x P(x^2), P from Sollya:
- * fpminimax(erf(sqrt(x))/sqrt(x) - 1, [|0,1,2,3,4,5|],
- * [|single,single,single,single,single,single|], [8.673617379884035e-19;
- * 0.5625], floating, absolute)
- * error 2^-29.21875
+ * the coefficient tables below are printed by this Sollya script followed by
+ * the call shown above each table (sollya < script). fits are fpminimax in
+ * the format of precision f at 500 bits (600 for h_fit), each piece of
+ * degree n: small_fit for erf below 0.75, mid_fit for intervals of width 1/w
+ * from 0.75 to 2, tail_fit for intervals of width 1/w of 1/x up to 1/2, the
+ * first starting at a0 + c, with a0 the shortest decimal for the double
+ * 0.99 / ERFC_MAX - c, and h_fit for erfc below 2 in four intervals of
+ * width 1/2
+ *
+ *   prec = 500!;
+ *   display = hexadecimal!;
+ *   procedure hx(v) {
+ *       var s, t, i;
+ *       s = "" @ v;
+ *       t = s[0];
+ *       for i from 1 to length(s) - 1 do {
+ *           if s[i - 1] == "p" && s[i] != "-" then t = t @ "+";
+ *           t = t @ s[i];
+ *       };
+ *       return t;
+ *   };
+ *   procedure fl(f, n) {
+ *       var l, k;
+ *       l = [||];
+ *       for k from 1 to n do l = l :. f;
+ *       return l;
+ *   };
+ *   procedure row(c, d, e, l) {
+ *       var m, v;
+ *       display = decimal!;
+ *       m = -nearestint(10 * log2(e));
+ *       write("    /", "* c = ", c * d, "/", d, ", error 2^-");
+ *       write(floor(m / 10), ".", m - 10 * floor(m / 10), " *", "/\n");
+ *       display = hexadecimal!;
+ *       write("    {\n");
+ *       for v in l do write("        float_f(", hx(v), "),\n");
+ *       write("    },\n");
+ *   };
+ *   procedure split(c, d, f, p, g, a, b, n) {
+ *       var h, l, k;
+ *       h = round(coeff(p, 0), f, RN);
+ *       l = [|h, round(coeff(p, 0) - h, f, RN)|];
+ *       for k from 1 to n do l = l :. coeff(p, k);
+ *       row(c, d, dirtyinfnorm(p / g - 1, [a; b]), l);
+ *   };
+ *   procedure small_fit(f, n) {
+ *       var g, p, k;
+ *       g = erf(sqrt(x)) / sqrt(x) - 1;
+ *       p = fpminimax(g, n, fl(f, n + 1), [2^-60; 0.5625], floating, absolute);
+ *       for k from 0 to n do write("    float_f(", hx(coeff(p, k)), "),\n");
+ *   };
+ *   procedure mid_fit(f, w, n) {
+ *       var i, h, c, e, g, p, l, k;
+ *       h = 1 / (2 * w);
+ *       for i from 0 to 5 * w / 4 - 1 do {
+ *           c = 3 / 4 + (2 * i + 1) * h;
+ *           e = round(erf(c), f, RN);
+ *           g = erf(x + c) - e;
+ *           p = fpminimax(g, n, fl(f, n + 1), [-h; h], floating, absolute);
+ *           l = [|e|];
+ *           for k from 0 to n do l = l :. coeff(p, k);
+ *           row(c, 2 * w, dirtyinfnorm(p - g, [-h; h]), l);
+ *       };
+ *   };
+ *   procedure tail_fit(f, w, n, a0) {
+ *       var i, h, c, a, g, p;
+ *       h = 1 / (2 * w);
+ *       for i from 0 to w / 2 - 1 do {
+ *           c = (2 * i + 1) * h;
+ *           a = -h;
+ *           if i == 0 then a = a0;
+ *           g = exp(1 / (x + c)^2) * erfc(1 / (x + c)) / (x + c);
+ *           p = fpminimax(g, n, [|2 * f|] @ fl(f, n), [a; h], floating, relative);
+ *           split(c, 2 * w, f, p, g, a, h, n);
+ *       };
+ *   };
+ *   procedure h_fit(f, n) {
+ *       var i, c, g, p;
+ *       prec = 600!;
+ *       for i from 0 to 3 do {
+ *           c = (2 * i + 1) / 4;
+ *           g = exp((x + c)^2) * erfc(x + c);
+ *           p = fpminimax(g, n, [|2 * f|] @ fl(f, n), [-1/4; 1/4], floating, relative);
+ *           split(c, 4, f, p, g, -1/4, 1/4, n);
+ *       };
+ *       prec = 500!;
+ *   };
+ */
+
+/*
+ * erf(x) = x + x P(x^2), P from
+ *
+ *   small_fit(24, 5);
  */
 static const float_t erf_small_coef[ERF_SMALL_N + 1] = {
     float_f(0x1.06eba8p-3),  float_f(-0x1.81273cp-2), float_f(0x1.ce2b54p-4),
@@ -65,16 +153,12 @@ static const float_t erf_small_coef[ERF_SMALL_N + 1] = {
 
 /*
  * erf(x) = E + Q(x - c) for each interval, with E = round(erf(c)) and Q
- * from Sollya
+ * from
+ *
+ *   mid_fit(24, 4, 8);
  */
 static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
-    /*
-     * E = 0x1.91724ap-1;
-     * fpminimax(erf((x + (0.875))) - E, [|0,1,2,3,4,5,6,7,8|],
-     * [|single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, absolute)
-     * error 2^-34.578125
-     */
+    /* c = 7/8, error 2^-34.6 */
     {
      float_f(0x1.91724ap-1),
      float_f(-0x1.5c739ep-26),
@@ -87,13 +171,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.0558a6p-6),
      float_f(0x1.47e9fp-8),
      },
-    /*
-     * E = 0x1.c6dad2p-1;
-     * fpminimax(erf((x + (1.125))) - E, [|0,1,2,3,4,5,6,7,8|],
-     * [|single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, absolute)
-     * error 2^-33.859375
-     */
+    /* c = 9/8, error 2^-33.9 */
     {
      float_f(0x1.c6dad2p-1),
      float_f(0x1.05607p-26),
@@ -106,13 +184,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.5d6584p-8),
      float_f(0x1.776ed8p-10),
      },
-    /*
-     * E = 0x1.e5768cp-1;
-     * fpminimax(erf((x + (1.375))) - E, [|0,1,2,3,4,5,6,7,8|],
-     * [|single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, absolute)
-     * error 2^-34.6875
-     */
+    /* c = 11/8, error 2^-34.7 */
     {
      float_f(0x1.e5768cp-1),
      float_f(0x1.da57a8p-28),
@@ -125,13 +197,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(-0x1.f79ec4p-9),
      float_f(-0x1.f5915cp-9),
      },
-    /*
-     * E = 0x1.f4f694p-1;
-     * fpminimax(erf((x + (1.625))) - E, [|0,1,2,3,4,5,6,7,8|],
-     * [|single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, absolute)
-     * error 2^-34.71875
-     */
+    /* c = 13/8, error 2^-34.7 */
     {
      float_f(0x1.f4f694p-1),
      float_f(-0x1.26160ap-27),
@@ -144,13 +210,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(-0x1.16c49ap-7),
      float_f(-0x1.64d4b4p-10),
      },
-    /*
-     * E = 0x1.fbe61ep-1;
-     * fpminimax(erf((x + (1.875))) - E, [|0,1,2,3,4,5,6,7,8|],
-     * [|single,single,single,single,single,single,single,single,single|],
-     * [-0.125; 0.125], floating, absolute)
-     * error 2^-35.578125
-     */
+    /* c = 15/8, error 2^-35.6 */
     {
      float_f(0x1.fbe61ep-1),
      float_f(0x1.de9734p-26),
@@ -166,17 +226,13 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
 };
 
 /*
- * x e^(x^2) erfc(x) = G(1/x - c) for each interval of 1/x, G from Sollya
- * with its constant term to twice the precision, split in two
+ * x e^(x^2) erfc(x) = G(1/x - c) for each interval of 1/x, G with its
+ * constant term to twice the precision, split in two, from
+ *
+ *   tail_fit(24, 8, 6, 0.035966362250684725);
  */
 static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
-    /*
-     * fpminimax(exp(1/((x + (0.0625)))^2) * erfc(1/((x + (0.0625)))) / ((x
-     * + (0.0625))), [|0,1,2,3,4,5,6|],
-     * [|48,single,single,single,single,single,single|],
-     * [0.035966362250684725; 0.0625], floating, relative)
-     * relative error 2^-47.8
-     */
+    /* c = 1/16, error 2^-47.8 */
     {
      float_f(0x1.204ddcp-1),
      float_f(0x1.c1b978p-26),
@@ -187,13 +243,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.b3c91p-2),
      float_f(-0x1.761fdep-3),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.1875)))^2) * erfc(1/((x + (0.1875)))) / ((x
-     * + (0.1875))), [|0,1,2,3,4,5,6|],
-     * [|48,single,single,single,single,single,single|], [-0.0625; 0.0625],
-     * floating, relative)
-     * relative error 2^-33.9
-     */
+    /* c = 3/16, error 2^-33.9 */
     {
      float_f(0x1.1c08bcp-1),
      float_f(-0x1.aac5ecp-26),
@@ -204,13 +254,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.ad2928p-2),
      float_f(0x1.52a418p-2),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.3125)))^2) * erfc(1/((x + (0.3125)))) / ((x
-     * + (0.3125))), [|0,1,2,3,4,5,6|],
-     * [|48,single,single,single,single,single,single|], [-0.0625; 0.0625],
-     * floating, relative)
-     * relative error 2^-33.6
-     */
+    /* c = 5/16, error 2^-33.6 */
     {
      float_f(0x1.1471b2p-1),
      float_f(-0x1.1d2574p-26),
@@ -221,13 +265,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.166b58p-3),
      float_f(0x1.44778cp-2),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.4375)))^2) * erfc(1/((x + (0.4375)))) / ((x
-     * + (0.4375))), [|0,1,2,3,4,5,6|],
-     * [|48,single,single,single,single,single,single|], [-0.0625; 0.0625],
-     * floating, relative)
-     * relative error 2^-32.5
-     */
+    /* c = 7/16, error 2^-32.5 */
     {
      float_f(0x1.0ac974p-1),
      float_f(-0x1.e55a8p-27),
@@ -246,17 +284,13 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
 #define ERFC_H_N    8
 
 /*
- * e^(x^2) erfc(x) = H(x - c) for each interval, H from Sollya with its
- * constant term to twice the precision, split in two
+ * e^(x^2) erfc(x) = H(x - c) for each interval, H with its constant term
+ * to twice the precision, split in two, from
+ *
+ *   h_fit(24, 8);
  */
 static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
-    /*
-     * fpminimax(F, [|0,1,2,3,4,5,6,7,8|],
-     * [|48,single,single,single,single,single,single,single,single|],
-     * [-0.25; 0.25], floating, relative), F = e^(x + 0.25)^2 erfc(x +
-     * 0.25) as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-30.1328125
-     */
+    /* c = 1/4, error 2^-30.1 */
     {
      float_f(0x1.8a6adcp-1),
      float_f(0x1.b2f514p-26),
@@ -269,13 +303,7 @@ static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
      float_f(-0x1.181088p-5),
      float_f(0x1.de7576p-7),
      },
-    /*
-     * fpminimax(F, [|0,1,2,3,4,5,6,7,8|],
-     * [|48,single,single,single,single,single,single,single,single|],
-     * [-0.25; 0.25], floating, relative), F = e^(x + 0.75)^2 erfc(x +
-     * 0.75) as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-30.0546875
-     */
+    /* c = 3/4, error 2^-30.1 */
     {
      float_f(0x1.038d54p-1),
      float_f(0x1.d468ccp-26),
@@ -288,13 +316,7 @@ static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
      float_f(-0x1.85ed0ap-8),
      float_f(0x1.158f7p-9),
      },
-    /*
-     * fpminimax(F, [|0,1,2,3,4,5,6,7,8|],
-     * [|48,single,single,single,single,single,single,single,single|],
-     * [-0.25; 0.25], floating, relative), F = e^(x + 1.25)^2 erfc(x +
-     * 1.25) as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-32.0625
-     */
+    /* c = 5/4, error 2^-32.1 */
     {
      float_f(0x1.78a692p-2),
      float_f(0x1.39e96p-30),
@@ -307,13 +329,7 @@ static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
      float_f(-0x1.5667e2p-10),
      float_f(0x1.de060cp-12),
      },
-    /*
-     * fpminimax(F, [|0,1,2,3,4,5,6,7,8|],
-     * [|48,single,single,single,single,single,single,single,single|],
-     * [-0.25; 0.25], floating, relative), F = e^(x + 1.75)^2 erfc(x +
-     * 1.75) as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-30.7890625
-     */
+    /* c = 7/4, error 2^-30.8 */
     {
      float_f(0x1.23cfc2p-2),
      float_f(0x1.e3d9c4p-27),

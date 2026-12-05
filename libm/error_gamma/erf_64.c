@@ -46,11 +46,99 @@
 #define ERFC_MAX float_f(27.226017111108366)
 
 /*
- * erf(x) = x + x P(x^2), P from Sollya:
- * fpminimax(erf(sqrt(x))/sqrt(x) - 1, [|0,1,2,3,4,5,6,7,8,9,10|],
- * [|double,double,double,double,double,double,double,double,double,double,double|],
- * [8.673617379884035e-19; 0.5625], floating, absolute)
- * error 2^-56.15625
+ * the coefficient tables below are printed by this Sollya script followed by
+ * the call shown above each table (sollya < script). fits are fpminimax in
+ * the format of precision f at 500 bits (600 for h_fit), each piece of
+ * degree n: small_fit for erf below 0.75, mid_fit for intervals of width 1/w
+ * from 0.75 to 2, tail_fit for intervals of width 1/w of 1/x up to 1/2, the
+ * first starting at a0 + c, with a0 the shortest decimal for the double
+ * 0.99 / ERFC_MAX - c, and h_fit for erfc below 2 in four intervals of
+ * width 1/2
+ *
+ *   prec = 500!;
+ *   display = hexadecimal!;
+ *   procedure hx(v) {
+ *       var s, t, i;
+ *       s = "" @ v;
+ *       t = s[0];
+ *       for i from 1 to length(s) - 1 do {
+ *           if s[i - 1] == "p" && s[i] != "-" then t = t @ "+";
+ *           t = t @ s[i];
+ *       };
+ *       return t;
+ *   };
+ *   procedure fl(f, n) {
+ *       var l, k;
+ *       l = [||];
+ *       for k from 1 to n do l = l :. f;
+ *       return l;
+ *   };
+ *   procedure row(c, d, e, l) {
+ *       var m, v;
+ *       display = decimal!;
+ *       m = -nearestint(10 * log2(e));
+ *       write("    /", "* c = ", c * d, "/", d, ", error 2^-");
+ *       write(floor(m / 10), ".", m - 10 * floor(m / 10), " *", "/\n");
+ *       display = hexadecimal!;
+ *       write("    {\n");
+ *       for v in l do write("        float_f(", hx(v), "),\n");
+ *       write("    },\n");
+ *   };
+ *   procedure split(c, d, f, p, g, a, b, n) {
+ *       var h, l, k;
+ *       h = round(coeff(p, 0), f, RN);
+ *       l = [|h, round(coeff(p, 0) - h, f, RN)|];
+ *       for k from 1 to n do l = l :. coeff(p, k);
+ *       row(c, d, dirtyinfnorm(p / g - 1, [a; b]), l);
+ *   };
+ *   procedure small_fit(f, n) {
+ *       var g, p, k;
+ *       g = erf(sqrt(x)) / sqrt(x) - 1;
+ *       p = fpminimax(g, n, fl(f, n + 1), [2^-60; 0.5625], floating, absolute);
+ *       for k from 0 to n do write("    float_f(", hx(coeff(p, k)), "),\n");
+ *   };
+ *   procedure mid_fit(f, w, n) {
+ *       var i, h, c, e, g, p, l, k;
+ *       h = 1 / (2 * w);
+ *       for i from 0 to 5 * w / 4 - 1 do {
+ *           c = 3 / 4 + (2 * i + 1) * h;
+ *           e = round(erf(c), f, RN);
+ *           g = erf(x + c) - e;
+ *           p = fpminimax(g, n, fl(f, n + 1), [-h; h], floating, absolute);
+ *           l = [|e|];
+ *           for k from 0 to n do l = l :. coeff(p, k);
+ *           row(c, 2 * w, dirtyinfnorm(p - g, [-h; h]), l);
+ *       };
+ *   };
+ *   procedure tail_fit(f, w, n, a0) {
+ *       var i, h, c, a, g, p;
+ *       h = 1 / (2 * w);
+ *       for i from 0 to w / 2 - 1 do {
+ *           c = (2 * i + 1) * h;
+ *           a = -h;
+ *           if i == 0 then a = a0;
+ *           g = exp(1 / (x + c)^2) * erfc(1 / (x + c)) / (x + c);
+ *           p = fpminimax(g, n, [|2 * f|] @ fl(f, n), [a; h], floating, relative);
+ *           split(c, 2 * w, f, p, g, a, h, n);
+ *       };
+ *   };
+ *   procedure h_fit(f, n) {
+ *       var i, c, g, p;
+ *       prec = 600!;
+ *       for i from 0 to 3 do {
+ *           c = (2 * i + 1) / 4;
+ *           g = exp((x + c)^2) * erfc(x + c);
+ *           p = fpminimax(g, n, [|2 * f|] @ fl(f, n), [-1/4; 1/4], floating, relative);
+ *           split(c, 4, f, p, g, -1/4, 1/4, n);
+ *       };
+ *       prec = 500!;
+ *   };
+ */
+
+/*
+ * erf(x) = x + x P(x^2), P from
+ *
+ *   small_fit(53, 10);
  */
 static const float_t erf_small_coef[ERF_SMALL_N + 1] = {
     float_f(0x1.06eba8214db69p-3),  float_f(-0x1.812746b037ap-2),
@@ -70,17 +158,12 @@ static const float_t erf_small_coef[ERF_SMALL_N + 1] = {
 
 /*
  * erf(x) = E + Q(x - c) for each interval, with E = round(erf(c)) and Q
- * from Sollya
+ * from
+ *
+ *   mid_fit(53, 4, 15);
  */
 static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
-    /*
-     * E = 0x1.91724951b8fc6p-1;
-     * fpminimax(erf((x + (0.875))) - E,
-     * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.125; 0.125], floating, absolute)
-     * error 2^-62.5
-     */
+    /* c = 7/8, error 2^-62.5 */
     {
      float_f(0x1.91724951b8fc6p-1),
      float_f(-0x1.279fcf39583cap-55),
@@ -100,14 +183,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.c0b92a4391c1fp-14),
      float_f(0x1.76f761e4651fbp-6),
      },
-    /*
-     * E = 0x1.c6dad2829ec62p-1;
-     * fpminimax(erf((x + (1.125))) - E,
-     * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.125; 0.125], floating, absolute)
-     * error 2^-62.1
-     */
+    /* c = 9/8, error 2^-62.1 */
     {
      float_f(0x1.c6dad2829ec62p-1),
      float_f(-0x1.ab6b4c6f15daap-57),
@@ -127,14 +203,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.b6ec76a1bc501p-14),
      float_f(0x1.336c1cecf8009p-5),
      },
-    /*
-     * E = 0x1.e5768c3b4a3fcp-1;
-     * fpminimax(erf((x + (1.375))) - E,
-     * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.125; 0.125], floating, absolute)
-     * error 2^-64.8
-     */
+    /* c = 11/8, error 2^-64.8 */
     {
      float_f(0x1.e5768c3b4a3fcp-1),
      float_f(0x1.8b68720ccd34ep-57),
@@ -154,14 +223,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(-0x1.4eb8ec1526dc6p-16),
      float_f(0x1.3ccbda7d29431p-8),
      },
-    /*
-     * E = 0x1.f4f693b67bd77p-1;
-     * fpminimax(erf((x + (1.625))) - E,
-     * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.125; 0.125], floating, absolute)
-     * error 2^-66.3
-     */
+    /* c = 13/8, error 2^-66.3 */
     {
      float_f(0x1.f4f693b67bd77p-1),
      float_f(-0x1.3a22ab0a0b261p-56),
@@ -181,14 +243,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(-0x1.063104a5a2069p-21),
      float_f(0x1.b2c8571884093p-10),
      },
-    /*
-     * E = 0x1.fbe61eef4cf6ap-1;
-     * fpminimax(erf((x + (1.875))) - E,
-     * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.125; 0.125], floating, absolute)
-     * error 2^-64.9
-     */
+    /* c = 15/8, error 2^-64.9 */
     {
      float_f(0x1.fbe61eef4cf6ap-1),
      float_f(0x1.15dd5766a9259p-55),
@@ -215,17 +270,13 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
 #define ERF_TAIL_N    12
 
 /*
- * x e^(x^2) erfc(x) = G(1/x - c) for each interval of 1/x, G from Sollya
- * with its constant term to twice the precision, split in two
+ * x e^(x^2) erfc(x) = G(1/x - c) for each interval of 1/x, G with its
+ * constant term to twice the precision, split in two, from
+ *
+ *   tail_fit(53, 16, 12, 0.005112277888824013);
  */
 static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
-    /*
-     * fpminimax(exp(1/((x + (0.03125)))^2) * erfc(1/((x + (0.03125)))) /
-     * ((x + (0.03125))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [0.005112277888824013; 0.03125], floating, relative)
-     * relative error 2^-81.5
-     */
+    /* c = 1/32, error 2^-81.5 */
     {
      float_f(0x1.20b966d77b904p-1),
      float_f(0x1.5270edc3c9e84p-56),
@@ -242,13 +293,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.0ff39ce2e6623p+5),
      float_f(-0x1.0d7b7999cc172p+2),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.09375)))^2) * erfc(1/((x + (0.09375)))) /
-     * ((x + (0.09375))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.03125; 0.03125], floating, relative)
-     * relative error 2^-65.8
-     */
+    /* c = 3/32, error 2^-65.8 */
     {
      float_f(0x1.1f9cad4692118p-1),
      float_f(-0x1.1720dd97fbeacp-56),
@@ -265,13 +310,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.a808bf271c689p+3),
      float_f(-0x1.b1f7a52b855d5p+5),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.15625)))^2) * erfc(1/((x + (0.15625)))) /
-     * ((x + (0.15625))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.03125; 0.03125], floating, relative)
-     * relative error 2^-64.4
-     */
+    /* c = 5/32, error 2^-64.4 */
     {
      float_f(0x1.1d75f320922dap-1),
      float_f(-0x1.0e9589776361p-58),
@@ -288,13 +327,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.3aa29f9360551p+3),
      float_f(-0x1.4002729432323p+2),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.21875)))^2) * erfc(1/((x + (0.21875)))) /
-     * ((x + (0.21875))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.03125; 0.03125], floating, relative)
-     * relative error 2^-66.1
-     */
+    /* c = 7/32, error 2^-66.1 */
     {
      float_f(0x1.1a6611b6a78a9p-1),
      float_f(-0x1.2d6c4899fda34p-56),
@@ -311,13 +344,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.4878fa167ceb7p+2),
      float_f(0x1.470166b6161b7p+3),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.28125)))^2) * erfc(1/((x + (0.28125)))) /
-     * ((x + (0.28125))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.03125; 0.03125], floating, relative)
-     * relative error 2^-64.6
-     */
+    /* c = 9/32, error 2^-64.6 */
     {
      float_f(0x1.1695505bb594ep-1),
      float_f(0x1.6ced9caaeca7cp-56),
@@ -334,13 +361,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.20cccee04e71fp-2),
      float_f(0x1.c04e88a2486d2p+1),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.34375)))^2) * erfc(1/((x + (0.34375)))) /
-     * ((x + (0.34375))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.03125; 0.03125], floating, relative)
-     * relative error 2^-66.1
-     */
+    /* c = 11/32, error 2^-66.1 */
     {
      float_f(0x1.122d51467a0c6p-1),
      float_f(0x1.361b1c25329f4p-56),
@@ -357,13 +378,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.a6abf9428afap-1),
      float_f(0x1.4229a59ddb38cp-7),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.40625)))^2) * erfc(1/((x + (0.40625)))) /
-     * ((x + (0.40625))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.03125; 0.03125], floating, relative)
-     * relative error 2^-64.0
-     */
+    /* c = 13/32, error 2^-64.0 */
     {
      float_f(0x1.0d54f258fc60fp-1),
      float_f(-0x1.0bce9dcf61654p-55),
@@ -380,13 +395,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.a4cb57b3d4817p-3),
      float_f(-0x1.be77212df6p-3),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.46875)))^2) * erfc(1/((x + (0.46875)))) /
-     * ((x + (0.46875))), [|0,1,2,3,4,5,6,7,8,9,10,11,12|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.03125; 0.03125], floating, relative)
-     * relative error 2^-66.4
-     */
+    /* c = 15/32, error 2^-66.4 */
     {
      float_f(0x1.082e296bf2d7ep-1),
      float_f(-0x1.f71e97a573bc2p-55),
@@ -413,16 +422,12 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
 
 /*
  * erf(x) = E + Q(x - c) for each interval, with E = round(erf(c)) and Q
- * from Sollya
+ * from
+ *
+ *   mid_fit(53, 8, 11);
  */
 static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
-    /*
-     * E = 0x1.7fb9bfaed8078p-1;
-     * fpminimax(erf((x + (0.8125))) - E, [|0,1,2,3,4,5,6,7,8,9,10,11|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.0625; 0.0625], floating, absolute)
-     * error 2^-62.640625
-     */
+    /* c = 13/16, error 2^-62.6 */
     {
      float_f(0x1.7fb9bfaed8078p-1),
      float_f(0x1.66d9be5ca4488p-56),
@@ -438,13 +443,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.3043965e90296p-11),
      float_f(-0x1.6ea713a63fe37p-12),
      },
-    /*
-     * E = 0x1.a1551a16aaeafp-1;
-     * fpminimax(erf((x + (0.9375))) - E, [|0,1,2,3,4,5,6,7,8,9,10,11|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.0625; 0.0625], floating, absolute)
-     * error 2^-63.28125
-     */
+    /* c = 15/16, error 2^-63.3 */
     {
      float_f(0x1.a1551a16aaeafp-1),
      float_f(0x1.a54501b5be808p-57),
@@ -460,13 +459,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.23d10072228dbp-10),
      float_f(-0x1.516fa35dd4242p-12),
      },
-    /*
-     * E = 0x1.bbef0fbde6221p-1;
-     * fpminimax(erf((x + (1.0625))) - E, [|0,1,2,3,4,5,6,7,8,9,10,11|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.0625; 0.0625], floating, absolute)
-     * error 2^-64.65625
-     */
+    /* c = 17/16, error 2^-64.7 */
     {
      float_f(0x1.bbef0fbde6221p-1),
      float_f(-0x1.322b7c595bcdep-55),
@@ -482,13 +475,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.434012755776ep-10),
      float_f(0x1.4dc3dbfe4a317p-13),
      },
-    /*
-     * E = 0x1.d0580b2cfd249p-1;
-     * fpminimax(erf((x + (1.1875))) - E, [|0,1,2,3,4,5,6,7,8,9,10,11|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.0625; 0.0625], floating, absolute)
-     * error 2^-63.34375
-     */
+    /* c = 19/16, error 2^-63.3 */
     {
      float_f(0x1.d0580b2cfd249p-1),
      float_f(0x1.4fc78d30c0b22p-55),
@@ -504,13 +491,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.0598e6ac207a5p-10),
      float_f(-0x1.a644827c0008fp-11),
      },
-    /*
-     * E = 0x1.df85ea8db188ep-1;
-     * fpminimax(erf((x + (1.3125))) - E, [|0,1,2,3,4,5,6,7,8,9,10,11|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.0625; 0.0625], floating, absolute)
-     * error 2^-65.53125
-     */
+    /* c = 21/16, error 2^-65.5 */
     {
      float_f(0x1.df85ea8db188ep-1),
      float_f(-0x1.f71fdf45ac88bp-55),
@@ -526,13 +507,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.262739a624b32p-11),
      float_f(-0x1.ede149d1126e4p-12),
      },
-    /*
-     * E = 0x1.ea7730ed0bbb9p-1;
-     * fpminimax(erf((x + (1.4375))) - E, [|0,1,2,3,4,5,6,7,8,9,10,11|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.0625; 0.0625], floating, absolute)
-     * error 2^-63.453125
-     */
+    /* c = 23/16, error 2^-63.5 */
     {
      float_f(0x1.ea7730ed0bbb9p-1),
      float_f(0x1.2c5bde4f0ad33p-55),
@@ -548,13 +523,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(0x1.a89c5050d29f7p-14),
      float_f(0x1.99239fbf043aap-13),
      },
-    /*
-     * E = 0x1.f21c9f12f0677p-1;
-     * fpminimax(erf((x + (1.5625))) - E, [|0,1,2,3,4,5,6,7,8,9,10,11|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.0625; 0.0625], floating, absolute)
-     * error 2^-64.34375
-     */
+    /* c = 25/16, error 2^-64.4 */
     {
      float_f(0x1.f21c9f12f0677p-1),
      float_f(-0x1.7f09df66c3856p-58),
@@ -570,13 +539,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(-0x1.01913468becfp-12),
      float_f(0x1.3962bcea08a78p-14),
      },
-    /*
-     * E = 0x1.f74a6d9a38383p-1;
-     * fpminimax(erf((x + (1.6875))) - E, [|0,1,2,3,4,5,6,7,8,9,10,11|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.0625; 0.0625], floating, absolute)
-     * error 2^-64.84375
-     */
+    /* c = 27/16, error 2^-64.8 */
     {
      float_f(0x1.f74a6d9a38383p-1),
      float_f(0x1.c339c434513f9p-55),
@@ -592,13 +555,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(-0x1.b78bf37764c47p-12),
      float_f(-0x1.08a7c9658b8f1p-12),
      },
-    /*
-     * E = 0x1.fab0dd89d1309p-1;
-     * fpminimax(erf((x + (1.8125))) - E, [|0,1,2,3,4,5,6,7,8,9,10,11|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.0625; 0.0625], floating, absolute)
-     * error 2^-65.25
-     */
+    /* c = 29/16, error 2^-65.3 */
     {
      float_f(0x1.fab0dd89d1309p-1),
      float_f(-0x1.ae63122b279fep-55),
@@ -614,13 +571,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
      float_f(-0x1.c2345cc3805dcp-12),
      float_f(0x1.7eb92d55a14d2p-13),
      },
-    /*
-     * E = 0x1.fcdacca0bfb73p-1;
-     * fpminimax(erf((x + (1.9375))) - E, [|0,1,2,3,4,5,6,7,8,9,10,11|],
-     * [|double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.0625; 0.0625], floating, absolute)
-     * error 2^-67.28125
-     */
+    /* c = 31/16, error 2^-67.3 */
     {
      float_f(0x1.fcdacca0bfb73p-1),
      float_f(-0x1.2c33dc828c404p-55),
@@ -643,17 +594,13 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
 #define ERF_TAIL_N    9
 
 /*
- * x e^(x^2) erfc(x) = G(1/x - c) for each interval of 1/x, G from Sollya
- * with its constant term to twice the precision, split in two
+ * x e^(x^2) erfc(x) = G(1/x - c) for each interval of 1/x, G with its
+ * constant term to twice the precision, split in two, from
+ *
+ *   tail_fit(53, 32, 9, 0.020737277888824013);
  */
 static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
-    /*
-     * fpminimax(exp(1/((x + (0.015625)))^2) * erfc(1/((x + (0.015625)))) /
-     * ((x + (0.015625))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [0.020737277888824013; 0.015625], floating, relative)
-     * relative error 2^-90.9
-     */
+    /* c = 1/64, error 2^-90.9 */
     {
      float_f(0x1.20d46ef105dacp-1),
      float_f(-0x1.a691142de48c8p-57),
@@ -667,13 +614,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.da2b8035443a7p+1),
      float_f(-0x1.39cedd645d656p+2),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.046875)))^2) * erfc(1/((x + (0.046875)))) /
-     * ((x + (0.046875))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-65.4
-     */
+    /* c = 3/64, error 2^-65.4 */
     {
      float_f(0x1.208c7ae824564p-1),
      float_f(0x1.dd593bd4eeadcp-55),
@@ -687,13 +628,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.205a5a6c95389p+1),
      float_f(-0x1.7ce673782e9acp+2),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.078125)))^2) * erfc(1/((x + (0.078125)))) /
-     * ((x + (0.078125))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-66.0
-     */
+    /* c = 5/64, error 2^-66.0 */
     {
      float_f(0x1.1ffdd107158ap-1),
      float_f(-0x1.dc17d9a468d8ap-55),
@@ -707,13 +642,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.eb5289e26d45dp-2),
      float_f(-0x1.875bc1b084d16p+2),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.109375)))^2) * erfc(1/((x + (0.109375)))) /
-     * ((x + (0.109375))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-64.6
-     */
+    /* c = 7/64, error 2^-64.6 */
     {
      float_f(0x1.1f2ad77c3ea0ap-1),
      float_f(-0x1.c14a63e0efd38p-57),
@@ -727,13 +656,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.ebe950ff2eacbp-1),
      float_f(-0x1.f3b5157f22752p+1),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.140625)))^2) * erfc(1/((x + (0.140625)))) /
-     * ((x + (0.140625))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-64.7
-     */
+    /* c = 9/64, error 2^-64.7 */
     {
      float_f(0x1.1e16f3e421bc4p-1),
      float_f(0x1.f438eead9812p-57),
@@ -747,13 +670,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.ab3c2665ec405p+0),
      float_f(-0x1.371e39619085ep+0),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.171875)))^2) * erfc(1/((x + (0.171875)))) /
-     * ((x + (0.171875))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-65.6
-     */
+    /* c = 11/64, error 2^-65.6 */
     {
      float_f(0x1.1cc656c549d2p-1),
      float_f(0x1.137303577457p-56),
@@ -767,13 +684,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.b72626bfddf31p+0),
      float_f(0x1.5fc62fcdfa975p-1),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.203125)))^2) * erfc(1/((x + (0.203125)))) /
-     * ((x + (0.203125))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-67.0
-     */
+    /* c = 13/64, error 2^-67.0 */
     {
      float_f(0x1.1b3dc235d9029p-1),
      float_f(-0x1.e404ef66c6c1p-56),
@@ -787,13 +698,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.61556155da99ep+0),
      float_f(0x1.8905738073c14p+0),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.234375)))^2) * erfc(1/((x + (0.234375)))) /
-     * ((x + (0.234375))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-67.5
-     */
+    /* c = 15/64, error 2^-67.5 */
     {
      float_f(0x1.198251e214eedp-1),
      float_f(-0x1.b0b9c5d55e5dcp-55),
@@ -807,13 +712,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.da3a25f61d7ecp-1),
      float_f(0x1.9b860a0827666p+0),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.265625)))^2) * erfc(1/((x + (0.265625)))) /
-     * ((x + (0.265625))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-66.9
-     */
+    /* c = 17/64, error 2^-66.9 */
     {
      float_f(0x1.179948e0156d1p-1),
      float_f(-0x1.9ceb761a39ecp-57),
@@ -827,13 +726,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.06be55767a799p-1),
      float_f(0x1.4d857d5578c2ep+0),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.296875)))^2) * erfc(1/((x + (0.296875)))) /
-     * ((x + (0.296875))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-64.0
-     */
+    /* c = 19/64, error 2^-64.0 */
     {
      float_f(0x1.1587e7c7bbcdbp-1),
      float_f(-0x1.5b13367e64adp-57),
@@ -847,13 +740,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.a3330167b1a57p-3),
      float_f(0x1.af03dbde227cep-1),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.328125)))^2) * erfc(1/((x + (0.328125)))) /
-     * ((x + (0.328125))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-64.3
-     */
+    /* c = 21/64, error 2^-64.3 */
     {
      float_f(0x1.13534be04b90dp-1),
      float_f(0x1.32b08dfa984a8p-56),
@@ -867,13 +754,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(-0x1.6d485d8cd906p-8),
      float_f(0x1.280215cf97f2ap-1),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.359375)))^2) * erfc(1/((x + (0.359375)))) /
-     * ((x + (0.359375))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-67.9
-     */
+    /* c = 23/64, error 2^-67.9 */
     {
      float_f(0x1.1100570db95f2p-1),
      float_f(-0x1.a154f007a5bfp-58),
@@ -887,13 +768,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.aea68026d8604p-4),
      float_f(0x1.14d9743abaf58p-2),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.390625)))^2) * erfc(1/((x + (0.390625)))) /
-     * ((x + (0.390625))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-64.3
-     */
+    /* c = 25/64, error 2^-64.3 */
     {
      float_f(0x1.0e939f7bcd446p-1),
      float_f(-0x1.ec0202f753414p-56),
@@ -907,13 +782,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.3bc0535c83f17p-3),
      float_f(0x1.1a778947cf18cp-3),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.421875)))^2) * erfc(1/((x + (0.421875)))) /
-     * ((x + (0.421875))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-64.3
-     */
+    /* c = 27/64, error 2^-64.3 */
     {
      float_f(0x1.0c1165b9ad2cep-1),
      float_f(-0x1.b4e0f3cd299ep-57),
@@ -927,13 +796,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.519dde8419e9dp-3),
      float_f(0x1.25137018110a4p-5),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.453125)))^2) * erfc(1/((x + (0.453125)))) /
-     * ((x + (0.453125))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-66.3
-     */
+    /* c = 29/64, error 2^-66.3 */
     {
      float_f(0x1.097d8fed976cdp-1),
      float_f(0x1.2de3b2fecdb08p-56),
@@ -947,13 +810,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      float_f(0x1.3c1e1b9da8624p-3),
      float_f(-0x1.20bea424cb391p-4),
      },
-    /*
-     * fpminimax(exp(1/((x + (0.484375)))^2) * erfc(1/((x + (0.484375)))) /
-     * ((x + (0.484375))), [|0,1,2,3,4,5,6,7,8,9|],
-     * [|106,double,double,double,double,double,double,double,double,double|],
-     * [-0.015625; 0.015625], floating, relative)
-     * relative error 2^-64.2
-     */
+    /* c = 31/64, error 2^-64.2 */
     {
      float_f(0x1.06dba8e355de1p-1),
      float_f(0x1.80e36255b9e5p-58),
@@ -977,17 +834,13 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
 #define ERFC_H_N    15
 
 /*
- * e^(x^2) erfc(x) = H(x - c) for each interval, H from Sollya with its
- * constant term to twice the precision, split in two
+ * e^(x^2) erfc(x) = H(x - c) for each interval, H with its constant term
+ * to twice the precision, split in two, from
+ *
+ *   h_fit(53, 15);
  */
 static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
-    /*
-     * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.25; 0.25], floating, relative), F = e^(x + 0.25)^2 erfc(x +
-     * 0.25) as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-60.515625
-     */
+    /* c = 1/4, error 2^-60.5 */
     {
      float_f(0x1.8a6adcda2ea92p-1),
      float_f(-0x1.b84386c42db6p-57),
@@ -1007,13 +860,7 @@ static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
      float_f(0x1.cb7eda83646a4p-15),
      float_f(-0x1.5c9680b0506f7p-16),
      },
-    /*
-     * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.25; 0.25], floating, relative), F = e^(x + 0.75)^2 erfc(x +
-     * 0.75) as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-60.4375
-     */
+    /* c = 3/4, error 2^-60.4 */
     {
      float_f(0x1.038d54ea3d834p-1),
      float_f(-0x1.ebeaf2776373cp-55),
@@ -1033,13 +880,7 @@ static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
      float_f(0x1.377897cfb553bp-18),
      float_f(0x1.0e30306ec0e83p-24),
      },
-    /*
-     * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.25; 0.25], floating, relative), F = e^(x + 1.25)^2 erfc(x +
-     * 1.25) as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-60.28125
-     */
+    /* c = 5/4, error 2^-60.3 */
     {
      float_f(0x1.78a692138767ap-2),
      float_f(0x1.67075516929p-63),
@@ -1059,13 +900,7 @@ static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
      float_f(0x1.03b3e9313ac97p-21),
      float_f(0x1.26b70769bdd4bp-20),
      },
-    /*
-     * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15|],
-     * [|106,double,double,double,double,double,double,double,double,double,double,double,double,double,double,double|],
-     * [-0.25; 0.25], floating, relative), F = e^(x + 1.75)^2 erfc(x +
-     * 1.75) as a degree 60 Chebyshev interpolant from MPFR
-     * relative error 2^-59.859375
-     */
+    /* c = 7/4, error 2^-59.9 */
     {
      float_f(0x1.23cfc2f1dc7ep-2),
      float_f(0x1.3aa9a9e99d68cp-57),
