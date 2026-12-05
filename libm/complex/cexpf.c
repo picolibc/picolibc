@@ -32,15 +32,21 @@
  * Marco Atzeri <marco_atzeri@yahoo.it>
  */
 
+#define CX_FLOAT
 #include "local-complex.h"
 
-float complex
-cexpf(float complex z)
-{
-    float r, x, y;
+#ifdef CX_IMPL
 
-    x = crealf(z);
-    y = cimagf(z);
-    r = expf(x);
-    return CMPLXF(r * cosf(y), r * sinf(y));
+#include "cexp_inc.c"
+
+cfloat_t
+name(cexp)(cfloat_t z)
+{
+    return name(cx_cexp)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(cexp)
+
+#endif

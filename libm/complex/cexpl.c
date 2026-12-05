@@ -29,19 +29,21 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-cexpl(long double complex z)
+#include "cexp_inc.c"
+
+cfloat_t
+name(cexp)(cfloat_t z)
 {
-    long double r, x, y;
-
-    x = creall(z);
-    y = cimagl(z);
-    r = expl(x);
-    return CMPLXL(r * cosl(y), r * sinl(y));
+    return name(cx_cexp)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(cexp)
 
 #endif
