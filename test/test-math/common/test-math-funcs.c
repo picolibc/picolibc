@@ -70,6 +70,14 @@ volatile long double complex cl1, cl2;
 #endif
 #endif
 
+/*
+ * With split-large-tests, part 0 calls the real functions and part 1
+ * the complex ones, so that each fits on small targets
+ */
+#ifndef TEST_PART
+#define TEST_PART -1
+#endif
+
 fexcept_t fex;
 fenv_t    fen;
 femode_t  fem;
@@ -801,6 +809,7 @@ main(void)
     printf("sizeof float %ld double %ld long double %ld\n", (long)sizeof(float),
            (long)sizeof(double), (long)sizeof(long double));
 
+#if TEST_PART != 1
     test_classify();
     test_trig();
     test_hyperbolic();
@@ -815,10 +824,13 @@ main(void)
     test_narrow();
     test_compare();
     test_long_double();
-    test_complex();
-    test_complex_long_double();
     test_extensions();
     test_fenv();
+#endif
+#if TEST_PART != 0
+    test_complex();
+    test_complex_long_double();
+#endif
 
     return 0;
 }

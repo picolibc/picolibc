@@ -268,6 +268,12 @@ test_extra_c_args = {
 
 test_args = {}
 
+# Tests built in parts with split-large-tests, selected by -DTEST_PART
+test_split_parts = {
+  'test-math-funcs': ['0', '1'],
+  'test-tgmath': ['0', '1'],
+}
+
 # glibc lacks the POSIX.1-2024 M_ constants
 test_skip_native = [
   'test-math_h',
@@ -333,18 +339,30 @@ foreach params : targets
       t1_src = dir / t1 + '.c'
       test_file_name_arg=['-DTEST_FILE_NAME="' + t1 + target + '.txt"']
 
-      test(t1 + target,
-           executable(t1 + target, [t1_src] + test_extra_src.get(t1, []) + test_lock_valid,
-                      c_args: printf_compile_args_d + test_file_name_arg + test_extra_c_args.get(t1, []) + _c_args,
-                      link_args: printf_link_args_d + _link_args,
-                      objects: _objs,
-                      link_depends:  _link_depends,
-                      link_with: test_extra_libs.get(t1, []),
-                      include_directories: [inc, test_inc[dir]]),
-           depends: bios_bin,
-           timeout: 120,
-           suite: 'test-math',
-           env: test_env)
+      _parts = ['']
+      if get_option('split-large-tests')
+        _parts = test_split_parts.get(t1, [''])
+      endif
+      foreach part : _parts
+        t1_name = t1
+        part_arg = []
+        if part != ''
+          t1_name = t1 + '-' + part
+          part_arg = ['-DTEST_PART=' + part]
+        endif
+        test(t1_name + target,
+             executable(t1_name + target, [t1_src] + test_extra_src.get(t1, []) + test_lock_valid,
+                        c_args: printf_compile_args_d + test_file_name_arg + test_extra_c_args.get(t1, []) + part_arg + _c_args,
+                        link_args: printf_link_args_d + _link_args,
+                        objects: _objs,
+                        link_depends:  _link_depends,
+                        link_with: test_extra_libs.get(t1, []),
+                        include_directories: [inc, test_inc[dir]]),
+             depends: bios_bin,
+             timeout: 120,
+             suite: 'test-math',
+             env: test_env)
+      endforeach
     endforeach
   endforeach
 

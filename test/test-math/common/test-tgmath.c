@@ -112,6 +112,18 @@ same(long double a, long double b)
 #define CHECK_LCVAL(expr, ref) ((void)0)
 #endif
 
+/*
+ * With split-large-tests, part 0 checks the real values and part 1 the
+ * complex ones, so that each fits on small targets
+ */
+#if defined(TEST_PART) && TEST_PART == 0
+#undef CHECK_CVAL
+#define CHECK_CVAL(expr, ref) ((void)0)
+#elif defined(TEST_PART) && TEST_PART == 1
+#undef CHECK_VAL
+#define CHECK_VAL(expr, ref) ((void)0)
+#endif
+
 static volatile float       xf = 0.5f;
 static volatile double      xd = 0.5;
 static volatile long double xl = 0.5L;
