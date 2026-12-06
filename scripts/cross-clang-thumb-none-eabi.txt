@@ -3,7 +3,7 @@ c = ['clang', '-m32', '-target', 'arm-none-eabi', '-mthumb', '-march=armv5', '-m
 cpp = ['clang', '-m32', '-target', 'arm-none-eabi', '-mthumb', '-march=armv5', '-mfloat-abi=soft', '-nostdlib']
 ar = 'arm-none-eabi-ar'
 as = 'arm-none-eab-as'
-nm = 'arm-none-eab-nm'
+nm = 'llvm-nm'
 strip = 'arm-none-eabi-strip'
 # only needed to run tests
 exe_wrapper = ['env', 'run-arm']
