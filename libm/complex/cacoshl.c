@@ -29,21 +29,33 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-cacoshl(long double complex z)
+#include "casin_inc.c"
+
+cfloat_t
+name(cacosh)(cfloat_t z)
 {
-    long double complex w;
+    /* ±i cacos(z) */
+    cfloat_t w = name(cx_cacos)(z);
+    float_t  rx = cre_f(w), ry = cim_f(w);
 
-#if 0 /* does not give the principal value */
-	w = (double complex) I * cacosl(z);
-#else
-    w = clogl(z + csqrtl(z + 1) * csqrtl(z - 1));
-#endif
-    return w;
+    if (isnan(rx) && isnan(ry))
+        return cmplx_f(ry, rx);
+    if (isnan(rx))
+        return cmplx_f(name(fabs)(ry), rx);
+    /* cacosh(±0 + i NaN) is NaN + i pi/2 */
+    if (isnan(ry))
+        return cmplx_f(ry, cre_f(z) == 0 ? rx : ry);
+    /* rx >= 0; copysign here trips a GCC 15 -Os bug on armv7 soft float */
+    return cmplx_f(name(fabs)(ry), signbit(cim_f(z)) ? -rx : rx);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(cacosh)
 
 #endif

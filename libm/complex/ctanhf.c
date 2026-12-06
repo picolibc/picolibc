@@ -32,15 +32,21 @@
  * Marco Atzeri <marco_atzeri@yahoo.it>
  */
 
+#define CX_FLOAT
 #include "local-complex.h"
 
-float complex
-ctanhf(float complex z)
-{
-    float x, y, d;
+#ifdef CX_IMPL
 
-    x = crealf(z);
-    y = cimagf(z);
-    d = coshf(2.0f * x) + cosf(2.0f * y);
-    return CMPLXF(sinhf(2.0f * x) / d, sinf(2.0f * y) / d);
+#include "ctanh_inc.c"
+
+cfloat_t
+name(ctanh)(cfloat_t z)
+{
+    return name(cx_ctanh)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(ctanh)
+
+#endif

@@ -30,19 +30,22 @@ PORTABILITY
 */
 
 #define _GNU_SOURCE
+#define CX_LONG_DOUBLE
+#define CX_LOG10
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-clog10l(long double complex z)
+#include "clog_inc.c"
+
+cfloat_t
+name(clog10)(cfloat_t z)
 {
-    long double p, rr;
-
-    rr = cabsl(z);
-    p = log10l(rr);
-    rr = atan2l(cimagl(z), creall(z)) * _M_IVLN10L;
-    return CMPLXL(p, rr);
+    return name(cx_clog)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(clog10)
 
 #endif

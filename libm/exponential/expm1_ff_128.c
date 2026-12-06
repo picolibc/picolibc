@@ -36,11 +36,9 @@
 #define WANT_FLOAT128
 #include "local-libm.h"
 
-#ifdef float_t
+#if defined(float_t)
 
-#include "../trigonometric/trig.h"
-#include "../trigonometric/rem_pio2_128.h"
-#include "../trigonometric/rem_pio2_inline_inc.c"
-#include "redupi_inc.c"
+#include "exp_core_128.h"
+#include "expm1_ff_inc.c"
 
 #endif

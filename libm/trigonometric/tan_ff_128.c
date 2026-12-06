@@ -33,30 +33,14 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* included after the per-format rem_pio2 constants and reduction */
+#define WANT_FLOAT128
+#include "local-libm.h"
 
-/* x minus the nearest multiple of pi, for the complex tangents */
-float_t name(_redupi)(float_t x);
-
-float_t
-name(_redupi)(float_t x)
-{
-    trig_rem_t r;
-
-    if (name(fabs)(x) < RP_PIO2_HI)
-        return x;
-    if (!isfinite(x))
-        return x - x;
-    /* x = n pi/2 + hi + lo; for odd n, step to the nearer multiple of pi */
-    r = name(_rem_pio2)(x);
-    if ((int)r.n & 1) {
-        if (r.hi > 0) {
-            r.hi -= RP_PIO2_HI;
-            r.lo -= RP_PIO2_LO;
-        } else {
-            r.hi += RP_PIO2_HI;
-            r.lo += RP_PIO2_LO;
-        }
-    }
-    return r.hi + r.lo;
-}
+#ifdef float_t
+#include "trig.h"
+#include "sin_kernel_128.h"
+#include "cos_kernel_128.h"
+#include "tan_kernel_128.h"
+#include "rem_pio2_128.h"
+#include "tan_ff_inc.c"
+#endif

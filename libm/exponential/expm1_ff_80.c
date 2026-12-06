@@ -33,14 +33,12 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT32
+#define WANT_FLOAT80
 #include "local-libm.h"
 
-#ifdef float_t
+#if defined(float_t)
 
-#include "../trigonometric/trig.h"
-#include "../trigonometric/rem_pio2_32.h"
-#include "../trigonometric/rem_pio2_inline_inc.c"
-#include "redupi_inc.c"
+#include "exp_core_80.h"
+#include "expm1_ff_inc.c"
 
 #endif

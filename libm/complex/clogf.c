@@ -32,15 +32,21 @@
  * Marco Atzeri <marco_atzeri@yahoo.it>
  */
 
+#define CX_FLOAT
 #include "local-complex.h"
 
-float complex
-clogf(float complex z)
-{
-    float p, rr;
+#ifdef CX_IMPL
 
-    rr = cabsf(z);
-    p = logf(rr);
-    rr = atan2f(cimagf(z), crealf(z));
-    return CMPLXF(p, rr);
+#include "clog_inc.c"
+
+cfloat_t
+name(clog)(cfloat_t z)
+{
+    return name(cx_clog)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(clog)
+
+#endif

@@ -64,22 +64,24 @@ QUICKREF
 
 */
 
+#define CX_DOUBLE
 #include "local-complex.h"
 
-double complex
-ctan(double complex z)
+#ifdef CX_IMPL
+
+#include "ctanh_inc.c"
+
+cfloat_t
+name(ctan)(cfloat_t z)
 {
-    double d;
+    /* -i ctanh(i z), which the symmetries of ctanh make a swap */
+    cfloat_t w = name(cx_ctanh)(cmplx_f(cim_f(z), cre_f(z)));
 
-    d = cos(2.0 * creal(z)) + cosh(2.0 * cimag(z));
-
-    if (fabs(d) < 0.25)
-        d = _ctans(z);
-
-    if (d == 0.0) {
-        /* mtherr ("ctan", OVERFLOW); */
-        return CMPLX(HUGE_VAL, HUGE_VAL);
-    }
-
-    return CMPLX(sin(2.0 * creal(z)) / d, sinh(2.0 * cimag(z)) / d);
+    return cmplx_f(cim_f(w), cre_f(w));
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(ctan)
+
+#endif

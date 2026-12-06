@@ -74,25 +74,21 @@ QUICKREF
 
 */
 
+#define CX_DOUBLE
 #include "local-complex.h"
 
-double complex
-cacos(double complex z)
+#ifdef CX_IMPL
+
+#include "casin_inc.c"
+
+cfloat_t
+name(cacos)(cfloat_t z)
 {
-    double complex w;
-
-    /* FIXME: The original NetBSD code results in an ICE when trying to
-       build this function on ARM/Thumb using gcc 4.5.1.  For now we use
-       a hopefully temporary workaround. */
-#if 0
-    w = casin(z);
-    w = CMPLX(M_PI_2 - creal(w), - cimag(w));
-#else
-    double complex tmp0, tmp1;
-
-    tmp0 = casin(z);
-    tmp1 = M_PI_2 - creal(tmp0);
-    w = CMPLX(tmp1, -cimag(tmp0));
-#endif
-    return w;
+    return name(cx_cacos)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(cacos)
+
+#endif

@@ -147,4 +147,45 @@ trig_fixed_cos(uint32_t w, uint32_t sign)
     return asfloat(sign | (((uint32_t)125 << 23) + (u >> 8) + ((u >> 7) & 1)));
 }
 
+/*
+ * sin(r) / cos(r), or -cos(r) / sin(r) for odd n, for 2^-12 <= |x|
+ * finite, with the rest in *lo if not NULL
+ */
+static __always_inline float
+trig_fixed_tan(uint32_t ix, float *lo)
+{
+    uint32_t w, sign, c, sn, rc;
+    uint64_t a;
+    int64_t  r;
+    int32_t  p;
+    int      n, lz, e;
+
+    n = trig_fixed_reduce(ix, &r);
+    sign = r < 0 ? 0x80000000 : 0;
+    w = trig_fixed_abs32(r, &a);
+    w = __mulhi32(w, w);
+    /* cos(r) as 1.31, in [2^30.5, 2^31] */
+    c = 0x80000000U + (uint32_t)(trig_fixed_cos_poly(w) >> 1);
+    /* |sin(r)| = a (1 + p) as 2.61, normalized to 32 bits */
+    p = trig_fixed_sin_poly(w);
+    a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
+    lz = (int)stdc_leading_zeros(a);
+    sn = (uint32_t)((a << lz) >> 32); /* sin = sn 2^(32 - lz - 61) */
+    if (n & 1) {
+        /* -cos / sin: c 2^-31 / (sn 2^(-29 - lz)), with 2^63 / sn */
+        rc = __recip32(sn);
+        a = (uint64_t)c * rc;
+        e = lz - 65;
+        sign ^= 0x80000000;
+    } else {
+        /* sin / cos: sn 2^(-29 - lz) / (c 2^-31), with 2^63 / (2 c) */
+        rc = __recip32(c >= 0x80000000U ? 0xffffffffU : c << 1);
+        a = (uint64_t)sn * rc;
+        e = -60 - lz;
+    }
+    if (lo)
+        return __math_u64_to_float_lo(a, e, sign, lo);
+    return __math_u64_to_float(a, e, sign);
+}
+
 #endif /* _TRIG_32_FIXED_H_ */

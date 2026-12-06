@@ -64,15 +64,21 @@ QUICKREF
 
 */
 
+#define CX_DOUBLE
 #include "local-complex.h"
 
-double complex
-cexp(double complex z)
-{
-    double r, x, y;
+#ifdef CX_IMPL
 
-    x = creal(z);
-    y = cimag(z);
-    r = exp(x);
-    return CMPLX(r * cos(y), r * sin(y));
+#include "cexp_inc.c"
+
+cfloat_t
+name(cexp)(cfloat_t z)
+{
+    return name(cx_cexp)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(cexp)
+
+#endif

@@ -48,6 +48,7 @@ name(tan)(float_t x)
     trig_rem_t y;
     __int32_t  ix;
     int        n;
+    ff_t       t;
 
     GET_EXP(ix, x);
 
@@ -57,12 +58,13 @@ name(tan)(float_t x)
     if (name(fabs)(x) <= RP_PIO4_HI) {
         if (x == 0)
             return x;
-        return name(_tan_kernel)(x, float_f(0.0), 1);
+        t = name(_tan_kernel)(x, float_f(0.0), 1);
+    } else {
+        y = name(_rem_pio2)(x);
+        n = (int)y.n;
+        t = name(_tan_kernel)(y.hi, y.lo, 1 - ((n & 1) << 1));
     }
-
-    y = name(_rem_pio2)(x);
-    n = (int)y.n;
-    return name(_tan_kernel)(y.hi, y.lo, 1 - ((n & 1) << 1));
+    return t.hi + t.lo;
 }
 
 #endif

@@ -82,40 +82,24 @@ QUICKREF
 
 */
 
+#define CX_DOUBLE
 #include "local-complex.h"
 
-double complex
-catan(double complex z)
+#ifdef CX_IMPL
+
+#include "catanh_inc.c"
+
+cfloat_t
+name(catan)(cfloat_t z)
 {
-    double complex w;
-    double         a, t, x, x2, y;
+    /* -i catanh(i z), which the symmetries of catanh make a swap */
+    cfloat_t w = name(cx_catanh)(cmplx_f(cim_f(z), cre_f(z)));
 
-    x = creal(z);
-    y = cimag(z);
-
-    if ((x == 0.0) && (y > 1.0))
-        goto ovrf;
-
-    x2 = x * x;
-    a = 1.0 - x2 - (y * y);
-
-    t = 0.5 * atan2(2.0 * x, a);
-    w = _redupi(t);
-
-    t = y - 1.0;
-    a = x2 + (t * t);
-    if (a == 0.0)
-        goto ovrf;
-
-    t = y + 1.0;
-    a = (x2 + (t * t)) / a;
-    w = CMPLX(w, 0.25 * log(a));
-    return w;
-
-ovrf:
-#if 0
-    mtherr ("catan", OVERFLOW);
-#endif
-    w = CMPLX(HUGE_VAL, HUGE_VAL);
-    return w;
+    return cmplx_f(cim_f(w), cre_f(w));
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(catan)
+
+#endif

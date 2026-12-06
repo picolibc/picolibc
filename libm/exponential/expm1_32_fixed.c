@@ -40,16 +40,10 @@
 
 #include "exp_32_fixed.h"
 
-/*
- * expm1(x): for |x| <= 1/4, x (1 + p(x)) with p from the polynomial in
- * 1.31 fixed point; otherwise 2^k m - 1 from the exp2 code
- */
 float
 name(expm1)(float x)
 {
     uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    int64_t  v;
-    int      k, i;
 
     if (ax >= 0x41900000) { /* |x| >= 18, inf or NaN */
         if (ax > 0x7f800000)
@@ -63,30 +57,7 @@ name(expm1)(float x)
     }
     if (ax < 0x33000000) /* |x| < 2^-25 */
         return x;
-    if (ax <= 0x3e800000) {
-        uint32_t mx = (ax & 0x7fffff) | 0x800000;
-        int      e = (int)(ax >> 23) - 127;
-        int32_t  xx = (int32_t)(e + 8 >= 0 ? mx << (e + 8) : mx >> -(e + 8)); /* x as Q31 */
-        int32_t  p = name(_expm1_fixed_c)[0];
-
-        if (sign)
-            xx = -xx;
-        for (i = 1; i < 6; i++)
-            p = name(_expm1_fixed_c)[i] + (int32_t)(((int64_t)p * xx) >> 31);
-        p = (int32_t)(((int64_t)p * xx) >> 31);
-        return __math_u64_to_float(((uint64_t)mx << 31) + (uint64_t)((int64_t)mx * p), e - 54,
-                                   sign);
-    }
-    {
-        /* x log2(e), with log2(e) as Q62 */
-        uint32_t mm = exp2_fixed(__math_mulf_q32(ix, 0x5c551d94ae0bf85eULL, 0), &k);
-
-        if (k > 28) /* 1 is under 2^-5 ulp: e^x - 1 rounds as e^x */
-            return __math_u64_to_float(mm, k - 30, 0);
-        /* e^x - 1 as Q32 */
-        v = (int64_t)(k + 2 >= 0 ? (uint64_t)mm << (k + 2) : mm >> -(k + 2)) - ((int64_t)1 << 32);
-        return __math_u64_to_float(v < 0 ? (uint64_t)-v : (uint64_t)v, -32, v < 0 ? 0x80000000 : 0);
-    }
+    return expm1f_fixed(ix, NULL);
 }
 
 _MATH_ALIAS_f_f(expm1)

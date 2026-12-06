@@ -32,27 +32,21 @@
  * Marco Atzeri <marco_atzeri@yahoo.it>
  */
 
+#define CX_FLOAT
 #include "local-complex.h"
 
-float complex
-cpowf(float complex a, float complex z)
-{
-    float complex w;
-    float         x, y, r, theta, absa, arga;
+#ifdef CX_IMPL
 
-    x = crealf(z);
-    y = cimagf(z);
-    absa = cabsf(a);
-    if (absa == 0.0f) {
-        return CMPLXF(0, 0);
-    }
-    arga = cargf(a);
-    r = powf(absa, x);
-    theta = x * arga;
-    if (y != 0.0f) {
-        r = r * expf(-y * arga);
-        theta = theta + y * logf(absa);
-    }
-    w = CMPLXF(r * cosf(theta), r * sinf(theta));
-    return w;
+#include "cpow_inc.c"
+
+cfloat_t
+name(cpow)(cfloat_t a, cfloat_t w)
+{
+    return name(cx_cpow)(a, w);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS2(cpow)
+
+#endif

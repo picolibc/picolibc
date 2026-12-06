@@ -42,7 +42,7 @@
 HIDDEN __float64
 __math_expbm1(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t l, int ls)
 {
-    return __math_expbm1_fixed(ix, c_hi, c_lo, sh, l, ls);
+    return __math_expbm1_fixed(ix, c_hi, c_lo, sh, l, ls, NULL);
 }
 
 #endif

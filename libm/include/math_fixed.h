@@ -43,6 +43,8 @@
 #ifndef _MATH_FIXED_H_
 #define _MATH_FIXED_H_
 
+#include <stddef.h>
+
 /* a << s for a signed a which may be negative, as a plain shift */
 static __always_inline int64_t
 __math_shl64(int64_t a, int s)
@@ -285,6 +287,23 @@ __math_i64_to_float(int64_t v, int e)
     if (v == 0)
         return 0.0f;
     return __math_u64_to_float(v < 0 ? -(uint64_t)v : (uint64_t)v, e, v < 0 ? 0x80000000 : 0);
+}
+
+/*
+ * The float nearest a 2^e, with sign, for non-zero a, with the rest of
+ * a 2^e in *lo, for results not near underflow
+ */
+static __always_inline float
+__math_u64_to_float_lo(uint64_t a, int e, uint32_t sign, float *lo)
+{
+    int      lz = (int)stdc_leading_zeros(a);
+    uint64_t m;
+
+    a <<= lz & 63;
+    m = (a >> 40) + ((a >> 39) & 1);
+    /* the rest is under 2^39 in magnitude, so the wrap at 2^64 is harmless */
+    *lo = asfloat(asuint(__math_i64_to_float((int64_t)(a - (m << 40)), e - lz)) ^ sign);
+    return asfloat(sign | (((uint32_t)(e - lz + 63 + 126) << 23) + (uint32_t)m));
 }
 
 /* log_b(m 2^(e - 31)), m in [2^31, 2^32), in log_32_fixed.c */
@@ -895,6 +914,27 @@ __math_u64_to_double(uint64_t a, int e, uint64_t sign)
 
     a <<= lz & 63; /* a is non-zero, so lz < 64 */
     return asfloat64(sign | (((uint64_t)(e - lz + 63 + 1022) << 52) + (a >> 11) + ((a >> 10) & 1)));
+}
+
+/*
+ * The double nearest a 2^e, with sign, for non-zero a, with the rest
+ * of a 2^e in *lo, for results not near underflow
+ */
+static __always_inline __float64
+__math_u64_to_double_lo(uint64_t a, int e, uint64_t sign, __float64 *lo)
+{
+    int      lz = (int)stdc_leading_zeros(a);
+    uint64_t m;
+    int64_t  r;
+
+    a <<= lz & 63;
+    m = (a >> 11) + ((a >> 10) & 1);
+    /* the rest is under 2^10 in magnitude, so the wrap at 2^64 is harmless */
+    r = (int64_t)(a - (m << 11));
+    *lo = r == 0 ? 0.0
+                 : __math_u64_to_double(r < 0 ? -(uint64_t)r : (uint64_t)r, e - lz,
+                                        sign ^ (r < 0 ? 0x8000000000000000ULL : 0));
+    return asfloat64(sign | (((uint64_t)(e - lz + 63 + 1022) << 52) + m));
 }
 
 /* The double nearest a 2^e, with sign, for non-zero a, subnormal or not */
@@ -1747,7 +1787,7 @@ __math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
  * reciprocal
  */
 static __always_inline __float64
-__math_tan_kernel_fixed(uint64_t u, int e, int neg, int n)
+__math_tan_kernel_fixed(uint64_t u, int e, int neg, int n, __float64 *lo)
 {
     uint64_t w = __math_r2_fixed(u, e), c, sign = (uint64_t)(neg ^ (n & 1)) << 63;
     int      lz;
@@ -1758,11 +1798,16 @@ __math_tan_kernel_fixed(uint64_t u, int e, int neg, int n)
     lz = (int)stdc_leading_zeros(u);
     u <<= lz;
     e -= lz;
-    if (n & 1) /* cos / sin: c 2^-63 / (u 2^e), with 2^127 / u */
-        return __math_u64_to_double(__mulhi64(c, __recip64(u)), -126 - e, sign);
-    /* sin / cos: u 2^e / (c 2^-63), with 2^127 / (2 c) */
-    return __math_u64_to_double(
-        __mulhi64(u, __recip64(c >= ((uint64_t)1 << 63) ? ~(uint64_t)0 : c << 1)), e + 1, sign);
+    if (n & 1) { /* cos / sin: c 2^-63 / (u 2^e), with 2^127 / u */
+        u = __mulhi64(c, __recip64(u));
+        e = -126 - e;
+    } else { /* sin / cos: u 2^e / (c 2^-63), with 2^127 / (2 c) */
+        u = __mulhi64(u, __recip64(c >= ((uint64_t)1 << 63) ? ~(uint64_t)0 : c << 1));
+        e = e + 1;
+    }
+    if (lo)
+        return __math_u64_to_double_lo(u, e, sign, lo);
+    return __math_u64_to_double(u, e, sign);
 }
 
 /*
@@ -1785,7 +1830,7 @@ __math_tan_fixed(__float64 x)
     if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
         return x;
     n = __math_sin_reduce_fixed(x, &u, &e, &neg);
-    return __math_tan_kernel_fixed(u, e, neg, n);
+    return __math_tan_kernel_fixed(u, e, neg, n, NULL);
 }
 /*
  * asin(x), or acos(x) when acos is 1, for the bits of x, 2^-27 <= |x| <
@@ -2457,10 +2502,12 @@ __math_pow_fixed(__float64 x, __float64 y)
  * |y| < 1/2, y (1 + p(y)) from a thirteen-term minimax polynomial for
  * (e^y - 1) / y - 1 in 1.63 fixed point; otherwise b^x from the exp2
  * code in 64.64 fixed point, minus 1. With l, x may be subnormal and so
- * may the result.
+ * may the result. Without l, a non-NULL rest gets the part of the
+ * result below the returned double.
  */
 static __always_inline __float64
-__math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t l, int ls)
+__math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t l, int ls,
+                    __float64 *rest)
 {
     /*
      * (eʸ − 1)/y − 1 for |y| ≤ 1/2, as Q63, from Sollya:
@@ -2514,11 +2561,20 @@ __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t 
         m += (uint64_t)__smulhi64u(p, m) * 2;
         if (l) /* perhaps subnormal */
             return __math_u64_to_double_sub(m, e - 62, sign);
+        if (rest)
+            return __math_u64_to_double_lo(m, e - 62, sign, rest);
         return __math_u64_to_double(m, e - 62, sign);
     }
     f = __math_mul_fixed(ix, c_hi, c_lo, sh, &k);
-    if (k > 54) /* b^x - 1 rounds as b^x */
+    if (k > 54) { /* b^x - 1 rounds as b^x */
+        if (rest) {
+            __float64 h = __math_u64_to_double_lo(__math_exp2_mant(f), k - 62, 0, rest);
+
+            *rest -= 1.0;
+            return h;
+        }
         return __math_exp2_fixed(k, f);
+    }
     /* b^x as 64.64, minus 1 */
     m = __math_exp2_mant(f); /* b^x = m 2^(k - 62) */
     if (k >= -1) {
@@ -2536,21 +2592,30 @@ __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t 
     }
     if (hi) {
         lz = (int)stdc_leading_zeros(hi);
-        return __math_u64_to_double(lz ? (hi << lz) | (lo >> (64 - lz)) : hi, -lz, sign);
+        hi = lz ? (hi << lz) | (lo >> (64 - lz)) : hi;
+        e = -lz;
+    } else {
+        hi = lo;
+        e = -64;
     }
-    return __math_u64_to_double(lo, -64, sign);
+    if (rest)
+        return __math_u64_to_double_lo(hi, e, sign, rest);
+    return __math_u64_to_double(hi, e, sign);
 }
 
 /* b^x - 1, as __math_expbm1_fixed, out of line in expbm1_core_64_fixed.c */
 HIDDEN __float64 __math_expbm1(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t l,
                                int ls);
 
+/* log2(e) to 128 bits, Q127 */
+#define __MATH_LOG2E_HI 0xb8aa3b295c17f0bbULL
+#define __MATH_LOG2E_LO 0xbe87fed0691d3e89ULL
+
 /* expm1(x) for 2^-54 <= |x| < 709.78 */
 static __always_inline __float64
 __math_expm1_fixed(uint64_t ix)
 {
-    /* log2(e) to 128 bits, Q127 */
-    return __math_expbm1(ix, 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, 0, 0);
+    return __math_expbm1(ix, __MATH_LOG2E_HI, __MATH_LOG2E_LO, 0, 0, 0);
 }
 /*
  * hypot(x, y) for the bits of |x| and |y|, finite, |x| >= |y| > 0. Sum

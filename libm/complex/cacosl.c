@@ -29,17 +29,21 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-cacosl(long double complex z)
+#include "casin_inc.c"
+
+cfloat_t
+name(cacos)(cfloat_t z)
 {
-    long double complex w;
-
-    w = casinl(z);
-    return CMPLXL(M_PI_2L - creall(w), -cimagl(w));
+    return name(cx_cacos)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(cacos)
 
 #endif

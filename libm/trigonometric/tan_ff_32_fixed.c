@@ -33,14 +33,23 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define WANT_FLOAT80
+#define WANT_FLOAT32
 #include "local-libm.h"
 
-#ifdef float_t
+#if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
-#include "../trigonometric/trig.h"
-#include "../trigonometric/rem_pio2_80.h"
-#include "../trigonometric/rem_pio2_inline_inc.c"
-#include "redupi_inc.c"
+#include "trig_32_fixed.h"
+
+/* tan(x) as hi + lo for finite x, for ctan and ctanh */
+ff_t
+name(_tan_ff)(float x)
+{
+    ff_t t;
+
+    if ((asuint(x) & 0x7fffffff) < 0x39800000) /* |x| < 2^-12 */
+        return (ff_t) { x, x * x * x * 0x1.555556p-2f };
+    t.hi = trig_fixed_tan(asuint(x), &t.lo);
+    return t;
+}
 
 #endif
