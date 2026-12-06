@@ -75,6 +75,9 @@ typedef __uint64_t fexcept_t;
 
 #if __ARM_FP
 
+/* operations on signaling NaNs raise invalid (C23 F.2.2) */
+#define __FE_SNANS_ALWAYS_SIGNAL
+
 /* Exception flags */
 #define FE_INVALID    0x00000001
 #define FE_DIVBYZERO  0x00000002

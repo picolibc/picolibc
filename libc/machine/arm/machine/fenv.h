@@ -50,6 +50,9 @@ typedef int fexcept_t;
 
 #if defined(__ARM_FP) && __ARM_FP != 0
 
+/* operations on signaling NaNs raise invalid (C23 F.2.2) */
+#define __FE_SNANS_ALWAYS_SIGNAL
+
 /* Exception flags */
 #define FE_INVALID   0x0001
 #define FE_DIVBYZERO 0x0002

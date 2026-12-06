@@ -82,6 +82,11 @@
 #define FE_TONEAREST    0x00000000
 
 #define FE_RMODE_MASK   0x7
+
+#ifdef __riscv_flen
+/* operations on signaling NaNs raise invalid (C23 F.2.2) */
+#define __FE_SNANS_ALWAYS_SIGNAL
+#endif
 #else
 #define FE_TONEAREST 0
 #endif

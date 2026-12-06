@@ -20,6 +20,16 @@ _BEGIN_STD_C
 
 #include <machine/fenv.h>
 
+/*
+ * C23 F.2.2, where the machine raises invalid for signaling NaNs in
+ * every type and the math library computes in those types
+ */
+#if __ISO_C_VISIBLE >= 2023 && defined(__FE_SNANS_ALWAYS_SIGNAL) && !defined(__FLOAT_NOEXCEPT) \
+    && !defined(__DOUBLE_NOEXCEPT) && !defined(__LONG_DOUBLE_NOEXCEPT)                         \
+    && !defined(__MATH_FLOAT_PATH_FLOAT) && !defined(__MATH_FLOAT_PATH_FIXED)
+#define FE_SNANS_ALWAYS_SIGNAL 1
+#endif
+
 #ifndef FE_ALL_EXCEPT
 #define FE_ALL_EXCEPT 0
 #endif

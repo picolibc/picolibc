@@ -41,6 +41,11 @@ typedef unsigned int fexcept_t;
 
 #ifndef __loongarch_soft_float
 
+#ifdef __loongarch_double_float
+/* operations on signaling NaNs raise invalid (C23 F.2.2) */
+#define __FE_SNANS_ALWAYS_SIGNAL
+#endif
+
 /* LoongArch FPU floating point control register bits.
  *
  * 31-29  -> reserved (read as 0, can not changed by software)

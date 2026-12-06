@@ -45,6 +45,11 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define FE_ALL_EXCEPT (FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW | FE_UNDERFLOW | FE_INEXACT)
 
+/* operations on signaling NaNs raise invalid (C23 F.2.2), checked on v68 */
+#if __HEXAGON_ARCH__ >= 68
+#define __FE_SNANS_ALWAYS_SIGNAL
+#endif
+
 /* Rounding modes */
 #define FE_TONEAREST     0
 #define FE_TOWARDZERO    1
