@@ -61,6 +61,14 @@ static int failures;
         }                     \
     } while (0)
 
+static float
+from_bits(uint32_t u)
+{
+    float f;
+    memcpy(&f, &u, sizeof(f));
+    return f;
+}
+
 static uint32_t
 bits(float f)
 {
@@ -139,6 +147,15 @@ main(void)
     SAME(vone / vzero, INFINITY);
     SAME(-vone / vzero, -INFINITY);
     CHECK(isnan(nan));
+    if (float_has_denorm()) {
+        /* subnormal quotients round to nearest too */
+        a = from_bits(0x007fffff);
+        b = 1.5f;
+        CHECK(bits(a / b) == 0x00555555);
+        a = from_bits(0x3f800001);
+        b = from_bits(0x7f37b7bb);
+        CHECK(bits(a / b) == 0x002c9715);
+    }
 
     /* compare */
     a = vone;
