@@ -69,12 +69,12 @@ erf_mid(float_t ax, float_t *e)
     if (i >= ERF_MID_K)
         i = ERF_MID_K - 1;
     c = erf_mid_coef[i];
+    *e = c[0];
     d = ax - (ERF_MID_LO + ((float_t)i + float_f(0.5)) / ERF_MID_INVW);
     q = c[ERF_MID_N + 1];
 #pragma GCC unroll 32
     for (k = ERF_MID_N; k >= 1; k--)
         q = c[k] + d * q;
-    *e = c[0];
     return q;
 }
 
