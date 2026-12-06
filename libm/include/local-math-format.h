@@ -36,6 +36,7 @@
 #ifndef _LOCAL_MATH_FORMAT_H_
 #define _LOCAL_MATH_FORMAT_H_
 
+#include <float.h>
 #include <math.h>
 #include <inttypes.h>
 #include <stdbool.h>
@@ -70,6 +71,9 @@ typedef float float32_t;
 #ifdef __FLOAT_NOEXCEPT
 #define __FLOAT_32_NOEXCEPT
 #endif
+#if defined(FLT_HAS_SUBNORM) && FLT_HAS_SUBNORM == 0
+#define __FLOAT_32_NO_DENORM
+#endif
 
 #define fma_32(a, b, c) fmaf(a, b, c)
 #define floor_32(x)     floorf(x)
@@ -99,6 +103,9 @@ typedef double float64_t;
 #ifdef __DOUBLE_NOEXCEPT
 #define __FLOAT_64_NOEXCEPT
 #endif
+#if defined(DBL_HAS_SUBNORM) && DBL_HAS_SUBNORM == 0
+#define __FLOAT_64_NO_DENORM
+#endif
 
 #define fma_64(a, b, c) fma(a, b, c)
 #define floor_64(x)     floor(x)
@@ -123,6 +130,9 @@ typedef long double float64_t;
 #endif
 #ifdef __LONG_DOUBLE_NOEXCEPT
 #define __FLOAT_64_NOEXCEPT
+#endif
+#if defined(LDBL_HAS_SUBNORM) && LDBL_HAS_SUBNORM == 0
+#define __FLOAT_64_NO_DENORM
 #endif
 
 #define fma_64(a, b, c) fmal(a, b, c)
@@ -622,6 +632,9 @@ signbitl_inline(long double x)
 #ifdef __FLOAT_32_NOROUND
 #define __FLOAT_NOROUND_F
 #endif
+#ifdef __FLOAT_32_NO_DENORM
+#define __FLOAT_NO_DENORM_F
+#endif
 
 /* the low 32 bits of the significand */
 #define f_lo_u32(x) f32_to_u32(x)
@@ -661,6 +674,9 @@ signbitl_inline(long double x)
 #endif
 #ifdef __FLOAT_64_NOROUND
 #define __FLOAT_NOROUND_F
+#endif
+#ifdef __FLOAT_64_NO_DENORM
+#define __FLOAT_NO_DENORM_F
 #endif
 
 /* the low 32 bits of the significand */

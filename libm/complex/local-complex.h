@@ -250,6 +250,25 @@ cfloat_t name(_cx_csinh)(cfloat_t z, int hyp_cos);
 #define CX_BIG_SCALE float_f(0x1p-8193)
 #endif
 
+/*
+ * squares of values from CX_SQ_MIN are exact pairs: with subnormals
+ * from 1 / CX_BIG, without them from sqrt(MIN 2^2p)
+ */
+#if defined(__FLOAT_NO_DENORM_F) && FLOAT_LEN == 32
+#define CX_SQ_MIN float_f(0x1p-39)
+#elif defined(__FLOAT_NO_DENORM_F) && FLOAT_LEN == 64
+#define CX_SQ_MIN float_f(0x1p-458)
+#else
+#define CX_SQ_MIN (float_f(1.0) / CX_BIG)
+#endif
+
+/* MIN 2^(2p + 2), above which exact products stay normal without subnormals */
+#if FLOAT_LEN == 32
+#define CX_NODENORM_MIN float_f(0x1p-76)
+#elif FLOAT_LEN == 64
+#define CX_NODENORM_MIN float_f(0x1p-914)
+#endif
+
 /* CX_SCALE_LN2 + CX_SCALE_LN2_LO is k ln 2 for CX_BIG_SCALE = 2^-k */
 #if FLOAT_LEN == 32
 #define CX_SCALE_LN2    float_f(0x1.686fcp+5)
@@ -332,6 +351,28 @@ cx_mul_scale_f(two_t a, two_t b, int e)
     if (e < -400)
         e = -400;
     return (float_t)(d * u64_to_f64((uint64_t)(e + 1023) << 52));
+#elif defined(__FLOAT_NO_DENORM_F)
+    /*
+     * without subnormals, split halves and partial products below the
+     * minimum flush to zero: unless the factors and product are at
+     * least MIN 2^(2p + 2), bring both factors into [1, 2) first
+     */
+    two_t p;
+    int   ea, eb;
+
+    if (name(fabs)(a.hi) >= CX_NODENORM_MIN && name(fabs)(b.hi) >= CX_NODENORM_MIN) {
+        p = two_mul_two(a, b);
+        if (name(fabs)(p.hi) >= CX_NODENORM_MIN)
+            return cx_scale_f(p.hi, p.lo, e);
+    }
+    if (a.hi == 0 || b.hi == 0)
+        return a.hi * b.hi;
+    ea = name(ilogb)(a.hi);
+    eb = name(ilogb)(b.hi);
+    a = (two_t) { name(scalbn)(a.hi, -ea), name(scalbn)(a.lo, -ea) };
+    b = (two_t) { name(scalbn)(b.hi, -eb), name(scalbn)(b.lo, -eb) };
+    p = two_mul_two(a, b);
+    return cx_scale_f(p.hi, p.lo, e + ea + eb);
 #else
     two_t p = two_mul_two(a, b);
 
