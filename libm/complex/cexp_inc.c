@@ -34,45 +34,42 @@
  */
 
 /*
- * exp(u) (cos v + i sin v) for pairs u, v with finite high parts, the
- * low parts added to first order. Large |u| takes exp(u - k ln 2) and
- * scales the products by 2^k, so a small cos v or sin v under a huge
- * exp(u) still comes out finite.
+ * exp(u) (cos v + i sin v) turned by q pi/2, for pairs u, v with
+ * finite high parts, the low parts added to first order. exp(u) and
+ * cos v, sin v are pairs, each product rounded once, with the power of
+ * two from exp(u) kept apart so that a small cos v or sin v under a
+ * huge exp(u) still comes out finite. Large |u| takes exp(u - k ln 2)
+ * first. With CX_EXP_SCALED, for cpow, a non-zero sv says v is below
+ * 2^-p, scaled up by 2^sv so that it doesn't underflow.
  */
+
+#include "../exponential/exp_ff.h"
+#include "../trigonometric/sincos_ff.h"
 
 /* beyond this |u| the result is infinite or zero */
 #define CX_EXP_MAX ((float_t)(2 * (FLOAT_MAX_EXP + FLOAT_MANT_DIG)) * CX_LN2)
 
-/*
- * e (c + d) 2^k with e c exact, rounding once; a tiny c under a
- * positive k is scaled up first so e c stays normal
- */
-static float_t
-name(cx_exp_part)(float_t e, float_t c, float_t d, int k)
-{
-    two_t t;
-
-    if (k > 0 && name(fabs)(c) < float_f(1.0) / CX_BIG) {
-        c /= CX_BIG_SCALE;
-        d /= CX_BIG_SCALE;
-        k += name(ilogb)(CX_BIG_SCALE);
-    }
-    t = f_mul_f(e, c);
-    t.hi += t.lo + e * d;
-    if (k != 0)
-        t.hi = name(scalbn)(t.hi, k);
-    return t.hi;
-}
+#ifdef CX_EXP_SCALED
+#define CX_SV(sv) , sv
+#else
+#define CX_SV(sv)
+#endif
 
 static cfloat_t
-name(cx_exp_cis)(two_t u, two_t v)
+name(cx_exp_cis)(two_t u, two_t v, int q CX_SV(int sv))
 {
-    float_t e, cv, sv, re, im;
-    two_t   t;
-    int     k = 0;
+    float_t re, im;
+    two_t   t, e, s, c;
+    int     k = 0, ke;
+#ifdef CX_EXP_SCALED
+    int kc, ks;
 
+    /* a scaled v may bring a result back from beyond CX_EXP_MAX */
+    if (!(name(fabs)(u.hi) < (sv ? CX_EXP_MAX + (float_t)sv * CX_LN2 : CX_EXP_MAX))) {
+#else
     if (!(name(fabs)(u.hi) < CX_EXP_MAX)) {
-        k = u.hi > 0 ? 4 * FLOAT_MAX_EXP : -4 * FLOAT_MAX_EXP;
+#endif
+        k = u.hi > 0 ? 8 * FLOAT_MAX_EXP : -8 * FLOAT_MAX_EXP;
         u = f_to_two(0);
     } else if (name(fabs)(u.hi) > (float_t)(FLOAT_MAX_EXP / 2) * CX_LN2) {
         float_t kf = (float_t)(int)(u.hi * (float_f(1.0) / CX_LN2)
@@ -83,12 +80,51 @@ name(cx_exp_cis)(two_t u, two_t v)
         t.lo -= kf * CX_LN2_LO;
         u = two_add_two(u, t);
     }
-    e = name(exp)(u.hi);
-    cv = name(cos)(v.hi);
-    sv = name(sin)(v.hi);
-    re = name(cx_exp_part)(e, cv, cv * u.lo - sv * v.lo, k);
+    e = name(_exp_ff)(u.hi, &ke);
+    e.lo += e.hi * u.lo;
+    k += ke;
+    if (v.hi == 0) {
+        s = v;
+        c = f_to_two(float_f(1.0));
+#ifdef CX_EXP_SCALED
+    } else if (sv) {
+        /* sin v = v and cos v = 1 to the precision */
+        s = v;
+        c = f_to_two(float_f(1.0));
+#endif
+    } else {
+        name(_sincos_ff)(v.hi, &s, &c);
+        /* near a zero of cos v or sin v these cancel, so renormalize */
+        t = f_add_f(s.hi, s.lo + c.hi * v.lo);
+        c = f_add_f(c.hi, c.lo - s.hi * v.lo);
+        s = t;
+    }
+#ifdef CX_EXP_SCALED
+    kc = k;
+    ks = k - sv;
+#endif
+    /* rotate by q pi/2 */
+    if (q & 1) {
+        t = s;
+        s = c;
+        c = (two_t) { .hi = -t.hi, .lo = -t.lo };
+#ifdef CX_EXP_SCALED
+        kc = ks;
+        ks = k;
+#endif
+    }
+    if (q & 2) {
+        s = (two_t) { .hi = -s.hi, .lo = -s.lo };
+        c = (two_t) { .hi = -c.hi, .lo = -c.lo };
+    }
+#ifdef CX_EXP_SCALED
+    re = cx_mul_scale_f(e, c, kc);
+    im = s.hi == 0 ? e.hi * s.hi : cx_mul_scale_f(e, s, ks);
+#else
+    re = cx_mul_scale_f(e, c, k);
     /* keep the sign of sin(±0) */
-    im = sv == 0 ? e * sv : name(cx_exp_part)(e, sv, sv * u.lo + cv * v.lo, k);
+    im = s.hi == 0 ? e.hi * s.hi : cx_mul_scale_f(e, s, k);
+#endif
     return cmplx_f(re, im);
 }
 
@@ -113,5 +149,5 @@ name(cx_cexp)(cfloat_t z)
     }
     if (!isfinite(y))
         return cmplx_f(y - y, y - y);
-    return name(cx_exp_cis)(f_to_two(x), f_to_two(y));
+    return name(cx_exp_cis)(f_to_two(x), f_to_two(y), 0 CX_SV(0));
 }

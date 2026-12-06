@@ -24,86 +24,70 @@
  * SUCH DAMAGE.
  */
 
-#define _GNU_SOURCE
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 #include <float.h>
-#include <stdbool.h>
 
-#ifdef __HAVE_LONG_DOUBLE
+#ifdef CX_IMPL
+
+#include "csqrt_inc.c"
+
+cfloat_t
+name(csqrt)(cfloat_t z)
+{
+    return name(cx_csqrt)(z);
+}
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(csqrt)
+
+#elif defined(__HAVE_LONG_DOUBLE) && __LDBL_MANT_DIG__ == 106
 
 /*
- * gcc doesn't implement complex multiplication or division correctly,
- * so we need to handle infinities specially. We turn on this pragma to
- * notify conforming c99 compilers that the fast-but-incorrect code that
- * gcc generates is acceptable, since the special cases have already been
- * handled.
+ * IBM double-double has no CX_IMPL, but sqrtl and hypotl exist, so
+ * use Algorithm 312, CACM vol 10, Oct 1967, scaling by 1/4 where
+ * a + |z| could overflow
  */
-// #pragma	STDC CX_LIMITED_RANGE	ON
-
-/* We risk spurious overflow for components >= LDBL_MAX / (1 + sqrt(2)). */
 #define THRESH (LDBL_MAX / 2.41421356237309504880168872420969808L)
 
 long double complex
 csqrtl(long double complex z)
 {
-    long double complex result;
-    long double         a, b;
-    long double         t;
-    bool                scale;
+    long double a = creall(z), b = cimagl(z), t, q;
+    int         scale = 0;
 
-    a = creall(z);
-    b = cimagl(z);
-
-    /* Handle special cases. */
-    if (z == 0.0L)
-        return (CMPLXL((long double)0.0L, b));
     if (isinf(b))
-        return (CMPLXL((long double)INFINITY, b));
-    if (isnan(a)) {
-        t = clang_barrier_float(b) - b;
-        t = t / t;             /* raise invalid if b is not a NaN */
-        return (CMPLXL(a, t)); /* return NaN + NaN i */
-    }
+        return CMPLXL((long double)INFINITY, b);
+    if (isnan(a))
+        return CMPLXL(a, (b - b) / (b - b)); /* NaN + NaN i, invalid unless b is NaN */
     if (isinf(a)) {
-        /*
-         * csqrt(inf + NaN i)  = inf +  NaN i
-         * csqrt(inf + y i)    = inf +  0 i
-         * csqrt(-inf + NaN i) = NaN +- inf i
-         * csqrt(-inf + y i)   = 0   +  inf i
-         */
         if (signbit(a))
-            return (CMPLXL(fabsl(b - b), copysignl(a, b)));
-        else
-            return (CMPLXL(a, copysignl(b - b, b)));
+            return CMPLXL(fabsl(b - b), copysignl(a, b));
+        return CMPLXL(a, copysignl(b - b, b));
     }
-    /*
-     * The remaining special case (b is NaN) is handled just fine by
-     * the normal code path below.
-     */
-
-    /* Scale to avoid overflow. */
+    if (isnan(b))
+        return CMPLXL(b, b);
+    if (b == 0) {
+        /* the sign of zero picks the side of the branch cut */
+        if (a < 0)
+            return CMPLXL(0.0L, copysignl(sqrtl(-a), b));
+        return CMPLXL(a == 0 ? 0.0L : sqrtl(a), b);
+    }
     if (fabsl(a) >= THRESH || fabsl(b) >= THRESH) {
-        a = clang_barrier_float(a) * 0.25L;
-        b = clang_barrier_float(b) * 0.25L;
-        scale = true;
-    } else {
-        scale = false;
+        a *= 0.25L;
+        b *= 0.25L;
+        scale = 1;
     }
-
-    /* Algorithm 312, CACM vol 10, Oct 1967. */
-    if (a >= 0L) {
-        t = sqrtl((a + hypotl(a, b)) * 0.5L);
-        result = CMPLXL(t, b / (2.0L * t));
-    } else {
-        t = sqrtl((-a + hypotl(a, b)) * 0.5L);
-        result = CMPLXL(fabsl(b) / (2.0L * t), copysignl(t, b));
+    t = sqrtl((fabsl(a) + hypotl(a, b)) * 0.5L);
+    q = fabsl(b) / (2.0L * t);
+    if (scale) {
+        t *= 2.0L;
+        q *= 2.0L;
     }
-
-    /* Rescale. */
-    if (scale)
-        return (result * 2.0L);
-    else
-        return (result);
+    if (signbit(a))
+        return CMPLXL(q, copysignl(t, b));
+    return CMPLXL(t, copysignl(q, b));
 }
 
-#endif /* __HAVE_LONG_DOUBLE */
+#endif

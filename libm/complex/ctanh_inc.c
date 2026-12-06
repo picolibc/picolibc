@@ -43,7 +43,7 @@
  *
  * The real part doubles t's error and the imaginary part m's, so t and
  * m are pairs, as are the products and sums. Beyond CX_TANH_BIG, with
- * e = e^-2|x| and cos 2y = 2 / beta - 1,
+ * e = e^-2|x|, also a pair, and cos 2y = 2 / beta - 1,
  *
  *  ctanh(z) = (±(1 - e²) + i e 4 t / beta) / (1 + e² + 2 e cos 2y)
  *
@@ -51,42 +51,60 @@
  * 6 e² below 2^-(p+8). Below CX_TANH_TINY, ctanh(z) = x beta + i t.
  */
 
+#include "../exponential/exp_ff.h"
 #include "../exponential/expm1_ff.h"
 #include "../trigonometric/tan_ff.h"
 
-/*
- * CX_TANH_E is (2/e)^CX_TANH_S as a pair, CX_TANH_2S 2^CX_TANH_S,
- * CX_TANH_TINY 2^p FLOAT_MIN
- */
+/* CX_TANH_TINY is 2^p FLOAT_MIN, CX_TANH_2S 2^CX_TANH_S */
 #if FLOAT_LEN == 32
 #define CX_TANH_BIG  float_f(8.0)
 #define CX_TANH_TINY float_f(0x1p-102)
-#define CX_TANH_S    float_f(64.0)
+#define CX_TANH_S    64
 #define CX_TANH_2S   float_f(0x1p64)
-#define CX_TANH_E_HI float_f(0x1.969d48p-29)
-#define CX_TANH_E_LO float_f(-0x1.9bc366p-54)
 #elif FLOAT_LEN == 64
 #define CX_TANH_BIG  float_f(12.0)
 #define CX_TANH_TINY float_f(0x1p-969)
-#define CX_TANH_S    float_f(512.0)
+#define CX_TANH_S    512
 #define CX_TANH_2S   float_f(0x1p512)
-#define CX_TANH_E_HI float_f(0x1.44109edb20931p-227)
-#define CX_TANH_E_LO float_f(0x1.68e232c6d0cfbp-281)
 #elif FLOAT_LEN == 80
 #define CX_TANH_BIG  float_f(14.0)
 #define CX_TANH_TINY float_f(0x1p-16318)
-#define CX_TANH_S    float_f(8192.0)
+#define CX_TANH_S    8192
 #define CX_TANH_2S   float_f(0x1p8192)
-#define CX_TANH_E_HI float_f(0x1.5bd3a53cf7fd611cp-3627)
-#define CX_TANH_E_LO float_f(0x1.9d411b2b5514383ep-3693)
 #else
 #define CX_TANH_BIG  float_f(22.0)
 #define CX_TANH_TINY float_f(0x1p-16269)
-#define CX_TANH_S    float_f(8192.0)
+#define CX_TANH_S    8192
 #define CX_TANH_2S   float_f(0x1p8192)
-#define CX_TANH_E_HI float_f(0x1.5bd3a53cf7fd611c675046cad545p-3627)
-#define CX_TANH_E_LO float_f(0x1.c1e96342f70238f2e98706c3fd7bp-3744)
 #endif
+
+/* beyond this 2|x| the imaginary part rounds to zero */
+#define CX_TANH_ZERO ((float_t)(FLOAT_MAX_EXP + FLOAT_MANT_DIG + 2) * CX_LN2)
+
+/*
+ * e^-a = (hi + lo) 2^*k for 0 < a <= CX_TANH_ZERO, reduced by k ln(2)
+ * as cexp does to stay within _exp_ff's range
+ */
+static inline two_t
+cx_tanh_exp(float_t a, int *k)
+{
+    two_t u = { -a, float_f(0.0) }, e;
+    int   ke;
+
+    *k = 0;
+    if (a > (float_t)(FLOAT_MAX_EXP / 2) * CX_LN2) {
+        float_t kf = (float_t)(int)(a * (float_f(1.0) / CX_LN2) + float_f(0.5));
+        two_t   t = f_mul_f(kf, CX_LN2);
+
+        t.lo += kf * CX_LN2_LO;
+        u = two_add_two(u, t);
+        *k = -(int)kf;
+    }
+    e = name(_exp_ff)(u.hi, &ke);
+    e.lo += e.hi * u.lo;
+    *k += ke;
+    return e;
+}
 
 /* x / y as hi + lo given r = 1 / y.hi */
 static inline two_t
@@ -132,23 +150,29 @@ name(cx_ctanh)(cfloat_t z)
     t.lo *= float_f(4.0);
 
     if (ax > CX_TANH_BIG) {
+        int k;
+
         r = float_f(1.0) / beta.hi;
         d = cx_tanh_div(t, beta, r);
+        /* e^-2|x| as a pair, as the rounded exp costs an ulp */
         ax *= float_f(2.0);
+        if (ax > CX_TANH_ZERO)
+            ax = CX_TANH_ZERO;
+        m = cx_tanh_exp(ax, &k);
+        /* scaled by 2^CX_TANH_S so that neither part is subnormal */
+        e = name(scalbn)(float_f(1.0), k + CX_TANH_S);
+        m.hi *= e;
+        m.lo *= e;
         re = float_f(1.0);
-        if (ax <= CX_TANH_S) {
-            e = name(exp)(-ax);
-            d = two_mul_f(d, e);
+        /* f matters only while e is above 2^-2p */
+        if (k > -2 * FLOAT_MANT_DIG) {
             /* f = 2 e cos 2y */
-            e *= float_f(2.0) * (float_f(2.0) * r - float_f(1.0));
-            im = d.hi + (d.lo - d.hi * e);
+            e = m.hi / CX_TANH_2S * float_f(2.0) * (float_f(2.0) * r - float_f(1.0));
+            d.lo -= d.hi * e;
             re -= e;
-        } else {
-            /* e^-2|x| = e^(S - 2|x|) (2/e)^S / 2^S, for a perhaps subnormal result */
-            d = two_mul_f(two_mul_two(d, (two_t) { CX_TANH_E_HI, CX_TANH_E_LO }),
-                          name(exp)(CX_TANH_S - ax));
-            im = f_scale_tiny(d.hi, d.lo, CX_TANH_2S);
         }
+        d = two_mul_two(d, m);
+        im = f_scale_tiny(d.hi, d.lo, CX_TANH_2S);
         return cmplx_f(name(copysign)(re, x), name(copysign)(im, sy));
     }
 

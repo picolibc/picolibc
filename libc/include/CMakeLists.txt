@@ -54,6 +54,7 @@ picolibc_headers(""
   fastmath.h
   fcntl.h
   fenv.h
+  float.h
   fnmatch.h
   getopt.h
   glob.h

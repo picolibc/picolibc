@@ -64,14 +64,19 @@ QUICKREF
 
 */
 
+#define CX_DOUBLE
 #include "local-complex.h"
 
-double complex
-ccosh(double complex z)
-{
-    double x, y;
+#ifdef CX_IMPL
 
-    x = creal(z);
-    y = cimag(z);
-    return CMPLX(cosh(x) * cos(y), sinh(x) * sin(y));
+cfloat_t
+name(ccosh)(cfloat_t z)
+{
+    return name(_cx_csinh)(z, 1);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(ccosh)
+
+#endif

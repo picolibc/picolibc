@@ -64,13 +64,22 @@ QUICKREF
 
 */
 
+#define CX_DOUBLE
 #include "local-complex.h"
 
-double complex
-csin(double complex z)
-{
-    double ch, sh;
+#ifdef CX_IMPL
 
-    _cchsh(cimag(z), &ch, &sh);
-    return CMPLX(sin(creal(z)) * ch, cos(creal(z)) * sh);
+cfloat_t
+name(csin)(cfloat_t z)
+{
+    /* -i csinh(i z), which the symmetries of csinh make a swap */
+    cfloat_t w = name(_cx_csinh)(cmplx_f(cim_f(z), cre_f(z)), 0);
+
+    return cmplx_f(cim_f(w), cre_f(w));
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(csin)
+
+#endif

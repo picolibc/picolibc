@@ -32,13 +32,22 @@
  * Marco Atzeri <marco_atzeri@yahoo.it>
  */
 
+#define CX_FLOAT
 #include "local-complex.h"
 
-float complex
-csinf(float complex z)
-{
-    float ch, sh;
+#ifdef CX_IMPL
 
-    _cchshf(cimagf(z), &ch, &sh);
-    return CMPLXF(sinf(crealf(z)) * ch, cosf(crealf(z)) * sh);
+cfloat_t
+name(csin)(cfloat_t z)
+{
+    /* -i csinh(i z), which the symmetries of csinh make a swap */
+    cfloat_t w = name(_cx_csinh)(cmplx_f(cim_f(z), cre_f(z)), 0);
+
+    return cmplx_f(cim_f(w), cre_f(w));
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(csin)
+
+#endif

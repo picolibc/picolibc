@@ -118,6 +118,23 @@ name(cx_log_abs)(float_t x, float_t y)
     if (m >= float_f(0.5) && m < float_f(1.5)) {
         s = m * m + n * n;
         if (s >= float_f(0.5) && s <= float_f(2.0)) {
+#ifdef __FLOAT_NO_DENORM_F
+            /*
+             * n² flushes its low half, which matters only when m = 1
+             * leaves log1p(n²) = n² to the precision
+             */
+            if (m == float_f(1.0) && n > 0 && n < CX_SQ_MIN) {
+                int en = name(ilogb)(n);
+
+                n = name(scalbn)(n, -en);
+                nn = f_mul_f(n, n);
+#ifdef CX_LOG10
+                return cx_mul_scale_f(nn, (two_t) { CX_LOGE, CX_LOGE_LO }, 2 * en - 1);
+#else
+                return cx_scale_f(nn.hi, nn.lo, 2 * en - 1);
+#endif
+            }
+#endif
             mm = f_mul_f(m, m);
             nn = f_mul_f(n, n);
 
@@ -133,7 +150,7 @@ name(cx_log_abs)(float_t x, float_t y)
         scale = 1;
     } else {
         /* twice for subnormals */
-        while (m < float_f(1.0) / CX_BIG) {
+        while (m < CX_SQ_MIN) {
             m /= CX_BIG_SCALE;
             n /= CX_BIG_SCALE;
             scale -= 1;
@@ -167,8 +184,16 @@ name(cx_clog)(cfloat_t z)
         rx = name(cx_log_abs)(ax, ay);
     ry = name(atan2)(y, x);
 #ifdef CX_LOG10
-    t = f_mul_f(ry, CX_LOGE);
-    ry = name(copysign)(t.hi + (t.lo + ry * CX_LOGE_LO), ry);
+#ifdef __FLOAT_NO_DENORM_F
+    /* without subnormals, the low half of a tiny product flushes, so scale */
+    if (name(fabs)(ry) < CX_NODENORM_MIN) {
+        ry = name(copysign)(cx_mul_scale_f(f_to_two(ry), (two_t) { CX_LOGE, CX_LOGE_LO }, 0), ry);
+    } else
+#endif
+    {
+        t = f_mul_f_bounded(ry, CX_LOGE);
+        ry = name(copysign)(t.hi + (t.lo + ry * CX_LOGE_LO), ry);
+    }
 #endif
     return cmplx_f(rx, ry);
 }

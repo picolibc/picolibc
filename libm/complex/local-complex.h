@@ -129,10 +129,6 @@ typedef union {
 #pragma GCC diagnostic ignored "-Wanalyzer-use-of-uninitialized-value"
 #endif
 
-void _cchshf(float, float *, float *);
-void _cchsh(double, double *, double *);
-void _cchshl(long double, long double *, long double *);
-
 /* Float literals, as -frounding-math leaves (float)M_PI for run time */
 #define M_PIF   0x1.921fb6p+1f
 #define M_PI_2F 0x1.921fb6p+0f
@@ -183,6 +179,9 @@ cim_f(cfloat_t z)
     u.c = z;
     return u.a[1];
 }
+
+/* csinh(z), or ccosh(z) when hyp_cos is set, in csinh_inc.c */
+cfloat_t name(_cx_csinh)(cfloat_t z, int hyp_cos);
 
 /* CX_EPS is 2^(1-p); CX_PI_2 + CX_PI_2_LO is pi/2, CX_LN2 + CX_LN2_LO ln 2 */
 #if FLOAT_LEN == 32
@@ -252,6 +251,28 @@ cim_f(cfloat_t z)
 #define CX_BIG_SCALE float_f(0x1p-8193)
 #endif
 
+/*
+ * squares of values from CX_SQ_MIN are pairs with a normal high half:
+ * with subnormals from 1 / CX_BIG, where below about 2^(p/2) sqrt(MIN)
+ * the low half rounds at the subnormal spacing, by at most about
+ * 2^-(p + 2) of the square; without them from sqrt(MIN 2^2p), where
+ * the low half stays normal and the pair exact
+ */
+#if defined(__FLOAT_NO_DENORM_F) && FLOAT_LEN == 32
+#define CX_SQ_MIN float_f(0x1p-39)
+#elif defined(__FLOAT_NO_DENORM_F) && FLOAT_LEN == 64
+#define CX_SQ_MIN float_f(0x1p-458)
+#else
+#define CX_SQ_MIN (float_f(1.0) / CX_BIG)
+#endif
+
+/* MIN 2^(2p + 2), above which exact products stay normal without subnormals */
+#if FLOAT_LEN == 32
+#define CX_NODENORM_MIN float_f(0x1p-76)
+#elif FLOAT_LEN == 64
+#define CX_NODENORM_MIN float_f(0x1p-914)
+#endif
+
 /* CX_SCALE_LN2 + CX_SCALE_LN2_LO is k ln 2 for CX_BIG_SCALE = 2^-k */
 #if FLOAT_LEN == 32
 #define CX_SCALE_LN2    float_f(0x1.686fcp+5)
@@ -266,6 +287,112 @@ cim_f(cfloat_t z)
 #define CX_SCALE_LN2    float_f(0x1.62ef4711231c104f2e84056b4166p+12)
 #define CX_SCALE_LN2_LO float_f(0x1.646f66d4ac08bcc4af33b7967c44p-103)
 #endif
+
+/*
+ * Products below CX_MUL_TINY = MIN 2^p, whose low halves would be
+ * subnormal, are recomputed scaled up by 2^CX_MUL_S so that subnormal
+ * results round once
+ */
+#if FLOAT_LEN == 32
+#define CX_MUL_TINY float_f(0x1p-102)
+#define CX_MUL_S    64
+#define CX_MUL_2S   float_f(0x1p64)
+#elif FLOAT_LEN == 64
+#define CX_MUL_TINY float_f(0x1p-969)
+#define CX_MUL_S    512
+#define CX_MUL_2S   float_f(0x1p512)
+#elif FLOAT_LEN == 80
+#define CX_MUL_TINY float_f(0x1p-16318)
+#define CX_MUL_S    8192
+#define CX_MUL_2S   float_f(0x1p8192)
+#else
+#define CX_MUL_TINY float_f(0x1p-16269)
+#define CX_MUL_S    8192
+#define CX_MUL_2S   float_f(0x1p8192)
+#endif
+
+/* (hi + lo) 2^e, |hi| > |lo| non-zero, rounded once */
+static inline float_t
+cx_scale_f(float_t hi, float_t lo, int e)
+{
+    float_t c, w, r, rem;
+    two_t   v;
+
+    if (e >= 0)
+        return e ? name(scalbn)(hi + lo, e) : hi + lo;
+    /*
+     * MIN 2^-e would overflow; any hi from cx_mul_scale_f puts the
+     * result far below the subnormals
+     */
+    if (e < 3 - 2 * FLOAT_MAX_EXP)
+        return name(scalbn)(hi, e);
+    /* round at the subnormal spacing scaled by 2^-e, as f_scale_tiny */
+    c = name(copysign)(name(scalbn)(FLOAT_MIN, -e), hi);
+    if (name(fabs)(hi) >= name(fabs)(c))
+        return name(scalbn)(hi + lo, e);
+    v = f_add_f_ord(c, hi);
+    w = v.lo + lo;
+    r = v.hi + w;
+    rem = w - (r - v.hi);
+    return name(scalbn)((r - c) + rem * float_f(0.5), e);
+}
+
+/*
+ * a b 2^e rounded once, for a below 2^(p/2 + 8) and b at most one, so
+ * that the Dekker split stays finite
+ */
+static inline float_t
+cx_mul_scale_f(two_t a, two_t b, int e)
+{
+#if FLOAT_LEN == 32 && (defined(__DOUBLE_HW) || !defined(__FLOAT_HW)) && __SIZEOF_DOUBLE__ == 8
+    /*
+     * in double, where the pairs are exact and nothing underflows; a
+     * zero hi keeps its sign without the lo, which is zero then too
+     */
+    double d = (a.lo == 0 ? (double)a.hi : (double)a.hi + (double)a.lo)
+        * (b.lo == 0 ? (double)b.hi : (double)b.hi + (double)b.lo);
+
+    /* beyond 2^400 any result overflows, below 2^-400 any result is zero */
+    if (e > 400)
+        e = 400;
+    if (e < -400)
+        e = -400;
+    return (float_t)(d * u64_to_f64((uint64_t)(e + 1023) << 52));
+#elif defined(__FLOAT_NO_DENORM_F)
+    /*
+     * without subnormals, split halves and partial products below the
+     * minimum flush to zero: unless the factors and product are at
+     * least MIN 2^(2p + 2), bring both factors into [1, 2) first
+     */
+    two_t p;
+    int   ea, eb;
+
+    if (name(fabs)(a.hi) >= CX_NODENORM_MIN && name(fabs)(b.hi) >= CX_NODENORM_MIN) {
+        p = two_mul_two(a, b);
+        if (name(fabs)(p.hi) >= CX_NODENORM_MIN)
+            return cx_scale_f(p.hi, p.lo, e);
+    }
+    if (a.hi == 0 || b.hi == 0)
+        return a.hi * b.hi;
+    ea = name(ilogb)(a.hi);
+    eb = name(ilogb)(b.hi);
+    a = (two_t) { name(scalbn)(a.hi, -ea), name(scalbn)(a.lo, -ea) };
+    b = (two_t) { name(scalbn)(b.hi, -eb), name(scalbn)(b.lo, -eb) };
+    p = two_mul_two(a, b);
+    return cx_scale_f(p.hi, p.lo, e + ea + eb);
+#else
+    two_t p = two_mul_two(a, b);
+
+    if (name(fabs)(p.hi) < CX_MUL_TINY) {
+        p = two_mul_two((two_t) { a.hi * CX_MUL_2S, a.lo * CX_MUL_2S }, b);
+        /* still tiny, the result rounds to zero */
+        if (name(fabs)(p.hi) < CX_MUL_TINY)
+            return name(scalbn)(a.hi * b.hi, e);
+        e -= CX_MUL_S;
+    }
+    return cx_scale_f(p.hi, p.lo, e);
+#endif
+}
 
 #endif
 

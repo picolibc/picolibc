@@ -19,7 +19,6 @@ picolibc_sources(
   catanh.c
   ccos.c
   ccosh.c
-  cephes_subr.c
   cexp.c
   cimag.c
   clog.c
@@ -48,7 +47,6 @@ picolibc_sources(
   ctanf.c
   cacoshf.c
   catanf.c
-  cephes_subrf.c
   conjf.c
   csinf.c
   ctanhf.c
@@ -70,7 +68,6 @@ picolibc_sources(
   casinl.c
   catanhl.c
   catanl.c
-  cephes_subrl.c
   ccoshl.c
   ccosl.c
   cexpl.c
