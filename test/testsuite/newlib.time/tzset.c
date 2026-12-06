@@ -213,6 +213,10 @@ const struct rule_test        test_rules[] = {
     // Asia/Jerusalem: a rule time past 24 hours
     { "IST-2IDT,M3.4.4/26,M10.5.0",      1648164600, 0, 1  }, // 2022-03-24 23:30 UTC
     { "IST-2IDT,M3.4.4/26,M10.5.0",      1648168200, 1, 3  }, // 2022-03-25 00:30 UTC
+    // past 2059, where the days since 1970 overflow 16 bits
+    { "EST5EDT,M3.2.0,M11.1.0",          3161572200, 0, 1  }, // 2070-03-09 06:30 UTC
+    { "EST5EDT,M3.2.0,M11.1.0",          3161575800, 1, 3  }, // 2070-03-09 07:30 UTC
+    { "EST5EDT,M3.2.0,M11.1.0",          3172651200, 1, 8  }, // 2070-07-15 12:00 UTC
 };
 
 // END test vectors
