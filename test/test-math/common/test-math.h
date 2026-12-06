@@ -376,6 +376,9 @@ typedef complex double cbinary64;
 #ifdef __DOUBLE_NOEXCEPT
 #define BINARY64_NOEXCEPT
 #endif
+#ifdef __DOUBLE_NOROUND
+#define BINARY64_NOROUND
+#endif
 #elif __LDBL_MANT_DIG__ == 53 && defined(_TEST_LONG_DOUBLE) && !defined(SKIP_BINARY64)
 #define HAS_BINARY64
 typedef long double         binary64;
@@ -394,6 +397,9 @@ typedef complex long double cbinary64;
 #define P64(a)            (a)
 #ifdef __LONG_DOUBLE_NOEXCEPT
 #define BINARY64_NOEXCEPT
+#endif
+#ifdef __LONG_DOUBLE_NOROUND
+#define BINARY64_NOROUND
 #endif
 #endif
 

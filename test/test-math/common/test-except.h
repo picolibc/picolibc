@@ -367,11 +367,15 @@ test_set_mode(int m, bool noround)
 #else
 #define NOROUND32 TEST_NOROUND_EXTRA
 #endif
+/* binary64 is long double where double is 32 bits */
+#ifdef BINARY64_NOROUND
+#define NOROUND64 true
+#else
+#define NOROUND64 TEST_NOROUND_EXTRA
+#endif
 #ifdef __DOUBLE_NOROUND
-#define NOROUND64  true
 #define NOROUND32D true
 #else
-#define NOROUND64  TEST_NOROUND_EXTRA
 #define NOROUND32D TEST_NOROUND_EXTRA
 #endif
 #ifdef __LONG_DOUBLE_NOROUND

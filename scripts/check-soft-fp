@@ -73,10 +73,7 @@ EXEMPT = {
 NOT_MATH = {'atoff', 'ecvtf', 'fcvtf', 'gcvtf', 'reallocf'}
 
 # Known violations, each listed in notes/open-bugs.md
-KNOWN = {
-    'jnf': 'computed in double (jn_32_64.c)',
-    'ynf': 'computed in double (yn_32_64.c)',
-}
+KNOWN = {}
 
 PROBES = {
     'base': 'int f(int a) { static const int t[4] = { 1, 2, 3, 5 }; return t[a & 3]; }',
