@@ -108,10 +108,26 @@
 
 /* TEST_ZERO_SIGN makes the ulp functions check the sign of zero results */
 
-#define SKIP_CDENORM32(z)  (SKIP_DENORM32(creal32(z)) || SKIP_DENORM32(cimag32(z)))
-#define SKIP_CDENORM64(z)  (SKIP_DENORM64(creal64(z)) || SKIP_DENORM64(cimag64(z)))
-#define SKIP_CDENORM80(z)  (SKIP_DENORM80(creal80(z)) || SKIP_DENORM80(cimag80(z)))
-#define SKIP_CDENORM128(z) (SKIP_DENORM128(creal128(z)) || SKIP_DENORM128(cimag128(z)))
+/*
+ * The complex functions carry products of the parts as exact pairs.
+ * Without subnormals, the low half of a product below MIN / EPSILON
+ * flushes to zero, so skip parts whose square is that small too
+ */
+#define SKIP_CTINY(x)                                      \
+    ({                                                     \
+        __typeof__(x) _t = (x);                            \
+        !has_denorm(_t) && _t != 0                         \
+            && (_t * _t) < _Generic(_t,                    \
+                    float: FLT_MIN / FLT_EPSILON,          \
+                    double: DBL_MIN / DBL_EPSILON,         \
+                    long double: LDBL_MIN / LDBL_EPSILON); \
+    })
+
+#define SKIP_CPART(x)      (skip_denorm(x) || SKIP_CTINY(x))
+#define SKIP_CDENORM32(z)  (SKIP_CPART(creal32(z)) || SKIP_CPART(cimag32(z)))
+#define SKIP_CDENORM64(z)  (SKIP_CPART(creal64(z)) || SKIP_CPART(cimag64(z)))
+#define SKIP_CDENORM80(z)  (SKIP_CPART(creal80(z)) || SKIP_CPART(cimag80(z)))
+#define SKIP_CDENORM128(z) (SKIP_CPART(creal128(z)) || SKIP_CPART(cimag128(z)))
 
 #define MAX_ULP            9999
 #define INV_ULP            10000
