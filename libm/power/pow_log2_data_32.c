@@ -26,10 +26,9 @@
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #if !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
 
-#include "math_config.h"
 #include "pow_log2_data_32.h"
 
 /*

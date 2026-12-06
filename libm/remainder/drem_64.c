@@ -13,7 +13,7 @@ is preserved.
  * Placed into the Public Domain, 1994.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

@@ -19,7 +19,7 @@
  * Method: shift and subtract
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifndef __FLOAT_NOEXCEPT
 static const float one = 1.0;

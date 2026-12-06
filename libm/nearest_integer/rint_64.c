@@ -65,7 +65,7 @@ SEEALSO
  *	Inexact flag raised if x not equal to rint(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

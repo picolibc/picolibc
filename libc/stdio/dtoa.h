@@ -30,7 +30,7 @@
 #define _DTOA_H_
 
 #include "local-stdio.h"
-#include "math_config.h"
+#include "local-math-bits.h"
 
 #define DTOA_MINUS 1
 #define DTOA_ZERO  2

@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
     && __SIZEOF_DOUBLE__ == 8

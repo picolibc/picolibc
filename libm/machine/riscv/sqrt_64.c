@@ -34,7 +34,7 @@
  */
 
 #if defined(__riscv_fsqrt) && __riscv_flen >= 64
-#include "fdlibm.h"
+#include "local-math.h"
 
 __float64
 sqrt64(__float64 x)

@@ -22,7 +22,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_config.h"
+#include "local-math.h"
 
 // This is only necessary because the implementation of isnan only works
 // properly when long double == double.

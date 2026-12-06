@@ -14,7 +14,7 @@
  *
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 /* cbrtf(x)
  * Return cube root of x

@@ -65,7 +65,7 @@ PORTABILITY
  * with *exp=0.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

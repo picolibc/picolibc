@@ -17,7 +17,7 @@
  * for exercising the fraction-part(F) IEEE 754-1985 test vector.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 
 /* work around gcc 15 "could not split insn" on arm vfp softfp at -O2 */
 #if defined(__arm__) && defined(__GNUC__) && !defined(__clang__) && defined(__ARM_FP) \

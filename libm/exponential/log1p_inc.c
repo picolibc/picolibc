@@ -34,7 +34,7 @@
  */
 
 #define _GNU_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 

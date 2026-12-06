@@ -13,7 +13,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifndef __HAVE_HW_FLOAT
 /*

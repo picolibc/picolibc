@@ -26,7 +26,7 @@
  * $FreeBSD: src/lib/msun/ld128/s_nanl.c,v 1.3 2008/03/02 20:16:55 das Exp $
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 113
 

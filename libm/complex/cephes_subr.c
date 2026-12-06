@@ -33,7 +33,7 @@
  */
 
 #include "local-complex.h"
-#include "fdlibm.h"
+#include "local-math.h"
 
 /* calculate cosh and sinh */
 

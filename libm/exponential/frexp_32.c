@@ -13,7 +13,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 static const float two25 = 3.3554432000e+07; /* 0x4c000000 */
 

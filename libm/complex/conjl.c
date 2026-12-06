@@ -27,7 +27,7 @@
  */
 
 #include "local-complex.h"
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef __HAVE_LONG_DOUBLE
 

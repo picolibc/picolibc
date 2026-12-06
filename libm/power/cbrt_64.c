@@ -36,7 +36,7 @@ PORTABILITY
         <<cbrt>> is in System V release 4.  <<cbrtf>> is an extension.
 */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

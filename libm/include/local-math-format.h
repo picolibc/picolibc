@@ -221,6 +221,102 @@ typedef long double float128_t;
 #define ldexp_128(x, a) ldexpl(x, a)
 #endif
 
+/*
+ * Work around bug in GCC 14.2.0: on the 68040 and 68060, conversions to
+ * float and double use fsmove and fdmove, which round the significand
+ * but keep the extended exponent range, so results outside the range of
+ * the narrower type don't become infinities, zeros or denorms, and
+ * denorms get rounded twice. Use fmove to convert directly from the
+ * register to the narrower format, which rounds once.
+ */
+#if defined(__GNUC__) && !defined(__clang__) && defined(__HAVE_68881__) \
+    && (defined(__mc68040__) || defined(__mc68060__))
+static __always_inline float
+narrow_to_float(long double x)
+{
+    float y;
+    __asm__ __volatile__("fmove.s %1,%0" : "=d"(y) : "f"(x));
+    return y;
+}
+
+static __always_inline double
+narrow_to_double(long double x)
+{
+    double y;
+    __asm__ __volatile__("fmove.d %1,%0" : "=m"(y) : "f"(x));
+    return y;
+}
+#else
+#define narrow_to_float(x)  ((float)(x))
+#define narrow_to_double(x) ((double)(x))
+#endif
+
+/*
+ * inline functions to characterize floats which have no fractional
+ * component.
+ * isint = 0	... x is not an integer
+ * isint = 1	... x is an odd int
+ * isint = 2	... x is an even int
+ */
+
+#ifdef HAVE_FLOAT32
+
+static inline int
+_isint_float_32(float32_t x)
+{
+    return __math_checkint32(asuint(x));
+}
+
+#endif /* HAVE_FLOAT32 */
+
+#ifdef HAVE_FLOAT64
+
+static inline int
+_isint_float_64(float64_t x)
+{
+    return __math_checkint64(asuint64(x));
+}
+
+#endif /* HAVE_FLOAT64 */
+
+#ifdef HAVE_FLOAT80
+
+static inline int
+_isint_float_80(float80_t x)
+{
+    if (x != floor_80(x))
+        return 0;
+    x = ldexp_80(x, -1);
+    if (x == floor_80(x))
+        return 2;
+    return 1;
+}
+
+#endif
+
+#ifdef HAVE_FLOAT128
+
+static inline int
+_isint_float_128(float128_t x)
+{
+    if (x != floor_128(x))
+        return 0;
+    x = ldexp_128(x, -1);
+    if (x == floor_128(x))
+        return 2;
+    return 1;
+}
+
+#endif
+
+#endif /* _LOCAL_MATH_FORMAT_H_ */
+
+/*
+ * the per-format part, set up by the first inclusion after one of
+ * WANT_FLOAT32, WANT_FLOAT64, WANT_FLOAT80 or WANT_FLOAT128
+ */
+#ifndef float_t
+
 #if defined(HAVE_FLOAT32) && defined(WANT_FLOAT32)
 
 #define FLOAT_LEN         32
@@ -602,92 +698,4 @@ f_is_integer(fuint_t pi, int shift)
 #endif /* HAVE_DOUBLE_DOUBLE_128 */
 #endif /* defined(HAVE_FLOAT128) && defined(WANT_FLOAT128) */
 
-/*
- * Work around bug in GCC 14.2.0: on the 68040 and 68060, conversions to
- * float and double use fsmove and fdmove, which round the significand
- * but keep the extended exponent range, so results outside the range of
- * the narrower type don't become infinities, zeros or denorms, and
- * denorms get rounded twice. Use fmove to convert directly from the
- * register to the narrower format, which rounds once.
- */
-#if defined(__GNUC__) && !defined(__clang__) && defined(__HAVE_68881__) \
-    && (defined(__mc68040__) || defined(__mc68060__))
-static __always_inline float
-narrow_to_float(long double x)
-{
-    float y;
-    __asm__ __volatile__("fmove.s %1,%0" : "=d"(y) : "f"(x));
-    return y;
-}
-
-static __always_inline double
-narrow_to_double(long double x)
-{
-    double y;
-    __asm__ __volatile__("fmove.d %1,%0" : "=m"(y) : "f"(x));
-    return y;
-}
-#else
-#define narrow_to_float(x)  ((float)(x))
-#define narrow_to_double(x) ((double)(x))
-#endif
-
-/*
- * inline functions to characterize floats which have no fractional
- * component.
- * isint = 0	... x is not an integer
- * isint = 1	... x is an odd int
- * isint = 2	... x is an even int
- */
-
-#ifdef HAVE_FLOAT32
-
-static inline int
-_isint_float_32(float32_t x)
-{
-    return __math_checkint32(asuint(x));
-}
-
-#endif /* HAVE_FLOAT32 */
-
-#ifdef HAVE_FLOAT64
-
-static inline int
-_isint_float_64(float64_t x)
-{
-    return __math_checkint64(asuint64(x));
-}
-
-#endif /* HAVE_FLOAT64 */
-
-#ifdef HAVE_FLOAT80
-
-static inline int
-_isint_float_80(float80_t x)
-{
-    if (x != floor_80(x))
-        return 0;
-    x = ldexp_80(x, -1);
-    if (x == floor_80(x))
-        return 2;
-    return 1;
-}
-
-#endif
-
-#ifdef HAVE_FLOAT128
-
-static inline int
-_isint_float_128(float128_t x)
-{
-    if (x != floor_128(x))
-        return 0;
-    x = ldexp_128(x, -1);
-    if (x == floor_128(x))
-        return 2;
-    return 1;
-}
-
-#endif
-
-#endif /* _LOCAL_MATH_FORMAT_H_ */
+#endif /* float_t */

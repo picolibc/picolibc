@@ -733,7 +733,6 @@ Files: cmake/TC-rx.ld
  libc/ubsan/ubsan_val_to_string.c
  libc/ubsan/ubsan_val_to_umax.c
  libc/ubsan/ubsan_warning.c
- libm/include/local-libm.h
  libm/include/local-math-format-inc.h
  libm/include/local-math-format.h
  libos/linux/_exit.c
@@ -3542,7 +3541,6 @@ Copyright: 2018 Arm Ltd.
 License: BSD3-12
 
 Files: libm/common/local-math-bits.h
- libm/common/math_config.h
  libm/include/local-math-config.h
  libm/include/local-math-except.h
  libm/include/local-math-names.h

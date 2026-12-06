@@ -44,7 +44,7 @@ in all implementations.
 */
 
 #include <time.h>
-#include "math_config.h"
+#include "local-math-bits.h"
 
 double
 difftime(time_t tim1, time_t tim2)

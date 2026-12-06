@@ -17,7 +17,7 @@
  * fabsf(x) returns the absolute value of x.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 fabsf(float x)

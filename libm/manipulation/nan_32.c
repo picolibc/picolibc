@@ -11,7 +11,7 @@ is preserved.
  * Added by Cygnus Support.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 nanf(const char *unused)

@@ -71,7 +71,7 @@ frexp, ilogb
  * Per C99 recommendation, a NaN argument is returned unchanged.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

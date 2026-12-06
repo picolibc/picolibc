@@ -21,7 +21,7 @@
  *	Inexact flag raised if x not equal to llrint(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #include <limits.h>
 
 #ifdef _NEED_FLOAT64

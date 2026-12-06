@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 #include "expm1_64_fixed.h"
 #include "expm1_ff.h"
 

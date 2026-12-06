@@ -18,7 +18,7 @@ is preserved.
 #define _ADD_D_TO_DOUBLE_FUNCS
 #define isinfd isinf
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #undef isinff
 

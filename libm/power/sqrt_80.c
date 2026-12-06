@@ -54,7 +54,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT80
-#include "local-libm.h"
+#include "local-math.h"
 #include "local-int128.h"
 
 #ifdef float_t

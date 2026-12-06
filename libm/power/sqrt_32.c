@@ -13,7 +13,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 /*
  * with a fast 32x32->64 multiply, refine a reciprocal square root estimate

@@ -35,11 +35,17 @@
 
 /*
  * The private header for the math library: every source includes
- * this and its own area headers
+ * this and its own area headers. Include it again after defining one
+ * of WANT_FLOAT32, WANT_FLOAT64, WANT_FLOAT80 or WANT_FLOAT128 to set
+ * up the generic code for that format.
  */
 
 #ifndef _LOCAL_MATH_H_
 #define _LOCAL_MATH_H_
+
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE
+#endif
 
 #include "local-math-bits.h"
 #include "local-math-config.h"
@@ -47,6 +53,7 @@
 #include "local-math-except.h"
 #include "local-math-tables.h"
 #include "local-math-fixed.h"
-#include "local-math-format.h"
 
 #endif /* _LOCAL_MATH_H_ */
+
+#include "local-math-format.h"

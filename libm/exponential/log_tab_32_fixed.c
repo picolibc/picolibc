@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 #include "log_32_fixed.h"
 
 #if defined(float_t) && defined(__MATHF_FIXED)

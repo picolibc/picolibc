@@ -70,7 +70,7 @@ QUICKREF
 
 #include "local-complex.h"
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 /*
  * cproj(double complex z)

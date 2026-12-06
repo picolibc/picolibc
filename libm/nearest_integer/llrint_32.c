@@ -21,7 +21,7 @@
  *	Inexact flag raised if x not equal to llrintf(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #include <limits.h>
 
 #if !(defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND))

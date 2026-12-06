@@ -14,7 +14,7 @@
  */
 
 #include <limits.h>
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef LLOGB
 #define NAME    llogbf

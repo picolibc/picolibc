@@ -19,7 +19,7 @@
  * with the sign bit of y.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 copysignf(float x, float y)

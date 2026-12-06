@@ -20,7 +20,7 @@
  *	Based on fmod() return x-[x/p]chopped*p exactlp.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

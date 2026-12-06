@@ -51,7 +51,7 @@ Definition (Issue 2).
  * with the sign bit of y.
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #ifndef __HAVE_BUILTIN_COPYSIGNL
 #if LDBL_MANT_DIG == 64

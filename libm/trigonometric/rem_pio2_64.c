@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 

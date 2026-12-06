@@ -34,7 +34,7 @@
  */
 
 #if (__ARM_FP & 0x8) && __SIZEOF_LONG__ == 4
-#include "math_config.h"
+#include "local-math.h"
 
 long
 lrint(double x)

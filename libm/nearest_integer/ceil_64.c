@@ -20,7 +20,7 @@
  *	Inexact flag raised if x not equal to ceil(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

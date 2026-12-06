@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 #include "../exponential/log_64_fixed.h"
 #include "log_xsqrt_64_fixed.h"
 

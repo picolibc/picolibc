@@ -18,7 +18,7 @@
  * no branching!
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 int
 finitef(float x)

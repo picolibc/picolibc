@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
 #include "log_64_fixed.h"
 
 #ifdef float_t

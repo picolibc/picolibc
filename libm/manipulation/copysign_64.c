@@ -51,7 +51,7 @@ Definition (Issue 2).
  * with the sign bit of y.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

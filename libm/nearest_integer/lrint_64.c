@@ -59,7 +59,7 @@ ANSI C, POSIX
  *	Inexact flag raised if x not equal to lrint(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #include <limits.h>
 
 #ifdef _NEED_FLOAT64

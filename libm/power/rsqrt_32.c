@@ -34,7 +34,7 @@
  */
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 #include <stdbit.h>
 
 #define QUIET_NAN    (((uint32_t)255u << 23) | ((uint32_t)1u << 22) | 1u)

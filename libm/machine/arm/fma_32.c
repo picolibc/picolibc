@@ -34,7 +34,7 @@
  */
 
 #include <math.h>
-#include "math_config.h"
+#include "local-math.h"
 
 #ifdef __HAVE_FAST_FMAF
 float

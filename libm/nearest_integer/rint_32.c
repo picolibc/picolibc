@@ -13,7 +13,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #if !(defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND))
 static const float TWO23[2] = {

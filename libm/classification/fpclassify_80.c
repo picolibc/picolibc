@@ -4,7 +4,7 @@
  * is freely granted, provided that this notice is preserved.
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 64
 

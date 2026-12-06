@@ -34,7 +34,7 @@
  */
 #define WANT_FLOAT32
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(_DOUBLE_IS_32BITS) && defined(_LDBL_EQ_DBL)
 

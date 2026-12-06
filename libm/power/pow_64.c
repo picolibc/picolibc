@@ -26,12 +26,11 @@
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #if !defined(__MATH_FIXED) && __SIZEOF_DOUBLE__ == 8
 
 #include <math.h>
 #include <stdint.h>
-#include "math_config.h"
 #include "../exponential/exp_data_64.h"
 #include "pow_log_data_64.h"
 
@@ -414,7 +413,7 @@ _MATH_ALIAS_d_dd(pow)
 #if !defined(__MATH_FIXED) && __SIZEOF_DOUBLE__ != 8
 /* the 64-bit format as long double, where double is not: the float pair pow */
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 #include "pow_inc.c"
 
 #ifdef float_t

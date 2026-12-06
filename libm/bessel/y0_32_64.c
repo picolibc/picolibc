@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 #include "bessel_fixed.h"
 
 #if defined(float_t) && defined(HAVE_FLOAT32) && __SIZEOF_DOUBLE__ == 8                   \

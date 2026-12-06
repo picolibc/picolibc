@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 #include "tan_ff.h"
 #include "trig_64_fixed.h"
 

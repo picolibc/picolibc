@@ -62,7 +62,7 @@ PORTABILITY
  *	Inexact flag raised if x not equal to floor(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

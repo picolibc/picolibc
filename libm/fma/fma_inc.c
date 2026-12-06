@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__HAVE_FAST_FMA_F)
 

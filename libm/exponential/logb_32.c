@@ -18,7 +18,7 @@
  * Per C99 recommendation, a NaN argument is returned unchanged.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 logbf(float x)

@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 getpayloadf(const float *x)

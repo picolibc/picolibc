@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 /*
  * 1/√a in Q15 at the middle of each eighth of [1, 4), from nickle:

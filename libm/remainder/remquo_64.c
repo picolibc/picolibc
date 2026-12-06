@@ -57,7 +57,7 @@ C99, POSIX.
 
 */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

@@ -35,7 +35,7 @@
 
 /*
  * Code shared between fma and the narrowing ffma and dfma functions.
- * Include after local-libm.h with float_t defined.
+ * Include after local-math.h with float_t defined.
  */
 
 /*

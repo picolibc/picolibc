@@ -35,7 +35,7 @@ C99, POSIX.
 
 #define _ADD_D_TO_DOUBLE_FUNCS
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 int

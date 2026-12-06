@@ -13,8 +13,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
-#include "math_config.h"
+#include "local-math.h"
 
 /*
  * powf without double hardware; with it, pow_32_64.c, and without

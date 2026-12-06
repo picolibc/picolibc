@@ -50,7 +50,7 @@ PORTABILITY
 
 #define _GNU_SOURCE
 #undef pow10
-#include "fdlibm.h"
+#include "local-math.h"
 #include <errno.h>
 #include <math.h>
 

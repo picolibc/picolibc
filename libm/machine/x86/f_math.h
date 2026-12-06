@@ -8,7 +8,7 @@ is preserved.
 #ifndef __F_MATH_H__
 #define __F_MATH_H__
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 __inline static int
 check_finite(double x)

@@ -25,7 +25,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#include "math_config.h"
+#include "local-math.h"
 
 #if defined(_NEED_FLOAT64) && !defined(_NEED_FLOAT_HUGE) && defined(__HAVE_LONG_DOUBLE)
 __float64

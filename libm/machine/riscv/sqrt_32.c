@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #if defined(__riscv_fsqrt) && __riscv_flen >= 32
 

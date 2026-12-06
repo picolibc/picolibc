@@ -9,7 +9,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 roundf(float x)

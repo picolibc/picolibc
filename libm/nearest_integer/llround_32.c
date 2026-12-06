@@ -10,7 +10,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #include <limits.h>
 
 long long int

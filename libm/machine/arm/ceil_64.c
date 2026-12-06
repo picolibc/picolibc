@@ -26,7 +26,7 @@
 
 /* Armv8 and M-profile double precision FPUs (FPv5) have VRINT */
 #if (__ARM_ARCH >= 8 || __ARM_ARCH_PROFILE == 'M') && (__ARM_FP & 0x8)
-#include "math_config.h"
+#include "local-math.h"
 
 double
 ceil(double x)

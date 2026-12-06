@@ -17,7 +17,7 @@
  *   Special cases:
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 113
 

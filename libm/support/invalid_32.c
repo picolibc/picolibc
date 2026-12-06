@@ -26,8 +26,7 @@
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
-#include "fdlibm.h"
-#include "math_config.h"
+#include "local-math.h"
 
 static CONST_FORCE_FLOAT VAL = pick_float_except(0.0f, (float)NAN);
 

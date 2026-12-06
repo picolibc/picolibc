@@ -4,7 +4,7 @@
  * is freely granted, provided that this notice is preserved.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 /*
  * On the SPU, single precision floating point returns only FP_NORMAL and

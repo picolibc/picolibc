@@ -19,7 +19,7 @@
 
 #define _GNU_SOURCE
 #undef pow10f
-#include "fdlibm.h"
+#include "local-math.h"
 #include <errno.h>
 #include <math.h>
 

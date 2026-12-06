@@ -44,7 +44,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "math_config.h"
+#include "local-math-bits.h"
 
 #ifdef __SIZEOF_INT128__
 typedef __uint128_t _u128;

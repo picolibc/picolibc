@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 /* the float pair pieces of Gamma and lgamma, for float without double hardware */
 #if defined(float_t) && !defined(__MATHF_FIXED)               \

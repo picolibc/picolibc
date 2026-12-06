@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_config.h"
+#include "local-math.h"
 
 #if defined(FE_INEXACT) && !defined(__LONG_DOUBLE_NOEXCEPT) && defined(_NEED_FLOAT_HUGE)
 

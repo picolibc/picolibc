@@ -36,7 +36,7 @@
 /*
  * Shared pieces of the fixed point sinf, cosf, tanf and sincosf for
  * targets doing float arithmetic in software without exceptions or
- * rounding modes. Included after local-libm.h with WANT_FLOAT32.
+ * rounding modes. Included after local-math.h with WANT_FLOAT32.
  */
 
 #ifndef _TRIG_32_FIXED_H_

@@ -40,7 +40,7 @@
 
 #include <complex.h>
 #include <math.h>
-#include "math_config.h"
+#include "local-math.h"
 
 /*
  * Quoting from ISO/IEC 9899:TC2:
@@ -118,7 +118,7 @@ typedef union {
 #endif
 
 #ifdef CX_IMPL
-#include "local-libm.h"
+#include "local-math.h"
 #endif
 
 #ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC

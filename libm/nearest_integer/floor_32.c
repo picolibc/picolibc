@@ -22,7 +22,7 @@
  *	Inexact flag raised if x not equal to floorf(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 floorf(float x)

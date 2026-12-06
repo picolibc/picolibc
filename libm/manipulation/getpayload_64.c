@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 

@@ -45,7 +45,7 @@ PORTABILITY
  * fabs(x) returns the absolute value of x.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
