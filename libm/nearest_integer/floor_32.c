@@ -29,14 +29,14 @@ floorf(float x)
 {
     __int32_t  i0, j0;
     __uint32_t i, ix;
-    GET_FLOAT_WORD(i0, x);
+    i0 = f32_to_u32(x);
     ix = (i0 & 0x7fffffff);
     j0 = (ix >> 23) - 0x7f;
     if (j0 < 23) {
         if (j0 < 0) { /* raise inexact if x != 0 */
             if (i0 >= 0) {
                 i0 = 0;
-            } else if (!FLT_UWORD_IS_ZERO(ix)) {
+            } else if (ix != 0) {
                 i0 = 0xbf800000;
             }
         } else {
@@ -48,12 +48,12 @@ floorf(float x)
             i0 &= (~i);
         }
     } else {
-        if (!FLT_UWORD_IS_FINITE(ix))
+        if (ix >= 0x7f800000)
             return __math_quietf(x); /* inf or NaN */
         else
             return x; /* x is integral */
     }
-    SET_FLOAT_WORD(x, i0);
+    x = u32_to_f32(i0);
     return x;
 }
 

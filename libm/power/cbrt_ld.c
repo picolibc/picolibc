@@ -168,7 +168,7 @@ cbrtl(long double x)
     long double      r, s, t, w;
     double           dr, dt, dx;
     float            ft, fx;
-    u_int32_t        hx;
+    uint32_t         hx;
     u_int16_t        expsign;
     int              k;
 
@@ -220,8 +220,8 @@ cbrtl(long double x)
 
     /* ~5-bit estimate: */
     fx = x;
-    GET_FLOAT_WORD(hx, fx);
-    SET_FLOAT_WORD(ft, ((hx & 0x7fffffff) / 3 + B1));
+    hx = f32_to_u32(fx);
+    ft = u32_to_f32(((hx & 0x7fffffff) / 3 + B1));
 
     /* ~24-bit estimate: t r^(-1/3) for r = t^3 / x */
     dx = x;

@@ -91,8 +91,10 @@ remquo64(__float64 x, __float64 y, int *quo)
     __int32_t  n, hx, hy, hz, ix, iy, sx, i;
     __uint32_t lx, ly, lz, q, sxy;
 
-    EXTRACT_WORDS(hx, lx, x);
-    EXTRACT_WORDS(hy, ly, y);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
+    hy = f64_hi_u32(y);
+    ly = f64_lo_u32(y);
     sxy = (hx ^ hy) & 0x80000000;
     sx = hx & 0x80000000; /* sign of x */
     hx ^= sx;             /* |x| */
@@ -222,7 +224,7 @@ remquo64(__float64 x, __float64 y, int *quo)
         }
     }
 fixup:
-    INSERT_WORDS(x, hx, lx);
+    x = u32_hilo_to_f64(hx, lx);
     y = fabs64(y);
     if (y < _F_64(0x1p-1021)) {
         if (clang_barrier_float(x) + x > y || (clang_barrier_float(x) + x == y && (q & 1))) {
@@ -234,8 +236,8 @@ fixup:
         q++;
         x = clang_barrier_float(x) - y;
     }
-    GET_HIGH_WORD(hx, x);
-    SET_HIGH_WORD(x, hx ^ sx);
+    hx = f64_hi_u32(x);
+    x = f64_with_hi_u32(x, hx ^ sx);
     q &= QUO_MASK;
     *quo = (sxy ? -q : q);
     return x;

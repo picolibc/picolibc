@@ -100,7 +100,8 @@ sqrt64(__float64 x)
     __uint32_t r, t1, s1, ix1, q1;
     __int32_t  ix0, s0, q, m, t, i;
 
-    EXTRACT_WORDS(ix0, ix1, x);
+    ix0 = f64_hi_u32(x);
+    ix1 = f64_lo_u32(x);
 
     /* take care of Inf and NaN */
     if ((ix0 & 0x7ff00000) == 0x7ff00000) {

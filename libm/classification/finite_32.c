@@ -25,13 +25,13 @@ finitef(float x)
 {
     __int32_t ix;
 
-    GET_FLOAT_WORD(ix, x);
+    ix = f32_to_u32(x);
     /* Keep Clang from replacing the integer comparison with
        floating point ones (sfcmp on Hexagon), which would raise
        FE_INVALID for signaling NaN.  */
     ix = opt_barrier_int(ix);
     ix &= 0x7fffffff;
-    return (FLT_UWORD_IS_FINITE(ix));
+    return ix < 0x7f800000;
 }
 
 #ifdef __strong_reference

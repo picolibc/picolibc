@@ -42,7 +42,8 @@ __float64
 getpayload64(const __float64 *x)
 {
     __int32_t hx, lx;
-    EXTRACT_WORDS(hx, lx, *x);
+    hx = f64_hi_u32(*x);
+    lx = f64_lo_u32(*x);
 
     if ((hx & 0x7ff00000) != 0x7ff00000 || ((hx & 0xfffff) | lx) == 0)
         return -1;

@@ -73,13 +73,10 @@ name(tan)(float_t x)
     return (float)((ix >> 31) ? -v : v);
 #else
     trig_rem_t y;
-    __int32_t  ix;
     int        n;
     ff_t       t;
 
-    GET_EXP(ix, x);
-
-    if (EXP_IS_NONFINITE(ix))
+    if (!f_is_finite(x))
         return kernel(__math_invalid)(x);
 
     if (name(fabs)(x) <= RP_PIO4_HI) {

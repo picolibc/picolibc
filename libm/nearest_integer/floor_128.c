@@ -24,9 +24,10 @@
 long double
 floorl(long double x)
 {
-    int64_t   i0, i1, jj0;
-    u_int64_t i, j;
-    GET_LDOUBLE_WORDS64(i0, i1, x);
+    int64_t  i0, i1, jj0;
+    uint64_t i, j;
+    i0 = f128_to_u128(x).hi;
+    i1 = f128_to_u128(x).lo;
     jj0 = ((i0 >> 48) & 0x7fff) - 0x3fff;
     if (jj0 < 48) {
         if (jj0 < 0) {
@@ -57,14 +58,14 @@ floorl(long double x)
                 i0 += 1;
             else {
                 j = i1 + (1ULL << (112 - jj0));
-                if (j < (u_int64_t)i1)
+                if (j < (uint64_t)i1)
                     i0 += 1; /* got a carry */
                 i1 = j;
             }
         }
         i1 &= (~i);
     }
-    SET_LDOUBLE_WORDS64(x, i0, i1);
+    x = u128_to_f128((u128_t) { .hi = i0, .lo = i1 });
     return x;
 }
 

@@ -60,9 +60,10 @@ long double
 copysignl(long double x, long double y)
 {
     int32_t esx, esy;
-    GET_LDOUBLE_EXP(esx, x);
-    GET_LDOUBLE_EXP(esy, y);
-    SET_LDOUBLE_EXP(x, (esx & 0x7fff) | (esy & 0x8000));
+    esx = (int16_t)f80_to_u80(x).se;
+    esy = (int16_t)f80_to_u80(y).se;
+    x = u80_to_f80(
+        (u80_t) { .mant = f80_to_u80(x).mant, .se = (uint16_t)((esx & 0x7fff) | (esy & 0x8000)) });
     return x;
 }
 

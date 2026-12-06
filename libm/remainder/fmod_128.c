@@ -29,11 +29,13 @@ static const long double one = 1.0L,
 long double
 fmodl(long double x, long double y)
 {
-    int64_t   n, hx, hy, hz, ix, iy, sx, i;
-    u_int64_t lx, ly, lz;
+    int64_t  n, hx, hy, hz, ix, iy, sx, i;
+    uint64_t lx, ly, lz;
 
-    GET_LDOUBLE_WORDS64(hx, lx, x);
-    GET_LDOUBLE_WORDS64(hy, ly, y);
+    hx = f128_to_u128(x).hi;
+    lx = f128_to_u128(x).lo;
+    hy = f128_to_u128(y).hi;
+    ly = f128_to_u128(y).lo;
     sx = hx & 0x8000000000000000ULL; /* sign of x */
     hx ^= sx;                        /* |x| */
     hy &= 0x7fffffffffffffffLL;      /* |y| */
@@ -51,7 +53,7 @@ fmodl(long double x, long double y)
         if ((hx < hy) || (lx < ly))
             return x; /* |x|<|y| return x */
         if (lx == ly)
-            return Zero[(u_int64_t)sx >> 63]; /* |x|=|y| return x*0*/
+            return Zero[(uint64_t)sx >> 63]; /* |x|=|y| return x*0*/
     }
 
     /* determine ix = ilogb(x) */
@@ -116,7 +118,7 @@ fmodl(long double x, long double y)
             lx = lx + lx;
         } else {
             if ((hz | lz) == 0) /* return sign(x)*0 */
-                return Zero[(u_int64_t)sx >> 63];
+                return Zero[(uint64_t)sx >> 63];
             hx = hz + hz + (lz >> 63);
             lx = lz + lz;
         }
@@ -132,7 +134,7 @@ fmodl(long double x, long double y)
 
     /* convert back to floating value and restore the sign */
     if ((hx | lx) == 0) /* return sign(x)*0 */
-        return Zero[(u_int64_t)sx >> 63];
+        return Zero[(uint64_t)sx >> 63];
     while (hx < 0x0001000000000000LL) { /* normalize x */
         hx = hx + hx + (lx >> 63);
         lx = lx + lx;
@@ -140,11 +142,11 @@ fmodl(long double x, long double y)
     }
     if (iy >= -16382) { /* normalize output */
         hx = ((hx - 0x0001000000000000LL) | ((iy + 16383) << 48));
-        SET_LDOUBLE_WORDS64(x, hx | sx, lx);
+        x = u128_to_f128((u128_t) { .hi = hx | sx, .lo = lx });
     } else { /* subnormal output */
         n = -16382 - iy;
         if (n <= 48) {
-            lx = (lx >> n) | ((u_int64_t)hx << (64 - n));
+            lx = (lx >> n) | ((uint64_t)hx << (64 - n));
             hx >>= n;
         } else if (n <= 63) {
             lx = (hx << (64 - n)) | (lx >> n);
@@ -153,7 +155,7 @@ fmodl(long double x, long double y)
             lx = hx >> (n - 64);
             hx = sx;
         }
-        SET_LDOUBLE_WORDS64(x, hx | sx, lx);
+        x = u128_to_f128((u128_t) { .hi = hx | sx, .lo = lx });
         x *= one; /* create necessary signal */
     }
     return x; /* exact output */

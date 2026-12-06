@@ -49,7 +49,7 @@ nan64(const char *unused)
 #if __GNUC_PREREQ(3, 3)
     x = __builtin_nan("");
 #else
-    INSERT_WORDS(x, 0x7ff80000, 0);
+    x = u32_hilo_to_f64(0x7ff80000, 0);
 #endif
     return x;
 }

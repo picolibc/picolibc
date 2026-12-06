@@ -24,9 +24,11 @@
 long double
 floorl(long double x)
 {
-    int32_t   i1, jj0;
-    u_int32_t i, j, se, i0, sx;
-    GET_LDOUBLE_WORDS(se, i0, i1, x);
+    int32_t  i1, jj0;
+    uint32_t i, j, se, i0, sx;
+    se = (int16_t)f80_to_u80(x).se;
+    i0 = (uint32_t)(f80_to_u80(x).mant >> 32);
+    i1 = (uint32_t)f80_to_u80(x).mant;
     sx = (se >> 15) & 1;
     jj0 = (se & 0x7fff) - 0x3fff;
     if (jj0 < 31) {
@@ -56,28 +58,29 @@ floorl(long double x)
         else
             return x; /* x is integral */
     } else {
-        i = ((u_int32_t)(0xffffffff)) >> (jj0 - 31);
+        i = ((uint32_t)(0xffffffff)) >> (jj0 - 31);
         if ((i1 & i) == 0)
             return x; /* x is integral */
         if (sx) {
             if (jj0 == 31)
                 i0 += 1;
             else {
-                j = i1 + ((u_int32_t)1 << (63 - jj0));
-                if (j < (u_int32_t)i1)
+                j = i1 + ((uint32_t)1 << (63 - jj0));
+                if (j < (uint32_t)i1)
                     i0 += 1; /* got a carry */
                 i1 = j;
             }
             /* overflow */
             if (i0 == 0) {
-                i0 = (u_int32_t)1 << 31;
+                i0 = (uint32_t)1 << 31;
                 se++;
                 i1 >>= 1;
             }
         }
         i1 &= (~i);
     }
-    SET_LDOUBLE_WORDS(x, se, i0, i1);
+    x = u80_to_f80(
+        (u80_t) { .mant = (uint64_t)(uint32_t)i0 << 32 | (uint32_t)i1, .se = (uint16_t)se });
     return x;
 }
 

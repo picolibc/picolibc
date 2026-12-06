@@ -15,7 +15,8 @@ __fpclassify64(__float64 x)
 {
     __uint32_t msw, lsw;
 
-    EXTRACT_WORDS(msw, lsw, x);
+    msw = f64_hi_u32(x);
+    lsw = f64_lo_u32(x);
 
     msw &= 0x7fffffff;
     if (msw == 0x00000000 && lsw == 0x00000000)

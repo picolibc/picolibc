@@ -60,7 +60,7 @@ name(_ff_from_ll)(long long int k)
 
         /* hk has FLOAT_MANT_DIG bits and converts exactly; scale by 2^s */
         r.hi = POWN_LL_TO_F((long long int)hk)
-            * f_tofloat(f_touint(float_f(1.0)) + ((fuint_t)s << FLOAT_PAYLOAD_DIG));
+            * fuint_to_f(f_to_fuint(float_f(1.0)) + ((fuint_t)s << FLOAT_PAYLOAD_DIG));
         r.lo = POWN_LL_TO_F((long long int)(uk - (hk << s)));
     } else
 #endif

@@ -64,7 +64,7 @@ llrintf(float x)
     float         w;
     long long int result;
 
-    GET_FLOAT_WORD(i0, x);
+    i0 = f32_to_u32(x);
 
     /* Extract sign bit. */
     sx = (i0 >> 31);
@@ -78,7 +78,7 @@ llrintf(float x)
         else {
             w = barrier_float(TWO23[sx] + x);
             t = w - TWO23[sx];
-            GET_FLOAT_WORD(i0, t);
+            i0 = f32_to_u32(t);
             /* Detect the all-zeros representation of plus and
                minus zero, which fails the calculation below. */
             if ((i0 & ~((__uint32_t)1 << 31)) == 0)

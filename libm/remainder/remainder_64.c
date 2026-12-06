@@ -42,8 +42,10 @@ remainder64(__float64 x, __float64 p)
     __uint32_t sx, lx, lp;
     __float64  p_half;
 
-    EXTRACT_WORDS(hx, lx, x);
-    EXTRACT_WORDS(hp, lp, p);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
+    hp = f64_hi_u32(p);
+    lp = f64_lo_u32(p);
     sx = hx & 0x80000000;
     hp &= 0x7fffffff;
     hx &= 0x7fffffff;
@@ -79,8 +81,8 @@ remainder64(__float64 x, __float64 p)
                 x = clang_barrier_float(x) - p;
         }
     }
-    GET_HIGH_WORD(hx, x);
-    SET_HIGH_WORD(x, hx ^ sx);
+    hx = f64_hi_u32(x);
+    x = f64_with_hi_u32(x, hx ^ sx);
     return x;
 }
 

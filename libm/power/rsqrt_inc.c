@@ -99,19 +99,19 @@ name(rsqrt_round)(float_t x, float_t a, float_t b)
 static float_t
 name(rsqrt_estimate)(float_t x)
 {
-    fuint_t  u = f_touint(x), p;
-    int      e = (int)(u.parts64.msw >> 48) - FLOAT_EXP_BIAS;
-    uint32_t a = (uint32_t)(u.parts64.msw >> 17) | 0x80000000;
+    fuint_t  u = f_to_fuint(x), p;
+    int      e = (int)(u.hi >> 48) - FLOAT_EXP_BIAS;
+    uint32_t a = (uint32_t)(u.hi >> 17) | 0x80000000;
 
     /* x = A 2^e, e even, A = a 2^-30 in [1, 4) */
     if (!(e & 1))
         a >>= 1;
     else
         e--;
-    p.parts64.msw = (uint64_t)(FLOAT_EXP_BIAS - 31 - e / 2) << 48;
-    p.parts64.lsw = 0;
+    p.hi = (uint64_t)(FLOAT_EXP_BIAS - 31 - e / 2) << 48;
+    p.lo = 0;
 
-    float_t y = (float_t)__math_rsqrt32(a) * f_tofloat(p);
+    float_t y = (float_t)__math_rsqrt32(a) * fuint_to_f(p);
 
     for (int i = 0; i < 2; i++)
         y += y * (float_f(0.5) - float_f(0.5) * x * y * y);
@@ -163,11 +163,11 @@ name(rsqrt)(float_t x)
      * evaluated in a wider format, y + c rounds twice and may land on
      * the wrong side of a midpoint: pick from t and its neighbours
      */
-    fuint_t u = f_touint(barrier_float(t));
+    fuint_t u = f_to_fuint(barrier_float(t));
 
-    t = name(rsqrt_round)(x, f_tofloat(u - 1), f_tofloat(u));
-    if (t == f_tofloat(u))
-        t = name(rsqrt_round)(x, t, f_tofloat(u + 1));
+    t = name(rsqrt_round)(x, fuint_to_f(u - 1), fuint_to_f(u));
+    if (t == fuint_to_f(u))
+        t = name(rsqrt_round)(x, t, fuint_to_f(u + 1));
 #else
     float_t slack = y * RSQRT_SLACK;
 

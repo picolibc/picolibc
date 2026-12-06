@@ -11,10 +11,12 @@
 int
 __fpclassifyl(long double x)
 {
-    u_int32_t hx, lx, esx;
+    uint32_t hx, lx, esx;
 
     ld_in_memory(x);
-    GET_LDOUBLE_WORDS(esx, hx, lx, x);
+    esx = (int16_t)f80_to_u80(x).se;
+    hx = (uint32_t)(f80_to_u80(x).mant >> 32);
+    lx = (uint32_t)f80_to_u80(x).mant;
 
     esx &= 0x7fff;
     if (esx == 0 && hx == 0 && lx == 0)

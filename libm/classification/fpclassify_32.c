@@ -13,7 +13,7 @@ __fpclassifyf(float x)
 {
     __uint32_t w;
 
-    GET_FLOAT_WORD(w, x);
+    w = f32_to_u32(x);
     /* Keep Clang from replacing the integer comparisons with
        floating point ones (sfcmp on Hexagon), which would raise
        FE_INVALID for signaling NaN.  */

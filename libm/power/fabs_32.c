@@ -23,8 +23,8 @@ float
 fabsf(float x)
 {
     __uint32_t ix;
-    GET_FLOAT_WORD(ix, x);
-    SET_FLOAT_WORD(x, ix & 0x7fffffff);
+    ix = f32_to_u32(x);
+    x = u32_to_f32(ix & 0x7fffffff);
     return x;
 }
 

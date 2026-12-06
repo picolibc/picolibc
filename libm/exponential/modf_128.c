@@ -29,24 +29,25 @@ static const long double one = 1.0L;
 long double
 modfl(long double x, long double *iptr)
 {
-    int64_t   i0, i1, jj0;
-    u_int64_t i;
-    GET_LDOUBLE_WORDS64(i0, i1, x);
+    int64_t  i0, i1, jj0;
+    uint64_t i;
+    i0 = f128_to_u128(x).hi;
+    i1 = f128_to_u128(x).lo;
     jj0 = ((i0 >> 48) & 0x7fff) - 0x3fff; /* exponent of x */
     if (jj0 < 48) {                       /* integer part in high x */
         if (jj0 < 0) {                    /* |x|<1 */
             /* *iptr = +-0 */
-            SET_LDOUBLE_WORDS64(*iptr, i0 & 0x8000000000000000ULL, 0);
+            *iptr = u128_to_f128((u128_t) { .hi = i0 & 0x8000000000000000ULL, .lo = 0 });
             return x;
         } else {
             i = (0x0000ffffffffffffLL) >> jj0;
             if (((i0 & i) | i1) == 0) { /* x is integral */
                 *iptr = x;
                 /* return +-0 */
-                SET_LDOUBLE_WORDS64(x, i0 & 0x8000000000000000ULL, 0);
+                x = u128_to_f128((u128_t) { .hi = i0 & 0x8000000000000000ULL, .lo = 0 });
                 return x;
             } else {
-                SET_LDOUBLE_WORDS64(*iptr, i0 & (~i), 0);
+                *iptr = u128_to_f128((u128_t) { .hi = i0 & (~i), .lo = 0 });
                 return x - *iptr;
             }
         }
@@ -56,17 +57,17 @@ modfl(long double x, long double *iptr)
         if (jj0 == 0x4000 && ((i0 & 0x0000ffffffffffffLL) | i1))
             return clang_barrier_nan(x) * one;
         /* return +-0 */
-        SET_LDOUBLE_WORDS64(x, i0 & 0x8000000000000000ULL, 0);
+        x = u128_to_f128((u128_t) { .hi = i0 & 0x8000000000000000ULL, .lo = 0 });
         return x;
     } else { /* fraction part in low x */
         i = -1ULL >> (jj0 - 48);
         if ((i1 & i) == 0) { /* x is integral */
             *iptr = x;
             /* return +-0 */
-            SET_LDOUBLE_WORDS64(x, i0 & 0x8000000000000000ULL, 0);
+            x = u128_to_f128((u128_t) { .hi = i0 & 0x8000000000000000ULL, .lo = 0 });
             return x;
         } else {
-            SET_LDOUBLE_WORDS64(*iptr, i0, i1 & (~i));
+            *iptr = u128_to_f128((u128_t) { .hi = i0, .lo = i1 & (~i) });
             return x - *iptr;
         }
     }

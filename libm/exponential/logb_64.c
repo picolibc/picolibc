@@ -80,7 +80,8 @@ logb64(__float64 x)
 {
     __int32_t hx, lx, ix;
 
-    EXTRACT_WORDS(hx, lx, x);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
     hx &= 0x7fffffff;      /* high |x| */
     if (hx < 0x00100000) { /* 0 or subnormal */
         if ((hx | lx) == 0) {

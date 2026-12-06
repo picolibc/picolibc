@@ -432,7 +432,6 @@ Files: CMakeLists.txt
  libm/fenv/CMakeLists.txt
  libm/fenv/fegetmode.c
  libm/fenv/fesetmode.c
- libm/include/math_ld.h
  libm/machine/CMakeLists.txt
  libm/machine/aarch64/CMakeLists.txt
  libm/machine/arm/CMakeLists.txt
@@ -5641,7 +5640,6 @@ Files: libm/classification/finite_32.c
  libm/classification/isinf_64.c
  libm/classification/isnan_32.c
  libm/classification/isnan_64.c
- libm/common/fdlibm.h
  libm/exponential/frexp_32.c
  libm/exponential/frexp_64.c
  libm/exponential/ilogb_32.c
@@ -5665,7 +5663,6 @@ Files: libm/classification/finite_32.c
  libm/exponential/scalbn_ld.c
  libm/exponential/significand_32.c
  libm/exponential/significand_64.c
- libm/include/math_private_openbsd.h
  libm/manipulation/copysign_128.c
  libm/manipulation/copysign_32.c
  libm/manipulation/copysign_64.c

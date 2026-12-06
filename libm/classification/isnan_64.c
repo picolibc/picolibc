@@ -201,7 +201,8 @@ int
 isnan64(__float64 x)
 {
     __uint32_t hx, lx;
-    EXTRACT_WORDS(hx, lx, x);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
     hx &= 0x7fffffff;
     hx |= (lx | (-lx)) >> 31;
     hx = 0x7ff00000 - hx;

@@ -30,25 +30,25 @@ sqrtf(float x)
     __uint32_t r, hx;
     __int32_t  ix, s, q, m, t, i;
 
-    GET_FLOAT_WORD(ix, x);
+    ix = f32_to_u32(x);
     hx = ix & 0x7fffffff;
 
     /* take care of Inf and NaN */
-    if (!FLT_UWORD_IS_FINITE(hx)) {
+    if (hx >= 0x7f800000) {
         if (ix < 0 && !isnanf(x))
             return __math_invalidf(x); /* sqrt(-inf)=sNaN */
         return __math_quietf(x);       /* sqrt(NaN)=NaN, sqrt(+inf)=+inf */
     }
 
     /* take care of zero and -ves */
-    if (FLT_UWORD_IS_ZERO(hx))
+    if (hx == 0)
         return x; /* sqrt(+-0) = +-0 */
     if (ix < 0)
         return __math_invalidf(x); /* sqrt(-ve) = sNaN */
 
     /* normalize x */
     m = (ix >> 23);
-    if (FLT_UWORD_IS_SUBNORMAL(hx)) { /* subnormal x */
+    if (hx < 0x00800000) { /* subnormal x */
         for (i = 0; (ix & 0x00800000L) == 0; i++)
             ix <<= 1;
         m -= i - 1;
@@ -113,7 +113,7 @@ sqrtf(float x)
     }
     ix = (q >> 1) + 0x3f000000L;
     ix += lsl(m, 23);
-    SET_FLOAT_WORD(z, ix);
+    z = u32_to_f32(ix);
     return z;
 }
 

@@ -47,6 +47,8 @@
 #define _DEFAULT_SOURCE
 #endif
 
+#include <sys/types.h>
+#include <machine/ieeefp.h>
 #include "local-math-bits.h"
 #include "local-math-config.h"
 #include "local-math-names.h"

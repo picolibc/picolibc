@@ -24,7 +24,7 @@ int
 finite64(__float64 x)
 {
     __int32_t hx;
-    GET_HIGH_WORD(hx, x);
+    hx = f64_hi_u32(x);
     return (int)((__uint32_t)((hx & 0x7fffffff) - 0x7ff00000) >> 31);
 }
 

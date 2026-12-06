@@ -40,7 +40,7 @@ scalbnf(float x, int n)
     __int32_t  k, ix;
     __uint32_t hx;
 
-    GET_FLOAT_WORD(ix, x);
+    ix = f32_to_u32(x);
     hx = ix & 0x7fffffff;
     k = hx >> 23; /* extract exponent */
     if (k == 0) {
@@ -55,7 +55,7 @@ scalbnf(float x, int n)
         }
 #else
         x = clang_barrier_float(x) * two25;
-        GET_FLOAT_WORD(ix, x);
+        ix = f32_to_u32(x);
         k = ((ix & 0x7f800000) >> 23) - 25;
 #endif
 #if __SIZEOF_INT__ > 2
@@ -68,11 +68,11 @@ scalbnf(float x, int n)
     if (n > OVERFLOW_INT)             /* in case integer overflow in n+k */
         return __math_oflowf(ix < 0); /*overflow*/
     k = k + n;
-    if (k > FLT_LARGEST_EXP)
+    if (k > 0xfe)
         return __math_oflowf(ix < 0); /* overflow  */
     if (k > 0)                        /* normal result */
     {
-        SET_FLOAT_WORD(x, (ix & 0x807fffff) | (k << 23));
+        x = u32_to_f32((ix & 0x807fffff) | (k << 23));
         return x;
     }
     if (k <= -25)
@@ -87,12 +87,12 @@ scalbnf(float x, int n)
             + (((m >> (s - 1)) & 1) & (((m & ((1U << (s - 1)) - 1)) != 0) | ((m >> s) & 1)));
         if (m == 0)
             return __math_uflowf(ix < 0);
-        SET_FLOAT_WORD(x, (ix & 0x80000000) | m);
+        x = u32_to_f32((ix & 0x80000000) | m);
         return x;
     }
 #else
     k += 25; /* subnormal result */
-    SET_FLOAT_WORD(x, (ix & 0x807fffff) | (k << 23));
+    x = u32_to_f32((ix & 0x807fffff) | (k << 23));
     return check_uflowf(x * twom25);
 #endif
 }

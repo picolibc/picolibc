@@ -51,8 +51,8 @@ remquof(float x, float y, int *quo)
     __int32_t  n, hx, hy, hz, ix, iy, sx, i;
     __uint32_t q, sxy;
 
-    GET_FLOAT_WORD(hx, x);
-    GET_FLOAT_WORD(hy, y);
+    hx = f32_to_u32(x);
+    hy = f32_to_u32(y);
     sxy = (hx ^ hy) & 0x80000000;
     sx = hx & 0x80000000; /* sign of x */
     hx ^= sx;             /* |x| */
@@ -137,7 +137,7 @@ remquof(float x, float y, int *quo)
         hx >>= n;
     }
 fixup:
-    SET_FLOAT_WORD(x, hx);
+    x = u32_to_f32(hx);
     y = fabsf(y);
     if (y < 0x1p-125f) {
         if (clang_barrier_float(x) + x > y || (clang_barrier_float(x) + x == y && (q & 1))) {
@@ -149,8 +149,8 @@ fixup:
         q++;
         x = clang_barrier_float(x) - y;
     }
-    GET_FLOAT_WORD(hx, x);
-    SET_FLOAT_WORD(x, hx ^ sx);
+    hx = f32_to_u32(x);
+    x = u32_to_f32(hx ^ sx);
     q &= QUO_MASK;
     *quo = (sxy ? -q : q);
     return x;

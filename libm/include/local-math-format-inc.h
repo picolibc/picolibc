@@ -74,19 +74,19 @@ name(ldexp_no_errno)(float_t x, int n)
 }
 
 #ifdef fuint_t
+/* the bits of x, through memory so signaling NaNs stay quiet */
 static libm_inline fuint_t
-f_touint(float_t x)
+f_to_fuint(float_t x)
 {
-    union {
-        float_t f;
-        fuint_t u;
-    } u;
-    u.f = x;
-    return u.u;
+#if FLOAT_LEN == 32
+    return f32_to_u32(x);
+#else
+    return f64_to_u64(x);
+#endif
 }
 
 static libm_inline fint_t
-f_toint(float_t x)
+f_to_fint(float_t x)
 {
     union {
         float_t f;
@@ -96,60 +96,113 @@ f_toint(float_t x)
     return u.i;
 }
 
+/* the float_t with bits x */
 static libm_inline float_t
-f_tofloat(fuint_t x)
+fuint_to_f(fuint_t x)
 {
-    union {
-        float_t f;
-        fuint_t u;
-    } u;
-    u.u = x;
-    return u.f;
+#if FLOAT_LEN == 32
+    return u32_to_f32(x);
+#else
+    return u64_to_f64(x);
+#endif
 }
 
 static libm_inline bool
-f_is_minus(fuint_t i)
+fuint_is_minus(fuint_t i)
 {
     return (fint_t)i < 0;
 }
 
 static libm_inline bool
-f_is_zero(fuint_t i)
+fuint_is_zero(fuint_t i)
 {
     return i == 0;
 }
 
 static libm_inline bool
-f_is_integer(fuint_t pi, int shift)
+fuint_is_integer(fuint_t pi, int shift)
 {
-    if (f_is_zero(pi))
+    if (fuint_is_zero(pi))
         return true;
     return (pi & (((fuint_t)1 << shift) - 1)) == 0;
 }
 
 static libm_inline int
-f_exp(fuint_t x)
+fuint_exp(fuint_t x)
 {
     return (int)(x >> FLOAT_PAYLOAD_DIG) - FLOAT_EXP_BIAS;
 }
 
 static libm_inline fuint_t
-f_abs(fuint_t x)
+fuint_abs(fuint_t x)
 {
     return x & (((fuint_t)1 << ((sizeof(fuint_t) * 8) - 1)) - 1);
 }
 
 static libm_inline bool
-f_is_nan(fuint_t x)
+fuint_is_nan(fuint_t x)
 {
-#ifdef _FLT_LARGEST_EXPONENT_IS_NORMAL
-    return false;
-#else
-    x = f_abs(x);
-    return x > FLOAT_EXP_MASK;
-#endif
+    return fuint_abs(x) > FLOAT_EXP_MASK;
 }
+
+static libm_inline bool
+fuint_is_inf(fuint_t x)
+{
+    return fuint_abs(x) == FLOAT_EXP_MASK;
+}
+
+static libm_inline bool
+fuint_is_finite(fuint_t x)
+{
+    return fuint_abs(x) < FLOAT_EXP_MASK;
+}
+
+static libm_inline bool
+fuint_is_signaling(fuint_t x)
+{
+    if (!_IEEE_754_2008_SNAN)
+        return (x & (FLOAT_EXP_MASK | FLOAT_SNAN_BIT)) == (FLOAT_EXP_MASK | FLOAT_SNAN_BIT);
+    return (fuint_t)((x ^ FLOAT_SNAN_BIT) << 1) > (fuint_t)((FLOAT_EXP_MASK | FLOAT_SNAN_BIT) << 1);
+}
+
 #endif
+
+/* classification through the bits, quiet for signaling NaNs */
+static libm_inline bool
+f_is_nan(float_t x)
+{
+    return fuint_is_nan(f_to_fuint(x));
+}
+
+static libm_inline bool
+f_is_inf(float_t x)
+{
+    return fuint_is_inf(f_to_fuint(x));
+}
+
+static libm_inline bool
+f_is_finite(float_t x)
+{
+    return fuint_is_finite(f_to_fuint(x));
+}
+
+static libm_inline bool
+f_is_signaling(float_t x)
+{
+    return fuint_is_signaling(f_to_fuint(x));
+}
+
+static libm_inline int
+f_classify(float_t x)
+{
+    fuint_t u = fuint_abs(f_to_fuint(x));
+
+    if (!fuint_is_finite(u))
+        return fuint_is_nan(u) ? FP_NAN : FP_INFINITE;
+    if (fuint_is_zero(u))
+        return FP_ZERO;
+    return fuint_exp(u) == -FLOAT_EXP_BIAS ? FP_SUBNORMAL : FP_NORMAL;
+}
 
 typedef struct {
     float_t hi, lo;
@@ -580,17 +633,13 @@ ff_div_ff(ff_t x, ff_t y)
 static libm_inline bool
 is_odd_sig(float_t x)
 {
-    uint32_t lsw;
-    GET_LOW_UINT32(lsw, x);
-    return (lsw & 1) != 0;
+    return (f_lo_u32(x) & 1) != 0;
 }
 
 static libm_inline bool
 is_even_sig(float_t x)
 {
-    uint32_t lsw;
-    GET_LOW_UINT32(lsw, x);
-    return (lsw & 1) == 0;
+    return (f_lo_u32(x) & 1) == 0;
 }
 
 /*

@@ -74,7 +74,8 @@ name(sqrt)(float_t x)
     _u128    ix, s, q, r, t;
     int      m, i;
 
-    GET_LDOUBLE_WORDS64(hx, lx, x);
+    hx = f128_to_u128(x).hi;
+    lx = f128_to_u128(x).lo;
 
     /* take care of Inf and NaN */
     if (((hx >> EXP_SHIFT) & EXP_MASK) == EXP_MASK) {
@@ -138,7 +139,7 @@ name(sqrt)(float_t x)
     hx = from_u128(_u128_rshift(q, 64)) + ((uint64_t)(EXP_BIAS - 1) << EXP_SHIFT);
     hx += (uint64_t)(int64_t)m << EXP_SHIFT;
     lx = from_u128(q);
-    SET_LDOUBLE_WORDS64(z, hx, lx);
+    z = u128_to_f128((u128_t) { .hi = hx, .lo = lx });
     return z;
 }
 

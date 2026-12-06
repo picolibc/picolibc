@@ -18,7 +18,7 @@ roundf(float x)
     /* Most significant word, least significant word. */
     int        exponent_less_127;
 
-    GET_FLOAT_WORD(w, x);
+    w = f32_to_u32(x);
 
     /* Extract exponent field. */
     exponent_less_127 = (int)((w & 0x7f800000) >> 23) - 127;
@@ -45,7 +45,7 @@ roundf(float x)
         else
             return x;
     }
-    SET_FLOAT_WORD(x, w);
+    x = u32_to_f32(w);
     return x;
 }
 

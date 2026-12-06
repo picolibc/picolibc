@@ -33,20 +33,20 @@ remainderf(float x, float p)
     __uint32_t sx;
     float      p_half;
 
-    GET_FLOAT_WORD(hx, x);
-    GET_FLOAT_WORD(hp, p);
+    hx = f32_to_u32(x);
+    hp = f32_to_u32(p);
     sx = hx & 0x80000000;
     hp &= 0x7fffffff;
     hx &= 0x7fffffff;
 
     /* purge off exception values */
-    if (FLT_UWORD_IS_NAN(hx) || FLT_UWORD_IS_NAN(hp))
+    if ((hx > 0x7f800000) || (hp > 0x7f800000))
         return x + p;
 
     if (isinf(x) || hp == 0)
         return __math_invalidf(x);
 
-    if (hp <= FLT_UWORD_HALF_MAX)
+    if (hp <= 0x7effffff)
         x = fmodf(x, p + p); /* now x < 2p */
     if ((hx - hp) == 0)
         return zero * x;
@@ -66,8 +66,8 @@ remainderf(float x, float p)
                 x = clang_barrier_float(x) - p;
         }
     }
-    GET_FLOAT_WORD(hx, x);
-    SET_FLOAT_WORD(x, hx ^ sx);
+    hx = f32_to_u32(x);
+    x = u32_to_f32(hx ^ sx);
     return x;
 }
 

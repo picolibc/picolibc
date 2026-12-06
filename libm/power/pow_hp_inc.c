@@ -136,7 +136,7 @@ log_hp(float_t x)
         int     i;
 
         k = log_reduce(x, &iz, &tmp, 1);
-        z = f_tofloat(iz);
+        z = fuint_to_f(iz);
         if (name(fabs)(z - float_f(1.0)) < float_f(0x1p-6)) {
             /* near 1, take r = z - 1, exact */
             lh = ll = 0;
@@ -160,17 +160,17 @@ log_hp(float_t x)
         int     j;
 
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
-        fuint_t ix = f_touint(x), tmp;
+        fuint_t ix = f_to_fuint(x), tmp;
 
         k = 0;
         if (ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) { /* subnormal */
             x = clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
-            ix = f_touint(x);
+            ix = f_to_fuint(x);
             k = -FLOAT_MANT_DIG;
         }
-        tmp = ix - f_touint(LOG_OFF);
+        tmp = ix - f_to_fuint(LOG_OFF);
         k += (int)((fint_t)tmp >> FLOAT_PAYLOAD_DIG);
-        z = f_tofloat(ix - (tmp & ((fuint_t)-1 << FLOAT_PAYLOAD_DIG)));
+        z = fuint_to_f(ix - (tmp & ((fuint_t)-1 << FLOAT_PAYLOAD_DIG)));
 #else
         z = name(frexp)(x, &k);
         if (z < LOG_OFF) {

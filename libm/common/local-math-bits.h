@@ -36,6 +36,7 @@
 #include <fenv.h>
 #include <float.h>
 #include <opt-barrier.h>
+#include <string.h>
 
 #define likely(x)   __builtin_expect(x, 1)
 #define unlikely(x) __builtin_expect(x, 0)
@@ -48,8 +49,9 @@ typedef long double __float64;
 #define _NEED_FLOAT64
 #endif
 
+/* the bits of a float, through memory so signaling NaNs stay quiet */
 static __always_inline uint32_t
-asuint(float f)
+f32_to_u32(float f)
 {
 #if defined(__riscv_flen) && __riscv_flen >= 32
     uint32_t result;
@@ -64,8 +66,9 @@ asuint(float f)
 #endif
 }
 
+/* the float with bits i */
 static __always_inline float
-asfloat(uint32_t i)
+u32_to_f32(uint32_t i)
 {
 #if defined(__riscv_flen) && __riscv_flen >= 32
     float result;
@@ -79,6 +82,9 @@ asfloat(uint32_t i)
     return u.f;
 #endif
 }
+
+#define asuint(x)  f32_to_u32(x)
+#define asfloat(x) u32_to_f32(x)
 
 static __always_inline int32_t
 _asint32(float f)
@@ -261,8 +267,9 @@ _exponent64(int64_t ix)
     return (ix >> 52) & 0x7ff;
 }
 
+/* the bits of a double */
 static __always_inline uint64_t
-asuint64(__float64 f)
+f64_to_u64(__float64 f)
 {
 #if defined(__riscv_flen) && __riscv_flen >= 64 && __riscv_xlen >= 64
     uint64_t result;
@@ -294,8 +301,9 @@ __math_checkint64(uint64_t iy)
     return 2;
 }
 
+/* the double with bits i */
 static __always_inline __float64
-asfloat64(uint64_t i)
+u64_to_f64(uint64_t i)
 {
 #if defined(__riscv_flen) && __riscv_flen >= 64 && __riscv_xlen >= 64
     __float64 result;
@@ -308,6 +316,63 @@ asfloat64(uint64_t i)
     } u = { i };
     return u.f;
 #endif
+}
+
+#define asuint64(x)  f64_to_u64(x)
+#define asfloat64(x) u64_to_f64(x)
+
+/* a double as two 32-bit words, for the word helpers below */
+typedef union {
+    uint64_t bits;
+    struct {
+#if __FLOAT_WORD_ORDER__ == __ORDER_BIG_ENDIAN__
+        uint32_t hi, lo;
+#else
+        uint32_t lo, hi;
+#endif
+    } w;
+} __f64_words;
+
+/* the high and low 32 bits of a double */
+static __always_inline uint32_t
+f64_hi_u32(__float64 x)
+{
+    __f64_words u = { f64_to_u64(x) };
+    return u.w.hi;
+}
+
+static __always_inline uint32_t
+f64_lo_u32(__float64 x)
+{
+    __f64_words u = { f64_to_u64(x) };
+    return u.w.lo;
+}
+
+/* the double with high word hi and low word lo */
+static __always_inline __float64
+u32_hilo_to_f64(uint32_t hi, uint32_t lo)
+{
+    __f64_words u;
+    u.w.hi = hi;
+    u.w.lo = lo;
+    return u64_to_f64(u.bits);
+}
+
+/* x with its high or low 32 bits replaced */
+static __always_inline __float64
+f64_with_hi_u32(__float64 x, uint32_t hi)
+{
+    __f64_words u = { f64_to_u64(x) };
+    u.w.hi = hi;
+    return u64_to_f64(u.bits);
+}
+
+static __always_inline __float64
+f64_with_lo_u32(__float64 x, uint32_t lo)
+{
+    __f64_words u = { f64_to_u64(x) };
+    u.w.lo = lo;
+    return u64_to_f64(u.bits);
 }
 
 static __always_inline int64_t
@@ -411,6 +476,94 @@ __math_exact_itod(int32_t i)
 }
 
 #endif /* _NEED_FLOAT64 */
+
+/*
+ * Keep the long double argument x in its own memory: gcc may copy it
+ * through the m68k FPU, which quiets a signaling NaN, raising
+ * FE_INVALID, and normalizes an unnormal
+ */
+#ifdef __m68k__
+#define ld_in_memory(x) __asm__("" : "+m"(x))
+#else
+#define ld_in_memory(x) ((void)0)
+#endif
+
+#if __SIZEOF_LONG_DOUBLE__ > 8 && __LDBL_MANT_DIG__ == 64
+/* the 80-bit format as the sign and exponent, and the significand */
+typedef struct {
+    uint64_t mant;
+    uint16_t se;
+} u80_t;
+
+typedef union {
+    long double f;
+    struct {
+#if __FLOAT_WORD_ORDER__ == __ORDER_BIG_ENDIAN__
+#ifdef __LP64__
+        uint32_t padh;
+#endif
+        uint16_t se;
+        uint16_t padl;
+        uint64_t mant;
+#else
+        uint64_t mant;
+        uint16_t se;
+#endif
+    } p;
+} __u80_mem;
+
+static __always_inline u80_t
+f80_to_u80(long double x)
+{
+    __u80_mem u;
+    memcpy(&u, &x, sizeof(x));
+    return (u80_t) { .mant = u.p.mant, .se = u.p.se };
+}
+
+static __always_inline long double
+u80_to_f80(u80_t i)
+{
+    __u80_mem u;
+    u.p.mant = i.mant;
+    u.p.se = i.se;
+    return u.f;
+}
+#endif
+
+#if __SIZEOF_LONG_DOUBLE__ > 8 && __LDBL_MANT_DIG__ == 113
+/* the 128-bit format as two 64-bit halves */
+typedef struct {
+    uint64_t hi, lo;
+} u128_t;
+
+typedef union {
+    long double f;
+    struct {
+#if __FLOAT_WORD_ORDER__ == __ORDER_BIG_ENDIAN__
+        uint64_t hi, lo;
+#else
+        uint64_t lo, hi;
+#endif
+    } p;
+} __u128_mem;
+
+static __always_inline u128_t
+f128_to_u128(long double x)
+{
+    __u128_mem u;
+    memcpy(&u, &x, sizeof(x));
+    return (u128_t) { .hi = u.p.hi, .lo = u.p.lo };
+}
+
+static __always_inline long double
+u128_to_f128(u128_t i)
+{
+    __u128_mem u;
+    u.p.hi = i.hi;
+    u.p.lo = i.lo;
+    return u.f;
+}
+#endif
 
 /*
  * with -fsignaling-nans, the classification macros call functions;

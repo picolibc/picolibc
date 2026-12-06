@@ -23,7 +23,8 @@ llround64(__float64 x)
     __uint32_t    msw, lsw;
     long long int result;
 
-    EXTRACT_WORDS(msw, lsw, x);
+    msw = f64_hi_u32(x);
+    lsw = f64_lo_u32(x);
 
     /* Extract sign. */
     sign = ((msw & 0x80000000) ? -1 : 1);

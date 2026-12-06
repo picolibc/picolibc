@@ -41,9 +41,9 @@ __float64
 fabs64(__float64 x)
 {
     __uint32_t high;
-    GET_HIGH_WORD(high, x);
+    high = f64_hi_u32(x);
     __asm__("%0 = clrbit(%0, #31)" : "+r"(high));
-    SET_HIGH_WORD(x, high);
+    x = f64_with_hi_u32(x, high);
     return x;
 }
 

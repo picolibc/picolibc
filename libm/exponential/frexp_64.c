@@ -75,7 +75,8 @@ __float64
 frexp64(__float64 x, int *eptr)
 {
     __int32_t hx, ix, lx;
-    EXTRACT_WORDS(hx, lx, x);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
     ix = 0x7fffffff & hx;
     *eptr = 0;
     if (ix >= 0x7ff00000 || ((ix | lx) == 0))
@@ -90,13 +91,13 @@ frexp64(__float64 x, int *eptr)
                          | ((m << s) & 0x000fffffffffffffULL));
 #endif
         x = clang_barrier_float(x) * two54;
-        GET_HIGH_WORD(hx, x);
+        hx = f64_hi_u32(x);
         ix = hx & 0x7fffffff;
         *eptr = -54;
     }
     *eptr += (ix >> 20) - 1022;
     hx = (hx & 0x800fffff) | 0x3fe00000;
-    SET_HIGH_WORD(x, hx);
+    x = f64_with_hi_u32(x, hx);
     return x;
 }
 

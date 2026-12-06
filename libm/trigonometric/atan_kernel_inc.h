@@ -71,7 +71,7 @@ atan_div(float_t n, float_t nl, float_t d, float_t dl, bool use_nl, bool use_dl)
  * cheaper than a float compare on most targets
  */
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
-#define ATAN_KEY(a)   ((uint32_t)(f_touint(a) >> (FLOAT_LEN - 32)))
+#define ATAN_KEY(a)   ((uint32_t)(f_to_fuint(a) >> (FLOAT_LEN - 32)))
 #define ATAN_KEY_EXP  (FLOAT_LEN == 32 ? 23 : 20)
 #define ATAN_LT(a, c) (ATAN_KEY(a) < ATAN_KEY(c))
 #else

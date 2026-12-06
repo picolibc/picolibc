@@ -17,11 +17,13 @@
 float
 nexttowardf(float x, long double y)
 {
-    int32_t   hx, ix, iy;
-    u_int32_t hy, ly, esy;
+    int32_t  hx, ix, iy;
+    uint32_t hy, ly, esy;
 
-    GET_FLOAT_WORD(hx, x);
-    GET_LDOUBLE_WORDS(esy, hy, ly, y);
+    hx = f32_to_u32(x);
+    esy = (int16_t)f80_to_u80(y).se;
+    hy = (uint32_t)(f80_to_u80(y).mant >> 32);
+    ly = (uint32_t)f80_to_u80(y).mant;
     ix = hx & 0x7fffffff; /* |x| */
     iy = esy & 0x7fff;    /* |y| */
     hy &= 0x7fffffff;     /* mask off leading 1 */
@@ -30,9 +32,9 @@ nexttowardf(float x, long double y)
         (iy >= 0x7fff && ((hy | ly) != 0))) /* y is nan */
         return (long double)x + y;
     if ((long double)x == y)
-        return y;                                      /* x=y, return y */
-    if (ix == 0) {                                     /* x == 0 */
-        SET_FLOAT_WORD(x, ((esy & 0x8000) << 16) | 1); /* return +-minsub*/
+        return y;                                   /* x=y, return y */
+    if (ix == 0) {                                  /* x == 0 */
+        x = u32_to_f32(((esy & 0x8000) << 16) | 1); /* return +-minsub*/
         (void)opt_barrier_float(opt_barrier_float(x) * x);
         return x;
     }
@@ -52,7 +54,7 @@ nexttowardf(float x, long double y)
     hy = hx & 0x7f800000;
     if (hy >= 0x7f800000)
         return __math_oflowf(hx < 0);
-    SET_FLOAT_WORD(x, hx);
+    x = u32_to_f32(hx);
     if (hy < 0x00800000)
         return __math_denormf(x);
     return x;

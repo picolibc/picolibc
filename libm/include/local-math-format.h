@@ -36,8 +36,6 @@
 #ifndef _LOCAL_MATH_FORMAT_H_
 #define _LOCAL_MATH_FORMAT_H_
 
-#include "fdlibm.h"
-#include "math_ld.h"
 #include <math.h>
 #include <inttypes.h>
 #include <stdbool.h>
@@ -309,6 +307,281 @@ _isint_float_128(float128_t x)
 
 #endif
 
+/*
+ * long double layouts for the generic long double code: the bit
+ * fields in IEEEl2bits and the LDBL_* sizes, from OpenBSD's
+ * math_private.h:
+ *
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
+#ifdef _INTEL80_FLOAT
+
+#define LDBL_NBIT 0x80000000
+#ifdef __m68k__
+#define LDBL_NBIT_INF 0
+#else
+#define LDBL_NBIT_INF LDBL_NBIT
+#endif
+#define LDBL_INF_NAN_EXP 32767
+#define LDBL_EXP_MASK    0x7fff
+#define LDBL_EXP_SIGN    0x8000
+
+#define LDBL_MANH_SIZE   32
+#define LDBL_MANL_SIZE   32
+
+union IEEEl2bits {
+    long double e;
+    struct {
+#if __FLOAT_WORD_ORDER__ == __ORDER_BIG_ENDIAN__
+        uint64_t sign : 1;
+        uint64_t exp  : 15;
+        uint64_t junk : 16;
+        uint64_t manh : 32;
+        uint64_t manl : 32;
+#endif
+#if __FLOAT_WORD_ORDER__ == __ORDER_LITTLE_ENDIAN__
+        uint64_t manl : 32;
+        uint64_t manh : 32;
+        uint64_t exp  : 15;
+        uint64_t sign : 1;
+        uint64_t junk : 16;
+#endif
+    } bits;
+    struct {
+#if __FLOAT_WORD_ORDER__ == __ORDER_BIG_ENDIAN__
+        uint64_t expsign : 16;
+        uint64_t junk    : 16;
+        uint64_t man     : 64;
+#endif
+#if __FLOAT_WORD_ORDER__ == __ORDER_LITTLE_ENDIAN__
+        uint64_t man     : 64;
+        uint64_t expsign : 16;
+        uint64_t junk    : 16;
+#endif
+    } xbits;
+};
+
+static __always_inline int
+isnanl_inline(long double x)
+{
+    u80_t u = f80_to_u80(x);
+
+    /* Check exponent for all ones */
+    if ((u.se & 0x7fff) != 0x7fff)
+        return 0;
+    /* Check for non-zero significand */
+    if (u.mant == (uint64_t)LDBL_NBIT_INF << 32)
+        return 0;
+    return 1;
+}
+
+static __always_inline int
+issignalingl_inline(long double x)
+{
+    if (!isnanl_inline(x))
+        return 0;
+    if (!_IEEE_754_2008_SNAN)
+        return (f80_to_u80(x).mant & 0x4000000000000000ULL) != 0;
+    else
+        return (f80_to_u80(x).mant & 0x4000000000000000ULL) == 0;
+}
+
+static __always_inline int
+signbitl_inline(long double x)
+{
+    return (f80_to_u80(x).se & 0x8000) != 0;
+}
+
+#endif /* _INTEL80_FLOAT */
+
+#ifdef _IEEE128_FLOAT
+
+#define LDBL_NBIT     0
+#define LDBL_NBIT_INF 0
+#define LDBL_IMPLICIT_NBIT
+#define LDBL_INF_NAN_EXP 32767
+#define LDBL_EXP_MASK    0x7fff
+#define LDBL_EXP_SIGN    0x8000
+
+#define LDBL_MANH_SIZE   48
+#define LDBL_MANL_SIZE   64
+
+union IEEEl2bits {
+    long double e;
+    struct {
+#if __FLOAT_WORD_ORDER__ == __ORDER_BIG_ENDIAN__
+        uint64_t sign : 1;
+        uint64_t exp  : 15;
+        uint64_t manh : 48;
+        uint64_t manl : 64;
+#endif
+#if __FLOAT_WORD_ORDER__ == __ORDER_LITTLE_ENDIAN__
+        uint64_t manl : 64;
+        uint64_t manh : 48;
+        uint64_t exp  : 15;
+        uint64_t sign : 1;
+#endif
+    } bits;
+    /* TODO andrew: Check the packing here */
+    struct {
+#if __FLOAT_WORD_ORDER__ == __ORDER_BIG_ENDIAN__
+        uint64_t expsign : 16;
+        uint64_t manh    : 48;
+        uint64_t manl    : 64;
+#endif
+#if __FLOAT_WORD_ORDER__ == __ORDER_LITTLE_ENDIAN__
+        uint64_t manl    : 64;
+        uint64_t manh    : 48;
+        uint64_t expsign : 16;
+#endif
+    } xbits;
+};
+
+static __always_inline int
+isnanl_inline(long double x)
+{
+    u128_t u = f128_to_u128(x);
+
+    /* Check exponent for all ones */
+    if (((u.hi >> LDBL_MANH_SIZE) & LDBL_EXP_MASK) != LDBL_EXP_MASK)
+        return 0;
+    /* Check for non-zero significand */
+    if (u.hi << (64 - LDBL_MANH_SIZE) == 0 && u.lo == 0)
+        return 0;
+    return 1;
+}
+
+static __always_inline int
+issignalingl_inline(long double x)
+{
+    if (!isnanl_inline(x))
+        return 0;
+    if (!_IEEE_754_2008_SNAN)
+        return (f128_to_u128(x).hi & 0x0000800000000000ULL) != 0;
+    else
+        return (f128_to_u128(x).hi & 0x0000800000000000ULL) == 0;
+}
+
+static __always_inline int
+signbitl_inline(long double x)
+{
+    return (int64_t)f128_to_u128(x).hi < 0;
+}
+
+#endif /* _IEEE128_FLOAT */
+
+#ifdef _DOUBLE_DOUBLE_FLOAT
+
+#ifdef __PPC__
+#ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC
+#pragma GCC diagnostic ignored "-Wpragmas"
+#pragma GCC diagnostic ignored "-Wunknown-warning-option"
+/* the bitfields confuse the ppc compiler into thinking accessing
+ * manl will be 'out of bounds'
+ */
+#pragma GCC diagnostic ignored "-Wanalyzer-out-of-bounds"
+#define yup_all_good
+#endif
+#endif
+
+union IEEEl2bits {
+    long double e;
+    struct {
+#if __FLOAT_WORD_ORDER__ == __ORDER_BIG_ENDIAN__
+        uint64_t sign  : 1;
+        uint64_t exp   : 11;
+        uint64_t manh  : 52;
+        uint64_t signl : 1;
+        uint64_t expl  : 11;
+        uint64_t manl  : 52;
+#endif
+#if __FLOAT_WORD_ORDER__ == __ORDER_LITTLE_ENDIAN__
+        uint64_t manh  : 52;
+        uint64_t exp   : 11;
+        uint64_t sign  : 1;
+        uint64_t manl  : 52;
+        uint64_t expl  : 11;
+        uint64_t signl : 1;
+#endif
+    } bits;
+    struct {
+#if __FLOAT_WORD_ORDER__ == __ORDER_BIG_ENDIAN__
+        uint64_t expsign  : 12;
+        uint64_t manh     : 52;
+        uint64_t expsignl : 12;
+        uint64_t manl     : 52;
+#endif
+#if __FLOAT_WORD_ORDER__ == __ORDER_LITTLE_ENDIAN__
+        uint64_t manh     : 52;
+        uint64_t expsign  : 12;
+        uint64_t manl     : 52;
+        uint64_t expsignl : 12;
+#endif
+    } xbits;
+    struct {
+        double dh;
+        double dl;
+    } dbits;
+};
+
+#define LDBL_NBIT     0
+#define LDBL_NBIT_INF 0
+#define LDBL_IMPLICIT_NBIT
+#define LDBL_INF_NAN_EXP 2047
+#define LDBL_EXP_MASK    0x7ff
+#define LDBL_EXP_SIGN    0x800
+
+#define LDBL_MANH_SIZE   52
+
+/* the high double of a double-double */
+static __always_inline uint64_t
+__ld_high_bits(long double x)
+{
+    union IEEEl2bits u;
+    u.e = x;
+    return f64_to_u64(u.dbits.dh);
+}
+
+static __always_inline int
+isnanl_inline(long double x)
+{
+    uint64_t high = __ld_high_bits(x);
+
+    /* Check exponent for all ones */
+    if (((high >> 52) & 0x7ff) != 0x7ff)
+        return 0;
+    /* Check for non-zero significand */
+    if (high << 12 == 0)
+        return 0;
+    return 1;
+}
+
+static __always_inline int
+issignalingl_inline(long double x)
+{
+    if (!isnanl_inline(x))
+        return 0;
+    if (!_IEEE_754_2008_SNAN)
+        return (__ld_high_bits(x) & 0x0008000000000000ULL) != 0;
+    else
+        return (__ld_high_bits(x) & 0x0008000000000000ULL) == 0;
+}
+
+static __always_inline int
+signbitl_inline(long double x)
+{
+    return (int64_t)__ld_high_bits(x) < 0;
+}
+
+#endif /* _DOUBLE_DOUBLE_FLOAT */
+
 #endif /* _LOCAL_MATH_FORMAT_H_ */
 
 /*
@@ -349,29 +622,8 @@ _isint_float_128(float128_t x)
 #define __FLOAT_NOROUND_F
 #endif
 
-#define GET_ABS(_ix)   ((_ix) & 0x7fffffff)
-#define IS_FINITE(_ix) FLT_UWORD_IS_FINITE(_ix)
-#define IS_NAN(_ix)    FLT_UWORD_IS_NAN(_ix)
-
-#define GET_EXP(_ix, _x)         \
-    do {                         \
-        GET_FLOAT_WORD(_ix, _x); \
-        (_ix) &= 0x7fffffff;     \
-    } while (0)
-
-#define EXP_IS_NONFINITE(_ix) (!FLT_UWORD_IS_FINITE(_ix))
-
-#define EXP_ONE_QUARTER       0x3e800000
-
-#define MAKE_SIG_ODD(_x)       \
-    do {                       \
-        int32_t w;             \
-        GET_FLOAT_WORD(w, _x); \
-        w |= 1;                \
-        SET_FLOAT_WORD(_x, w); \
-    } while (0)
-
-#define GET_LOW_UINT32(v, x) GET_FLOAT_WORD(v, x)
+/* the low 32 bits of the significand */
+#define f_lo_u32(x) f32_to_u32(x)
 
 #include "local-math-format-inc.h"
 
@@ -409,36 +661,8 @@ _isint_float_128(float128_t x)
 #define __FLOAT_NOROUND_F
 #endif
 
-#define GET_ABS(_ix) ((_ix) & 0x7fffffffffffffffLL)
-#ifdef _FLT_LARGEST_EXPONENT_IS_NORMAL
-#define IS_FINITE(_ix) 1
-#define IS_INF(_ix)    0
-#define IS_NAN(_ix)    0
-#else
-#define IS_FINITE(_ix) ((_ix) < 0x7ff0000000000000LL)
-#define IS_INF(_ix)    ((_ix) == 0x7ff0000000000000LL)
-#define IS_NAN(_ix)    ((_ix) > 0x7ff0000000000000LL)
-#endif
-
-#define GET_EXP(_ix, _x)        \
-    do {                        \
-        GET_HIGH_WORD(_ix, _x); \
-        (_ix) &= 0x7fffffff;    \
-    } while (0)
-
-#define EXP_IS_NONFINITE(_ix) ((_ix) >= 0x7ff00000)
-
-#define EXP_ONE_QUARTER       0x3fd00000
-
-#define MAKE_SIG_ODD(_x)       \
-    do {                       \
-        uint32_t low;          \
-        GET_LOW_WORD(low, _x); \
-        low |= 1;              \
-        SET_LOW_WORD(_x, low); \
-    } while (0)
-
-#define GET_LOW_UINT32(v, x) GET_LOW_WORD(v, x)
+/* the low 32 bits of the significand */
+#define f_lo_u32(x) f64_lo_u32(x)
 
 #include "local-math-format-inc.h"
 
@@ -473,73 +697,88 @@ _isint_float_128(float128_t x)
 #define __FLOAT_NOROUND_F
 #endif
 
-typedef ieee_extended_shape_type fuint_t;
+/* the significand of infinity: the 68881 doesn't set the integer bit */
+#ifdef __m68k__
+#define FLOAT_SIG_INF 0
+#else
+#define FLOAT_SIG_INF 0x8000000000000000ULL
+#endif
 
-#define GET_EXP(_ix, _x)                    \
-    do {                                    \
-        u_int32_t se, i0, i1;               \
-                                            \
-        GET_LDOUBLE_WORDS(se, i0, i1, x);   \
-        (void)i1;                           \
-        (_ix) = se & 0x7fff;                \
-        (_ix) = ((_ix) << 16) | (i0 >> 16); \
-    } while (0)
-
-#define EXP_IS_NONFINITE(_ix) ((_ix) >= 0x7fff0000)
-
-#define EXP_ONE_QUARTER       0x3fe80000
-
-#define MAKE_SIG_ODD(_x)            \
-    do {                            \
-        uint32_t low;               \
-        GET_LDOUBLE_LSW(low, (_x)); \
-        low |= 1;                   \
-        SET_LDOUBLE_LSW((_x), low); \
-    } while (0)
-
-#define GET_LOW_UINT32(v, x) GET_LDOUBLE_LSW(v, x)
-
-#include "local-math-format-inc.h"
+typedef u80_t fuint_t;
 
 static inline fuint_t
-f_touint(float_t x)
+f_to_fuint(float_t x)
 {
-    fuint_t i;
-    i.value = x;
-    return i;
+    return f80_to_u80(x);
 }
 
 static inline float_t
-f_tofloat(fuint_t i)
+fuint_to_f(fuint_t i)
 {
-    return i.value;
+    return u80_to_f80(i);
 }
 
 static inline int
-f_exp(fuint_t i)
+fuint_exp(fuint_t i)
 {
-    return (int)(i.parts.exp & 0x7fff) - FLOAT_EXP_BIAS;
+    return (int)(i.se & 0x7fff) - FLOAT_EXP_BIAS;
+}
+
+static inline fuint_t
+fuint_abs(fuint_t i)
+{
+    i.se &= 0x7fff;
+    return i;
 }
 
 static inline bool
-f_is_minus(fuint_t i)
+fuint_is_minus(fuint_t i)
 {
-    return i.parts.exp < 0;
+    return (i.se & 0x8000) != 0;
 }
 
 static inline bool
-f_is_zero(fuint_t i)
+fuint_is_zero(fuint_t i)
 {
-    return (i.parts.exp & 0x7fff) == 0 && i.parts.sw == 0;
+    return (i.se & 0x7fff) == 0 && i.mant == 0;
 }
 
 static inline bool
-f_is_integer(fuint_t i, int shift)
+fuint_is_integer(fuint_t i, int shift)
 {
-    if (f_is_zero(i))
+    if (fuint_is_zero(i))
         return true;
-    return (i.parts.sw & (((uint64_t)1 << (shift - 1)) - 1)) == 0;
+    return (i.mant & (((uint64_t)1 << (shift - 1)) - 1)) == 0;
 }
+
+static inline bool
+fuint_is_finite(fuint_t i)
+{
+    return (i.se & 0x7fff) != 0x7fff;
+}
+
+static inline bool
+fuint_is_inf(fuint_t i)
+{
+    return !fuint_is_finite(i) && i.mant == FLOAT_SIG_INF;
+}
+
+static inline bool
+fuint_is_nan(fuint_t i)
+{
+    return !fuint_is_finite(i) && i.mant != FLOAT_SIG_INF;
+}
+
+static inline bool
+fuint_is_signaling(fuint_t i)
+{
+    return fuint_is_nan(i) && ((i.mant & FLOAT_SNAN_BIT) != 0) == !_IEEE_754_2008_SNAN;
+}
+
+/* the low 32 bits of the significand */
+#define f_lo_u32(x) (uint32_t)f80_to_u80(x).mant
+
+#include "local-math-format-inc.h"
 
 #endif
 
@@ -589,111 +828,94 @@ f_is_integer(fuint_t i, int shift)
 #define __FLOAT_NOROUND_F
 #endif
 
-#define FLOAT_ABS(_hx) ((_hx) & 0x7fffffffffffffffLL)
-#ifdef _FLT_LARGEST_EXPONENT_IS_NORMAL
-#define IS_FINITE(_hx, _lx) 1
-#define IS_INF(_hx, _lx)    0
-#define IS_NAN(_hx, _lx)    0
-#else
-#define IS_FINITE(_hx, _lx) ((_hx) < 0x7fff000000000000LL)
-#define IS_INF(_hx, _lx)    ((_hx) == 0x7fff000000000000LL && (_lx) == 0)
-#define IS_NAN(_hx, _lx)                                                            \
-    ((_hx) > 0x7fff000000000000LL || ((_hx) == 0x7fff000000000000LL && (_lx) != 0))
-#endif
-
-#define GET_EXP(_ix, _x)          \
-    do {                          \
-        GET_LDOUBLE_EXP(_ix, _x); \
-        (_ix) &= 0x7fff;          \
-    } while (0)
-
-#define EXP_IS_NONFINITE(_ix) ((_ix) >= 0x7fff)
-
-#define EXP_ONE_QUARTER       0x3ff8
-
-#define MAKE_SIG_ODD(_x)              \
-    do {                              \
-        uint64_t low;                 \
-        GET_LDOUBLE_LSW64(low, (_x)); \
-        low |= 1;                     \
-        SET_LDOUBLE_LSW64((_x), low); \
-    } while (0)
-
-#define GET_LOW_UINT32(_v, _x)         \
-    do {                               \
-        uint64_t _low;                 \
-        GET_LDOUBLE_LSW64(_low, (_x)); \
-        (_v) = (uint32_t)_low;         \
-    } while (0)
-
-#include "local-math-format-inc.h"
-
-typedef ieee_quad_shape_type fuint_t;
+typedef u128_t fuint_t;
 
 static inline fuint_t
-f_touint(float_t x)
+f_to_fuint(float_t x)
 {
-    fuint_t i;
-    i.value = x;
-    return i;
+    return f128_to_u128(x);
 }
 
 static inline float_t
-f_tofloat(fuint_t i)
+fuint_to_f(fuint_t i)
 {
-    return i.value;
+    return u128_to_f128(i);
 }
 
 static inline fuint_t
-f_abs(fuint_t i)
+fuint_abs(fuint_t i)
 {
-    i.parts32.mswhi &= 0x7fffffffUL;
+    i.hi &= 0x7fffffffffffffffULL;
     return i;
 }
 
 static inline bool
-f_is_minus(fuint_t i)
+fuint_is_minus(fuint_t i)
 {
-    return (int64_t)i.parts64.msw < 0;
+    return (int64_t)i.hi < 0;
 }
 
 static inline bool
-f_is_zero(fuint_t i)
+fuint_is_zero(fuint_t i)
 {
-    return i.parts64.msw == 0 && i.parts64.lsw == 0;
+    return i.hi == 0 && i.lo == 0;
 }
 
 static inline int
-f_exp(fuint_t i)
+fuint_exp(fuint_t i)
 {
-    return (int)(i.parts64.msw >> (FLOAT_PAYLOAD_DIG - 64)) - FLOAT_EXP_BIAS;
+    return (int)(i.hi >> (FLOAT_PAYLOAD_DIG - 64)) - FLOAT_EXP_BIAS;
 }
 
 static inline bool
-f_is_nan(fuint_t i)
+fuint_is_finite(fuint_t i)
 {
-    i = f_abs(i);
-    if (i.parts64.msw < 0x7fff000000000000ULL)
+    return (i.hi & 0x7fff000000000000ULL) != 0x7fff000000000000ULL;
+}
+
+static inline bool
+fuint_is_nan(fuint_t i)
+{
+    i = fuint_abs(i);
+    if (i.hi < 0x7fff000000000000ULL)
         return false;
-    if (i.parts64.msw == 0x7fff000000000000ULL && i.parts64.lsw == 0)
+    if (i.hi == 0x7fff000000000000ULL && i.lo == 0)
         return false;
     return true;
 }
 
 static inline bool
-f_is_integer(fuint_t pi, int shift)
+fuint_is_inf(fuint_t i)
 {
-    if (f_is_zero(pi))
+    i = fuint_abs(i);
+    return i.hi == 0x7fff000000000000ULL && i.lo == 0;
+}
+
+static inline bool
+fuint_is_signaling(fuint_t i)
+{
+    return fuint_is_nan(i) && ((i.hi & FLOAT_SNAN_BIT) != 0) == !_IEEE_754_2008_SNAN;
+}
+
+static inline bool
+fuint_is_integer(fuint_t pi, int shift)
+{
+    if (fuint_is_zero(pi))
         return true;
     if (shift >= 64) {
-        if ((pi.parts64.msw & (((uint64_t)1 << (shift - 64)) - 1)) != 0)
+        if ((pi.hi & (((uint64_t)1 << (shift - 64)) - 1)) != 0)
             return false;
-        if (pi.parts64.lsw != 0)
+        if (pi.lo != 0)
             return false;
         return true;
     }
-    return (pi.parts64.lsw & (((uint64_t)1 << shift) - 1)) == 0;
+    return (pi.lo & (((uint64_t)1 << shift) - 1)) == 0;
 }
+
+/* the low 32 bits of the significand */
+#define f_lo_u32(x) (uint32_t)f128_to_u128(x).lo
+
+#include "local-math-format-inc.h"
 
 #endif /* HAVE_DOUBLE_DOUBLE_128 */
 #endif /* defined(HAVE_FLOAT128) && defined(WANT_FLOAT128) */

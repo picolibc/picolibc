@@ -41,8 +41,9 @@
 long double
 getpayloadl(const long double *x)
 {
-    u_int64_t hx, lx, hxm;
-    GET_LDOUBLE_WORDS64(hx, lx, *x);
+    uint64_t hx, lx, hxm;
+    hx = f128_to_u128(*x).hi;
+    lx = f128_to_u128(*x).lo;
 
     hxm = hx & 0xffffffffffffULL;
     hx &= 0x7fff000000000000ULL;

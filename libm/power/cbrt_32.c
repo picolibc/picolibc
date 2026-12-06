@@ -92,13 +92,13 @@ cbrtf(float x)
     __uint32_t hx, sign;
     float      y;
 
-    GET_FLOAT_WORD(hx, x);
+    hx = f32_to_u32(x);
     sign = hx & 0x80000000; /* sign= sign(x) */
     hx ^= sign;
     if (hx - 0x0d800000 >= 0x7e800000 - 0x0d800000) {
-        if (!FLT_UWORD_IS_FINITE(hx))
+        if (hx >= 0x7f800000)
             return clang_barrier_nan(x) + x; /* cbrt(NaN,INF) is itself */
-        if (FLT_UWORD_IS_ZERO(hx))
+        if (hx == 0)
             return (x); /* cbrt(0) is itself */
         if (hx < 0x0d800000)
             return cbrtf(x * 0x1p48f) * 0x1p-16f;

@@ -42,13 +42,10 @@
 float_t
 name(cospi)(float_t x)
 {
-    float_t   ax = name(fabs)(x), r;
-    __int32_t ix;
-    int       k, neg;
+    float_t ax = name(fabs)(x), r;
+    int     k, neg;
 
-    GET_EXP(ix, x);
-
-    if (EXP_IS_NONFINITE(ix))
+    if (!f_is_finite(x))
         return kernel(__math_invalid)(x);
 
     /*

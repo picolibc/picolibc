@@ -53,18 +53,18 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
 
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
     {
-        fuint_t ix = f_touint(x), tmp;
+        fuint_t ix = f_to_fuint(x), tmp;
 
         k = 0;
         if (maybe_subnormal && ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) {
             /* subnormal */
             x = clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
-            ix = f_touint(x);
+            ix = f_to_fuint(x);
             k = -FLOAT_MANT_DIG;
         }
-        tmp = ix - f_touint(LOG_OFF);
+        tmp = ix - f_to_fuint(LOG_OFF);
         k += (int)((fint_t)tmp >> FLOAT_PAYLOAD_DIG);
-        z = f_tofloat(ix - (tmp & ((fuint_t)-1 << FLOAT_PAYLOAD_DIG)));
+        z = fuint_to_f(ix - (tmp & ((fuint_t)-1 << FLOAT_PAYLOAD_DIG)));
     }
 #else
     (void)maybe_subnormal;
@@ -117,11 +117,11 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 
     /* zero, negative, subnormal, infinite or NaN */
 #if FLOAT_LEN == 32
-    if (f_touint(x) - f_touint(FLOAT_MIN) >= (fuint_t)FLOAT_EXP_MASK - f_touint(FLOAT_MIN)) {
+    if (f_to_fuint(x) - f_to_fuint(FLOAT_MIN) >= (fuint_t)FLOAT_EXP_MASK - f_to_fuint(FLOAT_MIN)) {
 #elif FLOAT_LEN == 64
     /* the low words of FLOAT_MIN and infinity are zero */
-    if ((__uint32_t)(f_touint(x) >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)
-        >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)) {
+    if ((__uint32_t)(f_to_fuint(x) >> 32) - (__uint32_t)(f_to_fuint(FLOAT_MIN) >> 32)
+        >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - (__uint32_t)(f_to_fuint(FLOAT_MIN) >> 32)) {
 #else
     if (isnan(x) || x < FLOAT_MIN || isinf(x)) {
 #endif
@@ -162,10 +162,11 @@ log1p_core(float_t x)
     int     k;
 
 #if FLOAT_LEN == 32
-    if ((f_touint(x) & 0x7fffffff) < f_touint(LOG_NEAR)) {
+    if ((f_to_fuint(x) & 0x7fffffff) < f_to_fuint(LOG_NEAR)) {
 #elif FLOAT_LEN == 64
     /* LOG_NEAR has a zero low word */
-    if (((__uint32_t)(f_touint(x) >> 32) & 0x7fffffff) < (__uint32_t)(f_touint(LOG_NEAR) >> 32)) {
+    if (((__uint32_t)(f_to_fuint(x) >> 32) & 0x7fffffff)
+        < (__uint32_t)(f_to_fuint(LOG_NEAR) >> 32)) {
 #else
     if (name(fabs)(x) < LOG_NEAR) {
 #endif
@@ -181,11 +182,11 @@ log1p_core(float_t x)
         e = (x - (u - b)) + (float_f(1.0) - b);
     }
 #elif FLOAT_LEN == 32
-    e = (fint_t)f_touint(x) > (fint_t)f_touint(float_f(1.0)) ? float_f(1.0) - (u - x)
-                                                             : x - (u - float_f(1.0));
+    e = (fint_t)f_to_fuint(x) > (fint_t)f_to_fuint(float_f(1.0)) ? float_f(1.0) - (u - x)
+                                                                 : x - (u - float_f(1.0));
 #elif FLOAT_LEN == 64
     /* x > 1 or x in (1, 1 + 2^-20), where either form is exact */
-    e = (__int32_t)(f_touint(x) >> 32) >= (__int32_t)(f_touint(float_f(1.0)) >> 32)
+    e = (__int32_t)(f_to_fuint(x) >> 32) >= (__int32_t)(f_to_fuint(float_f(1.0)) >> 32)
         ? float_f(1.0) - (u - x)
         : x - (u - float_f(1.0));
 #else

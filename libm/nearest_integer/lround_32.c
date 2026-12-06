@@ -20,7 +20,7 @@ lroundf(float x)
     long int   result;
     __int32_t  sign;
 
-    GET_FLOAT_WORD(w, x);
+    w = f32_to_u32(x);
     exponent_less_127 = ((w & 0x7f800000) >> 23) - 127;
     sign = (w & 0x80000000) != 0 ? -1 : 1;
     w &= 0x7fffff;

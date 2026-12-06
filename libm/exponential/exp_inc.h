@@ -55,7 +55,7 @@ static __always_inline float_t
 exp_pow2(int k)
 {
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
-    return f_tofloat((fuint_t)(k + FLOAT_EXP_BIAS) << FLOAT_PAYLOAD_DIG);
+    return fuint_to_f((fuint_t)(k + FLOAT_EXP_BIAS) << FLOAT_PAYLOAD_DIG);
 #else
     return name(ldexp_no_errno)(float_f(1.0), k);
 #endif

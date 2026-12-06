@@ -116,7 +116,7 @@ static inline float_t
 hypot_half_recip(float_t h)
 {
 #ifdef HYPOT_RECIP_MAGIC
-    float_t y = f_tofloat(HYPOT_RECIP_MAGIC - f_touint(h));
+    float_t y = fuint_to_f(HYPOT_RECIP_MAGIC - f_to_fuint(h));
 
     y = y * (float_f(2.0) - h * y);
     y = y * (float_f(2.0) - h * y);
@@ -146,7 +146,7 @@ name(hypot_round)(ff_t aa, ff_t bb, float_t h, float_t d, float_t grid)
         d = (((s.hi - hg.hi) - hg.lo) + s.lo) + (aa.lo + bb.lo);
     } else {
 #if FLOAT_LEN <= 64
-        p2 = f_tofloat(f_touint(h) & FLOAT_EXP_MASK);
+        p2 = fuint_to_f(f_to_fuint(h) & FLOAT_EXP_MASK);
 #else
         p2 = ldexp_no_errno_f(float_f(1.0), name(ilogb)(h));
 #endif

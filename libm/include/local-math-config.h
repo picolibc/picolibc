@@ -179,6 +179,13 @@ eval_as_double(double x)
 #define __is_towardzero(r) 0
 #endif
 
+/* Macros to avoid undefined behaviour that can arise if the amount
+   of a shift is exactly equal to the size of the shifted operand.  */
+
+#define SAFE_LEFT_SHIFT(op, amt)  (((amt) < (int)(8 * sizeof(op))) ? ((op) << (amt)) : 0)
+
+#define SAFE_RIGHT_SHIFT(op, amt) (((amt) < (int)(8 * sizeof(op))) ? ((op) >> (amt)) : 0)
+
 int __undefined_shift_size(int x, int s);
 
 /*

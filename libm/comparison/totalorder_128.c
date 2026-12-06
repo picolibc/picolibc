@@ -42,39 +42,39 @@
 
 #ifdef MAG
 #define NAME totalordermag
-#define NORMALIZE(i)                           \
-    do {                                       \
-        i.parts64.msw &= 0x7fffffffffffffffLL; \
+#define NORMALIZE(i)                  \
+    do {                              \
+        i.hi &= 0x7fffffffffffffffLL; \
     } while (0)
 #else
 #define NAME totalorder
-#define NORMALIZE(i)                                  \
-    do {                                              \
-        uint64_t sign = (int64_t)i.parts64.msw >> 63; \
-        i.parts64.msw ^= sign >> 1;                   \
-        i.parts64.lsw ^= sign;                        \
+#define NORMALIZE(i)                         \
+    do {                                     \
+        uint64_t sign = (int64_t)i.hi >> 63; \
+        i.hi ^= sign >> 1;                   \
+        i.lo ^= sign;                        \
     } while (0)
 #endif
 
 int
 name(NAME)(const float_t *x, const float_t *y)
 {
-    fuint_t xi = f_touint(*x);
-    fuint_t yi = f_touint(*y);
+    fuint_t xi = f_to_fuint(*x);
+    fuint_t yi = f_to_fuint(*y);
 
     if (!_IEEE_754_2008_SNAN) {
-        if (f_is_nan(xi))
-            xi.parts64.msw ^= FLOAT_SNAN_BIT;
-        if (f_is_nan(yi))
-            yi.parts64.msw ^= FLOAT_SNAN_BIT;
+        if (fuint_is_nan(xi))
+            xi.hi ^= FLOAT_SNAN_BIT;
+        if (fuint_is_nan(yi))
+            yi.hi ^= FLOAT_SNAN_BIT;
     }
 
     NORMALIZE(xi);
     NORMALIZE(yi);
 
-    if (xi.parts64.msw == yi.parts64.msw)
-        return xi.parts64.lsw <= yi.parts64.lsw;
-    return (int64_t)xi.parts64.msw <= (int64_t)yi.parts64.msw;
+    if (xi.hi == yi.hi)
+        return xi.lo <= yi.lo;
+    return (int64_t)xi.hi <= (int64_t)yi.hi;
 }
 
 #endif

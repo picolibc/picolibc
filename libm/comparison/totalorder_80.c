@@ -62,12 +62,16 @@ name(NAME)(const float_t *x, const float_t *y)
 {
     uint32_t hx, lx;
     int32_t  esx;
-    GET_LDOUBLE_WORDS(esx, hx, lx, *x);
+    esx = (int16_t)f80_to_u80(*x).se;
+    hx = (uint32_t)(f80_to_u80(*x).mant >> 32);
+    lx = (uint32_t)f80_to_u80(*x).mant;
     NORMALIZE(esx, hx, lx);
 
     uint32_t hy, ly;
     int32_t  esy;
-    GET_LDOUBLE_WORDS(esy, hy, ly, *y);
+    esy = (int16_t)f80_to_u80(*y).se;
+    hy = (uint32_t)(f80_to_u80(*y).mant >> 32);
+    ly = (uint32_t)f80_to_u80(*y).mant;
     NORMALIZE(esy, hy, ly);
 
     if (esy == esx) {

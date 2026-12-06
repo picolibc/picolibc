@@ -65,7 +65,8 @@ nextafter64(__float64 x, __float64 y)
     __int32_t  hx, ix;
     __uint32_t lx;
 
-    EXTRACT_WORDS(hx, lx, x);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
     ix = hx & 0x7fffffff; /* |x| */
 
 #if defined(NEXTUP)
@@ -82,7 +83,8 @@ nextafter64(__float64 x, __float64 y)
     __int32_t  hy, iy;
     __uint32_t ly;
 
-    EXTRACT_WORDS(hy, ly, y);
+    hy = f64_hi_u32(y);
+    ly = f64_lo_u32(y);
     iy = hy & 0x7fffffff; /* |y| */
 #define CHECK_EQUAL
 #define EXCEPT
@@ -105,8 +107,8 @@ nextafter64(__float64 x, __float64 y)
         return x;
 #endif
 
-    if ((ix | lx) == 0) {                    /* x == 0 */
-        INSERT_WORDS(x, hy & 0x80000000, 1); /* return +-minsubnormal */
+    if ((ix | lx) == 0) {                        /* x == 0 */
+        x = u32_hilo_to_f64(hy & 0x80000000, 1); /* return +-minsubnormal */
 #if defined(EXCEPT) && !defined(__DOUBLE_NOEXCEPT)
         (void)opt_barrier_float(opt_barrier_float(x) * x);
 #endif
@@ -138,7 +140,7 @@ nextafter64(__float64 x, __float64 y)
     if (ix >= 0x7ff00000)
         return __math_oflow(hx < 0); /* overflow  */
 #endif
-    INSERT_WORDS(x, hx, lx);
+    x = u32_hilo_to_f64(hx, lx);
 #ifdef EXCEPT
     if (ix < 0x00100000) /* underflow */
         return __math_denorm(x);

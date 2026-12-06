@@ -48,7 +48,7 @@
 
 /* compare non-negative values by the top 32 bits of their representation */
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
-#define ITRIG_KEY(a)   ((uint32_t)(f_touint(a) >> (FLOAT_LEN - 32)))
+#define ITRIG_KEY(a)   ((uint32_t)(f_to_fuint(a) >> (FLOAT_LEN - 32)))
 #define ITRIG_LT(a, c) (ITRIG_KEY(a) < ITRIG_KEY(c))
 /* ITRIG_LT for repeated tests, keeping the shifted key in a register */
 #define ITRIG_LT_KEEP(a, c) (barrier_int(ITRIG_KEY(a) >> 21) < (ITRIG_KEY(c) >> 21))

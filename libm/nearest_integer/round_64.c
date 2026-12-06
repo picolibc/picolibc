@@ -52,7 +52,8 @@ round64(__float64 x)
     __int32_t  msw, exponent_less_1023;
     __uint32_t lsw;
 
-    EXTRACT_WORDS(msw, lsw, x);
+    msw = f64_hi_u32(x);
+    lsw = f64_lo_u32(x);
 
     /* Extract exponent field. */
     exponent_less_1023 = ((msw & 0x7ff00000) >> 20) - 1023;
@@ -95,7 +96,7 @@ round64(__float64 x)
 
         lsw &= ~exponent_mask;
     }
-    INSERT_WORDS(x, msw, lsw);
+    x = u32_hilo_to_f64(msw, lsw);
 
     return x;
 }
