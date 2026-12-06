@@ -257,14 +257,17 @@ test_extra_src = {
   'test-rounding-mode': files(['common/test-rounding-mode-sub.c']),
   }
 
-# gcc believes sin, cos and tan never set errno
+# gcc believes sin, cos and tan never set errno; at -O2 it inlines
+# floor and ceil on x86 without quieting signaling NaNs
 test_extra_c_args = {
+  'test-ceil': arg_fnobuiltin,
   'test-copysign': arg_fnobuiltin,
   'test-cos': arg_fnobuiltin,
   'test-drem': arg_fnobuiltin,
   'test-fabs': arg_fnobuiltin,
   'test-fdim': arg_fnobuiltin,
   'test-finite': arg_fnobuiltin,
+  'test-floor': arg_fnobuiltin,
   'test-fmax': arg_fnobuiltin,
   'test-fmaximum': arg_fnobuiltin,
   'test-fmaximum-mag': arg_fnobuiltin,
@@ -295,6 +298,8 @@ test_extra_c_args = {
   'test-nearbyint': arg_fnobuiltin,
   'test-nexttoward': arg_fnobuiltin,
   'test-rint-vec': arg_fnobuiltin,
+  'test-round': arg_fnobuiltin,
+  'test-roundeven': arg_fnobuiltin,
   'test-snan': arg_fnobuiltin,
   'test-sqrt': arg_fnobuiltin,
   'test-rounding-mode': arg_fnobuiltin,
