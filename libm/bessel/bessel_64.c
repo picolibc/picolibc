@@ -36,8 +36,9 @@
 #define _GNU_SOURCE
 #define WANT_FLOAT64
 #include "local-math.h"
+#include "bessel_path.h"
 
-#if defined(float_t) && !defined(__MATH_FIXED)
+#if defined(float_t) && BES_PATH_64 == BES_IN_SAME
 
 #include "../trigonometric/rem_pio2_64.h"
 #include "../trigonometric/sin_kernel_64.h"

@@ -38,7 +38,7 @@
 
 #include "bessel_fixed.h"
 
-#if (defined(float_t) && defined(__MATH_FIXED)) || defined(BES_FIXED_N)
+#if BES_FIXED_TABLES
 
 /*
  * The tables from bgen.5c, as j0_64.c describes, each coefficient c =
@@ -261,7 +261,7 @@ const __rodata bes_xtab_t __bes_xtab0 = {
     .nu = 0,
 };
 
-#if defined(float_t) && defined(__MATH_FIXED)
+#if defined(float_t) && BES_PATH_64 == BES_IN_FIXED
 
 /* without double hardware, exceptions or rounding modes, in fixed point */
 float_t

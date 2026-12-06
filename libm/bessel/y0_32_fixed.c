@@ -38,7 +38,7 @@
 
 #include "bessel_fixed.h"
 
-#if defined(float_t) && defined(BES_FIXED_32)
+#if defined(float_t) && BES_PATH_32 == BES_IN_FIXED
 
 /* without float hardware, exceptions or rounding modes, in fixed point */
 

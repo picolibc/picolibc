@@ -36,8 +36,9 @@
 #define _GNU_SOURCE
 #define WANT_FLOAT32
 #include "local-math.h"
+#include "bessel_path.h"
 
-#if defined(float_t) && defined(__HAVE_HW_FLOAT64)
+#if defined(float_t) && BES_PATH_N32 == BES_IN_64
 
 /* float in binary64, for the same results as yn */
 float
