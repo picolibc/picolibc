@@ -64,7 +64,8 @@ name(cx_csqrt)(cfloat_t z)
     }
     ax = name(fabs)(x);
     ay = name(fabs)(y);
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#if FLOAT_LEN == 32 && (defined(__HAVE_HW_DOUBLE) || !defined(__HAVE_HW_FLOAT)) \
+    && __SIZEOF_DOUBLE__ == 8
     {
         /* in double, where nothing overflows or underflows */
         double a = (double)ax, b = (double)ay, h, td;

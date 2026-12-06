@@ -317,7 +317,8 @@ cx_scale_f(float_t hi, float_t lo, int e)
 static inline float_t
 cx_mul_scale_f(two_t a, two_t b, int e)
 {
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+#if FLOAT_LEN == 32 && (defined(__HAVE_HW_DOUBLE) || !defined(__HAVE_HW_FLOAT)) \
+    && __SIZEOF_DOUBLE__ == 8
     /* in double, where the pairs are exact and nothing underflows */
     double d = ((double)a.hi + (double)a.lo) * ((double)b.hi + (double)b.lo);
 
