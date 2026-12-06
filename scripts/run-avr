@@ -1,0 +1,131 @@
+#!/bin/sh
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Copyright © 2026 Keith Packard
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above
+#    copyright notice, this list of conditions and the following
+#    disclaimer in the documentation and/or other materials provided
+#    with the distribution.
+#
+# 3. Neither the name of the copyright holder nor the names of its
+#    contributors may be used to endorse or promote products derived
+#    from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+# FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+# COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+# INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+# (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+# HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+# STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+# OF THE POSSIBILITY OF SUCH DAMAGE.
+
+dir="$(dirname "$0")"
+
+# select the program
+elf="$1"
+shift
+
+# there's no way to pass arguments or input to the program; tests
+# needing arguments check argc themselves
+done=0
+while [ $# -gt 0 -a $done -eq 0 ]; do
+  case "$1" in
+    --stdin)
+      echo "Skipping $elf: no input on avr"
+      exit 77
+      ;;
+    --args)
+      if [ $# -lt 2 ]; then
+        echo "Error: --args requires a quoted string"
+        exit 1
+      fi
+      shift 2
+      ;;
+    *)
+      done=1
+      ;;
+  esac
+done
+
+# Boards qemu can run: the ELF arch (e_flags & 0x7f), flash and RAM
+# sizes in bytes and extra qemu options. A qemu with the sram-size
+# property can give the ATmega2560 up to 0xfe00 bytes of RAM.
+qemu=qemu-system-avr
+machine=mega2560
+case "$machine" in
+    mega2560)
+        arch=6
+        flash_size=262144
+        ram_size=8192
+        ram_note=" (needs a qemu with ATmega2560.sram-size)"
+        qemu_opts=""
+        if "$qemu" -device ATmega2560,help 2>/dev/null | grep -q sram-size; then
+            ram_size=65024
+            ram_note=""
+            qemu_opts="-global ATmega2560.sram-size=$ram_size"
+        fi
+        ;;
+esac
+
+# RAM beyond .data and .bss: the heap, as set by __heap_end in
+# cross-avr.txt, and room for the stack. 1 KB of stack covers printf
+# with floating point and the deepest tests we run.
+heap_size=1024
+stack_size=1024
+
+flags=$(avr-readelf -h "$elf" | awk '/Flags/ { sub(",", "", $2); print $2 }')
+
+if [ $((flags & 0x7f)) -ne $arch ]; then
+    echo "Skipping $elf: arch avr$((flags & 0x7f)), $machine is avr$arch"
+    exit 77
+fi
+
+# flash holds .text and the .data load image; RAM holds .data, .bss
+# and .noinit, then the heap and stack
+eval $(avr-size -A "$elf" | awk '
+    $1 == ".text" { text += $2 }
+    $1 == ".data" { data += $2 }
+    $1 == ".bss" || $1 == ".noinit" { bss += $2 }
+    END { printf "flash=%d ram=%d\n", text + data, data + bss }')
+
+if [ "$flash" -gt "$flash_size" ]; then
+    echo "Skipping $elf: needs $flash bytes of flash, $qemu provides $flash_size"
+    exit 77
+fi
+
+# qemu's ELPM doesn't read flash above 64 KB, which breaks copying
+# .data when its load image lies there
+data_end=$(avr-objdump -h "$elf" | awk '$2 == ".data" { print "0x" $3 " + 0x" $5 }')
+data_end=$((${data_end:-0}))
+if [ "$data_end" -gt 65536 ]; then
+    echo "Skipping $elf: .data loads from flash above 64 KB, which $qemu can't read"
+    exit 77
+fi
+
+ram=$((ram + heap_size + stack_size))
+if [ "$ram" -gt "$ram_size" ]; then
+    echo "Skipping $elf: needs $ram bytes of RAM, $qemu provides $ram_size$ram_note"
+    exit 77
+fi
+
+"$dir"/monitor-e9 "$qemu" \
+  -machine "$machine" \
+  $qemu_opts \
+  -nographic \
+  -monitor none \
+  -serial stdio \
+  -bios "$elf" "$@"

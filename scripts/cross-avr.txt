@@ -5,6 +5,7 @@ ar = 'avr-ar'
 as = 'avr-as'
 nm = 'avr-nm'
 strip = 'avr-strip'
+exe_wrapper = ['env', 'run-avr']
 
 [host_machine]
 system = 'none'
@@ -16,3 +17,8 @@ endian = 'little'
 # too little memory for grouped math tests
 test_math_group = false
 skip_sanity_check = true
+# tests use the toolchain's linker scripts and run on qemu's mega2560
+picolibc_ld_tests = false
+# 1 KB heap after .bss; the stack starts at the end of RAM.
+# scripts/run-avr checks that both fit.
+test_link_args = ['-Wl,--defsym=__heap_end=__heap_start+0x400']

@@ -1894,6 +1894,11 @@ endif
 # parameters. Otherwise, we're using the native C library for OS
 # functions so we don't need this.
 
+# avr links tests with the toolchain's linker scripts, which handle
+# its separate program and data address spaces
+picolibc_ld_tests = meson.get_external_property('picolibc_ld_tests', true)
+test_link_args_property = meson.get_external_property('test_link_args', [])
+
 if oslib_test != ''
   foreach params : [default_target] + targets
 
@@ -1953,7 +1958,7 @@ if oslib_test != ''
     set_variable(test_link_args_variable,
                  additional_libs_list +
 		 test_link_args_base +
-                 ['-nostdlib', '-T', picolibc_ld_string])
+                 test_link_args_property + ['-nostdlib'] + (picolibc_ld_tests ? ['-T', picolibc_ld_string] : []))
 
     set_variable(test_linker_files_variable, [picolibc_ld_value])
 
@@ -1964,7 +1969,7 @@ if oslib_test != ''
       set_variable(test_inittls_link_args_variable,
                    additional_libs_list +
 		   test_link_args_base +
-                   ['-nostdlib', '-T', picolibc_inittls_ld_string])
+                   test_link_args_property + ['-nostdlib'] + (picolibc_ld_tests ? ['-T', picolibc_inittls_ld_string] : []))
 
       set_variable(test_inittls_linker_files_variable, [picolibc_ld_value])
 
@@ -1985,10 +1990,10 @@ if oslib_test != ''
     set_variable(test_link_args_noflash_variable,
                  additional_libs_list +
                  test_link_args_base +
-                 ['-nostdlib', '-T', picolibc_noflash_ld_string])
+                 test_link_args_property + ['-nostdlib'] + (picolibc_ld_tests ? ['-T', picolibc_noflash_ld_string] : []))
     set_variable(test_link_depends_noflash_variable, [picolibc_noflash_ld_value])
   endforeach
-  test_noflash = linkerscript_test_variant == '' and crt0_test_variant != 'semihost_smrnmi' and crt0_test_variant != 'semihost_cfi'
+  test_noflash = picolibc_ld_tests and linkerscript_test_variant == '' and crt0_test_variant != 'semihost_smrnmi' and crt0_test_variant != 'semihost_cfi'
 else
   test_link_args = test_link_args_base
   test_link_depends = []
