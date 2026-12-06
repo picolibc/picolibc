@@ -57,6 +57,18 @@ complex[*][2] worst_values = {
 	/* worst cases with the pairs */
 	{ cmplx(-0x1.f946c080523410p+0, 0x1.3c36346a302890p+2), cmplx(0x1.b97a72f8e81200p+2, -0x1.0fe58c170fa5a0p+4) },
 	{ cmplx(-0x1.9a7e5f2503f865ecp+2, -0x1.00000000000012f0p+0), cmplx(0x1.e0p+3, 0) },
+	/* bases next to an axis to powers whose angle lands next to a zero of cos or sin */
+	{ cmplx(-1, 0x1.8p-966), cmplx(1.5, -0.25) },
+	{ cmplx(-1, 0x1.4p-16383), cmplx(1.5, -0.25) },
+	{ cmplx(-1, 0x1.8p-60), cmplx(1.5, -0.25) },
+	{ cmplx(-1, 0x1.8p-30), cmplx(1.5, -0.25) },
+	{ cmplx(-1, -0x1p-100), cmplx(2.5, 0.5) },
+	{ cmplx(1, 0x1p-100), cmplx(3.5, 0) },
+	{ cmplx(0x1p-100, 1), cmplx(1.5, -0.25) },
+	{ cmplx(-0x1p-100, -1), cmplx(5.5, 0.125) },
+	{ cmplx(-0x1.000000p+0, 0x1.4680a8p-27), cmplx(3.5, 0) },
+	{ cmplx(-0x1.fffedap-1, -0x1.62fec2p-28), cmplx(22, 0) },
+	{ cmplx(0x1.000000p+0, 0x1.0d9ffap-3), cmplx(-24, 0) },
 };
 
 void
