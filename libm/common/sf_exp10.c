@@ -52,6 +52,12 @@ exp10f(float x)
             return __math_uflowf(0);
         }
     }
+#ifdef __FLOAT_MATH_FIXED
+    if (ax < 0x31800000) /* |x| < 2^-28: exp10(x) rounds to 1 */
+        return 1.0f;
+    /* exp10(x) = 2^(x log2(10)), with log2(10) as Q61 */
+    return __math_exp2f_q32(__math_mulf_q32(ux, 0x6a4d3c25e68dc57fULL, 1));
+#else
     if (ax < 0x31800000) /* |x| < 2^-28: exp10(x) rounds to 1 */
         return 1.0f + x;
 
@@ -64,6 +70,7 @@ exp10f(float x)
     float lo = (float)k * LN2_LO - (xb * LN10_HI + x * LN10_LO);
 
     return __expf_kernel(hi, lo, k);
+#endif
 }
 #else
 #define N     (1 << EXP2F_TABLE_BITS)

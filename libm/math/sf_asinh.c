@@ -15,6 +15,19 @@
 
 #include "fdlibm.h"
 
+#ifdef __FLOAT_MATH_FIXED
+float
+asinhf(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax >= 0x7f800000) /* inf or NaN */
+        return __math_quietf(x);
+    if (ax < 0x39800000) /* |x| < 2^-12 */
+        return x;
+    return __math_asinhf_fixed(ix);
+}
+#else
 static const float one = 1.0000000000e+00, /* 0x3F800000 */
     ln2 = 6.9314718246e-01;                /* 0x3f317218 */
 
@@ -45,5 +58,7 @@ asinhf(float x)
     else
         return -w;
 }
+
+#endif
 
 _MATH_ALIAS_f_f(asinh)

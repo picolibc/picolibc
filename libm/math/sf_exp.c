@@ -17,6 +17,7 @@
 #include "math_config.h"
 
 #if __OBSOLETE_MATH_FLOAT
+#ifndef __FLOAT_MATH_FIXED
 #ifdef __v810__
 #define const
 #endif
@@ -35,12 +36,12 @@ P2   = -2.7777778450e-03, /* 0xbb360b61 */
 P3   =  6.6137559770e-05, /* 0x388ab355 */
 P4   = -1.6533901999e-06, /* 0xb5ddea0e */
 P5   =  4.1381369442e-08; /* 0x3331bb4c */
+#endif
 
 float
 expf(float x) /* default IEEE double exp */
 {
-    float      y, hi, lo, c, t;
-    __int32_t  k = 0, xsb, sx;
+    __int32_t  xsb, sx;
     __uint32_t hx;
 
     GET_FLOAT_WORD(sx, x);
@@ -49,13 +50,23 @@ expf(float x) /* default IEEE double exp */
 
     /* filter out non-finite argument */
     if (FLT_UWORD_IS_NAN(hx))
-        return opt_barrier_float(x) + opt_barrier_float(x); /* NaN */
+        return __math_quietf(x); /* NaN */
     if (FLT_UWORD_IS_INFINITE(hx))
         return (xsb == 0) ? x : 0.0f; /* exp(+-inf)={inf,0} */
     if (sx > FLT_UWORD_LOG_MAX)
         return __math_oflowf(0); /* overflow */
     if (sx < 0 && hx > FLT_UWORD_LOG_MIN)
         return __math_uflowf(0); /* underflow */
+
+#ifdef __FLOAT_MATH_FIXED
+    (void)xsb;
+    if (hx < 0x33000000) /* |x| < 2^-25: exp(x) rounds to 1 */
+        return 1.0f;
+    /* exp(x) = 2^(x log2(e)), with log2(e) as Q62 */
+    return __math_exp2f_q32(__math_mulf_q32(sx, 0x5c551d94ae0bf85eULL, 0));
+#else
+    float     y, hi, lo, c, t;
+    __int32_t k = 0;
 
     /* argument reduction */
     if (hx > 0x3eb17218) {     /* if  |x| > 0.5 ln2 */
@@ -93,6 +104,7 @@ expf(float x) /* default IEEE double exp */
         /* tiny and inexact */
         return __math_inexactf(y * twom100);
     }
+#endif
 }
 
 _MATH_ALIAS_f_f(exp)

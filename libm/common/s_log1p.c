@@ -118,6 +118,26 @@ Interface Definition (Issue 2).
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __DOUBLE_MATH_FIXED
+__float64
+log1p64(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ix >= 0xbff0000000000000ULL) { /* x <= -1 or negative NaN */
+        if (ix == 0xbff0000000000000ULL)
+            return __math_divzero(1); /* log1p(-1)=-inf */
+        if (ax > 0x7ff0000000000000ULL)
+            return __math_quiet64(x);
+        return __math_invalid(x); /* log1p(x<-1)=NaN */
+    }
+    if (ax >= 0x7ff0000000000000ULL) /* inf or NaN */
+        return __math_quiet64(x);
+    if (ax < 0x3c90000000000000ULL) /* |x| < 2^-54 */
+        return x;
+    return __math_log1p_fixed(ix);
+}
+#else
 static const __float64 ln2_hi = _F_64(6.93147180369123816490e-01), /* 3fe62e42 fee00000 */
     ln2_lo = _F_64(1.90821492927058770002e-10),                    /* 3dea39ef 35793c76 */
     Lp1 = _F_64(6.666666666666735130e-01),                         /* 3FE55555 55555593 */
@@ -216,6 +236,7 @@ log1p64(__float64 x)
     else
         return k * ln2_hi - ((hfsq - (s * (hfsq + R) + (k * ln2_lo + c))) - f);
 }
+#endif
 
 #ifdef __strong_reference
 #if defined(__GNUCLIKE_PRAGMA_DIAGNOSTIC)

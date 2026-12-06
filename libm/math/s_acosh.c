@@ -30,6 +30,24 @@
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __DOUBLE_MATH_FIXED
+__float64
+acosh64(__float64 x)
+{
+    uint64_t ix = asuint64(x);
+
+    if ((ix & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL) /* NaN */
+        return __math_quiet64(x);
+    if (ix <= 0x3ff0000000000000ULL || ix >= 0x7ff0000000000000ULL) {
+        if (ix == 0x3ff0000000000000ULL)
+            return 0.0;
+        if (ix == 0x7ff0000000000000ULL)
+            return x;
+        return __math_invalid(x); /* x < 1 */
+    }
+    return __math_acosh_fixed(ix);
+}
+#else
 static const __float64 one = _F_64(1.0),
                        ln2 = _F_64(6.93147180559945286227e-01); /* 0x3FE62E42, 0xFEFA39EF */
 
@@ -57,6 +75,8 @@ acosh64(__float64 x)
         return log1p64(t + sqrt64(_F_64(2.0) * t + t * t));
     }
 }
+
+#endif
 
 _MATH_ALIAS_d_d(acosh)
 

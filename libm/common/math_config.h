@@ -37,6 +37,43 @@
 #include <float.h>
 #include <opt-barrier.h>
 
+/*
+ * A target without exceptions (no MATH_ERREXCEPT in math_errhandling,
+ * as the tests check) computes in software, with neither exceptions
+ * nor rounding modes, every format machine/math.h doesn't declare as
+ * hardware (__FLOAT_HW etc). Targets with exceptions declare
+ * __{FLOAT,DOUBLE,LONG_DOUBLE}_NOEXCEPT and _NOROUND in machine/fenv.h
+ * for each format they compute in software. An explicit
+ * math-float-path still picks its path for testing.
+ */
+#if !defined(__MATH_ERREXCEPT) && !defined(__MATH_FLOAT_PATH_DOUBLE) \
+    && !defined(__MATH_FLOAT_PATH_FLOAT)
+#ifndef __FLOAT_HW
+#ifndef __FLOAT_NOEXCEPT
+#define __FLOAT_NOEXCEPT
+#endif
+#ifndef __FLOAT_NOROUND
+#define __FLOAT_NOROUND
+#endif
+#endif
+#ifndef __DOUBLE_HW
+#ifndef __DOUBLE_NOEXCEPT
+#define __DOUBLE_NOEXCEPT
+#endif
+#ifndef __DOUBLE_NOROUND
+#define __DOUBLE_NOROUND
+#endif
+#endif
+#ifndef __LONG_DOUBLE_HW
+#ifndef __LONG_DOUBLE_NOEXCEPT
+#define __LONG_DOUBLE_NOEXCEPT
+#endif
+#ifndef __LONG_DOUBLE_NOROUND
+#define __LONG_DOUBLE_NOROUND
+#endif
+#endif
+#endif
+
 #ifndef WANT_ROUNDING
 /* Correct special case results in non-nearest rounding modes.  */
 #define WANT_ROUNDING 1

@@ -49,6 +49,9 @@
 __float64
 cos64(__float64 x)
 {
+#ifdef __DOUBLE_MATH_FIXED
+    return __math_sin_fixed(x, 1);
+#else
     __float64 y[2], z = _F_64(0.0);
     __int32_t n, ix;
 
@@ -82,6 +85,7 @@ cos64(__float64 x)
             return __kernel_sin(y[0], y[1], 1);
         }
     }
+#endif
 }
 
 #ifdef __strong_reference

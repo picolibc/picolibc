@@ -16,6 +16,24 @@
 
 #include "fdlibm.h"
 
+#ifdef __FLOAT_MATH_FIXED
+float
+acoshf(float x)
+{
+    uint32_t ix = asuint(x);
+
+    if ((ix & 0x7fffffff) > 0x7f800000) /* NaN */
+        return __math_quietf(x);
+    if (ix <= 0x3f800000 || ix >= 0x7f800000) {
+        if (ix == 0x3f800000)
+            return 0.0f;
+        if (ix == 0x7f800000)
+            return x;
+        return __math_invalidf(x); /* x < 1 */
+    }
+    return __math_acoshf_fixed(ix);
+}
+#else
 static const float one = 1.0, ln2 = 6.9314718246e-01; /* 0x3f317218 */
 
 float
@@ -41,5 +59,7 @@ acoshf(float x)
         return log1pf(t + sqrtf((float)2.0 * t + t * t));
     }
 }
+
+#endif
 
 _MATH_ALIAS_f_f(acosh)

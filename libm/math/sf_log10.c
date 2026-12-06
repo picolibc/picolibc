@@ -15,6 +15,25 @@
 
 #include "fdlibm.h"
 
+#if defined(__DOUBLE_HW) && !defined(__FLOAT_MATH_FIXED)
+/*
+ * With double in hardware, log in double precision rounds to a nearly
+ * correctly rounded log10f; ivln10 times logf in float is up to 2 ulp
+ * off with a correctly rounded logf
+ */
+float
+log10f(float x)
+{
+    return (float)(log((double)x) * 0x1.bcb7b1526e50ep-2);
+}
+#elif defined(__FLOAT_MATH_FIXED)
+float
+log10f(float x)
+{
+    /* log10(2) as Q32 and log10(e) as Q31 */
+    return __math_logf_fixed(x, 0x4d104d42, 0x3796f62a);
+}
+#else
 static const float two25 = 3.3554432000e+07, /* 0x4c000000 */
     ivln10 = 4.3429449201e-01,               /* 0x3ede5bd9 */
     log10_2hi = 3.0102920532e-01,            /* 0x3e9a2080 */
@@ -48,5 +67,7 @@ log10f(float x)
     z = y * log10_2lo + ivln10 * logf(x);
     return z + y * log10_2hi;
 }
+
+#endif
 
 _MATH_ALIAS_f_f(log10)

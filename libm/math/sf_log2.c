@@ -24,6 +24,13 @@
 #undef log2
 #undef log2f
 
+#ifdef __FLOAT_MATH_FIXED
+float
+log2f(float x)
+{
+    return __math_logf_fixed(x, 0, 0xb8aa3b29); /* log2(e) as Q31 */
+}
+#else
 static const float log2_inv = 1.0f / (float)M_LN2;
 
 float
@@ -31,6 +38,7 @@ log2f(float x) /* wrapper log2f */
 {
     return logf(x) * log2_inv;
 }
+#endif
 
 _MATH_ALIAS_f_f(log2)
 

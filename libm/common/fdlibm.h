@@ -289,6 +289,7 @@ __exp64_kernel(__float64 hi, __float64 lo, int k)
     return __math_inexact(asfloat64(asuint64(y) + ((uint64_t)(int64_t)(k + 1000) << 52))
                           * 0x1p-1000);
 }
+
 #endif
 
 /* float versions of fdlibm kernel functions */
@@ -512,5 +513,7 @@ typedef union {
 #define IMAG_PART(z) ((z).parts[1])
 
 #endif /* _COMPLEX_H */
+
+#include "math_fixed.h"
 
 #endif /* _FDLIBM_H_ */

@@ -72,6 +72,22 @@ PORTABILITY
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __DOUBLE_MATH_FIXED
+__float64
+tanh64(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x4036000000000000ULL) { /* |x| >= 22, inf or NaN */
+        if (ax > 0x7ff0000000000000ULL)
+            return __math_quiet64(x);
+        return asfloat64((ix & 0x8000000000000000ULL) | 0x3ff0000000000000ULL); /* +-1 */
+    }
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return x;
+    return __math_tanh_fixed(ix);
+}
+#else
 static const __float64 one = _F_64(1.0), two = _F_64(2.0);
 
 __float64
@@ -110,6 +126,7 @@ tanh64(__float64 x)
     }
     return (jx >= 0) ? z : -z;
 }
+#endif
 
 _MATH_ALIAS_d_d(tanh)
 

@@ -146,6 +146,27 @@ PORTABILITY
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __DOUBLE_MATH_FIXED
+__float64
+_NAME_64(expm1)(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x4043687a00000000ULL) { /* |x| >= 56 ln(2), infinite or NaN */
+        if (ax > 0x7ff0000000000000ULL)
+            return __math_quiet64(x);
+        if (ax == 0x7ff0000000000000ULL)
+            return (ix >> 63) ? -1.0 : x; /* exp(+-inf)={inf,-1} */
+        if (ix >> 63)
+            return -1.0;
+        if (ax > 0x40862e42fefa39efULL)
+            return __math_oflow(0);
+    }
+    if (ax < 0x3c90000000000000ULL) /* |x| < 2^-54 */
+        return x;
+    return __math_expm1_fixed(ix);
+}
+#else
 static const __float64 one = _F_64(1.0), tiny = _F_64(1.0e-300),
                        o_threshold = _F_64(7.09782712893383973096e+02), /* 0x40862E42, 0xFEFA39EF */
     ln2_hi = _F_64(6.93147180369123816490e-01),                         /* 0x3fe62e42, 0xfee00000 */
@@ -269,6 +290,7 @@ _NAME_64(expm1)(__float64 x)
     }
     return y;
 }
+#endif
 
 _MATH_ALIAS_d_d(expm1)
 

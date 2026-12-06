@@ -63,6 +63,7 @@
 
 #ifdef _NEED_FLOAT64
 
+#ifndef __DOUBLE_MATH_FIXED
 static const __float64
 bp[] = {_F_64(1.0), _F_64(1.5),},
 dp_h[] = { _F_64(0.0), _F_64(5.84962487220764160156e-01),}, /* 0x3FE2B803, 0x40000000 */
@@ -94,9 +95,14 @@ ivln2    =  _F_64(1.44269504088896338700e+00), /* 0x3FF71547, 0x652B82FE =1/ln2 
 ivln2_h  =  _F_64(1.44269502162933349609e+00), /* 0x3FF71547, 0x60000000 =24b 1/ln2*/
 ivln2_l  =  _F_64(1.92596299112661746887e-08); /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
 
+#endif
+
 __float64
 pow64(__float64 x, __float64 y)
 {
+#ifdef __DOUBLE_MATH_FIXED
+    return __math_pow_fixed(x, y);
+#else
     __float64  z, ax, z_h, z_l, p_h, p_l;
     __float64  y1, t1, t2, r, s, t, u, v, w;
     __int32_t  i, j, k, yisint, n;
@@ -358,6 +364,7 @@ pow64(__float64 x, __float64 y)
     else
         SET_HIGH_WORD(z, j);
     return s * z;
+#endif
 }
 
 #ifdef __strong_reference

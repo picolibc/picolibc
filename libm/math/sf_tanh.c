@@ -15,6 +15,24 @@
 
 #include "fdlibm.h"
 
+#ifdef __FLOAT_MATH_FIXED
+float
+tanhf(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax >= 0x7f800000) { /* inf or NaN */
+        if (ax > 0x7f800000)
+            return __math_quietf(x);
+        return asfloat((ix & 0x80000000) | 0x3f800000); /* +-1 */
+    }
+    if (ax >= 0x41100000) /* |x| >= 9: +-1 */
+        return asfloat((ix & 0x80000000) | 0x3f800000);
+    if (ax < 0x39800000) /* |x| < 2^-12 */
+        return x;
+    return __math_tanhf_fixed(ix);
+}
+#else
 static const float one = 1.0, two = 2.0;
 
 float
@@ -52,5 +70,6 @@ tanhf(float x)
     }
     return (jx >= 0) ? z : -z;
 }
+#endif
 
 _MATH_ALIAS_f_f(tanh)

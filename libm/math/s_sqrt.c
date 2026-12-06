@@ -86,11 +86,12 @@
 #ifdef _NEED_FLOAT64
 
 /*
- * Where a 32x32->64 multiply is fast, refine a reciprocal square root
+ * Where there is a 32x32->64 multiply, refine a reciprocal square root
  * estimate with Newton's method instead of generating the result one
- * bit at a time.
+ * bit at a time. Even on Thumb-1, where the multiplies are libgcc
+ * calls, that is faster than the 54 iterations of the bit loop.
  */
-#if (defined(__arm__) && (defined(__thumb2__) || !defined(__thumb__))) || defined(__riscv_mul)
+#if defined(__arm__) || defined(__riscv_mul)
 #define SQRT_NEWTON
 /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
 static const uint16_t rsqrt_tab[24]

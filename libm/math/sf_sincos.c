@@ -42,6 +42,9 @@
 void __no_builtin
 sincosf(float x, float *sinx, float *cosx)
 {
+#ifdef __FLOAT_MATH_FIXED
+    __math_sincosf_fixed(x, sinx, cosx);
+#else
     int32_t ix;
 
     GET_FLOAT_WORD(ix, x);
@@ -86,6 +89,7 @@ sincosf(float x, float *sinx, float *cosx)
             break;
         }
     }
+#endif
 }
 
 _MATH_ALIAS_v_fFF(sincos)

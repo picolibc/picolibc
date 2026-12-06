@@ -45,6 +45,24 @@
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __DOUBLE_MATH_FIXED
+__float64
+asin64(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x3ff0000000000000ULL) {
+        if (ax == 0x3ff0000000000000ULL) /* +-pi/2 */
+            return asfloat64((ix & 0x8000000000000000ULL) | 0x3ff921fb54442d18ULL);
+        if (ax > 0x7ff0000000000000ULL)
+            return __math_quiet64(x);
+        return __math_invalid(x); /* asin(|x|>1) is NaN */
+    }
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return x;
+    return __math_asin_fixed(ix, 0);
+}
+#else
 static const __float64 one = _F_64(1.00000000000000000000e+00), /* 0x3FF00000, 0x00000000 */
     pio2_hi = _F_64(1.57079632679489655800e+00),                /* 0x3FF921FB, 0x54442D18 */
     pio2_lo = _F_64(6.12323399573676603587e-17),                /* 0x3C91A626, 0x33145C07 */
@@ -110,6 +128,7 @@ asin64(__float64 x)
     else
         return -t;
 }
+#endif
 
 _MATH_ALIAS_d_d(asin)
 

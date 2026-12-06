@@ -36,6 +36,21 @@
 
 #ifdef _NEED_FLOAT64
 
+#ifdef __DOUBLE_MATH_FIXED
+__float64
+cosh64(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x7ff0000000000000ULL) /* inf or NaN */
+        return __math_quiet64(asfloat64(ax));
+    if (ax > 0x408633ce8fb9f87dULL) /* overflow */
+        return __math_oflow(0);
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return 1.0;
+    return __math_sinh_fixed(ix, 1);
+}
+#else
 static const __float64 one = _F_64(1.0), half = _F_64(0.5);
 
 __float64
@@ -85,6 +100,7 @@ cosh64(__float64 x)
     /* |x| > overflowthresold, cosh(x) overflow */
     return __math_oflow(0);
 }
+#endif
 
 _MATH_ALIAS_d_d(cosh)
 

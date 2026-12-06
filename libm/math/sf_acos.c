@@ -15,6 +15,26 @@
 
 #include "fdlibm.h"
 
+#ifdef __FLOAT_MATH_FIXED
+float
+acosf(float x)
+{
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+
+    if (ax >= 0x3f800000) {
+        if (ix == 0x3f800000)
+            return 0.0f;
+        if (ix == 0xbf800000) /* pi */
+            return asfloat(0x40490fdb);
+        if (ax > 0x7f800000)
+            return __math_quietf(x);
+        return __math_invalidf(x); /* acos(|x|>1) is NaN */
+    }
+    if (ax < 0x32800000) /* |x| < 2^-26: pi/2 */
+        return asfloat(0x3fc90fdb);
+    return __math_asinf_fixed(ix, 1);
+}
+#else
 static const float one = 1.0000000000e+00, /* 0x3F800000 */
     pi = 3.1415925026e+00,                 /* 0x40490fda */
     pio2_hi = 1.5707962513e+00,            /* 0x3fc90fda */
@@ -76,5 +96,6 @@ acosf(float x)
         return (float)2.0 * (df + w);
     }
 }
+#endif
 
 _MATH_ALIAS_f_f(acos)

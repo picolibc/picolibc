@@ -70,8 +70,12 @@ static const uint32_t __inv_pio4[24]
         0x2757d1f5, 0x57d1f534, 0xd1f534dd, 0xf534ddc0, 0x34ddc0db, 0xddc0db62,
         0xc0db6295, 0xdb629599, 0x6295993c, 0x95993c43, 0x993c4390, 0x3c439041 };
 
-int
-__rem_pio2f_general(float x, float *y)
+/*
+ * Reduce x, |x| >= pi/4, returning n mod 4 and x - n pi/2 as a 2.61
+ * fixed point value in *r
+ */
+static __always_inline int
+rem_pio2f_q61(float x, int64_t *r)
 {
     int32_t  xs;
     uint32_t xi, xa;
@@ -79,14 +83,6 @@ __rem_pio2f_general(float x, float *y)
 
     GET_FLOAT_WORD(xi, x);
     xa = xi & 0x7fffffff;
-
-    /* < pi/4 */
-    if (xa < 0x3f490fdb) {
-        y[0] = x;
-        y[1] = 0;
-        return 0;
-    }
-
     xs = (int32_t)xi;
 
     int      xexp = xa >> 23;
@@ -153,6 +149,33 @@ __rem_pio2f_general(float x, float *y)
     else
         irem = mul64hi(irem, PI_62);
 
+    *r = irem;
+    return n & 3;
+}
+
+#ifdef __FLOAT_MATH_FIXED
+int
+__rem_pio2f_fixed(float x, int64_t *r)
+{
+    return rem_pio2f_q61(x, r);
+}
+#endif
+
+int
+__rem_pio2f_general(float x, float *y)
+{
+    int64_t irem;
+    int     n;
+
+    /* < pi/4 */
+    if ((asuint(x) & 0x7fffffff) < 0x3f490fdb) {
+        y[0] = x;
+        y[1] = 0;
+        return 0;
+    }
+
+    n = rem_pio2f_q61(x, &irem);
+
     /* Convert to floating point */
     float   y0 = int64_to_float(irem);
 
@@ -176,5 +199,5 @@ __rem_pio2f_general(float x, float *y)
     /* Scale back to the final range */
     y[0] = y0 * 0x1p-61f;
     y[1] = y1 * 0x1p-61f;
-    return n & 3;
+    return n;
 }
