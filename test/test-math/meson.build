@@ -298,6 +298,7 @@ test_extra_c_args = {
   'test-rint': arg_fnobuiltin,
   'test-rint-vec': arg_fnobuiltin,
   'test-snan': arg_fnobuiltin,
+  'test-sqrt': arg_fnobuiltin,
   'test-rounding-mode': arg_fnobuiltin,
   'test-scalb': arg_fnobuiltin,
   'test-sin': arg_fnobuiltin,
