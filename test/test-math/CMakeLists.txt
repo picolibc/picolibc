@@ -170,6 +170,7 @@ set(tests_other
   test-math_h
   test-math-funcs
   test-narrow-fenv
+  test-rint
   )
 
 set(tests
