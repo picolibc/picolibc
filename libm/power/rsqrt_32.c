@@ -55,6 +55,19 @@ rsqrtf(float x)
 
 #else
 
+// with a fast 32x32->64 multiply, -O2 starts from the table estimate instead
+#if !defined(__MATH_NO_MUL32X64) && !defined(__OPTIMIZE_SIZE__) \
+    && !defined(__PREFER_SIZE_OVER_SPEED)
+#define RSQRT_TABLE_ESTIMATE
+#endif
+
+#ifndef RSQRT_TABLE_ESTIMATE
+/*
+ * 1/sqrt(X) as Q31 for X = xyy 2^-23 in [1, 4), y = 2^30 on entry:
+ * keep xyy = X (y 2^-31)^2 as Q31 while multiplying xyy by (1 +
+ * 2^-i)^2 and y by 1 + 2^-i for i = 1 to 13 wherever that leaves xyy
+ * below 1, then one Newton step
+ */
 static uint32_t
 sqrt_core(uint32_t xyy, uint32_t y)
 {
@@ -104,11 +117,22 @@ sqrt_core(uint32_t xyy, uint32_t y)
     return y - hi; // but then this underflows so they cancel
 }
 
+#endif
+
+/*
+ * 1/sqrt(X) for X = x 2^-23 in [1, 4), as Q24, correctly rounded:
+ * U, 1/sqrt(X) as Q25, made odd is the midpoint m between the two
+ * candidates; round up when X m^2 < 1, from the top of x U^2
+ */
 static uint32_t
 mantissa_rsqrt(uint32_t x)
 {
     uint32_t Y = x;
+#ifdef RSQRT_TABLE_ESTIMATE
+    uint32_t U = __math_rsqrt32(x << 7) >> 6;
+#else
     uint32_t U = sqrt_core(x, (uint32_t)1u << 30) >> 6;
+#endif
     // we could return (U+1)>>1 and be 90 % accurate
     // but we want infinitely precise rounding
     U |= 1;

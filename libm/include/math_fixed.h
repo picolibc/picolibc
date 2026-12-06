@@ -2325,15 +2325,31 @@ __math_log2p1_q(uint64_t ix, __u128 *l)
     return sh;
 }
 
+/* whether 1/sqrt(A) < μ for A = m 2^-52, μ = mid 2^-54: A μ² > 1, m mid² > 2^160 */
+static __noinline __unused int
+__math_rsqrt_below(uint64_t m, uint64_t mid)
+{
+    uint64_t h = __mulhi64(mid, mid), l = mid * mid, w0, w1, w2;
+
+    w0 = l * m;
+    w1 = __mulhi64(l, m);
+    w2 = __mulhi64(h, m);
+    w1 += h * m;
+    w2 += w1 < h * m;
+    return w2 > (1ULL << 32) || (w2 == (1ULL << 32) && (w1 | w0));
+}
+
 /*
  * 1/sqrt(x) for positive finite non-zero x with bits ix: x = A 2^2n, A
  * in [1, 4), and 1/sqrt(A) from the 29-bit Newton steps of
- * __math_isqrt64 followed by two in 64 bits, to about 2^-62
+ * __math_isqrt64 followed by two in 64 bits, as Q63 from 8 units below
+ * the root to 5 above. When that range holds a rounding midpoint μ, the
+ * sign of A μ² - 1 picks the side.
  */
 static __always_inline __float64
 __math_rsqrt_fixed(uint64_t ix)
 {
-    uint64_t m, a, r;
+    uint64_t m, a, r, q;
     uint32_t aa, rr;
     int      e, i;
 
@@ -2362,7 +2378,13 @@ __math_rsqrt_fixed(uint64_t ix)
 
         r += (uint64_t)__smulhi64u(d, r) << 3;
     }
-    return __math_u64_to_double(r, -63 - (e + 52) / 2, 0);
+    /* r in (2^62, 2^63 + 8), rounded at bit 10 to [2^52, 2^53] */
+    q = (r - 6 + 0x200) >> 10;
+    r = (r + 9 + 0x200) >> 10;
+    if (q != r && __math_rsqrt_below(m, 2 * q + 1))
+        r = q;
+    /* the result's top bit, in r, adds one to the exponent */
+    return asfloat64(((uint64_t)(1021 - (e + 52) / 2) << 52) + r);
 }
 
 /*
