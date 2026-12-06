@@ -38,7 +38,7 @@
 
 #include "bessel_fixed.h"
 
-#if defined(float_t) && defined(__MATH_FIXED)
+#if (defined(float_t) && defined(__MATH_FIXED)) || defined(BES_FIXED_N)
 
 /*
  * The tables from bgen.5c, as j0_64.c describes, each coefficient c =
@@ -261,6 +261,8 @@ const bes_xtab_t __bes_xtab0 = {
     .nu = 0,
 };
 
+#if defined(float_t) && defined(__MATH_FIXED)
+
 /* without double hardware, exceptions or rounding modes, in fixed point */
 float_t
 name(j0)(float_t x)
@@ -278,5 +280,7 @@ name(j0)(float_t x)
 }
 
 _MATH_ALIAS_d_d(j0)
+
+#endif
 
 #endif

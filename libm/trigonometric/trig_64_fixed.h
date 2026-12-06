@@ -38,11 +38,6 @@
 #ifndef _TRIG_64_FIXED_H_
 #define _TRIG_64_FIXED_H_
 
-#ifdef __MATH_FIXED
-
-/* |x| - n pi/2 as u 2^e, in rem_pio2_64_fixed.c */
-extern int __rem_pio2_fixed(__float64 x, uint64_t *r, int *e, int *neg);
-
 /* r² as Q64 for r = u 2^e, u normalized to 64 bits, |r| <= π/4 */
 static __always_inline uint64_t
 __math_r2_fixed(uint64_t u, int e)
@@ -102,6 +97,11 @@ __math_sinu_fixed(uint64_t u, uint64_t w)
     u += (uint64_t)s64_mulhi_u64(p, u) * 2;
     return u;
 }
+
+#ifdef __MATH_FIXED
+
+/* |x| - n pi/2 as u 2^e, in rem_pio2_64_fixed.c */
+extern int __rem_pio2_fixed(__float64 x, uint64_t *r, int *e, int *neg);
 
 /*
  * Reduce finite |x| >= 2^-27 to r = x − n π/2 = (−1)^neg u 2^e, |r| <=

@@ -132,11 +132,13 @@ rem_pio2_qs(uint64_t ux, int sc, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
     return n;
 }
 
+#ifdef _NEED_FLOAT64
 /* the same for x */
 static __always_inline int
 rem_pio2_q(__float64 x, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
 {
     return rem_pio2_qs(f64_to_u64(x), 0, rh, rl, re, rneg);
 }
+#endif
 
 #endif /* _REM_PIO2_64_FIXED_H_ */

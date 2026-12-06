@@ -37,15 +37,15 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && defined(__HAVE_HW_FLOAT64)
 
-/* float in double, for the same results as yn */
+/* float in binary64, for the same results as yn */
 float
 ynf(int n, float x)
 {
     float r;
 
-    /* without double hardware, float raises the exceptions */
+    /* float raises the exceptions */
     if (isnan(x))
         return clang_barrier_nan(x) + x;
     if (x <= 0) {
@@ -55,7 +55,7 @@ ynf(int n, float x)
     }
     if (isinf(x))
         return 0.0f;
-    r = (float)yn(n, (double)x);
+    r = (float)_NAME_64(yn)(n, (__float64)x);
     /* overflows float */
     if (isinf(r))
         return __math_oflowf(r < 0);

@@ -37,13 +37,39 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && __SIZEOF_DOUBLE__ != 8
+#include "bessel_fixed.h"
 
-#define BES_Y_TINY     float_f(0x1p-18)
-#define BES_TWO_PI     ((two_t) { .hi = float_f(0x1.45f306p-1), .lo = float_f(0x1.b9391p-26) })
+#if defined(float_t) && defined(BES_FIXED_N)
 
-#define BES_N_ALIAS(f) _MATH_ALIAS_f_if(f)
+/* without binary64 hardware, in fixed point */
+float
+ynf(int n, float x)
+{
+    int neg = 0;
 
-#include "bessel_n_inc.c"
+    if (n < 0) {
+        n = -n;
+        neg = n & 1;
+    }
+    if (isnan(x))
+        return clang_barrier_nan(x) + x;
+    if (x <= 0) {
+        if (x == 0)
+            return __math_divzerof(!neg);
+        return __math_invalidf(x);
+    }
+    if (isinf(x))
+        return 0.0f;
+    if (n == 0)
+        return y0f(x);
+    if (n == 1) {
+        float r = y1f(x);
+
+        return neg ? -r : r;
+    }
+    return bes_n_round(__bes_yn_fixed(n, bes_double(f32_to_u32(x))), neg);
+}
+
+_MATH_ALIAS_f_if(yn)
 
 #endif

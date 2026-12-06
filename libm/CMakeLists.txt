@@ -579,12 +579,10 @@ picolibc_sources(
   bessel/jyhp0_128.c
   bessel/jyhp1_128.c
   bessel/jn_128.c
-  bessel/bessel_hp_32.c
-  bessel/jyhp0_32.c
-  bessel/jyhp1_32.c
-  bessel/jn_32.c
+  bessel/jn_32_fixed.c
   bessel/jn_32_64.c
   bessel/yn_32_64.c
+  bessel/yn_32_fixed.c
   support/check_oflow_64.c
   support/check_oflow_32.c
   support/check_oflow_ld.c

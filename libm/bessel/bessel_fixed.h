@@ -55,6 +55,16 @@
 #define BES_FIXED_32
 #endif
 
+/*
+ * Without binary64 hardware, jnf and ynf run their recurrences in this
+ * code with the binary64 tables: float pairs lose 2 ulp to the
+ * cancellation near the zeros of Yn, and binary64 in software costs
+ * far more
+ */
+#ifndef __HAVE_HW_FLOAT64
+#define BES_FIXED_N
+#endif
+
 /* (-1)^s m 2^e, m normalized to 64 bits, or 0 */
 typedef struct {
     uint64_t m;
@@ -86,5 +96,37 @@ HIDDEN bes_xf_t         __bes_j_fixed(uint64_t ux, const bes_xtab_t *t);
 HIDDEN bes_xf_t         __bes_y_fixed(uint64_t ux, const bes_xtab_t *t);
 
 extern const bes_xtab_t __bes_xtab0, __bes_xtab1, __bes_xtab0f, __bes_xtab1f;
+
+/* jn and yn for n >= 2 and finite x > 0, x the bits of a double */
+HIDDEN bes_xf_t         __bes_jn_fixed(int n, uint64_t ux);
+HIDDEN bes_xf_t         __bes_yn_fixed(int n, uint64_t ux);
+
+/* the double with the value of the float with bits ux, nonzero */
+static inline uint64_t
+bes_double(uint32_t ux)
+{
+    uint64_t m = ux & 0x7fffff;
+    int      e = (int)((ux >> 23) & 0xff);
+
+    if (!e) {
+        int lz = (int)stdc_leading_zeros((uint32_t)m) - 8;
+
+        m <<= lz;
+        e = 1 - lz;
+        m &= 0x7fffff;
+    }
+    return ((uint64_t)(ux >> 31) << 63) | ((uint64_t)(e + 1023 - 127) << 52) | (m << 29);
+}
+
+/* r rounded to float, negated with neg, zero underflowing */
+static inline float
+bes_n_round(bes_xf_t r, int neg)
+{
+    uint32_t sign = (uint32_t)(r.s ^ neg) << 31;
+
+    if (!r.m)
+        return __math_uflowf(sign != 0);
+    return __math_inexactf(__math_round_float(r.m, r.e, sign, 1));
+}
 
 #endif /* _BESSEL_FIXED_H_ */
