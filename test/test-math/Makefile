@@ -89,10 +89,12 @@ REMAINDER = \
 	remainder/test-remquo.h
 
 MANIPULATION = \
+	manipulation/test-canonicalize-vec.h \
 	manipulation/test-copysign.h \
 	manipulation/test-nextafter.h \
 	manipulation/test-nextdown.h \
 	manipulation/test-nextup.h \
+	manipulation/test-nexttoward.h \
 	manipulation/test-setpayload.h \
 	manipulation/test-setpayloadsig.h
 
@@ -167,7 +169,9 @@ $(TEST_FILES): common/test-complex.5c common/test-float.5c common/math-test-copy
 # Generated vectors kept clang-formatted instead of ignored
 FORMAT_FILES = \
 	complex/test-clog10.h \
-	power/test-fabs.h
+	power/test-fabs.h \
+	manipulation/test-canonicalize-vec.h \
+	manipulation/test-nexttoward.h
 
 .DELETE_ON_ERROR:
 
@@ -215,7 +219,7 @@ manipulation/test-setpayloadsig.h: manipulation/test-setpayload.5c
 
 nearest_integer/test-fromfp.h nearest_integer/test-fromfpx.h nearest_integer/test-ufromfp.h nearest_integer/test-ufromfpx.h: nearest_integer/test-fromfp-common.5c
 
-manipulation/test-nextafter.h manipulation/test-nextdown.h manipulation/test-nextup.h: common/test-next-common.5c
+manipulation/test-nextafter.h manipulation/test-nextdown.h manipulation/test-nexttoward.h manipulation/test-nextup.h: common/test-next-common.5c
 
 clean:
 	rm -f $(GEN_NARROWING) $(N)/narrow-stamp

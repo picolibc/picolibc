@@ -1,0 +1,104 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+load "../common/test-next-common.5c"
+
+void
+do_sign(real x)
+{
+	compute_real_real(x, r_inf, nextafter);
+	compute_real_real(x, 0, nextafter);
+	compute_real_real(x, -r_inf, nextafter);
+	compute_real_real(-x, r_inf, nextafter);
+	compute_real_real(-x, 0, nextafter);
+	compute_real_real(-x, -r_inf, nextafter);
+}
+
+void
+do_sign_range(real r)
+{
+	for (int i = 0; i < nformat; i++) {
+
+		try {
+			real	x = r;
+			for (int j = 0; j < 1; j++) {
+				current_conversion = i;
+				x = nextafter(x, -r_inf);
+			}
+
+			for (int j = 0; j <= 2; j++) {
+				do_sign(x);
+				current_conversion = i;
+				x = nextafter(x, r_inf);
+			}
+		} catch infinity(bool sign) {
+		}
+	}
+}
+
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_real(plus_zero, minus_zero, minus_zero, 0, 0, F_ZEROSIGN);
+	special_real_real(minus_zero, plus_zero, plus_zero, 0, 0, F_ZEROSIGN);
+	special_real_real(plus_zero, 1, min_arg, E_UNDERFLOW, 0, F_ZEROSIGN | F_DENORM);
+	special_real_real(plus_zero, -1, -min_arg, E_UNDERFLOW, 0, F_ZEROSIGN | F_DENORM);
+	special_real_real(min_arg, 1, real func(int i) { return 2 * min_value(i); }, E_UNDERFLOW, ERR_ERANGE, F_ZEROSIGN | F_DENORM);
+	special_real_real(-min_arg, -1, real func(int i) { return -2 * min_value(i); }, E_UNDERFLOW, ERR_ERANGE, F_ZEROSIGN | F_DENORM);
+	special_real_real(nan_arg, 1, nan_arg, 0, 0, F_ZEROSIGN);
+	special_real_real(snan_arg, 1, nan_arg, E_INVALID, 0, F_ZEROSIGN);
+	special_real_real(1, nan_arg, nan_arg, 0, 0, F_ZEROSIGN);
+	special_if("(!defined(__clang__) || !defined(__LONG_DOUBLE_NOEXCEPT))", void func() { special_real_real(1, snan_arg, nan_arg, E_INVALID, 0, F_ZEROSIGN); });
+	special_real_real(max_arg, plus_inf, plus_inf, E_OVERFLOW, ERR_ERANGE, F_ZEROSIGN);
+	special_real_real(-max_arg, minus_inf, minus_inf, E_OVERFLOW, ERR_ERANGE, F_ZEROSIGN);
+	special_real_real(min_arg, plus_zero, plus_zero, E_UNDERFLOW, ERR_ERANGE, F_ZEROSIGN | F_DENORM);
+	special_real_real(-min_arg, plus_zero, minus_zero, E_UNDERFLOW, ERR_ERANGE, F_ZEROSIGN | F_DENORM);
+	special_real_real(1, 2, real func(int i) { return 1 + eps_value(i); }, 0, 0, F_ZEROSIGN);
+	special_real_real(-1, -2, real func(int i) { return -1 - eps_value(i); }, 0, 0, F_ZEROSIGN);
+}
+
+void
+main()
+{
+	specials();
+	for (int i = 0; i < dim(test_values); i++)
+		do_sign_range(test_values[i]);
+
+	for (real x = min_denorm_binary32; x < max_binary32; x *= 111)
+		do_sign(x);
+}
+
+main();

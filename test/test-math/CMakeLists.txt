@@ -136,9 +136,11 @@ set(tests_remainder
 
 set(tests_manipulation
   test-canonicalize
+  test-canonicalize-vec
   test-copysign
   test-nextafter
   test-nextdown
+  test-nexttoward
   test-nextup
   test-setpayload
   test-setpayloadsig

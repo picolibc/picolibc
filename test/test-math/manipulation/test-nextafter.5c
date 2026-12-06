@@ -68,9 +68,32 @@ do_sign_range(real r)
 	}
 }
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_real(plus_zero, minus_zero, minus_zero, 0, 0, F_ZEROSIGN);
+	special_real_real(minus_zero, plus_zero, plus_zero, 0, 0, F_ZEROSIGN);
+	special_real_real(plus_zero, 1, min_arg, E_UNDERFLOW, 0, F_ZEROSIGN | F_DENORM);
+	special_real_real(plus_zero, -1, -min_arg, E_UNDERFLOW, 0, F_ZEROSIGN | F_DENORM);
+	special_real_real(min_arg, 1, real func(int i) { return 2 * min_value(i); }, E_UNDERFLOW, ERR_ERANGE, F_ZEROSIGN | F_DENORM);
+	special_real_real(-min_arg, -1, real func(int i) { return -2 * min_value(i); }, E_UNDERFLOW, ERR_ERANGE, F_ZEROSIGN | F_DENORM);
+	special_real_real(nan_arg, 1, nan_arg, 0, 0, F_ZEROSIGN);
+	special_real_real(snan_arg, 1, nan_arg, E_INVALID, 0, F_ZEROSIGN);
+	special_real_real(1, nan_arg, nan_arg, 0, 0, F_ZEROSIGN);
+	special_real_real(1, snan_arg, nan_arg, E_INVALID, 0, F_ZEROSIGN);
+	special_real_real(max_arg, plus_inf, plus_inf, E_OVERFLOW, ERR_ERANGE, F_ZEROSIGN);
+	special_real_real(-max_arg, minus_inf, minus_inf, E_OVERFLOW, ERR_ERANGE, F_ZEROSIGN);
+	special_real_real(min_arg, plus_zero, plus_zero, E_UNDERFLOW, ERR_ERANGE, F_ZEROSIGN | F_DENORM);
+	special_real_real(-min_arg, plus_zero, minus_zero, E_UNDERFLOW, ERR_ERANGE, F_ZEROSIGN | F_DENORM);
+	special_real_real(1, 2, real func(int i) { return 1 + eps_value(i); }, 0, 0, F_ZEROSIGN);
+	special_real_real(-1, -2, real func(int i) { return -1 - eps_value(i); }, 0, 0, F_ZEROSIGN);
+}
+
 void
 main()
 {
+	specials();
 	for (int i = 0; i < dim(test_values); i++)
 		do_sign_range(test_values[i]);
 
