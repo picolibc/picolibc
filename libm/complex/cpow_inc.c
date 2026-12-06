@@ -34,6 +34,8 @@
  */
 
 #include "clog_inc.c"
+/* cpow scales tiny angles */
+#define CX_EXP_SCALED
 #include "cexp_inc.c"
 
 /*
@@ -184,11 +186,69 @@ name(cpow_series)(two_t t, float_t c, int n, int m)
 #endif
 
 /*
- * arg(x + iy) = *quad pi/2 + the returned pair, |pair| <= pi/4, for
- * finite x, y, not both zero
+ * the residual of n / m in cpow_arg stays normal from m >= CPOW_ARG_MIN,
+ * which without subnormals is MIN 2^(4p + 2)
+ */
+#if defined(__FLOAT_NO_DENORM_F) && FLOAT_LEN == 32
+#define CPOW_ARG_MIN float_f(0x1p-28)
+#elif defined(__FLOAT_NO_DENORM_F) && FLOAT_LEN == 64
+#define CPOW_ARG_MIN float_f(0x1p-808)
+#else
+#define CPOW_ARG_MIN (CX_FOUR_SQRT_MIN / CX_EPS)
+#endif
+
+/* angles below CPOW_TINY = 2^-(2p + 2) are scaled, and v below CPOW_V_TINY = 2^-(p + 2) */
+#if FLOAT_LEN == 32
+#define CPOW_TINY   float_f(0x1p-50)
+#define CPOW_V_TINY float_f(0x1p-26)
+#elif FLOAT_LEN == 64
+#define CPOW_TINY   float_f(0x1p-108)
+#define CPOW_V_TINY float_f(0x1p-55)
+#elif FLOAT_LEN == 80
+#define CPOW_TINY   float_f(0x1p-130)
+#define CPOW_V_TINY float_f(0x1p-66)
+#else
+#define CPOW_TINY   float_f(0x1p-228)
+#define CPOW_V_TINY float_f(0x1p-115)
+#endif
+
+#define CPOW_EXP_ZERO (-8 * FLOAT_MAX_EXP)
+
+/* a 2^e */
+static two_t
+name(cpow_scale)(two_t a, int e)
+{
+    return (two_t) { name(scalbn)(a.hi, e), name(scalbn)(a.lo, e) };
+}
+
+/* a b 2^-s for s > 0, with b scaled first so that a b stays finite */
+static two_t
+name(cpow_mul_scaled)(two_t a, float_t b, int s)
+{
+    int h = 0;
+
+    if (name(fabs)(b) > float_f(1.0)) {
+        h = name(ilogb)(b);
+        if (h > s)
+            h = s;
+    }
+    return name(cpow_scale)(two_mul_f_special(a, name(scalbn)(b, -h)), h - s);
+}
+
+/* the exponent of x, very negative for zero */
+static int
+name(cpow_exp)(float_t x)
+{
+    return x == 0 ? CPOW_EXP_ZERO : name(ilogb)(x);
+}
+
+/*
+ * arg(x + iy) = *quad pi/2 + the returned pair 2^-*stp, |pair| <= pi/4,
+ * for finite x, y, not both zero. An angle below 2^-(2p + 2), whose low
+ * half (or all of it) would underflow, comes back scaled into [1/2, 2)
  */
 static two_t
-name(cpow_arg)(float_t x, float_t y, int *quad)
+name(cpow_arg)(float_t x, float_t y, int *quad, int *stp)
 {
     float_t ax = name(fabs)(x), ay = name(fabs)(y), m, n;
     two_t   r;
@@ -215,7 +275,7 @@ name(cpow_arg)(float_t x, float_t y, int *quad)
     int     j;
 
     /* keep the residual of n / m normal; twice for subnormals */
-    while (m < CX_FOUR_SQRT_MIN / CX_EPS) {
+    while (m < CPOW_ARG_MIN) {
         m /= CX_BIG_SCALE;
         n /= CX_BIG_SCALE;
     }
@@ -241,6 +301,18 @@ name(cpow_arg)(float_t x, float_t y, int *quad)
         r = two_add_two_sloppy(e, r);
     }
 #endif
+    *stp = 0;
+    if (n != 0 && name(fabs)(r.hi) < CPOW_TINY) {
+        /* atan(n / m) = n / m to the precision, from n and m in [1, 2) */
+        int     en = name(ilogb)(n), em = name(ilogb)(m);
+        float_t ns = name(scalbn)(n, -en), ms = name(scalbn)(m, -em);
+        two_t   pe;
+
+        r.hi = ns / ms;
+        pe = f_mul_f(r.hi, ms);
+        r.lo = ((ns - pe.hi) - pe.lo) / ms;
+        *stp = em - en;
+    }
     /* pi/2 - r, pi - that, the negation of that */
     qd = 0;
     if (ay > ax) {
@@ -339,6 +411,8 @@ name(cx_cpow)(cfloat_t a, cfloat_t w)
     float_t uf, vf, cj, m;
     two_t   lr, li, t, u, v;
     int     j, q;
+    two_t   ts, p;
+    int     st, sv = 0;
 
     if (!isfinite(x) || !isfinite(y) || !isfinite(c) || !isfinite(d)
         || (x == 0 && y == 0 && !(c > 0)))
@@ -376,14 +450,49 @@ name(cx_cpow)(cfloat_t a, cfloat_t w)
      * keeps the angle's low bits next to the zeros of cos v and sin v
      */
     lr = name(cpow_log_abs)(x, y);
-    t = name(cpow_arg)(x, y, &j);
+    ts = name(cpow_arg)(x, y, &j, &st);
+    /* t is ts 2^-st; where its low half matters, the products are scaled */
+    t = ts;
+    if (st)
+        t = name(cpow_scale)(ts, -st);
     li = two_add_two((two_t) { .hi = (float_t)j * CX_PI_2, .lo = (float_t)j * CX_PI_2_LO }, t);
     uf = c * lr.hi - d * li.hi;
     vf = c * li.hi + d * lr.hi;
     cj = c * (float_t)j;
     m = name(rint)(cj);
+    if (st)
+        p = name(cpow_mul_scaled)(ts, c, st);
+    else
+        p = two_mul_f_special(ts, c);
     v = two_add_two(two_mul_f_special((two_t) { .hi = CX_PI_2, .lo = CX_PI_2_LO }, cj - m),
-                    two_add_two(two_mul_f_special(t, c), two_mul_f_special(lr, d)));
+                    two_add_two(p, two_mul_f_special(lr, d)));
+    if (name(fabs)(v.hi) < CPOW_V_TINY) {
+        /*
+         * below 2^-(p + 2), v is computed scaled up by 2^sv, so that
+         * its products stay normal; et bounds its terms
+         */
+        int et = name(cpow_exp)(cj - m);
+        int ed = name(cpow_exp)(d) + name(cpow_exp)(lr.hi);
+        int ec = name(cpow_exp)(c) + name(cpow_exp)(ts.hi) - st;
+
+        if (ed > et)
+            et = ed;
+        if (ec > et)
+            et = ec;
+        et += 1;
+        if (et > CPOW_EXP_ZERO / 2 && et < -FLOAT_MANT_DIG - 2) {
+            sv = -et;
+            /* zero terms skip the scaling, which may overflow the other factor */
+            v = f_to_two(0);
+            if (ts.hi != 0)
+                v = two_mul_f_special(ts, name(scalbn)(c, sv - st));
+            if (lr.hi != 0)
+                v = two_add_two(v, two_mul_f_special(lr, name(scalbn)(d, sv)));
+            v = two_add_two(v,
+                            two_mul_f_special((two_t) { .hi = CX_PI_2, .lo = CX_PI_2_LO },
+                                              name(scalbn)(cj - m, sv)));
+        }
+    }
     q = (int)name(fmod)(m, float_f(4.0)) & 3;
     /* the sign of a zero angle, and the angle where its products overflow */
     if (v.hi == 0)
@@ -391,10 +500,17 @@ name(cx_cpow)(cfloat_t a, cfloat_t w)
     if (!isfinite(v.hi) || !isfinite(cj)) {
         v = f_to_two(vf);
         q = 0;
+        sv = 0;
     }
-    if (!(name(fabs)(uf) < CX_EXP_MAX))
+    if (!(name(fabs)(uf) < (sv ? CX_EXP_MAX + (float_t)sv * CX_LN2 : CX_EXP_MAX))) {
         u = f_to_two(uf);
-    else
-        u = two_add_two(two_mul_f_special(lr, c), two_mul_f_special(li, -d));
-    return name(cx_exp_cis)(u, v, q);
+    } else {
+        /* with j zero, li is t, so use ts */
+        if (j == 0 && st)
+            p = name(cpow_mul_scaled)(ts, -d, st);
+        else
+            p = two_mul_f_special(li, -d);
+        u = two_add_two(two_mul_f_special(lr, c), p);
+    }
+    return name(cx_exp_cis)(u, v, q CX_SV(sv));
 }
