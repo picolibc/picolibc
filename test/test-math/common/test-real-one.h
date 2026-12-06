@@ -36,8 +36,9 @@
 #include "test-math.h"
 #include <assert.h>
 
-#define SPECIAL_ARGS(N, v)       SPECIAL_ARG(N, _x, (v)->x)
-#define SPECIAL_PRINT_ARGS(N, v) printf(FMT##N, P##N((v)->x))
+#define SPECIAL_ARGS(N, v)           SPECIAL_ARG(N, _x, (v)->x)
+#define SPECIAL_NONFINITE_ARGS(N, v) special_nonfinite(N, &(v)->x)
+#define SPECIAL_PRINT_ARGS(N, v)     printf(FMT##N, P##N((v)->x))
 
 #if defined(HAS_BINARY32) && !defined(SKIP_BINARY32)
 

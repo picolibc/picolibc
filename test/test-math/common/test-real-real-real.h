@@ -39,6 +39,9 @@
     SPECIAL_ARG(N, _x1, (v)->x1); \
     SPECIAL_ARG(N, _x2, (v)->x2); \
     SPECIAL_ARG(N, _x3, (v)->x3)
+#define SPECIAL_NONFINITE_ARGS(N, v)                                  \
+    (special_nonfinite(N, &(v)->x1) || special_nonfinite(N, &(v)->x2) \
+     || special_nonfinite(N, &(v)->x3))
 #define SPECIAL_PRINT_ARGS(N, v)                                                        \
     printf(FMT##N ", " FMT##N ", " FMT##N, P##N((v)->x1), P##N((v)->x2), P##N((v)->x3))
 

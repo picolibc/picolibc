@@ -38,7 +38,8 @@
 #define SPECIAL_ARGS(N, v)        \
     SPECIAL_ARG(N, _x1, (v)->x1); \
     int_type _x2 = (v)->x2
-#define SPECIAL_PRINT_ARGS(N, v) printf(FMT##N ", " INT_FORMAT, P##N((v)->x1), (v)->x2)
+#define SPECIAL_NONFINITE_ARGS(N, v) special_nonfinite(N, &(v)->x1)
+#define SPECIAL_PRINT_ARGS(N, v)     printf(FMT##N ", " INT_FORMAT, P##N((v)->x1), (v)->x2)
 
 #ifndef int_type
 #define int_type   int

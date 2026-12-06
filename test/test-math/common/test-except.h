@@ -434,12 +434,19 @@ test_have_inexact(bool noexcept, bool skip)
 #define SPECIAL_ERRNO(e) (e)
 #endif
 
-/* 0 for a number, 1 for a quiet NaN and 2 for a signaling NaN, from the bits */
+/*
+ * 0 for a finite number, 1 for a quiet NaN, 2 for a signaling NaN and
+ * 3 for an infinity, from the bits
+ */
+#define SPECIAL_INF 3
+
 static inline int
-special_nan_kind(uint64_t exp, uint64_t exp_max, bool mant, bool quiet)
+special_kind(uint64_t exp, uint64_t exp_max, bool mant, bool quiet)
 {
-    if (exp != exp_max || !mant)
+    if (exp != exp_max)
         return 0;
+    if (!mant)
+        return SPECIAL_INF;
 #if _IEEE_754_2008_SNAN
     return quiet ? 1 : 2;
 #else
@@ -449,41 +456,41 @@ special_nan_kind(uint64_t exp, uint64_t exp_max, bool mant, bool quiet)
 
 #ifdef HAS_BINARY32
 static inline int
-special_nan_kind32(const volatile binary32 *p)
+special_kind32(const volatile binary32 *p)
 {
     uint32_t u;
     for (size_t b = 0; b < sizeof(u); b++)
         ((unsigned char *)&u)[b] = ((const volatile unsigned char *)p)[b];
-    return special_nan_kind((u >> 23) & 0xff, 0xff, (u & 0x7fffff) != 0, (u >> 22) & 1);
+    return special_kind((u >> 23) & 0xff, 0xff, (u & 0x7fffff) != 0, (u >> 22) & 1);
 }
 #endif
 
 #ifdef HAS_BINARY64
 static inline int
-special_nan_kind64(const volatile binary64 *p)
+special_kind64(const volatile binary64 *p)
 {
     uint64_t u;
     for (size_t b = 0; b < sizeof(u); b++)
         ((unsigned char *)&u)[b] = ((const volatile unsigned char *)p)[b];
-    return special_nan_kind((u >> 52) & 0x7ff, 0x7ff, (u & 0xfffffffffffffULL) != 0, (u >> 51) & 1);
+    return special_kind((u >> 52) & 0x7ff, 0x7ff, (u & 0xfffffffffffffULL) != 0, (u >> 51) & 1);
 }
 #endif
 
 #ifdef HAS_BINARY80
 static inline int
-special_nan_kind80(const volatile binary80 *p)
+special_kind80(const volatile binary80 *p)
 {
     ieee_extended_shape_type u;
     for (size_t b = 0; b < sizeof(u); b++)
         ((unsigned char *)&u)[b] = ((const volatile unsigned char *)p)[b];
-    return special_nan_kind(u.parts.exp & 0x7fff, 0x7fff, (u.parts.sw & 0x7fffffffffffffffULL) != 0,
-                            (u.parts.msw >> 30) & 1);
+    return special_kind(u.parts.exp & 0x7fff, 0x7fff, (u.parts.sw & 0x7fffffffffffffffULL) != 0,
+                        (u.parts.msw >> 30) & 1);
 }
 #endif
 
 #ifdef HAS_BINARY128
 static inline int
-special_nan_kind128(const volatile binary128 *p)
+special_kind128(const volatile binary128 *p)
 {
     uint64_t u[2], hi, lo;
     for (size_t b = 0; b < sizeof(u); b++)
@@ -495,9 +502,36 @@ special_nan_kind128(const volatile binary128 *p)
     hi = u[0];
     lo = u[1];
 #endif
-    return special_nan_kind((hi >> 48) & 0x7fff, 0x7fff, (hi & 0xffffffffffffULL) != 0 || lo != 0,
-                            (hi >> 47) & 1);
+    return special_kind((hi >> 48) & 0x7fff, 0x7fff, (hi & 0xffffffffffffULL) != 0 || lo != 0,
+                        (hi >> 47) & 1);
 }
+#endif
+
+/* 0 for a number or infinity, 1 for a quiet NaN and 2 for a signaling NaN */
+static inline int
+special_nan_kind(int k)
+{
+    return k == SPECIAL_INF ? 0 : k;
+}
+
+#define special_nan_kind32(p)  special_nan_kind(special_kind32(p))
+#define special_nan_kind64(p)  special_nan_kind(special_kind64(p))
+#define special_nan_kind80(p)  special_nan_kind(special_kind80(p))
+#define special_nan_kind128(p) special_nan_kind(special_kind128(p))
+
+/* infinity or NaN, from the bits as -ffinite-math-only folds isinf and isnan */
+#define special_nonfinite(N, p) (special_kind##N(p) != 0)
+
+/*
+ * -ffinite-math-only code may assume there are no infinities or NaNs,
+ * so skip vectors with them in arguments (the driver's
+ * SPECIAL_NONFINITE_ARGS) or results
+ */
+#if defined(__FINITE_MATH_ONLY__) && __FINITE_MATH_ONLY__
+#define SPECIAL_SKIP_NONFINITE(N, v, want)                       \
+    (special_nonfinite(N, want) || SPECIAL_NONFINITE_ARGS(N, v))
+#else
+#define SPECIAL_SKIP_NONFINITE(N, v, want) 0
 #endif
 
 /*
@@ -579,6 +613,8 @@ SPECIAL_ULP(128, 128)
         for (size_t _s = 0; _s < count(vec); _s++) {                                        \
             const __typeof__(vec[0]) *v = &vec[_s];                                         \
             if ((v->flags & F_DENORM) && !has_denorm(v->y))                                 \
+                continue;                                                                   \
+            if (SPECIAL_SKIP_NONFINITE(N, v, TEST_WANTP(v, _sm)))                           \
                 continue;                                                                   \
             SPECIAL_ARGS(N, v);                                                             \
             errno = 0;                                                                      \

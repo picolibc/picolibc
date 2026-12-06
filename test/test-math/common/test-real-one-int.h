@@ -141,13 +141,16 @@ want_special_int(bool nan, int inf, bool in_range, int sign, test_int_t value, t
     return want_int(nan, inf, in_range, value, want);
 }
 
-#define SPECIAL_PRINT_ARGS(N, v) printf(FMT##N, P##N((v)->x))
+#define SPECIAL_NONFINITE_ARGS(N, v) special_nonfinite(N, &(v)->x)
+#define SPECIAL_PRINT_ARGS(N, v)     printf(FMT##N, P##N((v)->x))
 
 /* Run the special vectors in vec, like TEST_SPECIALS */
 #define TEST_SPECIALS_INT(N, T, vec, func)                                                        \
     for (size_t _s = 0; _s < count(vec); _s++) {                                                  \
         const __typeof__(vec[0]) *v = &vec[_s];                                                   \
         if ((v->flags & F_DENORM) && !has_denorm(v->y))                                           \
+            continue;                                                                             \
+        if (SPECIAL_SKIP_NONFINITE(N, v, &v->y))                                                  \
             continue;                                                                             \
         SPECIAL_ARG(N, _x, v->x);                                                                 \
         binary##N  _w = v->y;                                                                     \

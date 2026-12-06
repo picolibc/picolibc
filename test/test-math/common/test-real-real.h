@@ -38,6 +38,8 @@
 #define SPECIAL_ARGS(N, v)        \
     SPECIAL_ARG(N, _x1, (v)->x1); \
     SPECIAL_ARG(N, _x2, (v)->x2)
+#define SPECIAL_NONFINITE_ARGS(N, v)                                   \
+    (special_nonfinite(N, &(v)->x1) || special_nonfinite(N, &(v)->x2))
 #define SPECIAL_PRINT_ARGS(N, v) printf(FMT##N ", " FMT##N, P##N((v)->x1), P##N((v)->x2))
 
 #if defined(HAS_BINARY32) && !defined(SKIP_BINARY32)
