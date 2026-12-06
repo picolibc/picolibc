@@ -156,4 +156,54 @@ exp_fixed_cosh(uint32_t ax, uint32_t sign, int minus)
     return r;
 }
 
+/*
+ * expm1(x) for 2^-25 <= |x| and e^x - 1 in range: for |x| <= 1/4, x (1
+ * + p(x)) with p from the polynomial in 1.31 fixed point; otherwise 2^k
+ * m - 1 from the exp2 code. The rest goes in *lo if not NULL.
+ */
+static __always_inline float
+expm1f_fixed(uint32_t ix, float *lo)
+{
+    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint64_t a;
+    int64_t  v;
+    int      k, i, e;
+
+    if (ax <= 0x3e800000) {
+        uint32_t mx = (ax & 0x7fffff) | 0x800000;
+        int32_t  xx, p = name(_expm1_fixed_c)[0];
+
+        e = (int)(ax >> 23) - 127;
+        xx = (int32_t)(e + 8 >= 0 ? mx << (e + 8) : mx >> -(e + 8)); /* x as Q31 */
+        if (sign)
+            xx = -xx;
+        for (i = 1; i < 6; i++)
+            p = name(_expm1_fixed_c)[i] + (int32_t)(((int64_t)p * xx) >> 31);
+        p = (int32_t)(((int64_t)p * xx) >> 31);
+        a = ((uint64_t)mx << 31) + (uint64_t)((int64_t)mx * p);
+        e -= 54;
+    } else {
+        /* x log2(e), with log2(e) as Q62 */
+        uint32_t mm = exp2_fixed(__math_mulf_q32(ix, 0x5c551d94ae0bf85eULL, 0), &k);
+
+        if (k > 28) { /* 1 is under 2^-5 ulp: e^x - 1 rounds as e^x */
+            float h;
+
+            if (!lo)
+                return __math_u64_to_float(mm, k - 30, 0);
+            h = __math_u64_to_float_lo(mm, k - 30, 0, lo);
+            *lo -= 1.0f;
+            return h;
+        }
+        /* e^x - 1 as Q32 */
+        v = (int64_t)(k + 2 >= 0 ? (uint64_t)mm << (k + 2) : mm >> -(k + 2)) - ((int64_t)1 << 32);
+        sign = v < 0 ? 0x80000000 : 0;
+        a = v < 0 ? (uint64_t)-v : (uint64_t)v;
+        e = -32;
+    }
+    if (lo)
+        return __math_u64_to_float_lo(a, e, sign, lo);
+    return __math_u64_to_float(a, e, sign);
+}
+
 #endif /* _EXP_32_FIXED_H_ */

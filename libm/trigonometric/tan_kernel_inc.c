@@ -43,10 +43,10 @@ tan_kernel_trunc(float_t x)
 }
 
 /*
- * tan(x + y), or -1 / tan(x + y) when iy is -1, for |x + y| <= pi/4;
- * above TAN_BIG, use tan(pi/4 - x)
+ * tan(x + y), or -1 / tan(x + y) when iy is -1, for |x + y| <= pi/4,
+ * as hi + lo, which the caller adds; above TAN_BIG, use tan(pi/4 - x)
  */
-TRIG_INLINE float_t
+TRIG_INLINE ff_t
 name(_tan_kernel)(float_t x, float_t y, int iy)
 {
     float_t z, r, v, w, s, a, t;
@@ -75,16 +75,16 @@ name(_tan_kernel)(float_t x, float_t y, int iy)
     w = x + r;
     if (big) {
         v = (float_t)iy;
-        w = v - float_f(2.0) * (x - (w * w / (w + v) - r));
-        return neg ? -w : w;
+        w = float_f(-2.0) * (x - (w * w / (w + v) - r));
+        return neg ? (ff_t) { -v, -w } : (ff_t) { v, w };
     }
     if (iy == 1)
-        return w;
+        return (ff_t) { x, r };
     /* -1 / (x + r), computed accurately */
     z = tan_kernel_trunc(w);
     v = r - (z - x);
     t = a = float_f(-1.0) / w;
     t = tan_kernel_trunc(t);
     s = float_f(1.0) + t * z;
-    return t + a * (s + t * v);
+    return (ff_t) { t, a * (s + t * v) };
 }

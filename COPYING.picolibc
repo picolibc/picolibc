@@ -1575,6 +1575,14 @@ Files: empty-libs/meson.build
  libm/exponential/expm1_64.c
  libm/exponential/expm1_64_fixed.c
  libm/exponential/expm1_80.c
+ libm/exponential/expm1_ff_128.c
+ libm/exponential/expm1_ff_32.c
+ libm/exponential/expm1_ff_32_64.c
+ libm/exponential/expm1_ff_32_fixed.c
+ libm/exponential/expm1_ff_64.c
+ libm/exponential/expm1_ff_64_fixed.c
+ libm/exponential/expm1_ff_80.c
+ libm/exponential/expm1_ff_inc.c
  libm/exponential/expm1_inc.c
  libm/exponential/expnm1_32_64_inc.c
  libm/exponential/expnm1_32_fixed_inc.c
@@ -2084,6 +2092,13 @@ Files: empty-libs/meson.build
  libm/trigonometric/tan_64.c
  libm/trigonometric/tan_64_fixed.c
  libm/trigonometric/tan_80.c
+ libm/trigonometric/tan_ff_128.c
+ libm/trigonometric/tan_ff_32.c
+ libm/trigonometric/tan_ff_32_fixed.c
+ libm/trigonometric/tan_ff_64.c
+ libm/trigonometric/tan_ff_64_fixed.c
+ libm/trigonometric/tan_ff_80.c
+ libm/trigonometric/tan_ff_inc.c
  libm/trigonometric/tan_inc.c
  libm/trigonometric/tan_kernel_128.h
  libm/trigonometric/tan_kernel_32.h

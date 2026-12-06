@@ -62,7 +62,7 @@ name(tanpi)(__float64 x)
         /* half-integers: infinity, negative when x - 1/2 is odd */
         return __math_divzero(sign ? (k & 3) == 1 : (k & 3) == 3);
     }
-    return asfloat64(asuint64(__math_tan_kernel_fixed(u, e, neg, k)) ^ sign);
+    return asfloat64(asuint64(__math_tan_kernel_fixed(u, e, neg, k, NULL)) ^ sign);
 }
 
 _MATH_ALIAS_d_d(tanpi)

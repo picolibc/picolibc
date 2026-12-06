@@ -40,39 +40,16 @@
 
 #include "trig_32_fixed.h"
 
-/* sin(r) / cos(r), or -cos(r) / sin(r) for odd n */
 float
 name(tan)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, w, sign, c, sn, rc;
-    uint64_t a;
-    int64_t  r;
-    int32_t  p;
-    int      n, lz;
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x7f800000)
         return ax == 0x7f800000 ? __math_invalidf(x) : __math_quietf(x);
     if (ax < 0x39800000) /* |x| < 2^-12 */
         return x;
-    n = trig_fixed_reduce(ix, &r);
-    sign = r < 0 ? 0x80000000 : 0;
-    w = trig_fixed_abs32(r, &a);
-    w = __mulhi32(w, w);
-    /* cos(r) as 1.31, in [2^30.5, 2^31] */
-    c = 0x80000000U + (uint32_t)(trig_fixed_cos_poly(w) >> 1);
-    /* |sin(r)| = a (1 + p) as 2.61, normalized to 32 bits */
-    p = trig_fixed_sin_poly(w);
-    a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
-    lz = (int)stdc_leading_zeros(a);
-    sn = (uint32_t)((a << lz) >> 32); /* sin = sn 2^(32 - lz - 61) */
-    if (n & 1) {
-        /* -cos / sin: c 2^-31 / (sn 2^(-29 - lz)), with 2^63 / sn */
-        rc = __recip32(sn);
-        return __math_u64_to_float((uint64_t)c * rc, lz - 65, sign ^ 0x80000000);
-    }
-    /* sin / cos: sn 2^(-29 - lz) / (c 2^-31), with 2^63 / (2 c) */
-    rc = __recip32(c >= 0x80000000U ? 0xffffffffU : c << 1);
-    return __math_u64_to_float((uint64_t)sn * rc, -60 - lz, sign);
+    return trig_fixed_tan(ix, NULL);
 }
 
 _MATH_ALIAS_f_f(tan)
