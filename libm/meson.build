@@ -525,6 +525,7 @@ srcs_libm_math = [
   'power/pow_128.c',
   'power/hypot_64.c',
   'power/hypot_32.c',
+  'power/hypot_32_64.c',
   'power/hypot_ld_builtin.c',
   'power/hypot_80.c',
   'power/hypot_128.c',

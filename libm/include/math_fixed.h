@@ -427,12 +427,16 @@ __math_hypotf_fixed(uint32_t ax, uint32_t ay)
     sb = ((uint64_t)mb * mb) << 14;
     sticky = (sb & ((1ULL << (2 * d)) - 1)) != 0;
     s += sb >> (2 * d);
-    /* normalize s to [2^62, 2^64) with an even shift */
+    /*
+     * floor(sqrt(s)) from s scaled to [2^62, 2^64) by an even shift,
+     * leaving the truncated bits below the root's last unit; sticky
+     * covers the bit shifted back in
+     */
     sh = (int)stdc_leading_zeros(s) & ~1;
-    s <<= sh;
-    q = __math_isqrt64(s);
+    q = __math_isqrt64(s << sh) >> (sh / 2);
     rem = s - (uint64_t)q * q;
     sticky |= rem != 0;
+    q <<= sh / 2;
     /* hypot = q 2^(ea - 157 - sh/2), with q in [2^31, 2^32) */
     e = ea - 126 - sh / 2; /* exponent of q's top bit */
     if (e >= 128)
@@ -2480,16 +2484,18 @@ __math_expm1_fixed(uint64_t ix)
 }
 /*
  * hypot(x, y) for the bits of |x| and |y|, finite, |x| >= |y| > 0. Sum
- * the squares of the mantissas in 128 bits, take the 64-bit integer
- * square root from Newton's method on 1/sqrt corrected with the exact
- * remainder, and round, with the truncated bits as sticky.
+ * the squares of the mantissas, scaled to 2^62, in 128 bits so the bits
+ * of the smaller square shifted out lie below the root's last unit;
+ * take the 64-bit integer square root from Newton's method on 1/sqrt
+ * corrected with the exact remainder, and round, with the truncated
+ * bits as sticky.
  */
 static __always_inline __float64
 __math_hypot_fixed(uint64_t ax, uint64_t ay)
 {
-    uint64_t ma, mb, sh, sl, bh, bl, y, q, r;
+    uint64_t ma, mb, sh, sl, bh, bl, nh, y, q, r;
     uint32_t aa, rr;
-    int      ea, eb, d, i, sticky, e, n;
+    int      ea, eb, d, i, sticky, e, n, k;
 
     if (ax < 0x0010000000000000ULL) {
         int k = (int)stdc_leading_zeros(ax) - 11;
@@ -2512,7 +2518,9 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
     d = ea - eb;
     if (d > 28) /* |y| / |x| < 2^-28 */
         return asfloat64(ax);
-    /* s = ma^2 + mb^2 2^(-2d), 128 bits, with mb^2's low bits sticky */
+    ma <<= 10;
+    mb <<= 10;
+    /* s = ma^2 + mb^2 2^(-2d) in [2^124, 2^127), with mb^2's low bits sticky */
     sh = __mulhi64(ma, ma);
     sl = ma * ma;
     bh = __mulhi64(mb, mb);
@@ -2526,21 +2534,21 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
     }
     sl += bl;
     sh += bh + (sl < bl);
-    /* normalize s to [2^126, 2^128) with an even shift; s < 2^107 */
-    n = (int)stdc_leading_zeros(sh) & ~1;
-    sh = (sh << n) | (sl >> (64 - n));
-    sl <<= n;
-    /* 1/sqrt(s / 2^126) to 29 bits, then one 64-bit Newton step */
-    aa = (uint32_t)(sh >> 32);
+    /* s scaled to [2^126, 2^128) by an even k, for the estimate only */
+    k = (int)stdc_leading_zeros(sh) & ~1;
+    nh = k ? (sh << k) | (sl >> (64 - k)) : sh;
+    /* 1/sqrt(s 2^k / 2^126) to 29 bits, then one 64-bit Newton step */
+    aa = (uint32_t)(nh >> 32);
     rr = __math_rsqrt32(aa);
     y = (uint64_t)rr << 32; /* Q63 */
     for (i = 0; i < 2; i++)
-        y += (uint64_t)__smulhi64u((int64_t)((1ULL << 60) - __mulhi64(sh, __mulhi64(y, y))), y)
+        y += (uint64_t)__smulhi64u((int64_t)((1ULL << 60) - __mulhi64(nh, __mulhi64(y, y))), y)
             << 3;
-    /* q = sqrt(s) within a few units, in [2^63, 2^64) */
-    q = __mulhi64(sh, y) << 2;
+    /* q = sqrt(s) within a few units, in [2^62, 2^64) */
+    q = __mulhi64(nh, y) << 2;
     if (q < (1ULL << 63))
         q = 1ULL << 63;
+    q >>= k / 2;
     /* correct q to floor(sqrt(s)) with the exact square */
     for (;;) {
         uint64_t qh = __mulhi64(q, q), ql = q * q;
@@ -2561,8 +2569,10 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
         q = q1;
     }
     sticky |= (__mulhi64(q, q) != sh) || (q * q != sl);
-    /* hypot = q 2^(ea - 1075 - n/2), q's top bit at 2^e */
-    e = ea - 1012 - n / 2;
+    /* to [2^63, 2^64); sticky covers the bit shifted in */
+    q <<= k / 2;
+    /* hypot = q 2^(ea - 1085 - k/2), q's top bit at 2^e */
+    e = ea - 1022 - k / 2;
     if (e >= 1024)
         return __math_oflow(0);
     if (e >= -1022) {

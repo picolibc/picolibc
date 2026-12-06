@@ -294,6 +294,12 @@ else
     c_sanitize_flags += cc.get_supported_arguments(['-fsanitize-undefined-trap-on-error'])
   endif
 
+  # gcc 14 for msp430 at -O2 with pointer-overflow checks miscompiles
+  # libm (hypot rounds wrong)
+  if host_cpu_family == 'msp430'
+    c_sanitize_flags += cc.get_supported_arguments(['-fno-sanitize=pointer-overflow'])
+  endif
+
   c_args += c_sanitize_flags
   native_c_args += c_sanitize_flags
 endif
