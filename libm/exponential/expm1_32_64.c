@@ -36,14 +36,13 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 #include "exp_core_32.h"
 
 #include "exp_dbl_inc.h"
 
-/* exp(x) - 1 evaluated in double; |x| >= 64 checks the limits */
+/* exp(x) - 1 evaluated in binary64; |x| >= 64 checks the limits */
 float_t
 name(expm1)(float_t x)
 {
@@ -56,14 +55,14 @@ name(expm1)(float_t x)
             return f_nudge(float_f(-1.0), FLOAT_MIN);
         if (x > float_f(200.0))
             return isinf(x) ? x : kernel(__math_oflow)(0);
-        return expd_round(expm1d((double)x), 0);
+        return expd_round(expm1d((__float64)x), 0);
     }
     if (ix < 0x37800000) { /* |x| < 2^-16: x + x^2/2, raising underflow in float */
         if (ix == 0)
             return x;
         return x + x * x * float_f(0.5);
     }
-    return (float_t)expm1d((double)x);
+    return (float_t)expm1d((__float64)x);
 }
 
 _MATH_ALIAS_f_f(expm1)

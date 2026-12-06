@@ -36,9 +36,12 @@
 #ifndef _AH_32_64_INC_H_
 #define _AH_32_64_INC_H_
 
-/* log1p(t) in double for t >= 0 */
-static __always_inline double
-ah_log1p_dbl(double t)
+/*
+ * log1p(t) in binary64 for t >= 0: the series below 2^-20, else log(1
+ * + t), where rounding 1 + t costs under 2^-33 of the result
+ */
+static __always_inline __float64
+ah_log1p_dbl(__float64 t)
 {
     if (t < 0x1p-20)
         return t - t * t * (0.5 - t * (1.0 / 3.0));

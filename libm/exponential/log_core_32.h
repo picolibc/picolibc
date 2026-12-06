@@ -39,10 +39,10 @@
 #define LOG_LN2_HI float_f(0x1.62e4p-1)
 #define LOG_LN2_LO float_f(0x1.7f7d1cp-20)
 
-#if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
+#if defined(__FLOAT64_HW)
 
 /*
- * With double hardware, evaluate in double: x = 2^k z, z in [0x1.66p-1, 0x1.66p+0) in
+ * With binary64 hardware, evaluate in binary64: x = 2^k z, z in [0x1.66p-1, 0x1.66p+0) in
  * 2^LOGD_BITS intervals from the float bits, log(z) = logc + log(1 + r) with r = z invc - 1,
  * invc near the inverse of the interval center (1 for the interval holding 1)
  * and logc = -log(invc) rounded. When the library is built for size, fewer intervals
@@ -59,14 +59,14 @@
  *   display = hexadecimal!;
  *   p = fpminimax(log(1+x), [|2,...,6|], [|double...|], [-0x1p-5;0x1p-5], floating,
  *                 relative, x);
- *   for i from 2 to 6 do print("    " @ coeff(p, i) @ ",");
+ *   for i from 2 to 6 do print("    _F_64(" @ coeff(p, i) @ "),");
  */
 #define LOGD_BITS 4
 #define LOGD_N    5
 #ifndef LOG_TAB_DEFINE
-static const double logd_a[LOGD_N] = {
-    -0x1.000000000fc77p-1, 0x1.55555163ea15dp-2,  -0x1.fffff4b26861ep-3,
-    0x1.99ff8621a5c7fp-3,  -0x1.55bd3dc835e98p-3,
+static const __float64 logd_a[LOGD_N] = {
+    _F_64(-0x1.000000000fc77p-1), _F_64(0x1.55555163ea15dp-2),  _F_64(-0x1.fffff4b26861ep-3),
+    _F_64(0x1.99ff8621a5c7fp-3),  _F_64(-0x1.55bd3dc835e98p-3),
 };
 #endif
 #else
@@ -79,22 +79,22 @@ static const double logd_a[LOGD_N] = {
  *   display = hexadecimal!;
  *   p = fpminimax(log(1+x), [|2,...,4|], [|double...|], [-0x1p-7;0x1p-7], floating,
  *                 relative, x);
- *   for i from 2 to 4 do print("    " @ coeff(p, i) @ ",");
+ *   for i from 2 to 4 do print("    _F_64(" @ coeff(p, i) @ "),");
  */
 #define LOGD_BITS 6
 #define LOGD_N    3
 #ifndef LOG_TAB_DEFINE
-static const double logd_a[LOGD_N] = {
-    -0x1.fffffffe3bd24p-2,
-    0x1.5557fc01b7874p-2,
-    -0x1.0002d575f087cp-2,
+static const __float64 logd_a[LOGD_N] = {
+    _F_64(-0x1.fffffffe3bd24p-2),
+    _F_64(0x1.5557fc01b7874p-2),
+    _F_64(-0x1.0002d575f087cp-2),
 };
 #endif
 #endif
 
 /* invc and logc for each interval, in log_tab_32.c */
 extern const __rodata struct log_dentry {
-    double invc, logc;
+    __float64 invc, logc;
 } name(_log_dtab)[1 << LOGD_BITS];
 #define logd_tab name(_log_dtab)
 

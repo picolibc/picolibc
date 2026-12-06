@@ -64,15 +64,21 @@ name(cx_csqrt)(cfloat_t z)
     }
     ax = name(fabs)(x);
     ay = name(fabs)(y);
-#if FLOAT_LEN == 32 && (defined(__DOUBLE_HW) || !defined(__FLOAT_HW)) && __SIZEOF_DOUBLE__ == 8
+#if FLOAT_LEN == 32 && defined(_NEED_FLOAT64) && (defined(__FLOAT64_HW) || !defined(__FLOAT_HW))
     {
-        /* in double, where nothing overflows or underflows */
-        double a = (double)ax, b = (double)ay, h, td;
+        /* in binary64, where nothing overflows or underflows */
+        __float64 a = (__float64)ax, b = (__float64)ay, h, td;
 
-        h = sqrt(a * a + b * b);
-        td = sqrt(0.5 * (a + h));
+        h = _NAME_64(sqrt)(a * a + b * b);
+        td = _NAME_64(sqrt)(_F_64(0.5) * (a + h));
+#ifdef __FLOAT_MATH_FIXED
+        /* avr's libf7 truncates the conversion to float */
+        t = __math_float64_to_float(td);
+        q = __math_float64_to_float(b / (_F_64(2.0) * td));
+#else
         t = (float_t)td;
-        q = (float_t)(b / (2.0 * td));
+        q = (float_t)(b / (_F_64(2.0) * td));
+#endif
     }
 #else
     {

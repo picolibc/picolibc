@@ -236,10 +236,10 @@ __asr(signed char, signed_char) __asr(short, short) __asr(int, int) __asr(long, 
 /*
  * Without float hardware, exceptions or rounding modes, compute the
  * float functions in 32-bit fixed point instead of with the software
- * float operations. pown, rootn and compoundn call the double functions.
+ * float operations. pown, rootn and compoundn need binary64.
  */
 #if !defined(__FLOAT_HW) && defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND) \
-    && __SIZEOF_DOUBLE__ == 8
+    && defined(_NEED_FLOAT64)
 #define __FLOAT_MATH_FIXED
 #endif
 

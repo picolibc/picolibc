@@ -1157,8 +1157,9 @@ int(isnan)(double __x) __picolibc_export;
 /*
  * The math-float-path build option picks how the float functions
  * compute regardless of the target hardware, so that each path can be
- * tested anywhere: in double (float and double as hardware), in float
- * (double as software) or in fixed point (neither as hardware). The
+ * tested anywhere: in binary64 (float, double and binary64 as hardware;
+ * libm finds binary64 in long double where double is 32 bits), in float
+ * (binary64 as software) or in fixed point (neither as hardware). The
  * fixed point code needs float and double operations to have neither
  * exceptions nor rounding modes, as on soft float targets.
  */

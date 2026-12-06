@@ -33,13 +33,13 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* the 32-bit tgamma evaluated in double */
+/* the 32-bit tgamma evaluated in binary64 */
 /* Gamma(y) for y in [2, 3] from the minimax polynomial tg_coef */
-static double
-tgamma_23(double y)
+static __float64
+tgamma_23(__float64 y)
 {
-    double d = y - 2.5, q = tg_coef[TG_N + 1];
-    int    k;
+    __float64 d = y - 2.5, q = tg_coef[TG_N + 1];
+    int       k;
 
 #pragma GCC unroll 40
     for (k = TG_N; k >= 2; k--)
@@ -47,17 +47,17 @@ tgamma_23(double y)
     return d * q + (tg_coef[0] + tg_coef[1]);
 }
 
-static double
-tgamma_pos(double x)
+static __float64
+tgamma_pos(__float64 x)
 {
-    double y, p;
+    __float64 y, p;
 
     if (x < 2.0) {
         if (x >= 1.0)
             return tgamma_23(x + 1.0) / x;
         return tgamma_23(x + 2.0) / (x * (x + 1.0));
     }
-    y = x - (double)(int)(x - 2.0);
+    y = x - (__float64)(int)(x - 2.0);
     p = tgamma_23(y);
     /* two factors at a time, y (y + 1) = y^2 + y */
     for (; y + 1.0 < x; y += 2.0)
@@ -70,22 +70,22 @@ tgamma_pos(double x)
 float_t
 name(tgamma)(float_t x)
 {
-    double ax, r, s;
+    __float64 ax, r, s;
 
     /* TG_TINY <= x < TG_MAX */
     if (f32_to_u32(x) - f32_to_u32(TG_TINY) < f32_to_u32(TG_MAX) - f32_to_u32(TG_TINY)) {
-        float_t f = (float_t)tgamma_pos((double)x);
+        float_t f = (float_t)tgamma_pos((__float64)x);
 
         if (isinf(f))
             return kernel(__math_oflow)(0);
         return f;
     }
-    ax = (double)name(fabs)(x);
+    ax = (__float64)name(fabs)(x);
     if (isnan(x))
         return clang_barrier_nan(x) + x;
     if (x == 0)
         return kernel(__math_divzero)(signbit(x) != 0);
-    if (ax < (double)TG_TINY) {
+    if (ax < (__float64)TG_TINY) {
         float_t f = float_f(1.0) / x;
 
         if (isinf(f))
@@ -95,26 +95,27 @@ name(tgamma)(float_t x)
     if (x < 0) {
         float_t f;
 
-        if (isinf(x) || ax >= (double)TG_INT || name(rint)(x) == x)
+        if (isinf(x) || ax >= (__float64)TG_INT || name(rint)(x) == x)
             return kernel(__math_invalid)(x);
         /* Gamma(x) = -pi / (x sin(pi x) Gamma(-x)) */
         {
             float_t r;
             int     k = pi_reduce(name(fabs)(x), &r);
 
-            s = (k & 1) ? pi_double_cos((double)r) : pi_double_sin((double)r);
+            s = (k & 1) ? pi_double_cos((__float64)r) : pi_double_sin((__float64)r);
             if (k & 2)
                 s = -s;
         }
-        s = 0x1.921fb54442d18p1 / ((double)x * s);
+        s = _F_64(0x1.921fb54442d18p1) / ((__float64)x * s);
         /* |Gamma(x)| is below the smallest subnormal beyond -50 */
         if (ax > 50.0)
             return kernel(__math_uflow)(s < 0);
+        /* the recurrence to just past TG_MAX, as for x > 0, Stirling beyond */
         if (ax < 36.0) {
             r = s / tgamma_pos(ax);
         } else {
-            double t = 1.0 / ax, q;
-            int    k;
+            __float64 t = 1.0 / ax, q;
+            int       k;
 
             q = tg_stir_coef[TG_STIR_N + 1];
 #pragma GCC unroll 32

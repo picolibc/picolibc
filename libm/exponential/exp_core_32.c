@@ -41,7 +41,7 @@
 #define EXP_CORE_DEFINE
 #include "exp_core_32.h"
 
-#if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
+#if defined(__FLOAT64_HW)
 #include "exp_dbl_inc.h"
 #else
 #include "exp_core_inc.h"

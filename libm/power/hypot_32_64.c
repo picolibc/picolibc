@@ -37,11 +37,10 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 /*
- * x² and y² are exact in double, their sum rounds once and sqrt once,
+ * x² and y² are exact in binary64, their sum rounds once and sqrt once,
  * leaving h within an ulp of the root. Converting h to float rounds
  * correctly unless h lies within that ulp of a float midpoint; those
  * compare x² + y² with the midpoint squared exactly. Subnormal
@@ -58,10 +57,10 @@ hypotf(float x, float y)
         return clang_barrier_nan(x) + y;
     }
 
-    double dx = (double)x, dy = (double)y;
-    double xx = dx * dx, yy = dy * dy;
-    double s = xx + yy, h = sqrt(s);
-    float  r = (float)h;
+    __float64 dx = (__float64)x, dy = (__float64)y;
+    __float64 xx = dx * dx, yy = dy * dy;
+    __float64 s = xx + yy, h = _NAME_64(sqrt)(s);
+    float     r = (float)h;
 
     if (isinf(r))
         return __math_oflowf(0);
@@ -70,24 +69,24 @@ hypotf(float x, float y)
     if (r >= 0x1p-126f && (uint32_t)((f64_to_u64(h) & 0x1fffffff) - 0x0ffffffe) > 4)
         return r;
 
-    double rd = (double)r, diff = h - rd, uf;
-    int    above = diff > 0;
+    __float64 rd = (__float64)r, diff = h - rd, uf;
+    int       above = diff > 0;
 
     if (r < 0x1p-126f) {
-        uf = 0x1p-149;
+        uf = _F_64(0x1p-149);
     } else {
         float p2 = u32_to_f32(f32_to_u32(r) & 0x7f800000);
 
-        uf = (double)p2 * 0x1p-23;
+        uf = (__float64)p2 * 0x1p-23;
         /* the spacing below a power of two is half, except at the subnormal edge */
         if (!above && r == p2 && r != 0x1p-126f)
             uf *= 0.5;
     }
-    if (fabs(fabs(diff) - 0.5 * uf) <= h * 0x1p-51) {
-        double m = rd + (above ? 0.5 * uf : -0.5 * uf);
+    if (_NAME_64(fabs)(_NAME_64(fabs)(diff) - 0.5 * uf) <= h * 0x1p-51) {
+        __float64 m = rd + (above ? 0.5 * uf : -0.5 * uf);
         /* xx + yy - m² exactly: s - m² is exact, e is the rounding error of s */
-        double e = (xx - (s - yy)) + (yy - (s - (s - yy)));
-        double c = s - m * m;
+        __float64 e = (xx - (s - yy)) + (yy - (s - (s - yy)));
+        __float64 c = s - m * m;
 
         if (c > -e)
             r = above ? (float)(rd + uf) : r;

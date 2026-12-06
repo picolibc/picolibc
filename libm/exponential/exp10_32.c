@@ -37,8 +37,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED)     \
-    && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && !defined(__FLOAT64_HW)
 
 /* log10(2)/32 in pieces of 11, 11 and 24 bits */
 #define EXP10_LG2N1   float_f(0x1.344p-7)

@@ -37,8 +37,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 /* log10(2)/32 in pieces of 11, 11 and 24 bits */
 #define EXP10_LG2N1   float_f(0x1.344p-7)
@@ -54,27 +53,27 @@
 #include "exp_dbl_inc.h"
 
 /* log10(2)/32 and ln(10) as doubles: the pieces sum exactly */
-#define EXPD_LG2N ((double)EXP10_LG2N1 + (double)EXP10_LG2N2 + (double)EXP10_LG2N3)
-#define EXPD_LN10 ((double)EXP10_LN10_HI + (double)EXP10_LN10_LO)
+#define EXPD_LG2N ((__float64)EXP10_LG2N1 + (__float64)EXP10_LG2N2 + (__float64)EXP10_LG2N3)
+#define EXPD_LN10 ((__float64)EXP10_LN10_HI + (__float64)EXP10_LN10_LO)
 
 /* x = n log10(2)/32 + r/ln(10), returning n */
 static __always_inline int32_t
-exp10d_reduce(double x, double *r)
+exp10d_reduce(__float64 x, __float64 *r)
 {
-    double  kd;
-    int32_t n = expd_rint(x * (double)EXP10_INVLG2N, &kd);
+    __float64 kd;
+    int32_t   n = expd_rint(x * (__float64)EXP10_INVLG2N, &kd);
 
     *r = (x - kd * EXPD_LG2N) * EXPD_LN10;
     return n;
 }
 
-/* 10^x = 2^(n/32) exp(r) evaluated in double; |x| >= 32 checks the limits */
-static __always_inline double
-exp10d(double x)
+/* 10^x = 2^(n/32) exp(r) evaluated in binary64; |x| >= 32 checks the limits */
+static __always_inline __float64
+exp10d(__float64 x)
 {
-    double  r;
-    int32_t n = exp10d_reduce(x, &r);
-    double  s = expd_scale(n);
+    __float64 r;
+    int32_t   n = exp10d_reduce(x, &r);
+    __float64 s = expd_scale(n);
 
     return s + s * expd_poly(r);
 }
@@ -91,7 +90,7 @@ exp10_slow(float_t x)
         return isinf(x) ? x : kernel(__math_oflow)(0);
     if (x < float_f(-100.0))
         return isinf(x) ? float_f(0.0) : kernel(__math_uflow)(0);
-    return expd_round(exp10d((double)x), 0);
+    return expd_round(exp10d((__float64)x), 0);
 }
 
 float_t
@@ -100,8 +99,8 @@ name(exp10)(float_t x)
     if ((f32_to_u32(x) & 0x7fffffff) >= 0x42000000)
         return exp10_slow(x);
     {
-        double  r;
-        int32_t n = exp10d_reduce((double)x, &r);
+        __float64 r;
+        int32_t   n = exp10d_reduce((__float64)x, &r);
 
         return expd_float(n, r);
     }

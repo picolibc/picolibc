@@ -38,12 +38,20 @@
  * ERF_MID_LO <= |x| < ERF_TAIL_LO: erf(x) = erf(c) + Q(x - c)
  * 0 <= x < ERF_TAIL_LO: erfc(x) = e^-x^2 H(x - c)
  * ERF_TAIL_LO <= |x|: erfc(x) = e^-x^2 G(1/x - c) / x
+ * erf(x) = 1 - erfc(x) above ERF_TAIL_LO, 1 nudged down from ERF_ONE,
+ * erfc(x) = 1 - erf(x) for x < 0 below ERF_TAIL_LO, 2 - erfc(-x) at
+ * and beyond, and erfc(x) underflows from ERFC_MAX
+ *
+ * Each piece is an interval of width 1/INVW (of 1/x for G), c its
+ * middle, its index (x - lower bound) INVW. Each table row holds
+ * c[0], then c[1] the rest of the constant term (with E = c[0] = erf(c)
+ * rounded for Q), then c[k] the coefficient of (x - c)^(k-1).
  */
 
-/* float uses double for erfc's exp when available */
+/* float uses binary64 for erfc's exp when available */
 #if FLOAT_LEN == 32
 #include "../exponential/exp_core_32.h"
-#if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
+#if defined(__FLOAT64_HW)
 #include "../exponential/exp_dbl_inc.h"
 #else
 #include "../exponential/exp_core_inc.h"
@@ -111,7 +119,7 @@ erf_tail(float_t ax)
     return name(exp)(-(ax * ax)) * ((c[0] + (c[1] + dq)) * t);
 }
 
-#if !(FLOAT_LEN == 32 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
+#if !(FLOAT_LEN == 32 && defined(__FLOAT64_HW))
 /* e^-(ax^2) g, rounded once */
 static float_t
 erfc_exp_mul(float_t ax, two_t g)
@@ -134,11 +142,11 @@ erfc_tail(float_t ax)
     const __rodata float_t *c;
 
     q = erf_tail_poly(ax, &t, &c);
-#if FLOAT_LEN == 32 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
+#if FLOAT_LEN == 32 && defined(__FLOAT64_HW)
     {
-        double d = (double)ax;
+        __float64 d = (__float64)ax;
 
-        return (float_t)(expd(-d * d) * (((double)c[0] + (double)c[1] + (double)q) / d));
+        return (float_t)(expd(-d * d) * (((__float64)c[0] + (__float64)c[1] + (__float64)q) / d));
     }
 #else
     {
@@ -165,17 +173,17 @@ erfc_h(float_t ax)
 #pragma GCC unroll 32
     for (k = ERFC_H_N; k >= 3; k--)
         q = c[k] + d * q;
-#if FLOAT_LEN == 32 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
+#if FLOAT_LEN == 32 && defined(__FLOAT64_HW)
     {
-        double dd = (double)d,
-               h = (double)c[0] + (double)c[1] + dd * ((double)c[2] + dd * (double)q),
-               x = (double)ax;
+        __float64 dd = (__float64)d, x = (__float64)ax;
+        __float64 h
+            = (__float64)c[0] + (__float64)c[1] + dd * ((__float64)c[2] + dd * (__float64)q);
 
         return (float_t)(expd(-x * x) * h);
     }
 #else
     {
-        /* H = c0 + c1 d + d^2 q */
+        /* H = (c0 + c1) + c2 d + d^2 q */
         two_t p = f_mul_f_special(c[2], d), h = f_add_f(c[0], p.hi);
 
         h.lo += c[1] + p.lo + d * (d * q);

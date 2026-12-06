@@ -351,11 +351,50 @@ __math_unpackf(uint32_t a, int *e)
     return (a & 0x7fffff) | 0x800000;
 }
 
+/* binary64 r rounded once more to float, for the float functions computed in binary64 */
+#ifdef __AVR__
+/* in integer arithmetic, as avr's libf7 truncates */
+static __always_inline float
+__math_float64_to_float(__float64 r)
+{
+    uint64_t u = f64_to_u64(r);
+    uint32_t sign = (uint32_t)(u >> 32) & 0x80000000;
+    int      ex = (int)(u >> 52) & 0x7ff;
+    uint64_t m = u & 0x000fffffffffffffULL;
+
+    if (ex == 0x7ff)
+        return u32_to_f32(sign | 0x7f800000 | (m ? 0x400000 | (uint32_t)(m >> 29) : 0));
+    if (ex == 0) {
+        if (m == 0)
+            return u32_to_f32(sign);
+        ex = 1;
+    } else {
+        m |= 0x0010000000000000ULL;
+    }
+    return __math_round_float(m, ex - 1075, sign, 1);
+}
+#else
+static __always_inline float
+__math_float64_to_float(__float64 r)
+{
+    float f = (float)r;
+
+    if (isinf(f) && !isinf(r))
+        return __math_oflowf(f < 0);
+    if (f == 0 && r != 0)
+        return __math_uflowf(r < 0);
+    return f;
+}
+#endif
+
 #endif /* __FLOAT_MATH_FIXED */
 
 #ifdef __DOUBLE_MATH_FIXED
 
-/* The double nearest a * 2^e, with sign, for non-zero a */
+/*
+ * The double nearest a * 2^e, with sign, for non-zero a, ties away from
+ * zero; the result must be normal
+ */
 static __always_inline __float64
 __math_u64_to_double(uint64_t a, int e, uint64_t sign)
 {

@@ -41,15 +41,29 @@
 #define likely(x)   __builtin_expect(x, 1)
 #define unlikely(x) __builtin_expect(x, 0)
 
+/*
+ * __float64 is the binary64 format, double where that is binary64, else
+ * long double, and _NEED_FLOAT64 says there is one; __FLOAT64_HW
+ * when it is in hardware, or math-float-path=double says to treat it so.
+ * __float64_t is its evaluation type, like double_t
+ */
 #if __SIZEOF_DOUBLE__ == 8
-typedef double __float64;
+typedef double   __float64;
+typedef double_t __float64_t;
 #define _NEED_FLOAT64
+#ifdef __DOUBLE_HW
+#define __FLOAT64_HW
+#endif
 #elif __SIZEOF_LONG_DOUBLE__ == 8
 typedef long double __float64;
+typedef long double __float64_t;
 #define _NEED_FLOAT64
+#if defined(__LONG_DOUBLE_HW) || defined(__MATH_FLOAT_PATH_DOUBLE)
+#define __FLOAT64_HW
+#endif
 #endif
 
-/* the bits of a float, through memory so signaling NaNs stay quiet */
+/* the bits of a float, read without an FP operation so a signaling NaN stays signaling */
 static __always_inline uint32_t
 f32_to_u32(float f)
 {
@@ -244,8 +258,7 @@ int64_to_float(int64_t i)
 
 #ifdef _NEED_FLOAT64
 /* convert a 64-bit integer to __float64 in two exact halves, rounding once */
-#if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8 && __SIZEOF_LONG__ < 8 && !defined(__i386__) \
-    && !defined(__hexagon__)
+#if defined(__FLOAT64_HW) && __SIZEOF_LONG__ < 8 && !defined(__i386__) && !defined(__hexagon__)
 static __always_inline __float64
 int64_to_float64(int64_t i)
 {

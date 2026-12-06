@@ -37,14 +37,13 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED)     \
-    && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && !defined(__FLOAT64_HW)
 
 #define TG_TINY float_f(0x1p-25)
 #define TG_INT  float_f(0x1p23)
 /*
- * Gamma(x) by recurrence below TG_STIR; with the format in hardware,
- * that is cheaper than Stirling's pow and exp over the whole range
+ * TG_STIR, TG_STIR_N and the coefficient lists are tgamma_32_64.c's,
+ * unused here: tgamma_ff_inc.c splits at TG_PROD
  */
 #ifdef __FLOAT_HW
 #define TG_STIR float_f(35.25)
@@ -85,10 +84,10 @@
         float_f(0x1.d0ad6ep-6), float_f(0x1.54c1e8p-7), float_f(0x1.a47c82p-10),  \
         float_f(0x1.7bae02p-11), float_f(0x1.222a5p-18), float_f(0x1.d5606ap-14),
 
-/* With double in hardware, evaluate in double */
 /*
- * Without, carry float pairs: the product below TG_PROD, where it stays
- * small enough to split without fma, Stirling's series and exp above
+ * without binary64 in hardware, carry float pairs: the product below
+ * TG_PROD, where it stays small enough to split without fma, Stirling's
+ * series and exp above
  */
 #define TG_PROD float_f(24.0)
 /* the product for x in (-TG_NEG_N - 1, 0) */

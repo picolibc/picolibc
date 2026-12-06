@@ -29,16 +29,16 @@
 #ifndef _EXP2_DATA_32_H_
 #define _EXP2_DATA_32_H_
 
-/* Shared between expf, exp2f and powf.  */
+/* The 2^(i/32) table and polynomial for powf; shift and invln2_scaled are unused.  */
 #define EXP2F_TABLE_BITS 5
 #define EXP2F_POLY_ORDER 3
 extern const struct exp2f_data {
-    uint64_t tab[1 << EXP2F_TABLE_BITS];
-    double   shift_scaled;
-    double   poly[EXP2F_POLY_ORDER];
-    double   shift;
-    double   invln2_scaled;
-    double   poly_scaled[EXP2F_POLY_ORDER];
+    uint64_t  tab[1 << EXP2F_TABLE_BITS];
+    __float64 shift_scaled;
+    __float64 poly[EXP2F_POLY_ORDER];
+    __float64 shift;
+    __float64 invln2_scaled;
+    __float64 poly_scaled[EXP2F_POLY_ORDER];
 } __exp2f_data HIDDEN;
 
 #endif /* _EXP2_DATA_32_H_ */

@@ -37,22 +37,21 @@
 #include "local-math.h"
 #include "exp_ff.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 #include "exp_core_32.h"
 
 #include "exp_dbl_inc.h"
 
-/* exp(x) = (hi + lo) 2^*k for |x| below 64 ln(2), for cexp and cpow, in double */
+/* exp(x) = (hi + lo) 2^*k for |x| below 64 ln(2), for cexp and cpow, in binary64 */
 two_t
 name(_exp_ff)(float_t x, int *k)
 {
-    double  v = expd((double)x);
-    float_t h = (float_t)v;
+    __float64 v = expd((__float64)x);
+    float_t   h = (float_t)v;
 
     *k = 0;
-    return (two_t) { h, (float_t)(v - (double)h) };
+    return (two_t) { h, (float_t)(v - (__float64)h) };
 }
 
 #endif

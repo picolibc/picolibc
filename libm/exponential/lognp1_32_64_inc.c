@@ -38,7 +38,7 @@
 
 #ifdef float_t
 
-/* log_N(1 + x) for float in double: log1p in double, times 1 / log(N) */
+/* log_N(1 + x) for float in binary64: log1p in binary64, times 1 / log(N) */
 
 #include "log_core_32.h"
 
@@ -55,14 +55,14 @@ name(NAME)(float_t x)
         return x;
     }
     {
-        double d = (double)x, y;
+        __float64 d = (__float64)x, y;
 
-        /* 1 + x is exact in double but for |x| < 2^-29, where log1p is x - x^2/2 */
-        if (fabs(d) < 0x1p-29)
+        /* 1 + x is exact in binary64 but for |x| < 2^-29, where log1p is x - x^2/2 */
+        if (_NAME_64(fabs)(d) < 0x1p-29)
             y = d - d * d * 0.5;
         else
             y = log_dbl(f64_to_u64(1.0 + d));
-        return (float_t)(y * ((double)INVLOGN_HI + (double)INVLOGN_LO));
+        return (float_t)(y * ((__float64)INVLOGN_HI + (__float64)INVLOGN_LO));
     }
 }
 

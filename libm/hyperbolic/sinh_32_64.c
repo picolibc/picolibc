@@ -36,31 +36,31 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 #include "../exponential/exp_core_32.h"
 
 #include "../exponential/exp_dbl_inc.h"
 
-/* (t + t / (t + 1)) / 2 with t = expm1(|x|), in double */
+/* (t + t / (t + 1)) / 2 with t = expm1(|x|), in binary64 */
 float_t
 name(sinh)(float_t x)
 {
-    uint32_t ix = f32_to_u32(x), sign = ix >> 31;
-    double   t;
+    uint32_t  ix = f32_to_u32(x), sign = ix >> 31;
+    __float64 t;
 
     ix &= 0x7fffffff;
     if (ix >= 0x42800000) {
+        /* below 64 nothing overflows; from 100 everything does */
         if (ix > 0x7f800000)
             return clang_barrier_nan(x) + x;
         if (ix >= 0x42c80000)
             return isinf(x) ? x : kernel(__math_oflow)(sign);
-        t = expm1d((double)name(fabs)(x));
+        t = expm1d((__float64)name(fabs)(x));
         return expd_round(0.5 * (t + t / (t + 1.0)), sign);
     }
     if (ix < 0x39800000) /* |x| < 2^-12, x + x^3/6 raises underflow */
         return x + x * (x * x) * float_f(0x1.555556p-3);
-    t = expm1d((double)name(fabs)(x));
+    t = expm1d((__float64)name(fabs)(x));
     t = 0.5 * (t + t / (t + 1.0));
     return sign ? -(float_t)t : (float_t)t;
 }

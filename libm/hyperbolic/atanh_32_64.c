@@ -36,8 +36,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 #define AH_TINY float_f(0x1p-14)
 #define AH_BIG  float_f(0x1p14)
@@ -63,7 +62,7 @@ name(atanh)(float_t x)
         return kernel(__math_inexact)(x);
     }
     {
-        double d = (double)a;
+        __float64 d = (__float64)a;
 
         r = (float_t)(0.5 * ah_log1p_dbl(2.0 * d / (1.0 - d)));
     }

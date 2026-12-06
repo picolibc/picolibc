@@ -35,28 +35,28 @@
 
 /* 32-bit sinpi, cospi and tanpi in binary64, using the float constants */
 
-/* sin(pi r) in double for |r| <= 1/4 */
-TRIG_INLINE double
-pi_double_sin(double r)
+/* sin(pi r) in binary64 for |r| <= 1/4 */
+TRIG_INLINE __float64
+pi_double_sin(__float64 r)
 {
-    double z = r * r, p = (double)sinpi_coef[SINPI_N - 1];
-    int    i;
+    __float64 z = r * r, p = (__float64)sinpi_coef[SINPI_N - 1];
+    int       i;
 
 #pragma GCC unroll 8
     for (i = SINPI_N - 2; i >= 0; i--)
-        p = (double)sinpi_coef[i] + z * p;
-    return ((double)SINPI_PI_HI + (double)SINPI_PI_LO) * r + r * z * p;
+        p = (__float64)sinpi_coef[i] + z * p;
+    return ((__float64)SINPI_PI_HI + (__float64)SINPI_PI_LO) * r + r * z * p;
 }
 
-/* cos(pi r) in double for |r| <= 1/4 */
-TRIG_INLINE double
-pi_double_cos(double r)
+/* cos(pi r) in binary64 for |r| <= 1/4 */
+TRIG_INLINE __float64
+pi_double_cos(__float64 r)
 {
-    double z = r * r, p = (double)cospi_coef[COSPI_N - 1];
-    int    i;
+    __float64 z = r * r, p = (__float64)cospi_coef[COSPI_N - 1];
+    int       i;
 
 #pragma GCC unroll 8
     for (i = COSPI_N - 2; i >= 0; i--)
-        p = (double)cospi_coef[i] + z * p;
-    return (1.0 - ((double)COSPI_C2_HI + (double)COSPI_C2_LO) * z) + z * z * p;
+        p = (__float64)cospi_coef[i] + z * p;
+    return (1.0 - ((__float64)COSPI_C2_HI + (__float64)COSPI_C2_LO) * z) + z * z * p;
 }

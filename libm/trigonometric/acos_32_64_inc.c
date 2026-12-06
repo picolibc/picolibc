@@ -42,14 +42,14 @@
 #include "asin_kernel_double_inc.h"
 
 /*
- * acos in double: pi/2 - asin(x) below 1/2, else 2 asin(sqrt((1 - |x|) / 2)),
+ * acos in binary64: pi/2 - asin(x) below 1/2, else 2 asin(sqrt((1 - |x|) / 2)),
  * and pi minus that for negative x
  */
 float_t
 ITRIG_NAME(acos)(float_t x)
 {
-    float_t a = name(fabs)(x);
-    double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, xd = (double)x, z, s, r;
+    float_t   a = name(fabs)(x);
+    __float64 pi = (__float64)ITRIG_PI_HI + (__float64)ITRIG_PI_LO, xd = (__float64)x, z, s, r;
 
     if (f32_to_u32(a) > 0x3f800000) {
         if (isnan(x))
@@ -60,8 +60,8 @@ ITRIG_NAME(acos)(float_t x)
         z = xd * xd;
         return ITRIG_RET_D(0.5 * pi - (xd + xd * z * asin_poly_double(z)));
     }
-    z = (1.0 - (double)a) * 0.5;
-    s = sqrt(z);
+    z = (1.0 - (__float64)a) * 0.5;
+    s = _NAME_64(sqrt)(z);
     r = 2.0 * (s + s * z * asin_poly_double(z));
     return ITRIG_RET_D(signbit(x) ? pi - r : r);
 }

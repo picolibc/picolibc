@@ -53,9 +53,8 @@
  * inline the float pair helpers when the format is in hardware; not
  * in arm (a32) code, where gcc 15 fails to compile acosh
  */
-#if defined(__lm32__)                                                            \
-    || (((FLOAT_LEN == 32 && defined(__FLOAT_HW))                                \
-         || (FLOAT_LEN == 64 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)) \
+#if defined(__lm32__)                                                                            \
+    || (((FLOAT_LEN == 32 && defined(__FLOAT_HW)) || (FLOAT_LEN == 64 && defined(__FLOAT64_HW))) \
         && !(defined(__arm__) && !defined(__thumb2__)))
 #define libm_inline __always_inline
 #else
@@ -254,8 +253,8 @@ f_nudge(float_t v, float_t t)
 #elif defined(__OPTIMIZE_SIZE__) || defined(__PREFER_SIZE_OVER_SPEED)
 #define __MATH_PAIR_INLINE_MEDIUM 0
 #define __MATH_PAIR_INLINE_LARGE  0
-#elif (FLOAT_LEN == 32 && defined(__FLOAT_HW))                                                \
-    || (FLOAT_LEN == 64 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8) || FLOAT_LEN == 80
+#elif (FLOAT_LEN == 32 && defined(__FLOAT_HW)) || (FLOAT_LEN == 64 && defined(__FLOAT64_HW)) \
+    || FLOAT_LEN == 80
 #define __MATH_PAIR_INLINE_MEDIUM 1
 #ifdef __MATH_PAIR_HOT
 #define __MATH_PAIR_INLINE_LARGE 1
@@ -291,8 +290,7 @@ f_nudge(float_t v, float_t t)
 #define f_split     libm_private(f_split)
 
 /* split by masking bits when the format is in software */
-#if (FLOAT_LEN == 32 && !defined(__FLOAT_HW))                                 \
-    || (FLOAT_LEN == 64 && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8))
+#if (FLOAT_LEN == 32 && !defined(__FLOAT_HW)) || (FLOAT_LEN == 64 && !defined(__FLOAT64_HW))
 #define SPLIT_BITS
 #endif
 

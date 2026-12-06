@@ -41,20 +41,20 @@
 
 #include "asin_kernel_double_inc.h"
 
-/* asin in double: x + x^3 R(x^2) below 1/2, else pi/2 - 2 asin(sqrt((1 - x) / 2)) */
+/* asin in binary64: x + x^3 R(x^2) below 1/2, else pi/2 - 2 asin(sqrt((1 - |x|) / 2)) */
 float_t
 ITRIG_NAME(asin)(float_t x)
 {
-    float_t  a = name(fabs)(x);
-    uint32_t ia = f32_to_u32(a);
-    double   xd = (double)x, z, s, r;
+    float_t   a = name(fabs)(x);
+    uint32_t  ia = f32_to_u32(a);
+    __float64 xd = (__float64)x, z, s, r;
 
     /* one test for tiny arguments, |x| >= 1 and NaN */
     if (ia - 0x39800000 >= 0x3f800000 - 0x39800000) {
         if (ia < 0x39800000)
         /* in float, exact for zero and raising underflow for tiny results */
 #ifdef ITRIG_PI_SCALE
-            return ITRIG_RET_D((double)x);
+            return ITRIG_RET_D((__float64)x);
 #else
             return x + x * (x * clang_barrier_float(x)) * asin_coef[0];
 #endif
@@ -67,9 +67,10 @@ ITRIG_NAME(asin)(float_t x)
         z = xd * xd;
         return ITRIG_RET_D(xd + xd * z * asin_poly_double(z));
     }
-    z = (1.0 - (double)a) * 0.5;
-    s = sqrt(z);
-    r = 0.5 * ((double)ITRIG_PI_HI + (double)ITRIG_PI_LO) - 2.0 * (s + s * z * asin_poly_double(z));
+    z = (1.0 - (__float64)a) * 0.5;
+    s = _NAME_64(sqrt)(z);
+    r = 0.5 * ((__float64)ITRIG_PI_HI + (__float64)ITRIG_PI_LO)
+        - 2.0 * (s + s * z * asin_poly_double(z));
     return ITRIG_RET_D(signbit(x) ? -r : r);
 }
 

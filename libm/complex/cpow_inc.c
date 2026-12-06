@@ -60,8 +60,8 @@
  * the first CPOW_K and CPOW_KM of them summed as pairs, enough for 2p
  * bits at |t| <= 1/8 and 1/16.
  */
-#if FLOAT_LEN == 32 && __SIZEOF_DOUBLE__ == 8 && (defined(__DOUBLE_HW) || !defined(__FLOAT_HW))
-/* binary32 takes log |a| and arg(a) from double */
+#if FLOAT_LEN == 32 && defined(_NEED_FLOAT64) && (defined(__FLOAT64_HW) || !defined(__FLOAT_HW))
+/* binary32 takes log |a| and arg(a) from binary64 */
 #define CPOW_DOUBLE_32
 #elif FLOAT_LEN == 32
 #define CPOW_N  6
@@ -262,11 +262,11 @@ name(cpow_arg)(float_t x, float_t y, int *quad, int *stp)
     }
 #ifdef CPOW_DOUBLE_32
     {
-        /* double carries the 2p bits more cheaply than float pairs */
-        double d = atan((double)n / (double)m);
+        /* binary64 carries the 2p bits more cheaply than float pairs */
+        __float64 d = _NAME_64(atan)((__float64)n / (__float64)m);
 
         r.hi = (float_t)d;
-        r.lo = (float_t)(d - (double)r.hi);
+        r.lo = (float_t)(d - (__float64)r.hi);
     }
 #else
     two_t   q, e;
@@ -336,16 +336,16 @@ name(cpow_log_abs)(float_t x, float_t y)
 {
 #ifdef CPOW_DOUBLE_32
     {
-        /* as for the angle; in double the squares and their sum are exact or nearly */
-        double dx = (double)x, dy = (double)y, h = dx * dx + dy * dy, l;
-        two_t  res;
+        /* as for the angle; in binary64 the squares and their sum are exact or nearly */
+        __float64 dx = (__float64)x, dy = (__float64)y, h = dx * dx + dy * dy, l;
+        two_t     res;
 
-        if (h > 0.5 && h < 2.0)
-            l = 0.5 * log1p((dx - 1.0) * (dx + 1.0) + dy * dy);
+        if (h > _F_64(0.5) && h < _F_64(2.0))
+            l = _F_64(0.5) * _NAME_64(log1p)((dx - _F_64(1.0)) * (dx + _F_64(1.0)) + dy * dy);
         else
-            l = 0.5 * log(h);
+            l = _F_64(0.5) * _NAME_64(log)(h);
         res.hi = (float_t)l;
-        res.lo = (float_t)(l - (double)res.hi);
+        res.lo = (float_t)(l - (__float64)res.hi);
         return res;
     }
 #else

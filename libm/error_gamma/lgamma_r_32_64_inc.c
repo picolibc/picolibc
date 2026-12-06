@@ -34,31 +34,31 @@
  */
 
 /*
- * the 32-bit lgamma_r evaluated in double, using the 32-bit log and
- * sinpi cores (about 2^-33) instead of the double functions
+ * the 32-bit lgamma_r evaluated in binary64, using the 32-bit log and
+ * sinpi cores (about 2^-33) instead of the binary64 functions
  */
-double name(_lgamma_kernel_dbl)(double x);
+__float64 name(_lgamma_kernel_dbl)(__float64 x);
 
 /* x in (-LG_NEG_N - 1, 0) uses the product */
 #define LG_NEG_N 9
 
-/* log(2 pi) / 2 - 1/2 to double; LG_W0 is only float */
-#define LG_W0_DBL 0.4189385332046727417803297364056176398614
+/* log(2 pi) / 2 - 1/2 to binary64; LG_W0 is only float */
+#define LG_W0_DBL _F_64(0.4189385332046727417803297364056176398614)
 
 /* out of line for size */
-static __noinline double
-lg_log(double x)
+static __noinline __float64
+lg_log(__float64 x)
 {
     return log_dbl(f64_to_u64(x));
 }
 
 /* sin(pi x) for x = ax, 0 < ax < 2^30 */
-static __always_inline double
+static __always_inline __float64
 lg_sinpi(float_t ax)
 {
-    float_t r;
-    int     k = pi_reduce(ax, &r);
-    double  v = (k & 1) ? pi_double_cos((double)r) : pi_double_sin((double)r);
+    float_t   r;
+    int       k = pi_reduce(ax, &r);
+    __float64 v = (k & 1) ? pi_double_cos((__float64)r) : pi_double_sin((__float64)r);
 
     return (k & 2) ? -v : v;
 }
@@ -74,16 +74,16 @@ lg_sinpi(float_t ax)
 float_t
 _name(name(lgamma), _r)(float_t x, int *signgamp)
 {
-    double ax, r, nadj = 0.0, t, xd;
-    int    neg = 0;
+    __float64 ax, r, nadj = 0.0, t, xd;
+    int       neg = 0;
 
     *signgamp = 1;
     /* LG_LO <= x < LG_HUGE */
     if (f32_to_u32(x) - f32_to_u32(LG_LO) < f32_to_u32(LG_HUGE) - f32_to_u32(LG_LO)) {
-        xd = (double)x;
+        xd = (__float64)x;
         goto positive;
     }
-    ax = (double)name(fabs)(x);
+    ax = (__float64)name(fabs)(x);
     if (!isfinite(x))
         return clang_barrier_nan(x) * x;
     if (x == 0) {
@@ -91,34 +91,34 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
             *signgamp = -1;
         return kernel(__math_divzero)(0);
     }
-    if (ax < (double)LG_TINY) {
+    if (ax < (__float64)LG_TINY) {
         if (x < 0)
             *signgamp = -1;
         return (float_t)-lg_log(ax);
     }
-    xd = (double)x;
+    xd = (__float64)x;
     if (x < 0) {
-        if (ax >= (double)LG_INT) /* an integer */
+        if (ax >= (__float64)LG_INT) /* an integer */
             return kernel(__math_divzero)(0);
         if (x > -LG_NEG_N - 1) {
             /*
              * Gamma(x) = Gamma(y) / (x (x + 1) ... (x + n + 1)), y = x + n + 2,
-             * in double to keep precision near the zeros of lgamma
+             * in binary64 to keep precision near the zeros of lgamma
              */
-            double p = xd, g;
-            int    n = (int)-x, k;
+            __float64 p = xd, g;
+            int       n = (int)-x, k;
 
-            if ((double)-n == xd)
+            if ((__float64)-n == xd)
                 return kernel(__math_divzero)(0);
             for (k = 1; k <= n + 1; k++)
-                p *= xd + (double)k;
-            t = (xd + (double)(n + 2)) - 1.5;
+                p *= xd + (__float64)k;
+            t = (xd + (__float64)(n + 2)) - 1.5;
             g = lg_gam[LG_GAM_N];
             for (k = LG_GAM_N - 1; k >= 0; k--)
                 g = lg_gam[k] + t * g;
             if (p < 0)
                 *signgamp = -1;
-            return (float_t)lg_log(g / fabs(p));
+            return (float_t)lg_log(g / _NAME_64(fabs)(p));
         }
         /* sin(pi x) = -sin(pi ax) */
         t = lg_sinpi(name(fabs)(x));
@@ -127,27 +127,27 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
         if (t > 0)
             *signgamp = -1;
         /* pi / |x sin(pi x)| */
-        nadj = lg_log(0x1.921fb54442d18p1 / fabs(t * xd));
+        nadj = lg_log(_F_64(0x1.921fb54442d18p1) / _NAME_64(fabs)(t * xd));
         xd = ax;
         neg = 1;
     }
 positive:
-    if (xd < (double)LG_LO) {
+    if (xd < (__float64)LG_LO) {
         r = name(_lgamma_kernel_dbl)(xd + 1.0) - lg_log(xd);
-    } else if (xd < (double)LG_KHI) {
+    } else if (xd < (__float64)LG_KHI) {
         r = name(_lgamma_kernel_dbl)(xd);
 #if LG_PRODUCT
-    } else if (xd < (double)LG_STIR) {
-        double y = xd - (double)(int)(xd - ((double)LG_HI - 1.0)), p = y;
+    } else if (xd < (__float64)LG_STIR) {
+        __float64 y = xd - (__float64)(int)(xd - ((__float64)LG_HI - 1.0)), p = y;
 
         r = name(_lgamma_kernel_dbl)(y);
         for (y += 1.0; y < xd; y += 1.0)
             p *= y;
         r += lg_log(p);
 #endif
-    } else if (xd < (double)LG_HUGE) {
-        double w, z;
-        int    k;
+    } else if (xd < (__float64)LG_HUGE) {
+        __float64 w, z;
+        int       k;
 
         t = 1.0 / xd;
         z = t * t;

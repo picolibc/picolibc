@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* the 32-bit exp core evaluated in double */
+/* the 32-bit exp core evaluated in binary64 */
 
 #ifndef _EXP_DBL_INC_H_
 #define _EXP_DBL_INC_H_
@@ -41,17 +41,17 @@
 #include "exp_inc.h"
 
 /* the polynomial and table as doubles, pairs summed exactly */
-#define EXPD_POLY_C(c)   (double)(c),
-#define EXPD_TAB_C(h, l) (double)(h) + (double)(l),
-static const double expd_poly_c[EXP_POLY_N] = { EXP_POLY(EXPD_POLY_C) };
+#define EXPD_POLY_C(c)   (__float64)(c),
+#define EXPD_TAB_C(h, l) (__float64)(h) + (__float64)(l),
+static const __float64 expd_poly_c[EXP_POLY_N] = { EXP_POLY(EXPD_POLY_C) };
 #define expd_tab name(_expd_tab)
-extern const double expd_tab[EXP_N];
+extern const __float64 expd_tab[EXP_N];
 #ifdef EXP_CORE_DEFINE
-const double expd_tab[EXP_N] = { EXP_TAB(EXPD_TAB_C) };
+const __float64 expd_tab[EXP_N] = { EXP_TAB(EXPD_TAB_C) };
 #endif
 
 /* ln(2)/32, the pieces sum exactly */
-#define EXPD_LN2N ((double)EXP_LN2N1 + (double)EXP_LN2N2 + (double)EXP_LN2N3)
+#define EXPD_LN2N ((__float64)EXP_LN2N1 + (__float64)EXP_LN2N2 + (__float64)EXP_LN2N3)
 
 /* adding this rounds to an integer */
 #define EXPD_SHIFT 0x1.8p52
@@ -64,14 +64,14 @@ const double expd_tab[EXP_N] = { EXP_TAB(EXPD_TAB_C) };
 
 /* z rounded to an integer, as *kd and the return value, for |z| < 2^31 */
 static __always_inline int32_t
-expd_rint(double z, double *kd)
+expd_rint(__float64 z, __float64 *kd)
 {
 #ifdef EXPD_RINT
     *kd = __builtin_rint(z);
     return (int32_t)*kd;
 #else
-    double  k = z + EXPD_SHIFT;
-    int32_t n = (int32_t)f64_to_u64(k);
+    __float64 k = z + EXPD_SHIFT;
+    int32_t   n = (int32_t)f64_to_u64(k);
 
     *kd = k - EXPD_SHIFT;
     return n;
@@ -79,18 +79,18 @@ expd_rint(double z, double *kd)
 }
 
 /* 2^(n/32) */
-static __always_inline double
+static __always_inline __float64
 expd_scale(int32_t n)
 {
     return u64_to_f64(f64_to_u64(expd_tab[n & 31]) + ((uint64_t)(int64_t)exp_k(n) << 52));
 }
 
 /* exp(r) - 1 for |r| <= ln(2)/64 from the polynomial */
-static __always_inline double
-expd_poly(double r)
+static __always_inline __float64
+expd_poly(__float64 r)
 {
-    double p = expd_poly_c[EXP_POLY_N - 1];
-    int    i;
+    __float64 p = expd_poly_c[EXP_POLY_N - 1];
+    int       i;
 
 #pragma GCC unroll 16
     for (i = EXP_POLY_N - 2; i >= 0; i--)
@@ -100,47 +100,47 @@ expd_poly(double r)
 
 /* x = n ln(2)/32 + *r, returning n, for |x| < 2^20 */
 static __always_inline int32_t
-expd_reduce(double x, double *r)
+expd_reduce(__float64 x, __float64 *r)
 {
-    double  kd;
-    int32_t n = expd_rint(x * (double)EXP_INVLN2N, &kd);
+    __float64 kd;
+    int32_t   n = expd_rint(x * (__float64)EXP_INVLN2N, &kd);
 
     *r = x - kd * EXPD_LN2N;
     return n;
 }
 
 /* 2^(n/32) exp(r) / 2^k, k = floor(n / 32) */
-static __always_inline double
-expd_tp(int32_t n, double r)
+static __always_inline __float64
+expd_tp(int32_t n, __float64 r)
 {
-    double t = expd_tab[n & 31];
+    __float64 t = expd_tab[n & 31];
 
     return t + t * expd_poly(r);
 }
 
 /* 2^(n/32) exp(r) as float, |n/32| < 124 */
 static __always_inline float_t
-expd_float(int32_t n, double r)
+expd_float(int32_t n, __float64 r)
 {
     return (float_t)expd_tp(n, r) * u32_to_f32((uint32_t)(exp_k(n) + FLOAT_EXP_BIAS) << 23);
 }
 
-static __always_inline double
-expd(double x)
+static __always_inline __float64
+expd(__float64 x)
 {
-    double  r, s;
-    int32_t n = expd_reduce(x, &r);
+    __float64 r, s;
+    int32_t   n = expd_reduce(x, &r);
 
     s = expd_scale(n);
     return s + s * expd_poly(r);
 }
 
 /* exp(x) - 1, s - 1 is exact */
-static __always_inline double
-expm1d(double x)
+static __always_inline __float64
+expm1d(__float64 x)
 {
-    double  r, s;
-    int32_t n = expd_reduce(x, &r);
+    __float64 r, s;
+    int32_t   n = expd_reduce(x, &r);
 
     s = expd_scale(n);
     return (s - 1.0) + s * expd_poly(r);
@@ -148,11 +148,11 @@ expm1d(double x)
 
 /* d rounded to float, reporting overflow and underflow to zero */
 static __always_inline float_t
-expd_round(double d, uint32_t sign)
+expd_round(__float64 d, uint32_t sign)
 {
-    if (d >= 0x1.ffffffp127)
+    if (d >= _F_64(0x1.ffffffp127))
         return kernel(__math_oflow)(sign);
-    if (d <= 0x1p-150)
+    if (d <= _F_64(0x1p-150))
         return kernel(__math_uflow)(sign);
     return sign ? -(float_t)d : (float_t)d;
 }

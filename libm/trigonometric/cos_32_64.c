@@ -36,8 +36,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 #include "trig.h"
 #include "sin_kernel_32.h"
 #include "cos_kernel_32.h"
@@ -47,12 +46,12 @@
 float_t
 name(cos)(float_t x)
 {
-    uint32_t ax = f32_to_u32(x) & 0x7fffffff;
-    double   r, v;
-    int      n;
+    uint32_t  ax = f32_to_u32(x) & 0x7fffffff;
+    __float64 r, v;
+    int       n;
 
     if (ax <= f32_to_u32(RP_PIO4_HI))
-        return (float)trig_double_cos((double)x);
+        return (float)trig_double_cos((__float64)x);
     if (ax >= 0x7f800000)
         return kernel(__math_invalid)(x);
     r = trig_double_rem(x, ax, &n);

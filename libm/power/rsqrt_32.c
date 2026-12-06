@@ -42,7 +42,7 @@
 #define NEGATIVE_INF (((uint32_t)1u << 31) | ((uint32_t)255u << 23))
 
 // hard float rsqrtf
-#if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
+#if defined(__FLOAT64_HW)
 float
 rsqrtf(float x)
 {
@@ -50,7 +50,7 @@ rsqrtf(float x)
     if (x == 0)
         errno = ERANGE;
 #endif
-    return 1.0 / sqrt((double)x);
+    return 1.0 / _NAME_64(sqrt)((__float64)x);
 }
 
 #else

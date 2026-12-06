@@ -36,14 +36,13 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 #include "exp_core_32.h"
 
 #include "exp_dbl_inc.h"
 
-/* exp(x) evaluated in double; |x| >= 64 checks the limits */
+/* exp(x) evaluated in binary64; |x| >= 64 checks the limits */
 /* the limits, out of line to keep the main path a leaf */
 static __noinline float_t
 exp_slow(float_t x)
@@ -56,7 +55,7 @@ exp_slow(float_t x)
         return isinf(x) ? x : kernel(__math_oflow)(0);
     if (x < float_f(-200.0))
         return isinf(x) ? float_f(0.0) : kernel(__math_uflow)(0);
-    return expd_round(expd((double)x), 0);
+    return expd_round(expd((__float64)x), 0);
 }
 
 float_t
@@ -65,8 +64,8 @@ name(exp)(float_t x)
     if ((f32_to_u32(x) & 0x7fffffff) >= 0x42800000)
         return exp_slow(x);
     {
-        double  r;
-        int32_t n = expd_reduce((double)x, &r);
+        __float64 r;
+        int32_t   n = expd_reduce((__float64)x, &r);
 
         return expd_float(n, r);
     }

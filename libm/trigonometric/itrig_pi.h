@@ -44,8 +44,8 @@
 #define ITRIG_PI_DEFINED 1
 #define ITRIG_NAME(f)    name(f##pi)
 #define ITRIG_RET(h, l)  itrig_inv_pi(h, l)
-#define ITRIG_RET_D(d)                                                                 \
-    ((float_t)((d) * ((double)name(_inv_pi_two_).hi + (double)name(_inv_pi_two_).lo)))
+#define ITRIG_RET_D(d)                                                                       \
+    ((float_t)((d) * ((__float64)name(_inv_pi_two_).hi + (__float64)name(_inv_pi_two_).lo)))
 /* a result of pi times k, for k one of 0, 1/4, 1/2, 3/4 and 1 */
 #define ITRIG_PI_TIMES(k, pihi, pilo) ((float_t)(k))
 

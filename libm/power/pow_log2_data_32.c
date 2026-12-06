@@ -27,7 +27,7 @@
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
 #include "local-math.h"
-#if !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
+#if !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 #include "pow_log2_data_32.h"
 
@@ -66,28 +66,28 @@
  *           if (i == 10)
  *                   invc = 0x1.e608cfd9a47acp-1;
  *           real l = -Math::log(imprecise(invc, 256)) / Math::log(imprecise(2, 256));
- *           printf("  { %s, %s * POWF_SCALE },\n", hex(invc), hex(dbl(l)));
+ *           printf("  { _F_64(%s), _F_64(%s) * POWF_SCALE },\n", hex(invc), hex(dbl(l)));
  *   }
  *   printf("  },\n");
  */
 const struct powf_log2_data __powf_log2_data = {
   .tab = {
-  { 0x1.661ec79f8f3bep+0, -0x1.efec65b963019p-2 * POWF_SCALE },
-  { 0x1.571ed4aaf883dp+0, -0x1.b0b6832d4fca4p-2 * POWF_SCALE },
-  { 0x1.49539f0f010bp+0, -0x1.7418b0a1fb77bp-2 * POWF_SCALE },
-  { 0x1.3c995b0b80385p+0, -0x1.39de91a6dcf7bp-2 * POWF_SCALE },
-  { 0x1.30d190c8864a5p+0, -0x1.01d9bf3f2b631p-2 * POWF_SCALE },
-  { 0x1.25e227b0b8eap+0, -0x1.97c1d1b3b7afp-3 * POWF_SCALE },
-  { 0x1.1bb4a4a1a343fp+0, -0x1.2f9e393af3c9fp-3 * POWF_SCALE },
-  { 0x1.12358f08ae5bap+0, -0x1.960cbbf788d5cp-4 * POWF_SCALE },
-  { 0x1.0953f419900a7p+0, -0x1.a6f9db6475fcep-5 * POWF_SCALE },
-  { 0x1p+0, 0x0p+0 * POWF_SCALE },
-  { 0x1.e608cfd9a47acp-1, 0x1.338ca9f24f53dp-4 * POWF_SCALE },
-  { 0x1.ca4b31f026aap-1, 0x1.476a9543891bap-3 * POWF_SCALE },
-  { 0x1.b2036576afce6p-1, 0x1.e840b4ac4e4d2p-3 * POWF_SCALE },
-  { 0x1.9c2d163a1aa2dp-1, 0x1.40645f0c6651cp-2 * POWF_SCALE },
-  { 0x1.886e6037841edp-1, 0x1.88e9c2c1b9ff8p-2 * POWF_SCALE },
-  { 0x1.767dcf5534862p-1, 0x1.ce0a44eb17bccp-2 * POWF_SCALE },
+  { _F_64(0x1.661ec79f8f3bep+0), _F_64(-0x1.efec65b963019p-2) * POWF_SCALE },
+  { _F_64(0x1.571ed4aaf883dp+0), _F_64(-0x1.b0b6832d4fca4p-2) * POWF_SCALE },
+  { _F_64(0x1.49539f0f010bp+0), _F_64(-0x1.7418b0a1fb77bp-2) * POWF_SCALE },
+  { _F_64(0x1.3c995b0b80385p+0), _F_64(-0x1.39de91a6dcf7bp-2) * POWF_SCALE },
+  { _F_64(0x1.30d190c8864a5p+0), _F_64(-0x1.01d9bf3f2b631p-2) * POWF_SCALE },
+  { _F_64(0x1.25e227b0b8eap+0), _F_64(-0x1.97c1d1b3b7afp-3) * POWF_SCALE },
+  { _F_64(0x1.1bb4a4a1a343fp+0), _F_64(-0x1.2f9e393af3c9fp-3) * POWF_SCALE },
+  { _F_64(0x1.12358f08ae5bap+0), _F_64(-0x1.960cbbf788d5cp-4) * POWF_SCALE },
+  { _F_64(0x1.0953f419900a7p+0), _F_64(-0x1.a6f9db6475fcep-5) * POWF_SCALE },
+  { _F_64(0x1p+0), _F_64(0x0p+0) * POWF_SCALE },
+  { _F_64(0x1.e608cfd9a47acp-1), _F_64(0x1.338ca9f24f53dp-4) * POWF_SCALE },
+  { _F_64(0x1.ca4b31f026aap-1), _F_64(0x1.476a9543891bap-3) * POWF_SCALE },
+  { _F_64(0x1.b2036576afce6p-1), _F_64(0x1.e840b4ac4e4d2p-3) * POWF_SCALE },
+  { _F_64(0x1.9c2d163a1aa2dp-1), _F_64(0x1.40645f0c6651cp-2) * POWF_SCALE },
+  { _F_64(0x1.886e6037841edp-1), _F_64(0x1.88e9c2c1b9ff8p-2) * POWF_SCALE },
+  { _F_64(0x1.767dcf5534862p-1), _F_64(0x1.ce0a44eb17bccp-2) * POWF_SCALE },
   },
   /*
    * log2(1 + r) = A[4] r + A[3] r² + ... + A[0] r⁵ for r in [-0x1.d63cep-6, 0x1.df562p-6],
@@ -112,15 +112,15 @@ const struct powf_log2_data __powf_log2_data = {
    *       poly = poly + x^i * coeff(p, 0);
    *   };
    *   print("  .poly = {");
-   *   for i from deg to 0 by -1 do print("  " @ coeff(poly, i) @ " * POWF_SCALE,");
+   *   for i from deg to 0 by -1 do print("  _F_64(" @ coeff(poly, i) @ ") * POWF_SCALE,");
    *   print("  }");
    */
   .poly = {
-  0x1.27616c9589c4dp-2 * POWF_SCALE,
-  -0x1.71969a074563cp-2 * POWF_SCALE,
-  0x1.ec70a6ca7b8b9p-2 * POWF_SCALE,
-  -0x1.7154748bef6e6p-1 * POWF_SCALE,
-  0x1.71547652ab82bp0 * POWF_SCALE,
+  _F_64(0x1.27616c9589c4dp-2) * POWF_SCALE,
+  _F_64(-0x1.71969a074563cp-2) * POWF_SCALE,
+  _F_64(0x1.ec70a6ca7b8b9p-2) * POWF_SCALE,
+  _F_64(-0x1.7154748bef6e6p-1) * POWF_SCALE,
+  _F_64(0x1.71547652ab82bp0) * POWF_SCALE,
   }
 };
 #endif

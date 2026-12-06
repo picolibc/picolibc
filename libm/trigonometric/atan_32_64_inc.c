@@ -44,9 +44,9 @@
 float_t
 ITRIG_NAME(atan)(float_t x)
 {
-    float_t  a = name(fabs)(x);
-    uint32_t ia = f32_to_u32(a);
-    double   r;
+    float_t   a = name(fabs)(x);
+    uint32_t  ia = f32_to_u32(a);
+    __float64 r;
 
     /* one test for zero, tiny, infinite and NaN arguments */
     if (ia - 0x39800000 >= 0x7f800000 - 0x39800000) {
@@ -55,13 +55,13 @@ ITRIG_NAME(atan)(float_t x)
         if (ia < 0x39800000)
         /* in float, so that tiny results raise underflow as they should */
 #ifdef ITRIG_PI_SCALE
-            return ITRIG_RET_D((double)x);
+            return ITRIG_RET_D((__float64)x);
 #else
             return x + x * (x * clang_barrier_float(x)) * atan_coef[0];
 #endif
-        r = 0.5 * ((double)ITRIG_PI_HI + (double)ITRIG_PI_LO);
+        r = 0.5 * ((__float64)ITRIG_PI_HI + (__float64)ITRIG_PI_LO);
     } else {
-        r = atan_double((double)a);
+        r = atan_double((__float64)a);
     }
     return ITRIG_RET_D(signbit(x) ? -r : r);
 }

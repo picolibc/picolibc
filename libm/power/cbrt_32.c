@@ -106,23 +106,23 @@ cbrtf(float x)
     }
     x = u32_to_f32(hx);
 
-#if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
+#if defined(__FLOAT64_HW)
     {
         /*
-         * With double in hardware, the Halley step in double leaves u
+         * With binary64 in hardware, the Halley step in binary64 leaves u
          * within 2^-20 ulp of cbrt(x)
          */
-        double xd = (double)x, td, rd, u, dd;
+        __float64 xd = (__float64)x, td, rd, u, dd;
 
-        td = (double)u32_to_f32(hx / 3 + B1);
+        td = (__float64)u32_to_f32(hx / 3 + B1);
         rd = (td * td) * (td / xd);
-        td *= (double)P0 + rd * ((double)P1 + rd * (double)P2);
+        td *= (__float64)P0 + rd * ((__float64)P1 + rd * (__float64)P2);
         rd = td * td * td;
         u = td + td * ((xd - rd) / (2 * rd + xd));
         y = (float)u;
-        dd = u - (double)y;
+        dd = u - (__float64)y;
         /* y is right unless |dd| is over (1/2 - 2^-8) ulp of y */
-        if ((float)((double)y + dd * 0x1.02p0) != y)
+        if ((float)((__float64)y + dd * 0x1.02p0) != y)
             return cbrtf_round(hx, y, (float)dd, sign);
         return u32_to_f32(f32_to_u32(y) | sign);
     }

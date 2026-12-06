@@ -33,15 +33,15 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* (asin(sqrt(z)) / sqrt(z) - 1) / z for 0 <= z <= 1/4 in double */
-static __always_inline double
-asin_poly_double(double z)
+/* (asin(sqrt(z)) / sqrt(z) - 1) / z for 0 <= z <= 1/4 in binary64 */
+static __always_inline __float64
+asin_poly_double(__float64 z)
 {
-    double r = (double)asin_coef[ASIN_N - 1];
-    int    i;
+    __float64 r = (__float64)asin_coef[ASIN_N - 1];
+    int       i;
 
 #pragma GCC unroll 32
     for (i = ASIN_N - 2; i >= 0; i--)
-        r = (double)asin_coef[i] + z * r;
+        r = (__float64)asin_coef[i] + z * r;
     return r;
 }

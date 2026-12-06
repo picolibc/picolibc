@@ -33,13 +33,18 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* argument reduction and double evaluation for sinpi, cospi and tanpi */
+/* argument reduction for sinpi, cospi and tanpi */
 
 #include "sinpi_kernel_inc.c"
 #include "cospi_kernel_inc.c"
 #include "rem_half.h"
 
-/* ax = k/2 + r, |r| <= 1/4, returning k, exact in any rounding mode */
+/*
+ * ax = k/2 + r, |r| <= 1/4, returning k mod 4, exact in any rounding mode;
+ * below 2^30, 2 ax fits an int32_t, and above it _rem_half rounds by
+ * adding a constant. For float, ax >= 2^30 is a multiple of 2^7, so k
+ * is 0 mod 4 and r is 0
+ */
 TRIG_INLINE int
 pi_reduce(float_t ax, float_t *r)
 {

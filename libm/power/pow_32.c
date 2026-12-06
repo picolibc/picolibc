@@ -16,19 +16,20 @@
 #include "local-math.h"
 
 /*
- * powf without double hardware; with it, pow_32_64.c, and without
+ * powf without binary64 hardware; with it, pow_32_64.c, and without
  * float hardware, exceptions or rounding modes, pow_32_fixed.c
  */
 #ifndef __FLOAT_MATH_FIXED
 
-#if !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
+#if !defined(__FLOAT64_HW)
 
 /*
- * With float hardware, compute 2^(y log2(x)) with integer arithmetic,
- * accurate enough that the final conversion to float rounds almost
- * always correctly: log2(x) to 2^-40 relative, y log2(x) to 2^-32,
- * 2^t to 2^-33. The float hardware rounds the result in the current
- * rounding mode and raises the exceptions.
+ * Without binary64 hardware, but with float hardware or with
+ * exceptions or rounding modes, compute 2^(y log2(x)) with integer
+ * arithmetic, accurate enough that the final conversion to float
+ * rounds almost always correctly: log2(x) to 2^-40 relative, y log2(x)
+ * to 2^-32, 2^t to 2^-33. The float arithmetic rounds the result in
+ * the current rounding mode and raises the exceptions.
  */
 
 /*

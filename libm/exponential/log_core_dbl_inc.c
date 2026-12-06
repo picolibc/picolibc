@@ -34,7 +34,7 @@
  */
 
 /*
- * 32-bit log core in double, log(z) = logc + log(1 + r), r = z invc - 1;
+ * 32-bit log core in binary64, log(z) = logc + log(1 + r), r = z invc - 1;
  * 53 bits leave room for the rounding errors, so none are tracked
  */
 
@@ -42,10 +42,10 @@
 #define LOGD_ONE ((0x3f800000 - LOGD_OFF) >> (23 - LOGD_BITS))
 
 /* log(1 + r) */
-static __always_inline double
-log_dbl_poly(double r)
+static __always_inline __float64
+log_dbl_poly(__float64 r)
 {
-    double r2 = r * r;
+    __float64 r2 = r * r;
 
 #if LOGD_N == 3
     return r + r2 * (logd_a[0] + r * logd_a[1] + r2 * logd_a[2]);
@@ -54,17 +54,17 @@ log_dbl_poly(double r)
 #endif
 }
 
-/* log(z) + k log(2) for z = 2^-k x, x the double with bits iz, offset by LOGD_OFF */
-static __always_inline double
+/* log(z) + k log(2) for z = 2^-k x, x the binary64 with bits iz, offset by LOGD_OFF */
+static __always_inline __float64
 log_dbl(uint64_t iz)
 {
-    /* LOGD_OFF as double bits */
-    uint64_t tmp = iz - (((uint64_t)LOGD_OFF + ((uint64_t)(0x3ff - 0x7f) << 23)) << 29);
-    int      i = (int)(tmp >> (52 - LOGD_BITS)) & ((1 << LOGD_BITS) - 1);
-    double   r = u64_to_f64(iz - (tmp & ((uint64_t)0xfff << 52))) * logd_tab[i].invc - 1.0;
+    /* LOGD_OFF as binary64 bits */
+    uint64_t  tmp = iz - (((uint64_t)LOGD_OFF + ((uint64_t)(0x3ff - 0x7f) << 23)) << 29);
+    int       i = (int)(tmp >> (52 - LOGD_BITS)) & ((1 << LOGD_BITS) - 1);
+    __float64 r = u64_to_f64(iz - (tmp & ((uint64_t)0xfff << 52))) * logd_tab[i].invc - 1.0;
 
     return logd_tab[i].logc
-        + (double)((int64_t)tmp >> 52) * ((double)LOG_LN2_HI + (double)LOG_LN2_LO)
+        + (__float64)((int64_t)tmp >> 52) * ((__float64)LOG_LN2_HI + (__float64)LOG_LN2_LO)
         + log_dbl_poly(r);
 }
 
@@ -74,19 +74,19 @@ log_dbl_scaled(__uint32_t ix, int k, float_t mhi, float_t mlo, float_t kshi, flo
 {
     __uint32_t tmp = ix - LOGD_OFF;
     int        i = (int)(tmp >> (23 - LOGD_BITS)) & ((1 << LOGD_BITS) - 1);
-    double     y;
+    __float64  y;
 
     k += (__int32_t)tmp >> FLOAT_PAYLOAD_DIG;
     y = logd_tab[i].logc
-        + log_dbl_poly((double)fuint_to_f(ix - (tmp & ((__uint32_t)-1 << FLOAT_PAYLOAD_DIG)))
+        + log_dbl_poly((__float64)fuint_to_f(ix - (tmp & ((__uint32_t)-1 << FLOAT_PAYLOAD_DIG)))
                            * logd_tab[i].invc
                        - 1.0);
     if (mhi != float_f(1.0))
-        y *= (double)mhi + (double)mlo;
+        y *= (__float64)mhi + (__float64)mlo;
     /* log2: ks = 1 */
     if (kshi == float_f(1.0) && kslo == float_f(0.0))
-        return (float_t)((double)k + y);
-    return (float_t)((double)k * ((double)kshi + (double)kslo) + y);
+        return (float_t)((__float64)k + y);
+    return (float_t)((__float64)k * ((__float64)kshi + (__float64)kslo) + y);
 }
 
 /* zero, negative, subnormal, infinite or NaN x, out of line */
@@ -106,7 +106,7 @@ log_dbl_special(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
                           -FLOAT_MANT_DIG, mhi, mlo, kshi, kslo);
 }
 
-/* k ks + y m as for log_core_inc.c, with the pairs summed in double */
+/* k ks + y m as for log_core_inc.c, with the pairs summed in binary64 */
 static __always_inline float_t
 log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {
@@ -117,17 +117,17 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
     return log_dbl_scaled(ix, 0, mhi, mlo, kshi, kslo);
 }
 
-/* log1p(x) for finite x > -1, x != 0; 1 + x is exact in double up to 2^52 */
+/* log1p(x) for finite x > -1, x != 0; 1 + x is exact in binary64 up to 2^52 */
 static __always_inline float_t
 log1p_core(float_t x)
 {
-    double d = (double)x;
+    __float64 d = (__float64)x;
 
     /* subnormal: log1p(x) rounds to x; x * x raises underflow and inexact */
     if (unlikely((f_to_fuint(x) & 0x7fffffff) < f_to_fuint(FLOAT_MIN)))
         return x - clang_barrier_float(x) * x;
-    if (d > (double)fuint_to_f(LOGD_OFF + (LOGD_ONE << (23 - LOGD_BITS))) - 1.0
-        && d < (double)fuint_to_f(LOGD_OFF + ((LOGD_ONE + 1) << (23 - LOGD_BITS))) - 1.0)
+    if (d > (__float64)fuint_to_f(LOGD_OFF + (LOGD_ONE << (23 - LOGD_BITS))) - 1.0
+        && d < (__float64)fuint_to_f(LOGD_OFF + ((LOGD_ONE + 1) << (23 - LOGD_BITS))) - 1.0)
         return (float_t)log_dbl_poly(d);
     return (float_t)log_dbl(f64_to_u64(1.0 + d));
 }

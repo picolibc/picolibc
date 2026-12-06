@@ -37,8 +37,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED)     \
-    && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && !defined(__FLOAT64_HW)
 #include "hypot_inc.c"
 
 _MATH_ALIAS_f_ff(hypot)

@@ -37,8 +37,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 #include "trig.h"
 #include "sinpi_kernel_32.h"
 #include "cospi_kernel_32.h"
@@ -48,9 +47,9 @@
 float_t
 name(tanpi)(float_t x)
 {
-    float_t ax = name(fabs)(x), r;
-    int     k, neg;
-    double  s, c, v;
+    float_t   ax = name(fabs)(x), r;
+    int       k, neg;
+    __float64 s, c, v;
 
     if (!f_is_finite(x))
         return kernel(__math_invalid)(x);
@@ -69,8 +68,8 @@ name(tanpi)(float_t x)
         return kernel(__math_divzero)((x < 0 ? (k & 3) == 1 : (k & 3) == 3));
     }
     neg = x < 0;
-    s = pi_double_sin((double)r);
-    c = pi_double_cos((double)r);
+    s = pi_double_sin((__float64)r);
+    c = pi_double_cos((__float64)r);
     v = (k & 1) ? -c / s : s / c;
     return (float)(neg ? -v : v);
 }

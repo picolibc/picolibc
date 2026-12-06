@@ -36,9 +36,8 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-/* the float pair pieces of Gamma and lgamma, for float without double hardware */
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED)     \
-    && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
+/* the float pair pieces of Gamma and lgamma, for float without binary64 hardware */
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && !defined(__FLOAT64_HW)
 
 #define LG_W0     float_f(0.4189385332046727417803297364056176398614) /* log(2 pi) / 2 - 1/2 */
 #define LG_STIR_N 4

@@ -38,7 +38,7 @@
 
 #ifdef float_t
 
-/* N^x - 1 = expm1(p), p = log(N) x, for float in double: p in double and expm1d */
+/* N^x - 1 = expm1(p), p = log(N) x, for float in binary64: p in binary64 and expm1d */
 
 #include "exp_core_32.h"
 #include "exp_dbl_inc.h"
@@ -46,7 +46,7 @@
 float_t
 name(FUNC)(float_t x)
 {
-    double p;
+    __float64 p;
 
     if (!isfinite(x)) {
         if (isnan(x))
@@ -58,7 +58,7 @@ name(FUNC)(float_t x)
     /* Preserve zero sign */
     if (x == 0)
         return x;
-    p = (double)x * ((double)LOG_N_HI + (double)LOG_N_LO);
+    p = (__float64)x * ((__float64)LOG_N_HI + (__float64)LOG_N_LO);
     if (name(fabs)(x) >= float_f(64.0) / LOG_N_HI) {
         if (p < 0)
             return f_nudge(float_f(-1.0), FLOAT_MIN);
@@ -67,7 +67,7 @@ name(FUNC)(float_t x)
         return expd_round(expm1d(p), 0);
     }
     /* |p| < 2^-16: p + p^2/2, raising underflow in float */
-    if (fabs(p) < 0x1p-16)
+    if (_NAME_64(fabs)(p) < 0x1p-16)
         return (float_t)(p + p * p * 0.5);
     return (float_t)expm1d(p);
 }

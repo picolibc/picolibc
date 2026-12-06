@@ -36,8 +36,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED)     \
-    && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && !defined(__FLOAT64_HW)
 
 /*
  * sinh(x) = x + x^3 (s1 + s2 x^2 + ...) for |x| <= 1/2, relative error 2^-32.8,

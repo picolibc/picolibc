@@ -37,6 +37,6 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if !defined(__FLOAT_MATH_FIXED) && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
+#if !defined(__FLOAT_MATH_FIXED) && !defined(__FLOAT64_HW)
 #include "ff_pown_inc.c"
 #endif

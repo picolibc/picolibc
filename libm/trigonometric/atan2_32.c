@@ -36,8 +36,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED)     \
-    && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && !defined(__FLOAT64_HW)
 
 /* |y/x| beyond 2^(p+2) is pi/2 or y/x; outside 2^+-60, scale before dividing */
 #define ATAN2_BIG      float_f(0x1p26)

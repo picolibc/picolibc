@@ -37,8 +37,7 @@
 #include "local-math.h"
 #include "expm1_ff.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 #include "exp_core_32.h"
 
@@ -48,10 +47,10 @@
 two_t
 name(_expm1_ff)(float_t x)
 {
-    double  v = expm1d((double)x);
-    float_t h = (float_t)v;
+    __float64 v = expm1d((__float64)x);
+    float_t   h = (float_t)v;
 
-    return (two_t) { h, (float_t)(v - (double)h) };
+    return (two_t) { h, (float_t)(v - (__float64)h) };
 }
 
 #endif

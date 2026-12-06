@@ -36,8 +36,7 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 #include "trig.h"
 #include "sin_kernel_32.h"
 #include "cos_kernel_32.h"
@@ -47,9 +46,9 @@
 float_t
 name(tan)(float_t x)
 {
-    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
-    double   r, v, s, c;
-    int      n = 0;
+    uint32_t  ix = f32_to_u32(x), ax = ix & 0x7fffffff;
+    __float64 r, v, s, c;
+    int       n = 0;
 
     if (ax <= f32_to_u32(RP_PIO4_HI)) {
         if (ax == 0)
@@ -57,7 +56,7 @@ name(tan)(float_t x)
         /* x + x^3/3 rounds to x below 2^-12; in float for the exceptions */
         if (ax < 0x39800000)
             return x + x * x * x * 0x1.555556p-2f;
-        r = (double)fabsf(x);
+        r = (__float64)fabsf(x);
     } else {
         if (ax >= 0x7f800000)
             return kernel(__math_invalid)(x);

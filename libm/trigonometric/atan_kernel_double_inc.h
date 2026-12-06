@@ -34,15 +34,17 @@
  */
 
 /*
- * atan(a) for 0 < a < inf in double, reducing with
+ * atan(a) for 0 < a < inf in binary64, reducing with
  * atan(a) = atan(c) + atan((a - c) / (1 + a c)) for c = 1/2, 1, 3/2, inf
+ * from a = 7/16, 11/16, 19/16 and 39/16 up (the high words below), as
+ * atan_ff_b does
  */
-static __always_inline double
-atan_double(double a)
+static __always_inline __float64
+atan_double(__float64 a)
 {
-    uint32_t ia = (uint32_t)(f64_to_u64(a) >> 32);
-    double   t, z, r;
-    int      i, k;
+    uint32_t  ia = (uint32_t)(f64_to_u64(a) >> 32);
+    __float64 t, z, r;
+    int       i, k;
 
     if (ia < 0x3fdc0000) {
         k = -1;
@@ -61,12 +63,12 @@ atan_double(double a)
         t = -1.0 / a;
     }
     z = t * t;
-    r = (double)atan_coef[ATAN_N - 1];
+    r = (__float64)atan_coef[ATAN_N - 1];
 #pragma GCC unroll 32
     for (i = ATAN_N - 2; i >= 0; i--)
-        r = (double)atan_coef[i] + z * r;
+        r = (__float64)atan_coef[i] + z * r;
     r = t + t * z * r;
     if (k < 0)
         return r;
-    return ((double)atan_hi[k] + (double)atan_lo[k]) + r;
+    return ((__float64)atan_hi[k] + (__float64)atan_lo[k]) + r;
 }

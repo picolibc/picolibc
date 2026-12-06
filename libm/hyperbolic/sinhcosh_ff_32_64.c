@@ -37,8 +37,7 @@
 #include "local-math.h"
 #include "sinhcosh_ff.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 #include "../exponential/exp_core_32.h"
 
@@ -46,21 +45,21 @@
 
 /*
  * sinh(x) and cosh(x) as (hi + lo) 2^k for finite x >= 0, returning
- * k, for csin, ccos, csinh and ccosh: in double from m = e^x - 1,
+ * k, for csin, ccos, csinh and ccosh: in binary64 from m = e^x - 1,
  * scaled to [1, 2) beyond 8. Beyond 227, e^x / 2 times any non-zero
  * sine or cosine overflows.
  */
 int
 name(_sinhcosh_ff)(float_t x, two_t *sp, two_t *cp)
 {
-    double m, e, r, s, c;
-    int    k = 0;
+    __float64 m, e, r, s, c;
+    int       k = 0;
 
     if (x > float_f(227.0)) {
         *sp = *cp = f_to_two(float_f(1.0));
         return 8 * FLOAT_MAX_EXP;
     }
-    m = expm1d((double)x);
+    m = expm1d((__float64)x);
     e = m + 1.0;
     r = 1.0 / e;
     s = 0.5 * (m + m * r);
@@ -72,9 +71,9 @@ name(_sinhcosh_ff)(float_t x, two_t *sp, two_t *cp)
         c *= e;
     }
     sp->hi = (float_t)s;
-    sp->lo = (float_t)(s - (double)sp->hi);
+    sp->lo = (float_t)(s - (__float64)sp->hi);
     cp->hi = (float_t)c;
-    cp->lo = (float_t)(c - (double)cp->hi);
+    cp->lo = (float_t)(c - (__float64)cp->hi);
     return k;
 }
 

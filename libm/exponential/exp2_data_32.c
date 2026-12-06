@@ -27,7 +27,7 @@
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
 #include "local-math.h"
-#if !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
+#if !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 #include "exp2_data_32.h"
 
@@ -86,14 +86,14 @@ const struct exp2f_data __exp2f_data = {
    *   c3 = coeff(poly, 3);
    *   c2 = coeff(poly, 2);
    *   c1 = coeff(poly, 1);
-   *   print("  .poly = { " @ c3 @ ", " @ c2 @ ", " @ c1 @ " },");
-   *   print(c3 @ "/N/N/N, " @ c2 @ "/N/N, " @ c1 @ "/N");
+   *   print("  .poly = { _F_64(" @ c3 @ "), _F_64(" @ c2 @ "), _F_64(" @ c1 @ ") },");
+   *   print("_F_64(" @ c3 @ ")/N/N/N, _F_64(" @ c2 @ ")/N/N, _F_64(" @ c1 @ ")/N");
    */
-  .poly = { 0x1.c6af84b912394p-5, 0x1.ebfce50fac4f3p-3, 0x1.62e42ff0c52d6p-1 },
+  .poly = { _F_64(0x1.c6af84b912394p-5), _F_64(0x1.ebfce50fac4f3p-3), _F_64(0x1.62e42ff0c52d6p-1) },
   .shift = 0x1.8p+52,
-  .invln2_scaled = 0x1.71547652b82fep+0 * N,
+  .invln2_scaled = _F_64(0x1.71547652b82fep+0) * N,
   .poly_scaled = {
-0x1.c6af84b912394p-5/N/N/N, 0x1.ebfce50fac4f3p-3/N/N, 0x1.62e42ff0c52d6p-1/N
+_F_64(0x1.c6af84b912394p-5)/N/N/N, _F_64(0x1.ebfce50fac4f3p-3)/N/N, _F_64(0x1.62e42ff0c52d6p-1)/N
   },
 };
 #endif

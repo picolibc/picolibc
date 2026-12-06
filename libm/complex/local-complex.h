@@ -344,13 +344,13 @@ cx_scale_f(float_t hi, float_t lo, int e)
 static inline float_t
 cx_mul_scale_f(two_t a, two_t b, int e)
 {
-#if FLOAT_LEN == 32 && (defined(__DOUBLE_HW) || !defined(__FLOAT_HW)) && __SIZEOF_DOUBLE__ == 8
+#if FLOAT_LEN == 32 && (defined(__FLOAT64_HW) || (!defined(__FLOAT_HW) && __SIZEOF_DOUBLE__ == 8))
     /*
-     * in double, where the pairs are exact and nothing underflows; a
+     * in binary64, where the pairs are exact and nothing underflows; a
      * zero hi keeps its sign without the lo, which is zero then too
      */
-    double d = (a.lo == 0 ? (double)a.hi : (double)a.hi + (double)a.lo)
-        * (b.lo == 0 ? (double)b.hi : (double)b.hi + (double)b.lo);
+    __float64 d = (a.lo == 0 ? (__float64)a.hi : (__float64)a.hi + (__float64)a.lo)
+        * (b.lo == 0 ? (__float64)b.hi : (__float64)b.hi + (__float64)b.lo);
 
     /* beyond 2^400 any result overflows, below 2^-400 any result is zero */
     if (e > 400)

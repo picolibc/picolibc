@@ -37,14 +37,13 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
-    && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__FLOAT64_HW)
 
 #define TG_TINY float_f(0x1p-25)
 #define TG_INT  float_f(0x1p23)
 /*
- * Gamma(x) by recurrence below TG_STIR; with the format in hardware,
- * that is cheaper than Stirling's pow and exp over the whole range
+ * TG_STIR is unused: tgamma_32_64_inc.c takes the recurrence over all
+ * of (0, TG_MAX), and for x < 0 below 36, Stirling's S(1/x) beyond
  */
 #ifdef __FLOAT_HW
 #define TG_STIR float_f(35.25)
@@ -82,10 +81,9 @@
         0x1.d0ad6ep-6, 0x1.54c1e8p-7, 0x1.a47c82p-10, 0x1.7bae02p-11, 0x1.222a5p-18,           \
         0x1.d5606ap-14,
 
-/* With double in hardware, evaluate in double */
-/* evaluated in double */
-static const double tg_stir_coef[TG_STIR_N + 2] = { TG_STIR_COEF_LIST };
-static const double tg_coef[TG_N + 2] = { TG_COEF_LIST };
+/* evaluated in binary64 */
+static const __float64 tg_stir_coef[TG_STIR_N + 2] = { TG_STIR_COEF_LIST };
+static const __float64 tg_coef[TG_N + 2] = { TG_COEF_LIST };
 #include "../exponential/log_core_32.h"
 #include "../exponential/exp_core_32.h"
 #include "../exponential/exp_dbl_inc.h"

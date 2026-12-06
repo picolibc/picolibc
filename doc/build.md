@@ -228,11 +228,13 @@ require.
 
 math-float-path selects how the float math
 functions compute, overriding the choice made from the target's
-floating point hardware: `double` evaluates them in double, `float` in
-float with double treated as software, and `fixed` in fixed point,
+floating point hardware: `double` evaluates them in binary64 (double,
+or long double where double is 32 bits) treated as hardware, `float` in
+float with binary64 treated as software, and `fixed` in fixed point,
 both float and double functions, where float and double operations
 have neither exceptions nor rounding modes, as on soft float targets.
-Each choice works on any target, which lets a native build test the
+Each choice works on any target, `double` computing in float where
+there is no binary64 type, which lets a native build test the
 float-only and fixed point code exhaustively.
 
 ## Building for embedded RISC-V and ARM systems

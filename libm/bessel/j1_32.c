@@ -38,8 +38,8 @@
 #include "local-math.h"
 #include "bessel_fixed.h"
 
-#if defined(float_t)                                                               \
-    && !(__SIZEOF_DOUBLE__ == 8 && (defined(__DOUBLE_HW) || !defined(__FLOAT_HW))) \
+#if defined(float_t)                                                                \
+    && !(defined(_NEED_FLOAT64) && (defined(__FLOAT64_HW) || !defined(__FLOAT_HW))) \
     && !defined(BES_FIXED_32)
 
 #include "bessel.h"

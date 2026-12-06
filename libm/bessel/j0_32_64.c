@@ -38,8 +38,8 @@
 #include "local-math.h"
 #include "bessel_fixed.h"
 
-#if defined(float_t) && defined(HAVE_FLOAT32) && __SIZEOF_DOUBLE__ == 8         \
-    && (defined(__DOUBLE_HW) || !defined(__FLOAT_HW)) && !defined(BES_FIXED_32)
+#if defined(float_t) && defined(HAVE_FLOAT32) && defined(_NEED_FLOAT64)          \
+    && (defined(__FLOAT64_HW) || !defined(__FLOAT_HW)) && !defined(BES_FIXED_32)
 
 #define BES(a) a##_32_64
 #include "bessel.h"
@@ -220,7 +220,12 @@ const __rodata BES(_bes_tab_t) BES(_bes_tab0) = {
 float
 j0f(float x)
 {
-    return (float)BES(_bes_j)((double)x, &BES(_bes_tab0));
+#ifdef __FLOAT_MATH_FIXED
+    /* avr's libf7 truncates the conversion to float */
+    return __math_float64_to_float(BES(_bes_j)((float_t)x, &BES(_bes_tab0)));
+#else
+    return (float)BES(_bes_j)((float_t)x, &BES(_bes_tab0));
+#endif
 }
 
 _MATH_ALIAS_f_f(j0)

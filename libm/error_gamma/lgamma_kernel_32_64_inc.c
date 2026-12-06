@@ -33,42 +33,42 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* the 32-bit lgamma kernel evaluated in double */
-double name(_lgamma_kernel_dbl)(double x);
+/* the 32-bit lgamma kernel evaluated in binary64 */
+__float64 name(_lgamma_kernel_dbl)(__float64 x);
 
-double
-name(_lgamma_kernel_dbl)(double x)
+__float64
+name(_lgamma_kernel_dbl)(__float64 x)
 {
     int                     i, k;
     const __rodata float_t *c;
-    double                  d, q;
+    __float64               d, q;
 
 #ifdef LG_MID_K
-    if (x >= (double)LG_HI) {
-        i = (int)((x - (double)LG_HI) * (double)LG_MID_INVW);
+    if (x >= (__float64)LG_HI) {
+        i = (int)((x - (__float64)LG_HI) * (__float64)LG_MID_INVW);
         if (i >= LG_MID_K)
             i = LG_MID_K - 1;
-        d = x - ((double)LG_HI + ((double)i + 0.5) / (double)LG_MID_INVW);
+        d = x - ((__float64)LG_HI + ((__float64)i + 0.5) / (__float64)LG_MID_INVW);
         i += LG_K;
     } else
 #endif
     {
-        i = (int)((x - (double)LG_LO) * (double)LG_INVW);
+        i = (int)((x - (__float64)LG_LO) * (__float64)LG_INVW);
         if (i >= LG_K)
             i = LG_K - 1;
-        d = x - ((double)LG_LO + ((double)i + 0.5) / (double)LG_INVW);
+        d = x - ((__float64)LG_LO + ((__float64)i + 0.5) / (__float64)LG_INVW);
     }
     c = lg_coef[i];
-    q = (double)c[LG_N + 1];
+    q = (__float64)c[LG_N + 1];
 #pragma GCC unroll 32
     for (k = LG_N; k >= 2; k--)
-        q = (double)c[k] + d * q;
-    q = d * q + ((double)c[0] + (double)c[1]);
+        q = (__float64)c[k] + d * q;
+    q = d * q + ((__float64)c[0] + (__float64)c[1]);
     if (lg_zero[i]) {
         /* lgamma(1) = lgamma(2) = +0 exactly */
-        if (x == (double)lg_zero[i])
+        if (x == (__float64)lg_zero[i])
             return 0.0;
-        q *= x - (double)lg_zero[i];
+        q *= x - (__float64)lg_zero[i];
     }
     return q;
 }
