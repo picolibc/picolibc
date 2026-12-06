@@ -129,7 +129,8 @@ jobs:
       matrix:
         # the float math paths: float in double and double in
         # hardware, float alone with double in software, and fixed point
-        # for both, each with exhaustive float tests
+        # for both, each with exhaustive float tests, and fixed point on
+        # msp430 too (-Os only), where int is 16 bits
         meson_flags: [
           "-Dmath-float-path=double",
           "-Dmath-float-path=float",
@@ -140,7 +141,7 @@ jobs:
           "release",
         ]
         test: [
-          "./.github/do-native-math",
+          "./.github/do-math-paths",
         ]
     steps:
       - name: Clone picolibc
