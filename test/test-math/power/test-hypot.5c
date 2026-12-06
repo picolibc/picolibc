@@ -1,0 +1,271 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2025 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+load "../common/test-float.5c"
+
+typedef struct {
+	real x, y;
+} pair_t;
+
+pair_t[] test_values = {
+	{ .x = 0, .y = -0x2p-128 },
+	{ .y = -0x2p-128, .x = 0 },
+
+	{ .x = 0, .y = -0x0.8p128 },
+	{ .y = -0x0.8p128, .x = 0 },
+
+	{ .x = 0, .y = -0x2p-1024 },
+	{ .y = -0x2p-1024, .x = 0 },
+
+	{ .x = 0, .y = -0x0.8p1024 },
+	{ .y = -0x0.8p1024, .x = 0 },
+
+	{ .x = 0, .y = -0x2p-16384 },
+	{ .x = -0x2p-16384, .y = 0 },
+
+	{ .x = 0, .y = -0x0.8p16384 },
+	{ .x = -0x0.8p16384, .y = 0 },
+
+	/* misrounded by the 64-bit fixed-point code before its truncation fix */
+	{ .x = 0x1.273845dc4e083p+1000, .y = 0x1.335c3b3ed9ea3p+975 },
+	{ .x = 0x1.1e5812be6e041p+1000, .y = 0x1.d4f2afa2ab36fp+974 },
+	{ .x = 0x1.1a0c1c800f428p+0, .y = 0x1.0cb54e5f96f8bp-26 },
+	{ .x = 0x1.15bcb9442cd9bp+0, .y = 0x1.0aa5ae36ec820p-26 },
+	{ .x = 0x1.6822f75a27265p+0, .y = 0x1.06f4ea1d8e212p-25 },
+	{ .x = 0x1.003a6e8029162p+0, .y = 0x1.001d35957d005p-26 },
+	{ .x = 0x1.048f9b714b871p+0, .y = 0x1.bf566521ba1f2p-26 },
+	{ .x = 0x1.374d276521970p+0, .y = 0x1.3b9ee7dd9dd5ep-25 },
+	{ .x = 0x1.1a56727a1ab51p+0, .y = 0x1.044f3c743c90bp-24 },
+	{ .x = 0x1.2af5d30d23326p+1000, .y = 0x1.14a5c0cd773ffp+974 },
+	{ .x = 0x1.0d093b1959a3cp+1000, .y = 0x1.0e83938417413p+976 },
+	{ .x = 0x1.08f92436acb17p+0, .y = 0x1.c31bee49c2e68p-26 },
+	/* closest to rounding midpoints, binary32 then binary64 */
+	{ .x = 0x1.fbc58ap+0, .y = 0x1.fde1a6p-12 },
+	{ .x = 0x1.714c9p+0, .y = 0x1.46204p-10 },
+	{ .x = 0x1.6aa35cp+0, .y = 0x1.17dffp-9 },
+	{ .x = 0x1.6a8588p+0, .y = 0x1.751b36p-11 },
+	{ .x = 0x1.30ce12p+0, .y = 0x1.7e801p-10 },
+	{ .x = 0x1.66bdf8p+0, .y = 0x1.7328p-11 },
+	{ .x = 0x1.fb9b28p+0, .y = 0x1.62cep-9 },
+	{ .x = 0x1.b0d2a8p+0, .y = 0x1.a854p-10 },
+	{ .x = 0x1.4aefdep+0, .y = 0x1.9ba16ep-12 },
+	{ .x = 0x1.613062p+0, .y = 0x1.7045bep-11 },
+	{ .x = 0x1.102244p+0, .y = 0x1.7545d2p-12 },
+	{ .x = 0x1.c5387ep+0, .y = 0x1.d26b12p-10 },
+	{ .x = 0x1.0511a2p+0, .y = 0x1.6d9af8p-12 },
+	{ .x = 0x1.3b408ep+0, .y = 0x1.850008p-10 },
+	{ .x = 0x1.976cc4p+0, .y = 0x1.3372p-9 },
+	{ .x = 0x1.958e08p+0, .y = 0x1.0506p-9 },
+	{ .x = 0x1.413874p+0, .y = 0x1.c5691cp-11 },
+	{ .x = 0x1.d55834p+0, .y = 0x1.1208fp-10 },
+	{ .x = 0x1.1cf2e2p+0, .y = 0x1.f94944p-11 },
+	{ .x = 0x1.47bffcp+0, .y = 0x1.62c30ap-11 },
+	{ .x = 0x1.7e60cep+0, .y = 0x1.ac6ae2p-10 },
+	{ .x = 0x1.4a13a6p+0, .y = 0x1.9b1862p-12 },
+	{ .x = 0x1.648102p+0, .y = 0x1.ab3c3ep-12 },
+	{ .x = 0x1.899f3cp+0, .y = 0x1.84c8p-11 },
+	{ .x = 0x1.28f00276cac98p+0, .y = 0x1.dd8b32e7dd3c6p-26 },
+	{ .x = 0x1.67fa43fe28e5cp+1000, .y = 0x1.2f91b7c86dcc2p+974 },
+	{ .x = 0x1.80ff0947fdf38p+0, .y = 0x1.1afb9334e121fp-24 },
+	{ .x = 0x1.c2456c6f9aad5p+1000, .y = 0x1.53837566cb003p+974 },
+	{ .x = 0x1.80f85c6495cfbp+0, .y = 0x1.5efc272d8f344p-25 },
+	{ .x = 0x1.29f64effd56efp+1000, .y = 0x1.34c8d6ef10f44p+975 },
+	{ .x = 0x1.d515ed0a24a54p+1000, .y = 0x1.5a88bee36dbfcp+974 },
+	{ .x = 0x1.a29246b7876a4p+0, .y = 0x1.64b71482bc7ebp-24 },
+	{ .x = 0x1.f307eaec040cp-1000, .y = 0x0.26b1397a0ebp-1022 },
+	{ .x = 0x1.f1dd3bfd2b9b2p+0, .y = 0x1.352d1bc5a2782p-25 },
+	{ .x = 0x1.f307eaec040cp-1000, .y = 0x0.26b1397a0ebp-1022 },
+	{ .x = 0x1.68dbfb7790d9bp+1000, .y = 0x1.2ff0d54ac0345p+974 },
+	{ .x = 0x1.f307eaec040cp-1000, .y = 0x0.26b1397a0ebp-1022 },
+	{ .x = 0x1.33be8c51ca206p+1000, .y = 0x1.39cff58ece2ep+975 },
+	{ .x = 0x1.e9570ab19cedfp+1000, .y = 0x1.8bb6892487b26p+975 },
+	{ .x = 0x1.f307eaec040cp-1000, .y = 0x0.26b1397a0ebp-1022 },
+	{ .x = 0x1.8c3038bd31d7ap+1000, .y = 0x1.3e78c11e6bbabp+974 },
+	{ .x = 0x1.f307eaec040cp-1000, .y = 0x0.26b1397a0ebp-1022 },
+	{ .x = 0x1.b7f7c54e1972ep+0, .y = 0x1.4f9b48424cb62p-26 },
+	{ .x = 0x1.152fed0cdf6adp+0, .y = 0x1.0a620f271b39fp-26 },
+	{ .x = 0x1.8e20f70d7040fp+0, .y = 0x1.351cf3b66c3fap-24 },
+	{ .x = 0x1.2e369bf79cd9bp+1000, .y = 0x1.16260697c892cp+974 },
+	{ .x = 0x1.d59485e812b15p+0, .y = 0x1.caa9c65b495c5p-25 },
+	{ .x = 0x1.b05e0ab02a58bp+0, .y = 0x1.4cb1f3461d61ep-26 },
+};
+
+real hypot(real x, real y)
+{
+	return sqrt(x*x + y*y);
+}
+
+/* Worst cases found by searching each format, see worst_real_one */
+worst_pair_t[] worst_values = {
+	/* binary32 */
+	{ .x = -0x1.3cc8a8p-127, .y = -0x1.6ca52ap-118 },
+	{ .x = 0x1.90c24p-131, .y = 0x1.7236ecp-125 },
+	{ .x = 0x1.04b38p-128, .y = 0x1.6d1594p-121 },
+	{ .x = 0x1.2f0074p-127, .y = 0x1.71795p-123 },
+	{ .x = 0x1.160f9p-127, .y = 0x1.715fbap-123 },
+	{ .x = 0x1.72ee5ap-121, .y = 0x1.7329ep-129 },
+	{ .x = 0x1.77d498p-122, .y = 0x1.1d50ap-130 },
+	{ .x = 0x1.81974ap-120, .y = 0x1.9f3adp-127 },
+	{ .x = 0x1.59e8d4p-126, .y = 0x1.9405bp-127 },
+	{ .x = -0x1.14a1e8p-127, .y = -0x1.6c67a6p-124 },
+	{ .x = 0x1.6d2744p-120, .y = 0x1.0ebd2p-130 },
+	{ .x = 0x1.806026p-120, .y = 0x1.ad7a68p-127 },
+	{ .x = 0x1.ae1de8p-128, .y = 0x1.7ed668p-125 },
+	{ .x = 0x1.f66fp-128, .y = 0x1.820cd6p-123 },
+	{ .x = 0x1.75d028p-128, .y = 0x1.82ccfap-123 },
+	{ .x = 0x1.5c672p-127, .y = 0x1.725b6p-122 },
+	{ .x = 0x1.be20ecp-127, .y = 0x1.83de3p-120 },
+	{ .x = 0x1.f63cfp-127, .y = 0x1.0731a8p-126 },
+	{ .x = 0x1.6a0f4p-126, .y = 0x1.aba8p-133 },
+	{ .x = 0x1.78b52p-124, .y = 0x1.5309a4p-127 },
+	{ .x = 0x1.cf02c8p-127, .y = 0x1.2c53c8p-126 },
+	{ .x = 0x1.717554p-122, .y = 0x1.d80ddp-129 },
+	{ .x = 0x1.7fe924p-124, .y = 0x1.14972p-128 },
+	{ .x = 0x1.70a6c6p-122, .y = 0x1.666e6p-130 },
+	{ .x = 0x1.aa5fbp-127, .y = 0x1.8801ep-121 },
+	{ .x = 0x1.8f87acp-121, .y = 0x1.95d688p-127 },
+	{ .x = 0x1.897a86p-124, .y = 0x1.8dd3p-129 },
+	{ .x = 0x1.1a68ep-129, .y = 0x1.7bf09ep-120 },
+	{ .x = 0x1.6dc3d6p-121, .y = 0x1.370714p-127 },
+	{ .x = 0x1.815ae4p-122, .y = 0x1.1408c8p-128 },
+	/* binary64 */
+	{ .x = 0x1.6a54040089847p-1007, .y = -0x1.518536f3ca6p-1029 },
+	{ .x = 0x1.17ddf54858aa6p-1023, .y = 0x1.6b5cdf1a92cb1p-1019 },
+	{ .x = 0x1.18144dc34ce0ep-1023, .y = 0x1.6e2f89ee38aadp-1019 },
+	{ .x = 0x1.2753f5565f696p-1023, .y = 0x1.6b62aab790765p-1017 },
+	{ .x = -0x1.83ee71e0215bp-1024, .y = 0x1.707b99530d858p-1019 },
+	{ .x = 0x1.79439ecad0da1p-1002, .y = 0x1.4c8a3c914f45p-1026 },
+	{ .x = -0x1.5532a741bd41dp-819, .y = 0x1.409c27707256fp-818 },
+	{ .x = -0x1.55780953fe36ep-819, .y = 0x1.402d51c0bec26p-818 },
+	{ .x = 0x1.1e03cd5297eep-1023, .y = -0x1.d2001511a311ap-1011 },
+	{ .x = 0x1.42f59fc6a199ap-1023, .y = 0x1.6a624444a677fp-1019 },
+	{ .x = -0x1.553487a38db6bp-819, .y = 0x1.401774eafed7dp-818 },
+	{ .x = -0x1.5e56f5f175febp-819, .y = 0x1.40e709f54d943p-818 },
+	{ .x = -0x1.565cdd90b871dp-819, .y = 0x1.41d8d0e4c787dp-818 },
+	{ .x = -0x1.5751f83c30758p-819, .y = 0x1.40a5b92c9c678p-818 },
+	{ .x = -0x1.5ffa7634bcaabp-819, .y = 0x1.40d914d7d0551p-818 },
+	{ .x = -0x1.731508cc0d62ap-819, .y = 0x1.702bcdce057bcp-818 },
+	{ .x = -0x1.5701c47999f2dp-819, .y = 0x1.40e0c721b161dp-818 },
+	{ .x = -0x1.5526de3bc1925p-819, .y = 0x1.404c217989287p-818 },
+	{ .x = -0x1.565702a27d2e3p-819, .y = 0x1.4175d7ec94a8dp-818 },
+	{ .x = -0x1.6cf99f4ef017fp-819, .y = 0x1.42bad3e9fc93cp-818 },
+	{ .x = -0x1.51f701eaa40c8p-819, .y = 0x1.4044daf678c45p-818 },
+	{ .x = -0x1.57b5f4d85995ep-819, .y = 0x1.42db3a16ce8e7p-818 },
+	{ .x = -0x1.5774f3f69c52cp-819, .y = 0x1.42c6a3e076b9dp-818 },
+	{ .x = -0x1.5f18a051179e3p-819, .y = 0x1.40f69d8a60557p-818 },
+	{ .x = -0x1.565ff49045073p-819, .y = 0x1.4182e87fe149bp-818 },
+	{ .x = -0x1.6ce31684b2797p-819, .y = 0x1.434e4bef7937p-818 },
+	{ .x = -0x1.5748fe5d4c22p-819, .y = 0x1.43449abc9cd63p-818 },
+	{ .x = -0x1.54aff1130e835p-819, .y = 0x1.438be604f65acp-818 },
+	{ .x = -0x1.55540102224abp-819, .y = 0x1.43aa6db6856f6p-818 },
+	{ .x = -0x1.57e684bfd521ap-819, .y = 0x1.42876a57d2362p-818 },
+	/* binary80 */
+	{ .x = -0x1.6ca0e730fc8c501cp-10696, .y = 0x1.6f130a30e413acf2p-10697 },
+	{ .x = -0x1.72072ec3c081ec92p7112, .y = 0x1.6b471cd8d8f6825cp7111 },
+	{ .x = -0x1.7284c93be8c355ccp12618, .y = 0x1.721fd100f9719da6p12619 },
+	{ .x = -0x1.72afcc75bcb5224ap12635, .y = 0x1.72562b0487455a3ap12634 },
+	{ .x = -0x1.735fd5627dd35d8cp7112, .y = 0x1.6ab5b47f9d829186p7111 },
+	{ .x = -0x1.6e287629bea1163ap12635, .y = 0x1.713599b62f661a22p12634 },
+	{ .x = -0x1.6d11aef6cad4e5f4p-10696, .y = 0x1.6f3a85db1f504bdcp-10697 },
+	{ .x = -0x1.7379296e88059772p12618, .y = 0x1.721175215ccbfbdcp12619 },
+	{ .x = 0x1.414ac81b32d9bb1p-380, .y = 0x1.56a2e037d38c12bep-381 },
+	{ .x = 0x1.416e1f494f467a5p-380, .y = 0x1.57271834d1c4c36p-381 },
+	{ .x = 0x1.7779d71ab3e42678p8937, .y = 0x1.78dbee0bede9a7d4p8938 },
+	{ .x = -0x1.830f65b8ff5d341ap-10697, .y = 0x1.71d0052f42fca7e2p-10698 },
+	{ .x = -0x1.590a0e54829efa7p-10697, .y = 0x1.23cbd170b469fc32p-10698 },
+	{ .x = -0x1.72ca877969eedbe2p12635, .y = 0x1.70cfbe36b1b634a8p12634 },
+	{ .x = -0x1.72db2df1f9e9448cp12635, .y = 0x1.700167b60a66506ep12634 },
+	{ .x = -0x1.6ae2499e294556b8p12618, .y = 0x1.78106c191a560dfp12619 },
+	{ .x = -0x1.7220af112d22f9acp7112, .y = 0x1.6a872765fefdde7p7111 },
+	{ .x = -0x1.725f5bfc27dfe156p7112, .y = 0x1.6abe9f714e3a5b82p7111 },
+	{ .x = -0x1.738d7be5e6a27746p12618, .y = 0x1.726915d676413c6cp12619 },
+	{ .x = -0x1.6d2bd6ff51fdcd4ap-10696, .y = 0x1.6ff339987ed57818p-10697 },
+	{ .x = -0x1.7190a5c7f3e05882p-10696, .y = 0x1.70003454f9755fc2p-10697 },
+	{ .x = 0x1.412057966b185f1ap-380, .y = 0x1.56e0c903f8b0c5f6p-381 },
+	{ .x = 0x1.4322f4a1681f21dep-380, .y = 0x1.548e9c1cd087264cp-381 },
+	{ .x = -0x1.7374991911e86574p7112, .y = 0x1.6ac1de7dd3d987eep7111 },
+	{ .x = -0x1.73514a55f728cdbep12635, .y = 0x1.7091e8598aa64ec2p12634 },
+	{ .x = -0x1.797e4c81e0a6a78ap12635, .y = 0x1.766b96beb0d8b7d4p12634 },
+	{ .x = -0x1.72d96e2d433cb21ep7112, .y = 0x1.6a3cf03c98abb162p7111 },
+	{ .x = -0x1.759ef6ec4b0336eep12618, .y = 0x1.76606cac0bdcc914p12619 },
+	{ .x = -0x1.7379fbd539cdaffp12635, .y = 0x1.700589ecbc64ccbep12634 },
+	{ .x = -0x1.727a742fca52dd9p12635, .y = 0x1.70ff185c27347892p12634 },
+	/* binary128 */
+	{ .x = -0x1.729f33701b6f2f109b5d8a431ec7p3220, .y = 0x1.70926ed21e13662fc68c1d17b1c2p3219 },
+	{ .x = -0x1.7265f074d7751a330e44806d9b9bp3220, .y = 0x1.70e2b144466c4ed62b636cc79cep3219 },
+	{ .x = -0x1.773523ec88b7bfa4059251539c66p173, .y = -0x1.71ea1726e2de9a18120816ddd89bp174 },
+	{ .x = -0x1.751021a97d64a81a03d22925f69ep4011, .y = -0x1.7358cf3fdaf3029fc0e999057986p4012 },
+	{ .x = 0x1.719e24edbd83066ab892246a6cc3p-3886, .y = -0x1.7473abb20d93bffd0ce3bcefb58bp-3887 },
+	{ .x = -0x1.7762210771fbd53df4994f1661d8p173, .y = -0x1.71c1021d3b1bb06c43ac436ea7adp174 },
+	{ .x = -0x1.74316ff554735f61b7f3dec7c21bp4011, .y = -0x1.70202677ab5f5870d7b7e92873c9p4012 },
+	{ .x = -0x1.701b79de449024e621a3481cdc19p171, .y = -0x1.744015fac3e156ed5d516f51ee26p170 },
+	{ .x = 0x1.71edbba83e6f6ad12e8a322ee5d3p-3886, .y = -0x1.744b7f19acd85cf4bb7dea5a6981p-3887 },
+	{ .x = -0x1.818da2da9e9850d6d1c46ea18da5p5572, .y = 0x1.7916f05707fed5b0eb84556b9671p5571 },
+	{ .x = -0x1.800e64f860f9eea386fbe2e68e78p5572, .y = 0x1.78c97f87dd64f1ae771951ef0bdep5571 },
+	{ .x = -0x1.8ac1346251fafa8862b6b313abd9p1895, .y = -0x1.7675da785ace18fb2ae71775d9fbp1894 },
+	{ .x = -0x1.8128623f7855f239392e35e5b3e5p3736, .y = -0x1.4191e51a21c299ef305d0e622501p3737 },
+	{ .x = -0x1.56de1350d69f8db0babd007430f2p1895, .y = -0x1.164ba940a4134efcbad7f98f419bp1894 },
+	{ .x = -0x1.8f412b33b52b3308b6b0e22ff881p3736, .y = -0x1.49abb965a7300ffe4aab4364a07ep3737 },
+	{ .x = 0x1.87217d2d08d9a9f5b6495c9e4488p10440, .y = -0x1.46af95255a013ed72e9049f3b0f5p10441 },
+	{ .x = 0x1.884cc6e582def20ff5a52ae53e5bp10440, .y = -0x1.47f07bfa02e7e2a93746fb95af22p10441 },
+	{ .x = 0x1.9e3e9f8a898078b4691ba801fc93p10441, .y = -0x1.735ad7e8bbaaec4597cd0fa6c05dp10440 },
+	{ .x = 0x1.88b673082bfb7d5d676d9243a56cp10441, .y = -0x1.6ec85f6ff926b94398f8b5a3af54p10440 },
+	{ .x = -0x1.652368eb514e26d4efa0561f146cp1902, .y = -0x1.435e1173b144c77c515989d98726p1903 },
+	{ .x = -0x1.55b60a9bf171c7f88b75cbfabad3p1832, .y = -0x1.0d5dbf559b66699de580318129dp1831 },
+	{ .x = 0x1.82bb7c50af74e0049e31ad39532ap-5000, .y = 0x1.7a64fc4aab0c8065d4d488cd7d5ap-4999 },
+	{ .x = -0x1.a4421e78920e8748de00577520aap1903, .y = -0x1.984a6e50a06b95a84d798d7f7bebp1904 },
+	{ .x = 0x1.6dc4c0d6d410988df0f55d107db8p10269, .y = -0x1.85e59a84334384ca9973611f8be5p10270 },
+	{ .x = -0x1.dbed635aed74b73b947a39d585aep1901, .y = -0x1.aa03023885259e9b98a2a0671d6fp1902 },
+	{ .x = -0x1.513b7ece48f2e42c9be02379a8e3p1896, .y = -0x1.2e220ead037278d4d815ca76c5f4p1895 },
+	{ .x = -0x1.4af046f7b9d4417b01f7abe0a3a7p5636, .y = 0x1.2eb47eab6b208b672bf23a04f5f6p5635 },
+	{ .x = 0x1.c7b9c52fa4def8c7ef4c11f90c17p-4713, .y = 0x1.9d9fe1851bcf4637d19e18090238p-4712 },
+	{ .x = -0x1.2a9d7bd11b2a93f952e6f13d339cp5647, .y = 0x1.6c1888162efbb0914745c19edc66p5648 },
+	{ .x = 0x1.26e2565522f899cafb2cce9436bdp10437, .y = -0x1.559d97f3119040974ef8154c93b3p10438 },
+};
+
+void
+main()
+{
+	worst_real_real(worst_values, hypot);
+	for (int i = 0; i < dim(test_values); i++) {
+		real xi = imprecise(test_values[i].x, prec);
+		real yi = imprecise(test_values[i].y, prec);
+		compute_real_real(xi, yi, hypot);
+	}
+
+	sweep_pairs(1e-38, 1e38, 1111, hypot);
+}
+
+main();

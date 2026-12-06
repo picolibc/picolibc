@@ -1,0 +1,183 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2025 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+load "../common/test-float.5c"
+
+real[] test_values = {
+        0x1.1e377ap-11,
+        0x1.921fcp+0,
+};
+
+/* Worst cases found by searching each format, see worst_real_one */
+real[] worst_values = {
+	/* binary32 */
+	-0x1.4b3cb2p80,
+	0x1.175d68p19,
+	0x1.1adc26p46,
+	-0x1.2599bap94,
+	0x1.cc410ep3,
+	0x1.e3647cp92,
+	-0x1.907848p89,
+	-0x1.2369fep72,
+	0x1.db68b4p47,
+	-0x1.36a4aap21,
+	0x1.73357cp92,
+	-0x1.9d6606p12,
+	0x1.2e1bfp69,
+	0x1.a5b1f2p74,
+	-0x1.211c06p12,
+	0x1.b2906ep48,
+	0x1.2fcb68p89,
+	0x1.d93584p89,
+	0x1.163acp36,
+	-0x1.1ea068p104,
+	0x1.5afcc8p35,
+	-0x1.391e3p94,
+	-0x1.ed73fp78,
+	0x1.bc50ep3,
+	0x1.3f3fc2p23,
+	-0x1.359e84p39,
+	0x1.918338p80,
+	-0x1.250adp68,
+	-0x1.6e11e6p39,
+	-0x1.41d396p32,
+	/* binary64 */
+	0x1.5154de58b75abp263,
+	-0x1.2af56c9043ac1p524,
+	0x1.db81f3bc769a8p983,
+	0x1.5658878bb91abp265,
+	-0x1.46fb3a915d62dp888,
+	0x1.da6b4ae2e737dp983,
+	0x1.3a658dbe40be3p776,
+	0x1.30e9c88d8c813p677,
+	0x1.8988529cfa2fep263,
+	-0x1.80856a2a0c906p284,
+	0x1.c8b772cf630c5p922,
+	0x1.9784a9d17f2f9p985,
+	-0x1.7d9a881cb4d38p836,
+	-0x1.0bafce467503p296,
+	-0x1.479d833571d84p291,
+	-0x1.8b3359915fddcp155,
+	0x1.0b81bbcaca325p988,
+	-0x1.47f104b8af54ap291,
+	0x1.334f044717edap675,
+	-0x1.e0803c0176997p284,
+	0x1.deb44cd94344p886,
+	-0x1.f5f6c6e0e7955p107,
+	-0x1.40462060c4669p52,
+	-0x1.7ee8a5475ccf4p880,
+	0x1.eb2f67dccff2cp519,
+	-0x1.487ebcbaad55bp290,
+	-0x1.06aadc209fca4p565,
+	-0x1.d21a39fbcfc5fp293,
+	0x1.e61f60c0c49aap773,
+	0x1.3c9fa7357ed6bp181,
+	/* binary80 */
+	0x1.fa855db2a54611fap6255,
+	-0x1.555f87ed4e8f476ep12191,
+	-0x1.65ed9bf99938a92ap13911,
+	0x1.d2222ab0a4e9b3b2p6255,
+	0x1.cab3368ec67a5f9p5678,
+	-0x1.559da0de804714bap12191,
+	-0x1.71f3e815f43491acp15667,
+	0x1.51d991da9612fbfp129,
+	-0x1.4cec9e57e7c75664p13911,
+	-0x1.4d2da32d7259da32p11832,
+	-0x1.7f279b4d8b9d6ddp12182,
+	-0x1.9569e226589f8c88p13587,
+	-0x1.49ea74ce52730ffep6341,
+	-0x1.eb147cd1a24c662ap14231,
+	0x1.578b3f83532a57b2p5679,
+	-0x1.3b32aaa312ec69a2p12055,
+	-0x1.847cc42b8b888e52p14323,
+	0x1.feecbb2e1934c118p13680,
+	-0x1.a9e5e791c1bba21p11832,
+	0x1.561e7ee93add7938p7357,
+	-0x1.d4c5080911f6e3b8p13806,
+	-0x1.15532c7eac844152p9339,
+	-0x1.853958c205a6ac86p5732,
+	-0x1.65aaff4e57124424p10796,
+	-0x1.720fc5ccf17c6574p11838,
+	0x1.d01f95c69cf33fbep5678,
+	0x1.1348696a904a7e6cp7573,
+	-0x1.d1debb63c44ceb22p11166,
+	0x1.7217fd9bfe46ac44p7882,
+	-0x1.a0b7a2dce17376cp9401,
+	/* binary128 */
+	-0x1.0d417a3edd79321353b1b4fe9e83p4842,
+	0x1.7c2fa49fd18663177e4bdc648fe8p1668,
+	0x1.981c7cd560414ff055d90cdc34eep12905,
+	0x1.7c53507ccf59e76a3738d99fcfa7p1668,
+	0x1.6efbdb28b6598de1194552925175p15109,
+	0x1.d690afebfcc68a282f8dc7c8dabfp14498,
+	-0x1.0df0b879ba8756bfb9e92f0e15c5p4842,
+	-0x1.c85b60683613d081f636cf1902bfp2386,
+	-0x1.05009e130c410c9432a74e561a19p16346,
+	0x1.d6f7bba403e3f1c694d01be7d324p14498,
+	-0x1.b5a9f6dfd80462a211ed24ace6b4p9120,
+	0x1.ca071d567987fc09811a20aa54b4p1667,
+	-0x1.e4536b39ee16d0cc62cb8ec2d84ap2385,
+	-0x1.0ce1ab5aacd6e15183823323ec0fp4779,
+	-0x1.6b9b66263d3053f8d483e4573d4ap2385,
+	-0x1.5df3fa38a37cd14b09e69dff8d3ap9901,
+	0x1.a0ba879c99432a42fc92a7ff90b1p8600,
+	0x1.924103ceb7e86085be6f0597d087p43,
+	0x1.d4ae581441b3d66317eaaccc65fp1667,
+	-0x1.85578e8e75f6eafda1cee58ad49dp4762,
+	-0x1.ead1dba76acefb3cf320d3a5579bp2386,
+	0x1.56b5f33d899bc35f86960e1af448p1757,
+	-0x1.575902ec9692dd4237d7cf60ab3fp3539,
+	-0x1.f19dff600c50b74e66c2ad87d848p13167,
+	-0x1.2a6b96ac976c56a3489c52cd9542p9116,
+	0x1.4e5f2e0e9d543f1d3e776a83556ep8642,
+	0x1.80d9b9990bc57f124988a6f46892p13025,
+	-0x1.28cf04b1156ea254e9684dd8ecc4p2142,
+	0x1.4b3ed3d95c372374cf397531034fp10812,
+	0x1.38b755de2c9d335ced72a6651784p15105,
+};
+
+void
+main()
+{
+	worst_real_one(worst_values, cos);
+	for (int i = 0; i < dim(test_values); i++)
+		compute_real_one(test_values[i], cos);
+	for (real r = 1e-38; r < 1e38; r *= 1.3) {
+		real ri = imprecise(r, prec);
+		compute_real_one(ri, cos);
+	}
+}
+
+main();

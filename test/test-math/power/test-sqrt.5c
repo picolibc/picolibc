@@ -1,0 +1,377 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+ * Generate test-sqrt.h: the square root of each value in every
+ * rounding mode, and whether it is inexact.
+ *
+ * Starting from the round-to-nearest result r, comparing r*r with x
+ * (exactly, as r has at most 113 bits) says which side of the root r
+ * is on, which gives the directed results. Square roots are never
+ * halfway cases, so there are no ties to worry about.
+ */
+
+load "../common/test-float.5c"
+autoload PRNG;
+
+/*
+ * Precision and exponent range of each format: binary32, binary64,
+ * Intel and Motorola binary80, binary128. Motorola binary80 differs
+ * from Intel only in having normal values with a zero exponent field,
+ * so its smallest values are half the size.
+ */
+typedef struct {
+	int	prec;
+	int	min_exp;	/* exponent of the smallest normal value */
+	int	max_exp;	/* exponent of the largest finite value */
+	int	denorm_exp;	/* exponent of the smallest subnormal value */
+} format_t;
+
+format_t[...] formats = {
+	{ .prec = 24, .min_exp = -126, .max_exp = 127, .denorm_exp = -149 },
+	{ .prec = 53, .min_exp = -1022, .max_exp = 1023, .denorm_exp = -1074 },
+	{ .prec = 64, .min_exp = -16382, .max_exp = 16383, .denorm_exp = -16445 },
+	{ .prec = 64, .min_exp = -16383, .max_exp = 16383, .denorm_exp = -16446 },
+	{ .prec = 113, .min_exp = -16382, .max_exp = 16383, .denorm_exp = -16494 },
+};
+
+/* Values whose square roots stress the rounding of each format */
+void
+edge_values(format_t f, void(real) check)
+{
+	int	p = f.prec;
+	real	ulp = 2**(1 - p);		/* ulp of values in [1, 2) */
+	int	h = p // 2;
+	real	s = 1 + 2**-h;			/* s*s needs 2h + 1 <= p bits */
+
+	for (int e = 0; e < 2; e++) {		/* even and odd exponents */
+		real	scale = 2**e;
+		check(scale * (1 - ulp/2));	/* just below 1 */
+		check(scale * (1 + ulp));	/* just above 1 */
+		check(scale * (2 - ulp));	/* just below 2 */
+		check(scale * (2 + 2*ulp));	/* just above 2 */
+		check(scale * 2 * (2 - ulp));	/* just below 4: rounding up carries */
+		check(scale * s * s);		/* an exact square */
+		check(scale * (s * s - ulp));	/* its neighbours */
+		check(scale * (s * s + ulp));
+	}
+
+	/* The ends of the range, including subnormals */
+	check(2**f.denorm_exp);
+	check(3 * 2**f.denorm_exp);
+	check(2**(f.denorm_exp + 1));
+	check((2**(f.min_exp - f.denorm_exp) - 1) * 2**f.denorm_exp);	/* largest subnormal */
+	check(2**f.min_exp);
+	check(2**(f.min_exp + 1));
+	check((2 - ulp) * 2**f.max_exp);
+	check((2 - ulp) * 2**(f.max_exp - 1));
+
+	/* Negative values: NaN, or -0 where they underflow */
+	check(-2**f.denorm_exp);
+	check(-2**f.min_exp);
+
+	/* Random significands across the whole exponent range */
+	for (int i = 0; i < 16; i++) {
+		int	sig = 2**(p - 1) + PRNG::randbits(p - 1);
+		int	exp = f.min_exp + PRNG::randbits(32) % (f.max_exp - f.min_exp + 1);
+		check(sig * 2**(exp - (p - 1)));
+	}
+
+	/* Random subnormals */
+	for (int i = 0; i < 8; i++) {
+		int	bits = 1 + PRNG::randbits(32) % (f.min_exp - f.denorm_exp);
+		check((PRNG::randbits(bits) | 1) * 2**f.denorm_exp);
+	}
+}
+
+/* Every value above, starting from a fixed seed so the vectors don't change */
+void
+sqrt_values(void(real) check)
+{
+	PRNG::srandom(0x9e3779b9);
+	check(minus_zero);
+	check(-1);
+	for (int i = 0; i < dim(formats); i++)
+		edge_values(formats[i], check);
+}
+
+typedef struct {
+	result_t	rn, ru, rd, rz;
+	bool		inexact;
+} modes_t;
+
+modes_t
+all_modes(result_t r)
+{
+	return (modes_t) { .rn = r, .ru = r, .rd = r, .rz = r, .inexact = false };
+}
+
+/* The gap above and below a positive normal value r of format i */
+real
+gap_above(real r, int i)
+{
+	return 2**(exponent(r) - real_convs[i].precision);
+}
+
+real
+gap_below(real r, int i)
+{
+	int	e = exponent(r);
+	if (r == 2**(e - 1))
+		return 2**(e - 1 - real_convs[i].precision);
+	return 2**(e - real_convs[i].precision);
+}
+
+/* sqrt of x, already converted to format i */
+modes_t
+sqrt_modes(real x, int i)
+{
+	current_conversion = i;
+
+	/* Values printed as infinity or zero for this format */
+	if (is_inf(x)) {
+		if (x < 0)
+			return all_modes((result_t) { .n = ◊ });
+		return all_modes((result_t) { .i = false });
+	}
+	if (is_zero(x))
+		return all_modes((result_t) { .r = x < 0 ? minus_zero : 0 });
+	if (x < 0)
+		return all_modes((result_t) { .n = ◊ });
+
+	real	r = real_convs[i].conv(sqrt(imprecise(x, prec)));
+	real	rr = imprecise(r, prec) * imprecise(r, prec);
+	real	xx = imprecise(x, prec);
+
+	if (rr == xx)
+		return all_modes((result_t) { .r = r });
+
+	real	below, above;
+	if (rr < xx) {
+		below = r;
+		above = real_convs[i].conv(imprecise(r, prec) + gap_above(r, i));
+	} else {
+		below = real_convs[i].conv(imprecise(r, prec) - gap_below(r, i));
+		above = r;
+	}
+	return (modes_t) {
+		.rn = (result_t) { .r = r },
+		.ru = (result_t) { .r = above },
+		.rd = (result_t) { .r = below },
+		.rz = (result_t) { .r = below },
+		.inexact = true
+	};
+}
+
+void
+print_results(modes_t[nformat] m, string name, result_t(modes_t) pick)
+{
+	printf(", .%s = REAL(", name);
+	for (int i = 0; i < nformat; i++) {
+		if (i > 0)
+			printf(", ");
+		print_one_result(pick(m[i]), i);
+	}
+	printf(")");
+}
+
+void
+check(real x)
+{
+	real[nformat]		xp;
+	modes_t[nformat]	m;
+
+	for (int i = 0; i < nformat; i++) {
+		xp[i] = arg_conv(x, i);
+		m[i] = sqrt_modes(xp[i], i);
+	}
+	printf("{ .x = REAL(");
+	for (int i = 0; i < nformat; i++) {
+		if (i > 0)
+			printf(", ");
+		print_one_real(xp[i], i);
+	}
+	printf(")");
+	print_results(m, "rn", result_t func(modes_t v) { return v.rn; });
+	print_results(m, "ru", result_t func(modes_t v) { return v.ru; });
+	print_results(m, "rd", result_t func(modes_t v) { return v.rd; });
+	print_results(m, "rz", result_t func(modes_t v) { return v.rz; });
+	printf(", .inexact = REAL(");
+	for (int i = 0; i < nformat; i++)
+		printf("%s%d", i > 0 ? ", " : "", m[i].inexact ? 1 : 0);
+	printf(") },\n");
+}
+
+/* Worst cases found by searching each format, see worst_real_one */
+real[] worst_values = {
+	/* binary32 */
+	0x1.24b0b2p-72,
+	0x1.618d86p-116,
+	0x1.000002p-86,
+	0x1.aa3b7ep5,
+	0x1.aa3b7ep-51,
+	0x1.fffff6p53,
+	0x1.24b0b2p50,
+	0x1.24b0b2p36,
+	0x1.000002p-74,
+	0x1.7198ccp-116,
+	0x1.9a2854p-119,
+	0x1.1fc084p-5,
+	0x1.a8cb02p-118,
+	0x1.76c3eep94,
+	0x1.e34508p23,
+	0x1.c32e5ap16,
+	0x1.ffffe6p-57,
+	0x1.1df982p102,
+	0x1.660316p-122,
+	0x1.660316p-32,
+	0x1.e1b39cp-50,
+	0x1.e1b39cp-86,
+	0x1.9a2854p-43,
+	0x1.bebf4ap-43,
+	0x1.a2b4eep-51,
+	0x1.243c7ep-55,
+	0x1.b26d9cp36,
+	0x1.48e7a8p5,
+	0x1.660316p-46,
+	0x1.e1b39cp-82,
+	/* binary64 */
+	0x1.16999d05a93cbp-453,
+	0x1.8417be5a70b0fp-90,
+	0x1.a4cfff13120b8p-468,
+	0x1.c595ccb50c75fp-471,
+	0x1.b06b962a433dcp603,
+	0x1.d88b0fcce5a7ap-471,
+	0x1.9a06a45fda5b8p-454,
+	0x1.a36a28d02c988p-453,
+	0x1.38c3a343cf805p-681,
+	0x1.c3d214f1e4537p671,
+	0x1.3fd297dadbacap671,
+	0x1.8ad9b1d64e01ap700,
+	0x1.3e51a620277b9p-255,
+	0x1.01166b55765dfp639,
+	0x1.4bc83d2d7e8f7p577,
+	0x1.a41d622760cadp640,
+	0x1.4043fdf702235p283,
+	0x1.3d855bf4c7377p199,
+	0x1.ab6ba4197d5aap-455,
+	0x1.c9956c1e27c42p100,
+	0x1.10e41cf81c62ep-472,
+	0x1.875d07c7657a1p-454,
+	0x1.7a459ecf1fed3p-463,
+	0x1.714d25e1f19cfp-455,
+	0x1.23dd095438327p357,
+	0x1.23847a14b6107p357,
+	0x1.ff4b539dc101cp-887,
+	0x1.a024a38584127p640,
+	0x1.a39f371182157p-753,
+	0x1.0597e1fa377b5p639,
+	/* binary80 */
+	0x1.c3638d2d5a7c3f2ep-12095,
+	0x1.acf924dd8569e178p-12095,
+	0x1.02561834ca84d5d8p7757,
+	0x1.c9a5987a10d68a5cp7794,
+	0x1.89026fdbfaa5091ep-16363,
+	0x1.023842e118640508p7757,
+	0x1.061181a4627ba2c4p-12078,
+	0x1.3e592c18498df06ep7794,
+	0x1.521f946d0655d3e6p7760,
+	0x1.65b2eb928fb4ba0cp7760,
+	0x1.1e442bcc4e5b1f26p7430,
+	0x1.ef38a97333d9e596p7392,
+	0x1.60b6fc56a40d1d1ap-5217,
+	0x1.3081e93c4c8f7e3ep13334,
+	0x1.ba1751c4f36eb6cp751,
+	0x1.72370a80243563p-14114,
+	0x1.bb632a1ee9c2b09cp751,
+	0x1.c6498688825d8b3p7795,
+	0x1.ef75828ea13aa2eap13333,
+	0x1.cc40e1af15d31b0ep13414,
+	0x1.19bcab6f7d35c22p-5225,
+	0x1.4a8da1b05afc3a7ep3320,
+	0x1.2facdbc886c7ade6p-11388,
+	0x1.64a9a4987825a9f6p13452,
+	0x1.abd874911cd2ec96p7887,
+	0x1.2b9f58c897403dcap7884,
+	0x1.76a8da710dae25aep7884,
+	0x1.c339e7dfd3b1d81cp13476,
+	0x1.d7f6bacdfb300156p-16271,
+	0x1.f55df1ad66952ebap-3399,
+	/* binary128 */
+	0x1.f030589b8a41c288ef9d75aa0d15p5585,
+	0x1.fa0c4f59a5feaf6caf148dbba935p12154,
+	0x1.a068fb171409104e912987829861p13737,
+	0x1.ad8e8cb5ddbaa09b7f56330ec6a5p-9786,
+	0x1.9493da2cdfa46975ecbe336def1bp-9765,
+	0x1.5a70d5902f38455dfdecd71bc166p-15546,
+	0x1.ad2cefc26f65066da11c9da492fbp-9786,
+	0x1.7b573bfa1f418daf6fec1e9c1b3fp-15794,
+	0x1.2cc1de3cd1291b6b5b0fcd07c2cbp-15794,
+	0x1.5a3e054ecb05a2f2290e9c3037d3p1701,
+	0x1.9335f0ac715181dec7f1c59d5df3p-15757,
+	0x1.9374f377717e531b8937295a001cp-15757,
+	0x1.68df79e2eafcfa3c4104c2a61029p-101,
+	0x1.279e378e4cc699fb83786254a1dfp-11932,
+	0x1.6c31ef60485d5885323022bd3f8dp13803,
+	0x1.fdac7c3684acf865a1713115fb85p1643,
+	0x1.72ab238a63934bbf2aee628ff394p7182,
+	0x1.f08cda00ac6415783bcac228b2fbp11074,
+	0x1.f50b7217676ed7292871a987522p8184,
+	0x1.e7d100f22c8e991883928d472b57p4868,
+	0x1.fae10cd146935eab771eb2f720dep11074,
+	0x1.85883e50f9f492159567ef22a507p7182,
+	0x1.915b06525fb99f06f20e05b23546p8262,
+	0x1.800d6e2fac9364795c86649eb70ap1972,
+	0x1.07a0b38315834abb28d156411368p8040,
+	0x1.0b50fdd42969d2021ad25afefb7bp4874,
+	0x1.90f3bc2ab365250f719d39149f43p-13613,
+	0x1.5952c2de7f1276a9d74791fe476cp8040,
+	0x1.b131e2ea3a33ccb06bb879e90287p8034,
+	0x1.ab4702177ffe6661dbedf98f020ep-3914,
+};
+
+void
+main()
+{
+	clamp_args = true;
+	for (int i = 0; i < dim(worst_values); i++)
+		check(worst_values[i]);
+	clamp_args = false;
+	for (real r = 1e-38; r < 1e38; r *= 11)
+		check(imprecise(r, prec));
+	sqrt_values(check);
+}
+
+main();

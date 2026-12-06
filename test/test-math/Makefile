@@ -3,130 +3,169 @@
 
 NICKLE=nickle
 
-REAL_TRIG = \
-	test-acos.h \
-	test-acosh.h \
-	test-acospi.h \
-	test-asin.h \
-	test-asinh.h \
-	test-asinpi.h \
-	test-atan.h \
-	test-atan2.h \
-	test-atanh.h \
-	test-atanpi.h \
-	test-atan2pi.h \
-	test-cos.h \
-	test-cosh.h \
-	test-cospi.h \
-	test-sin.h \
-	test-sinh.h \
-	test-sinpi.h \
-	test-tan.h \
-	test-tanh.h \
-	test-tanpi.h
+# Generators run in their own directory and load shared code from ../common
 
-REAL_EXP = \
-	test-compoundn.h \
-	test-exp.h \
-	test-exp10.h \
-	test-exp2.h \
-	test-expm1.h \
-	test-exp10m1.h \
-	test-exp2m1.h \
-	test-log.h \
-	test-log10.h \
-	test-logp1.h \
-	test-log2.h \
-	test-log10p1.h \
-	test-log2p1.h \
-	test-pow.h \
-	test-pown.h \
-	test-powr.h \
-	test-rootn.h
+TRIGONOMETRIC = \
+	trigonometric/test-acos.h \
+	trigonometric/test-acospi.h \
+	trigonometric/test-asin.h \
+	trigonometric/test-asinpi.h \
+	trigonometric/test-atan.h \
+	trigonometric/test-atan2.h \
+	trigonometric/test-atan2pi.h \
+	trigonometric/test-atanpi.h \
+	trigonometric/test-cos.h \
+	trigonometric/test-cospi.h \
+	trigonometric/test-sin.h \
+	trigonometric/test-sinpi.h \
+	trigonometric/test-tan.h \
+	trigonometric/test-tanpi.h
 
-REAL_NARROW = \
-	test-fadd.h \
-	test-fsub.h \
-	test-fmul.h \
-	test-fdiv.h \
-	test-fsqrt.h \
-	test-ffma.h \
-	test-dadd.h \
-	test-dsub.h \
-	test-dmul.h \
-	test-ddiv.h \
-	test-dsqrt.h \
-	test-dfma.h
+HYPERBOLIC = \
+	hyperbolic/test-acosh.h \
+	hyperbolic/test-asinh.h \
+	hyperbolic/test-atanh.h \
+	hyperbolic/test-cosh.h \
+	hyperbolic/test-sinh.h \
+	hyperbolic/test-tanh.h
 
-REAL_OTHER = \
-	test-cbrt.h \
-	test-ceil.h \
-	test-erf.h \
-	test-erfc.h \
-	test-floor.h \
-	test-fromfp.h \
-	test-fromfpx.h \
-	test-hypot.h \
-	test-j0.h \
-	test-j1.h \
-	test-jn.h \
-	test-y0.h \
-	test-y1.h \
-	test-yn.h \
-	test-nextafter.h \
-	test-nextdown.h \
-	test-nextup.h \
-	test-lgamma.h \
-	test-remainder.h \
-	test-remquo.h \
-	test-round.h \
-	test-roundeven.h \
-	test-rsqrt.h \
-	test-scalbn.h \
-	test-setpayload.h \
-	test-setpayloadsig.h \
-	test-sqrt.h \
-	test-tgamma.h \
-	test-totalorder.h \
-	test-totalordermag.h \
-	test-ufromfp.h \
-	test-ufromfpx.h
+EXPONENTIAL = \
+	exponential/test-exp.h \
+	exponential/test-exp10.h \
+	exponential/test-exp10m1.h \
+	exponential/test-exp2.h \
+	exponential/test-exp2m1.h \
+	exponential/test-expm1.h \
+	exponential/test-ilogb.h \
+	exponential/test-ldexp.h \
+	exponential/test-log.h \
+	exponential/test-log10.h \
+	exponential/test-log10p1.h \
+	exponential/test-log2.h \
+	exponential/test-log2p1.h \
+	exponential/test-logb.h \
+	exponential/test-logp1.h \
+	exponential/test-scalb.h \
+	exponential/test-scalbn.h
 
-COMPLEX_TRIG = \
-	test-cacos.h \
-	test-cacosh.h \
-	test-casin.h \
-	test-casinh.h \
-	test-catan.h \
-	test-catanh.h \
-	test-ccos.h \
-	test-ccosh.h \
-	test-csin.h \
-	test-csinh.h \
-	test-ctan.h \
-	test-ctanh.h
+POWER = \
+	power/test-cbrt.h \
+	power/test-compoundn.h \
+	power/test-hypot.h \
+	power/test-pow.h \
+	power/test-pown.h \
+	power/test-powr.h \
+	power/test-rootn.h \
+	power/test-rsqrt.h \
+	power/test-sqrt.h
 
-COMPLEX_EXP = \
-	test-cexp.h \
-	test-clog.h \
-	test-cpow.h
+ERROR_GAMMA = \
+	error_gamma/test-erf.h \
+	error_gamma/test-erfc.h \
+	error_gamma/test-lgamma.h \
+	error_gamma/test-tgamma.h
 
-COMPLEX_OTHER = \
-	test-csqrt.h
+NEAREST_INTEGER = \
+	nearest_integer/test-ceil.h \
+	nearest_integer/test-floor.h \
+	nearest_integer/test-fromfp.h \
+	nearest_integer/test-fromfpx.h \
+	nearest_integer/test-llrint.h \
+	nearest_integer/test-llround.h \
+	nearest_integer/test-lrint.h \
+	nearest_integer/test-lround.h \
+	nearest_integer/test-nearbyint.h \
+	nearest_integer/test-rint-vec.h \
+	nearest_integer/test-round.h \
+	nearest_integer/test-roundeven.h \
+	nearest_integer/test-trunc.h \
+	nearest_integer/test-ufromfp.h \
+	nearest_integer/test-ufromfpx.h
+
+REMAINDER = \
+	remainder/test-fmod.h \
+	remainder/test-remainder.h \
+	remainder/test-remquo.h
+
+MANIPULATION = \
+	manipulation/test-copysign.h \
+	manipulation/test-nextafter.h \
+	manipulation/test-nextdown.h \
+	manipulation/test-nextup.h \
+	manipulation/test-setpayload.h \
+	manipulation/test-setpayloadsig.h
+
+MAX_MIN = \
+	max_min/test-fdim.h \
+	max_min/test-fmax.h \
+	max_min/test-fmin.h
+
+FMA = \
+	fma/test-fma-vec.h
+
+NARROWING = \
+	narrowing/test-dadd.h \
+	narrowing/test-ddiv.h \
+	narrowing/test-dfma.h \
+	narrowing/test-dmul.h \
+	narrowing/test-dsqrt.h \
+	narrowing/test-dsub.h \
+	narrowing/test-fadd.h \
+	narrowing/test-fdiv.h \
+	narrowing/test-ffma.h \
+	narrowing/test-fmul.h \
+	narrowing/test-fsqrt.h \
+	narrowing/test-fsub.h
+
+COMPARISON = \
+	comparison/test-totalorder.h \
+	comparison/test-totalordermag.h
+
+CLASSIFICATION = \
+	classification/test-finite.h \
+	classification/test-isinf.h \
+	classification/test-isnan.h
+
+BESSEL = \
+	bessel/test-j0.h \
+	bessel/test-j1.h \
+	bessel/test-jn.h \
+	bessel/test-y0.h \
+	bessel/test-y1.h \
+	bessel/test-yn.h
+
+COMPLEX = \
+	complex/test-cacos.h \
+	complex/test-cacosh.h \
+	complex/test-casin.h \
+	complex/test-casinh.h \
+	complex/test-catan.h \
+	complex/test-catanh.h \
+	complex/test-ccos.h \
+	complex/test-ccosh.h \
+	complex/test-cexp.h \
+	complex/test-clog.h \
+	complex/test-cpow.h \
+	complex/test-csin.h \
+	complex/test-csinh.h \
+	complex/test-csqrt.h \
+	complex/test-ctan.h \
+	complex/test-ctanh.h
 
 TEST_FILES = \
-	$(REAL_TRIG) $(REAL_EXP) $(REAL_NARROW) $(REAL_OTHER) \
-	$(COMPLEX_TRIG) $(COMPLEX_EXP) $(COMPLEX_OTHER) \
-	test-fma-vec.h test-long-double-vec.h
+	$(TRIGONOMETRIC) $(HYPERBOLIC) $(EXPONENTIAL) $(POWER) \
+	$(ERROR_GAMMA) $(NEAREST_INTEGER) $(REMAINDER) $(MANIPULATION) \
+	$(MAX_MIN) $(FMA) $(NARROWING) $(COMPARISON) $(CLASSIFICATION) \
+	$(BESSEL) $(COMPLEX)
 
 all: $(TEST_FILES) .clang-format-ignore
 
-$(TEST_FILES): test-complex.5c test-float.5c math-test-copyright
+$(TEST_FILES): common/test-complex.5c common/test-float.5c common/math-test-copyright
 
 .DELETE_ON_ERROR:
 
 .5c.h:
-	($(NICKLE) $< && cat math-test-copyright) > $@
+	(cd $(@D) && $(NICKLE) $(<F) && cat ../common/math-test-copyright) > $@
 
 # Ignore all but *.c and *.h without '!', which clang-format 23 changed
 .clang-format-ignore: Makefile
@@ -136,38 +175,40 @@ CC_80=x86_64-linux-gnu-gcc
 
 CC_128=aarch64-linux-gnu-gcc
 
-gen-narrowing-f-64: gen-narrowing.c
+N=narrowing
+
+$(N)/gen-narrowing-f-64: $(N)/gen-narrowing.c
 	$(CC) -g -O0 -o $@ $< -lm
 
-gen-narrowing-f-80: gen-narrowing.c
+$(N)/gen-narrowing-f-80: $(N)/gen-narrowing.c
 	$(CC_80) -g -O0 -o $@ -DWIDE_LD $< -lm
 
-gen-narrowing-f-128: gen-narrowing.c
+$(N)/gen-narrowing-f-128: $(N)/gen-narrowing.c
 	$(CC_128) -g -O0 -o $@ -DWIDE_LD $< -lm
 
-gen-narrowing-d-80: gen-narrowing.c
+$(N)/gen-narrowing-d-80: $(N)/gen-narrowing.c
 	$(CC_80) -g -O0 -o $@ -DNARROW_D -DWIDE_LD $< -lm
 
-gen-narrowing-d-128: gen-narrowing.c
+$(N)/gen-narrowing-d-128: $(N)/gen-narrowing.c
 	$(CC_128) -g -O0 -o $@ -DNARROW_D -DWIDE_LD $< -lm
 
-$(REAL_NARROW): narrow-stamp test-narrow.5c
+$(NARROWING): $(N)/narrow-stamp $(N)/test-narrow.5c
 
-GEN_NARROWING_F=gen-narrowing-f-64 gen-narrowing-f-80 gen-narrowing-f-128
-GEN_NARROWING_D=gen-narrowing-d-80 gen-narrowing-d-128
+GEN_NARROWING_F=$(N)/gen-narrowing-f-64 $(N)/gen-narrowing-f-80 $(N)/gen-narrowing-f-128
+GEN_NARROWING_D=$(N)/gen-narrowing-d-80 $(N)/gen-narrowing-d-128
 GEN_NARROWING=$(GEN_NARROWING_F) $(GEN_NARROWING_D)
 
-narrow-stamp: $(GEN_NARROWING) make-narrowing
-	./make-narrowing
+$(N)/narrow-stamp: $(GEN_NARROWING) $(N)/make-narrowing
+	cd $(N) && ./make-narrowing
 	touch $@
 
-test-setpayloadsig.h: test-setpayload.5c
+manipulation/test-setpayloadsig.h: manipulation/test-setpayload.5c
 
-test-fromfp.h test-fromfpx.h test-ufromfp.h test-ufromfpx.h: test-fromfp-common.5c
+nearest_integer/test-fromfp.h nearest_integer/test-fromfpx.h nearest_integer/test-ufromfp.h nearest_integer/test-ufromfpx.h: nearest_integer/test-fromfp-common.5c
 
-test-nextafter.h test-nextdown.h test-nextup.h: test-next-common.5c
+manipulation/test-nextafter.h manipulation/test-nextdown.h manipulation/test-nextup.h: common/test-next-common.5c
 
 clean:
-	rm -f $(GEN_NARROWING) narrow-stamp
+	rm -f $(GEN_NARROWING) $(N)/narrow-stamp
 	rm -f $(TEST_FILES)
-	rm -f test-[df]*-inc.5c
+	rm -f $(N)/test-[df]*-inc.5c

@@ -1,0 +1,195 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2025 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+load "../common/test-float.5c"
+
+real[] test_values = {
+	0, 1, 2, 3, 5, 6, 7,
+	0.25, 0.25 - 0x1p-23,
+	0x1p+23, 0x1.000002p+23, 0x1p+24, 0x1.000002p+24,
+	0x1p+52, 0x1.0000000000001p+52, 0x1p+53, 0x1.0000000000001p+53,
+	0x1p+63, 0x1.0000000000000002p+63, 0x1p+64, 0x1.0000000000000002p+64,
+	0x1p+112, 0x1.0000000000000000000000000001p+112, 0x1p+113, 0x1.0000000000000000000000000001p+113,
+	/* subnormal x and pi x */
+	0x0.e813b2f31605p-1022, 0x1.6c8badb83357fp-1022, 0x1.2345p-140, 0x1.ffffp-128, 0x1p-149,
+};
+
+real pi_4096 = pi_value(4096);
+
+real
+tanpi(real x)
+{
+	if (x == floor(x))
+		return 0;
+
+	if (is_inf(x))
+		raise nan();
+
+	real xi = real_convs[current_conversion].conv(x);
+
+	real x2 = 2 * xi;
+	if (x2 == floor(x2) && x2 % 2 == 1)
+		raise infinity((floor(xi) & 1) != 0);
+	return tan(imprecise(x, 4096) * pi_4096);
+}
+
+/* Worst cases found by searching each format, see worst_real_one */
+real[] worst_values = {
+	/* binary32 */
+	-0x1.eb800cp-4,
+	-0x1.f7a0a6p-4,
+	0x1.f308c4p-4,
+	0x1.f1cfc6p-4,
+	-0x1.cbd8d4p1,
+	0x1.97b1a8p0,
+	0x1.da5a72p2,
+	0x1.969638p0,
+	0x1.a4d17cp-2,
+	-0x1.4b16cap1,
+	0x1.a749bp-2,
+	-0x1.bf4a6ap-1,
+	0x1.0268eep-3,
+	0x1.c80cd8p2,
+	-0x1.480cd8p2,
+	-0x1.bf994p-1,
+	0x1.021cdep-3,
+	0x1.d20ba4p4,
+	0x1.e6fa2ep5,
+	0x1.6df45cp4,
+	-0x1.0731bep2,
+	0x1.c78f38p-1,
+	-0x1.3c22c8p3,
+	0x1.a708b2p5,
+	-0x1.216cc8p0,
+	-0x1.1fae7p0,
+	-0x1.a5a8f2p-2,
+	-0x1.7990cep4,
+	0x1.04736ep11,
+	-0x1.d3248p5,
+	/* binary64 */
+	0x1.d028f1f7b28dp-1023,
+	0x1.cff69227f6832p-1023,
+	-0x1.d007f1cc9e518p-1023,
+	-0x1.d0706e42ba4d6p-1023,
+	0x1.d068b76276ffep-1023,
+	-0x1.cfe7a72e3076p-1023,
+	0x1.d0b666e41ce6ap-1023,
+	-0x1.cf98a026a6e78p-1023,
+	0x1.d0ceea414fd28p-1023,
+	-0x1.cf7ee7f4bdaf4p-1023,
+	-0x1.d0b652ff847ecp-1023,
+	0x1.cf8e6edb108e2p-1023,
+	0x1.cf48fc305a54ep-1023,
+	0x1.cecc22d78c568p-1023,
+	0x1.ce4bfda6ef436p-1023,
+	-0x1.d198c5f3500e4p-1023,
+	0x1.ce399ca462b9cp-1023,
+	0x1.ce84c5b3aee0ep-1023,
+	-0x1.d1f477af9ad28p-1023,
+	0x1.cd19c0d5d9dfep-1023,
+	-0x1.ccfc3a403976cp-1023,
+	-0x1.cd953ec17c1f2p-1023,
+	-0x1.d2e1bb15b56b8p-1023,
+	-0x1.cc83853c45c9ap-1023,
+	-0x1.d3b8f98d824bp-1023,
+	0x1.cd4144907c538p-1023,
+	-0x1.cc6c1a80d0bdp-1023,
+	0x1.cba70b06e91f4p-1023,
+	-0x1.d23ddf88b91bap-1023,
+	0x1.cb5c39f11d55p-1023,
+	/* binary80 */
+	0x1.14a216b5280f60e2p-16382,
+	-0x1.14a25b43d9b27abep-16382,
+	-0x1.14d254d7e628c452p-16382,
+	0x1.14299999abbdbb12p-16382,
+	0x1.1459b5cd1e57b002p-16382,
+	0x1.136b321a52af3fp-16382,
+	-0x1.12f5648a48cfea0ap-16382,
+	-0x1.1349b8bd800c1cep-16382,
+	0x1.1306f8a69c0b54ccp-16382,
+	0x1.164e1fa3e24dd9a2p-16382,
+	0x1.152b6aa4a239b312p-16382,
+	0x1.126b1d21cb03902p-16382,
+	0x1.122c71471790c822p-16382,
+	/* binary128 */
+	0x1.1c4a258e774c3c3ba8a6a147650dp-16382,
+	-0x1.1c4cd9eac5900862a3ca2adb891bp-16382,
+	-0x1.1c3f1d9c7511652d1c489aee29bbp-16382,
+	-0x1.60577e47ab54fe92f0f6563f7102p-16383,
+	0x1.059e8d1e7c518259c1b7914154a8p-16383,
+	0x1.7b0be19ad41c195907e8070766b4p44,
+	0x1.a29269e3a7a7f8725c2b937d6928p75,
+	0x1.6296b2655de7851e2086e4dca099p-11645,
+	0x1.c4e8dde7c0e62434f78b607ef6e7p-13989,
+	0x1.b75eabf71bcad16870da86e5477dp-13989,
+	0x1.4d9f0c24c85fe9588b494e1b760fp-13988,
+	0x1.d7eed1b7b6100b03b9b52dc35d7cp-13967,
+	-0x1.1d095d69bbd7d3bf6547d8077d6p-14549,
+	-0x1.586bcf7163e922b580525e165b6ep-7370,
+	0x1.85de28f1e97dd9bf30bc322bf5efp-11579,
+	0x1.8797eb96d35f886398d4ccecc939p-11579,
+	0x1.061ec3e634e75ff3a13e83ec214ep-7318,
+	-0x1.7e7b8d60857df0cb5d21449abb37p-1358,
+	-0x1.c412cb61c15cc76274fda510d5dep-1357,
+	0x1.625033595a43540093e95e4f1837p-7345,
+	0x1.18b76944369ce8df06e763aa99f1p-7318,
+	0x1.df46ca9c1ade090330b1c982556bp-7407,
+	-0x1.1888d2dc28d098d7d605b86ba481p-14709,
+	-0x1.184e9f80e173cdc9517a464bdc71p-1358,
+	-0x1.de119b2d490b3cfdbe7eb8da3159p-3534,
+	0x1.59d456631a05e317e62dffabfd71p-3802,
+	-0x1.f3223a45d8f8ba8e7bb28eca6d49p-14376,
+	0x1.681e88f419173b4be9f0a20b54e5p-3359,
+	0x1.2fe489e8f790a6147dcda0cac27fp-7358,
+	-0x1.7172abd0127d25c5ed59a2fe8d19p-1357,
+};
+
+void
+main()
+{
+	worst_real_one(worst_values, tanpi);
+	for (int i = 0; i < dim(test_values); i++) {
+		real ri = imprecise(test_values[i], prec);
+		compute_real_one(ri, tanpi);
+		compute_real_one(-ri, tanpi);
+	}
+	for (real r = 1e-38; r < 1e38; r *= 2.1) {
+		real ri = imprecise(r, prec);
+		compute_real_one(ri, tanpi);
+		compute_real_one(-ri, tanpi);
+	}
+}
+
+main();

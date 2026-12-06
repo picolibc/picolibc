@@ -1,0 +1,112 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+load "../common/test-float.5c"
+
+/* x * 2**n for integral n */
+real
+scalb(real x, real n)
+{
+	if (is_nan(x) || is_nan(n))
+		raise nan();
+	x = in_format(x);
+	if (is_zero(n))
+		return x;
+	if (is_inf(n)) {
+		if ((is_zero(x) && n > 0) || (is_inf(x) && n < 0))
+			raise nan();
+		if (n > 0)
+			raise infinity(x < 0);
+		return copysign(plus_zero, x);
+	}
+	if (n != floor(n))
+		raise nan();
+	/* Beyond these, the result is zero or infinite in every format */
+	n = min(max(n, -70000), 70000);
+	return x * 2**floor(n);
+}
+
+real[*] x_values = {
+	plus_zero, plus_inf, nan_arg,
+	min_denorm_binary32, min_binary32, max_binary32,
+	min_denorm_binary64, max_binary64,
+	min_denorm_binary128, max_binary128,
+	1, 1.5, pi,
+};
+
+real[*] n_values = {
+	plus_zero, 1, 0.5, 2.5, 23, 24, 100, 127, 128, 149, 150, 1000, 1023, 1024, 1074, 1075,
+	16000, 16383, 16384, 16445, 16446, 16494, 16495, 1e30, plus_inf, nan_arg,
+};
+
+void
+compute_signs(real x, real n)
+{
+	compute_real_real( x,  n, scalb);
+	compute_real_real(-x,  n, scalb);
+	compute_real_real( x, -n, scalb);
+	compute_real_real(-x, -n, scalb);
+}
+
+int
+offset(int x)
+{
+	if (abs(x) > 1000)
+		return 3001;
+	if (abs(x) > 100)
+		return 101;
+	if (abs(x) > 10)
+		return 11;
+	return 1;
+}
+
+void
+main()
+{
+	for (int i = 0; i < dim(x_values); i++)
+		for (int j = 0; j < dim(n_values); j++)
+			compute_signs(x_values[i], n_values[j]);
+	/* one sign combination for each pair, in turn */
+	int k = 0;
+	for (real x = 1e-38; x < 1e38; x *= 1111) {
+		real xi = imprecise(x, prec);
+		for (int n = 0; n <= 16495; n += offset(n)) {
+			compute_real_real((k & 1) != 0 ? -xi : xi, (k & 2) != 0 ? -n : n, scalb);
+			k++;
+		}
+	}
+}
+
+main();

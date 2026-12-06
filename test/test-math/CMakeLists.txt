@@ -33,105 +33,159 @@
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
-set(tests_real_trig
+# Tests by directory, one per C23 7.12 section plus complex and common
+set(tests_trigonometric
   test-acos
-  test-acosh
   test-acospi
   test-asin
-  test-asinh
   test-asinpi
   test-atan
   test-atan2
-  test-atanh
-  test-atanpi
   test-atan2pi
+  test-atanpi
   test-cos
-  test-cosh
   test-cospi
   test-sin
   test-sincos-cos
   test-sincos-sin
-  test-sinh
   test-sinpi
   test-tan
-  test-tanh
   test-tanpi
 )
 
-set(tests_real_exp
-  test-compoundn
+set(tests_hyperbolic
+  test-acosh
+  test-asinh
+  test-atanh
+  test-cosh
+  test-sinh
+  test-tanh
+)
+
+set(tests_exponential
   test-exp
   test-exp10
-  test-exp2
-  test-expm1
-  test-exp2m1
   test-exp10m1
+  test-exp2
+  test-exp2m1
+  test-expm1
+  test-ilogb
+  test-ldexp
   test-log
   test-log10
-  test-logp1
-  test-log2
   test-log10p1
+  test-log2
   test-log2p1
+  test-logb
+  test-logp1
+  test-scalb
+  test-scalbn
+)
+
+set(tests_power
+  test-cbrt
+  test-compoundn
+  test-hypot
   test-pow
   test-pown
   test-powr
+  test-rootn
+  test-rsqrt
+  test-sqrt
 )
 
-set(tests_real_narrow
-  test-fadd
-  test-fsub
-  test-fmul
-  test-fdiv
-  test-fsqrt
-  test-ffma
-  test-dadd
-  test-dsub
-  test-dmul
-  test-ddiv
-  test-dsqrt
-  test-dfma
-)
-
-set(tests_real_other
-  test-canonicalize
-  test-cbrt
-  test-ceil
+set(tests_error_gamma
   test-erf
   test-erfc
+  test-lgamma
+  test-tgamma
+)
+
+set(tests_nearest_integer
+  test-ceil
   test-floor
   test-fromfp
   test-fromfpx
-  test-hypot
+  test-llrint
+  test-llround
+  test-lrint
+  test-lround
+  test-nearbyint
+  test-rint
+  test-rint-vec
+  test-round
+  test-roundeven
+  test-trunc
+  test-ufromfp
+  test-ufromfpx
+)
+
+set(tests_remainder
+  test-drem
+  test-fmod
+  test-remainder
+  test-remquo-quo
+)
+
+set(tests_manipulation
+  test-canonicalize
+  test-copysign
+  test-nextafter
+  test-nextdown
+  test-nextup
+  test-setpayload
+  test-setpayloadsig
+)
+
+set(tests_max_min
+  test-fdim
+  test-fmax
+  test-fmin
+)
+
+set(tests_fma
+  test-fma
+)
+
+set(tests_narrowing
+  test-dadd
+  test-ddiv
+  test-dfma
+  test-dmul
+  test-dsqrt
+  test-dsub
+  test-fadd
+  test-fdiv
+  test-ffma
+  test-fmul
+  test-fsqrt
+  test-fsub
+  test-narrow-fenv
+)
+
+set(tests_comparison
   test-iseqsig
+  test-totalorder
+  test-totalordermag
+)
+
+set(tests_classification
+  test-finite
+  test-isinf
+  test-isnan
+  test-m68k-inf
+)
+
+set(tests_bessel
   test-j0
   test-j1
   test-jn
   test-y0
   test-y1
   test-yn
-  test-lgamma
-  test-m68k-inf
-  test-nextafter
-  test-nextdown
-  test-nextup
-  test-remainder
-  test-remquo-quo
-  test-rootn
-  test-round
-  test-roundeven
-  test-rsqrt
-  test-scalbn
-  test-setpayload
-  test-setpayloadsig
-  test-sqrt
-  test-tgamma
-  test-totalorder
-  test-totalordermag
-  test-ufromfp
-  test-ufromfpx
-  )
+)
 
-set(tests_complex_trig
+set(tests_complex
   test-cacos
   test-cacosh
   test-casin
@@ -140,54 +194,58 @@ set(tests_complex_trig
   test-catanh
   test-ccos
   test-ccosh
+  test-cexp
+  test-clog
+  test-cpow
   test-csin
   test-csinh
+  test-csqrt
+  test-csqrt-special
   test-ctan
   test-ctanh
 )
 
-set(tests_complex_exp
-  test-cexp
-  test-clog
-  test-cpow
-)
-
-set(tests_complex_other
-  test-csqrt
-  test-csqrt-special
+set(tests_common
+  test-add
   test-complex-funcs
+  test-fenv
+  test-fenv-names
+  test-fp-fast-fma
+  test-long-double-conv
+  test-math-errhandling
+  test-math-funcs
+  test-math_h
+  test-rounding-mode
   test-tgmath
 )
 
-set(tests_other
-  test-add
-  test-fenv
-  test-fenv-names
-  test-fma
-  test-fp-fast-fma
-  test-long-double
-  test-math-errhandling
-  test-math_h
-  test-math-funcs
-  test-narrow-fenv
-  test-rint
-  )
+set(tests_dirs
+  trigonometric
+  hyperbolic
+  exponential
+  power
+  error_gamma
+  nearest_integer
+  remainder
+  manipulation
+  max_min
+  fma
+  narrowing
+  comparison
+  classification
+  bessel
+  complex
+  common
+)
 
-set(tests
-  ${tests_real_trig}
-  ${tests_real_exp}
-  ${tests_real_narrow}
-  ${tests_real_other}
-  ${tests_complex_trig}
-  ${tests_complex_exp}
-  ${tests_complex_other}
-  ${tests_other}
-  )
-
-foreach(test IN LISTS tests)
-  picolibc_test(${test})
+foreach(dir IN LISTS tests_dirs)
+  foreach(test IN LISTS tests_${dir})
+    picolibc_test(${test} DIR ${dir})
+    target_include_directories(${test} PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/${dir}
+      ${CMAKE_CURRENT_SOURCE_DIR}/common)
+  endforeach()
 endforeach()
 
 # test-rounding-mode needs a second source file
-picolibc_test(test-rounding-mode test-rounding-mode-sub.c)
-
+target_sources(test-rounding-mode PRIVATE common/test-rounding-mode-sub.c)

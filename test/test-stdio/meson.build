@@ -43,6 +43,7 @@ tests = [
   'test-funopen',
   'test-fwrite-fast-path',
   'test-fwrite-error',
+  'test-long-double-io',
   'test-put',
   'test-sprintf-percent-n',
   'test-sprintf-s',

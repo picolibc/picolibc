@@ -1,0 +1,205 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2025 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+load "../common/test-float.5c"
+
+real[] test_values = {
+        0x1p-23,
+	0x1p+10,
+	-0x1p100001,
+};
+
+real
+exp2m1(real x)
+{
+	/*
+	 * Below -2100, 2**x is under 2**-2048, so 2**x - 1 rounds to -1
+	 * at 2048 bits. Skip computing 2**x, which takes as many
+	 * squarings as the argument's exponent
+	 */
+	if (x < -2100)
+		return imprecise(-1, 2048);
+	/* tiny x needs enough bits that 1 + x keeps 2048 of them */
+	int p = 2048;
+	if (x != 0 && abs(x) < 1)
+		p -= exponent(imprecise(abs(x)));
+	real xi = imprecise(x, p);
+	if (p > 2048)
+		return exp(xi * log(imprecise(2, p))) - 1;
+	return pow(2, xi) - 1;
+}
+
+/* Worst cases found by searching each format, see worst_real_one */
+real[] worst_values = {
+	/* binary32 */
+	-0x1.6fe568p-16,
+	-0x1.6cb6f4p-16,
+	0x1.501aa8p-16,
+	-0x1.ebb46ep-17,
+	-0x1.52751p-7,
+	0x1.644dfap-17,
+	-0x1.d446p-8,
+	0x1.15ad82p-16,
+	-0x1.9428c6p-9,
+	0x1.e678acp-3,
+	0x1.3e1ec4p-126,
+	0x1.047d56p5,
+	-0x1.762da8p-14,
+	0x1.9feac4p-56,
+	0x1.bf1fd6p-39,
+	-0x1.7ff2aep-14,
+	-0x1.d1604cp-71,
+	-0x1.6ebdp-91,
+	0x1.49ec9ep-44,
+	0x1.9464aep-122,
+	-0x1.0d8088p-57,
+	0x1.6336eap-72,
+	0x1.de0572p-81,
+	0x1.7c3972p-64,
+	0x1.56023cp-46,
+	-0x1.56023cp-94,
+	0x1.a109d4p-119,
+	-0x1.b9351p-60,
+	0x1.79fb52p-65,
+	-0x1.263b4cp-94,
+	/* binary64 */
+	-0x1.ff2fa6196fd34p-1023,
+	-0x1.4dcc1f41a2716p-1022,
+	-0x1.2da883d75a0f2p-1022,
+	-0x1.889d7b5d7511cp-1023,
+	0x1.477fa8e3589bap-1022,
+	0x1.4457b1595c81dp-1022,
+	0x1.d180433a6c48p-1023,
+	0x1.d28595bcffdf4p-1023,
+	-0x1.5e1928d8eeb35p-1022,
+	-0x1.601e0b90ce9e3p-1022,
+	0x1.479eecb532e7ep-1022,
+	0x1.29323aec3a494p-1022,
+	0x1.d2306eb660456p-1023,
+	-0x1.c921f8c60b702p-1023,
+	-0x1.b16af6f1e0612p-1023,
+	0x1.d1fb761db56dep-1023,
+	-0x1.5457ae000e4ap-1022,
+	-0x1.5521ccd8ea0bcp-1022,
+	-0x1.404b4a89e938cp-1022,
+	-0x1.48bfca1fb99cap-1022,
+	-0x1.5e6cae1da95ddp-1022,
+	-0x1.388746da6114ap-1022,
+	-0x1.d9079a8a0f80ep-1023,
+	-0x1.4e77a56de7e33p-1022,
+	0x1.f75040270c0fcp-1023,
+	0x1.2eb8ad6f346abp-1022,
+	0x1.472af3135e1d3p-1022,
+	-0x1.1a3f7dcb15afbp-1022,
+	-0x1.56fc8fbf6e98cp-1022,
+	-0x1.fdd8b125d5fep-1023,
+	/* binary80 */
+	0x1.4f2baca766463114p-16382,
+	0x1.4e61e1a3a1d8d78ep-16382,
+	0x1.d84bfe09ef5ee1d4p-16383,
+	0x1.b9e015e640b44c74p-16383,
+	-0x1.3459afde103e85dp-16382,
+	-0x1.cb90ba352207e3c8p-16383,
+	-0x1.2cc22628d780f46p-16382,
+	-0x1.7b73a02e86eae4ccp-16383,
+	0x1.cec313fe82eea54p-16384,
+	-0x1.fa18c2e6e7e60dp-16384,
+	0x1.8746c2cc7279be2p-1,
+	-0x1.456a6e61c0b8c86p-16384,
+	-0x1.98f486797e7634e8p-1,
+	-0x1.a3372d119baa0f8p-1,
+	-0x1.78349c0ec7c5a0fcp-7680,
+	-0x1.60b964cc4664a3fp-1470,
+	-0x1.62f49578a46c84dp-1470,
+	-0x1.de39286e0f736c5ep-1468,
+	0x1.6e646b53d3205634p-6377,
+	0x1.22c78c862eea8ceap-8612,
+	0x1.b783c295236b178ap-6339,
+	-0x1.8c36f88983c05308p-13857,
+	-0x1.9557a6d1f52f9c24p-4523,
+	0x1.59cb7d3366ae6ff8p-6385,
+	0x1.596623ac357019c6p-6385,
+	0x1.c6f6067f624b14fcp-6339,
+	-0x1.1b4220d6ed47eab8p-4520,
+	-0x1.9b4b645f5069c198p-4523,
+	-0x1.685fb1830eada8d6p-11544,
+	-0x1.735c9875f6403e6ap-14213,
+	/* binary128 */
+	-0x1.790bb8404992881ead612a86758p-16383,
+	-0x1.7947a5439b159cfb2a8abbc95922p-16383,
+	-0x1.22e689b9abb071884986e0f6d8e3p-16382,
+	0x1.b3d6fc1fdb3c062097471980ab8ap-16383,
+	-0x1.5b4a1a085edd8558dfdbb5b0592p-16382,
+	0x1.607a9a62dfcabcec327f909aa8f5p-16382,
+	0x1.03713f7edf63204df3bc2d619a1dp-16382,
+	0x1.a9d792328848b84cab5d1e0dff58p-16383,
+	0x1.a2de4998efcf51fbc2a9d4e9ad1p-16384,
+	0x1.cb309e119583cf2584b2e4a8d6a8p-16384,
+	0x1.af8655ad9658e1c986a936485b7p-16385,
+	0x1.efb96bc6a59bfc3d5752a1ab4edp-16385,
+	0x1.23778cc7095a36f87f2590a791c8p12,
+	0x1.bb5696679615aa927902fee40576p-5080,
+	0x1.a82185e58381df27ae111e7288c6p-734,
+	0x1.1cd0021897d6f2c7ab2d10319379p-16152,
+	0x1.c75a946737f28e8164855446451dp-733,
+	-0x1.0eef870c9d0638d4c4262a9c5dbcp-10358,
+	0x1.39157c8389207984ccd18bd8c632p-11639,
+	0x1.ba798f3e4aa66981ca23ba645fb3p-5080,
+	0x1.b7ff42bf70b6c13af4f63a5ee3d7p-11560,
+	-0x1.6768533bf90b8eeaf1246a30ac39p-10496,
+	-0x1.615f5faf40dbd7cd58f233ef489ap-10496,
+	-0x1.a065f83ee16ae8f0ba2fb70b8628p-10518,
+	0x1.352692fe3c7addadfb009adf9e82p-11762,
+	0x1.74d0c6e1b06d94acd4cf7997c84dp-668,
+	-0x1.cc43ea38aa6cb6b9db7176fbc038p-1460,
+	0x1.9d1a7e275a83896dfdc081b1d4f6p-1635,
+	0x1.311e91f9a914fb9a1734a4d061f9p-7729,
+	-0x1.5141347af940b4cbb2294ee05cb2p-15170,
+};
+
+void
+main()
+{
+	worst_real_one(worst_values, exp2m1);
+        for (int i = 0; i < dim(test_values); i++)
+                compute_real_one(test_values[i], exp2m1);
+	for (real r = 1e-38; r < 87; r *= 1.5) {
+		real ri = imprecise(r, prec);
+		compute_real_one(ri, exp2m1);
+		compute_real_one(-ri, exp2m1);
+	}
+}
+
+main();

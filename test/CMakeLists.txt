@@ -75,8 +75,15 @@ set(tests_fail
   test-hosted-exit-fail
   )
   
+# picolibc_test(name [DIR dir] [extra sources...]) builds [dir/]name.c
 function(picolibc_test test)
-  add_executable(${test} ${test}.c ${ARGN})
+  cmake_parse_arguments(PARSE_ARGV 1 arg "" "DIR" "")
+  if(arg_DIR)
+    set(src ${arg_DIR}/${test}.c)
+  else()
+    set(src ${test}.c)
+  endif()
+  add_executable(${test} ${src} ${arg_UNPARSED_ARGUMENTS})
 
   target_link_libraries(${test} LINK_PUBLIC ${PICOLIBC_TEST_LINK_LIBRARIES})
 

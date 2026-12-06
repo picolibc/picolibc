@@ -33,150 +33,189 @@
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
-tests_real_trig = [
-  'test-acos',
-  'test-acosh',
-  'test-acospi',
-  'test-asin',
-  'test-asinh',
-  'test-asinpi',
-  'test-atan',
-  'test-atan2',
-  'test-atanh',
-  'test-atanpi',
-  'test-atan2pi',
-  'test-cos',
-  'test-cosh',
-  'test-cospi',
-  'test-sin',
-  'test-sincos-cos',
-  'test-sincos-sin',
-  'test-sinh',
-  'test-sinpi',
-  'test-tan',
-  'test-tanh',
-  'test-tanpi',
-]
+# Tests by directory, one per C23 7.12 section plus complex and common
+tests_dirs = {
+  'trigonometric': [
+    'test-acos',
+    'test-acospi',
+    'test-asin',
+    'test-asinpi',
+    'test-atan',
+    'test-atan2',
+    'test-atan2pi',
+    'test-atanpi',
+    'test-cos',
+    'test-cospi',
+    'test-sin',
+    'test-sincos-cos',
+    'test-sincos-sin',
+    'test-sinpi',
+    'test-tan',
+    'test-tanpi',
+  ],
+  'hyperbolic': [
+    'test-acosh',
+    'test-asinh',
+    'test-atanh',
+    'test-cosh',
+    'test-sinh',
+    'test-tanh',
+  ],
+  'exponential': [
+    'test-exp',
+    'test-exp10',
+    'test-exp10m1',
+    'test-exp2',
+    'test-exp2m1',
+    'test-expm1',
+    'test-ilogb',
+    'test-ldexp',
+    'test-log',
+    'test-log10',
+    'test-log10p1',
+    'test-log2',
+    'test-log2p1',
+    'test-logb',
+    'test-logp1',
+    'test-scalb',
+    'test-scalbn',
+  ],
+  'power': [
+    'test-cbrt',
+    'test-compoundn',
+    'test-hypot',
+    'test-pow',
+    'test-pown',
+    'test-powr',
+    'test-rootn',
+    'test-rsqrt',
+    'test-sqrt',
+  ],
+  'error_gamma': [
+    'test-erf',
+    'test-erfc',
+    'test-lgamma',
+    'test-tgamma',
+  ],
+  'nearest_integer': [
+    'test-ceil',
+    'test-floor',
+    'test-fromfp',
+    'test-fromfpx',
+    'test-llrint',
+    'test-llround',
+    'test-lrint',
+    'test-lround',
+    'test-nearbyint',
+    'test-rint',
+    'test-rint-vec',
+    'test-round',
+    'test-roundeven',
+    'test-trunc',
+    'test-ufromfp',
+    'test-ufromfpx',
+  ],
+  'remainder': [
+    'test-drem',
+    'test-fmod',
+    'test-remainder',
+    'test-remquo-quo',
+  ],
+  'manipulation': [
+    'test-canonicalize',
+    'test-copysign',
+    'test-nextafter',
+    'test-nextdown',
+    'test-nextup',
+    'test-setpayload',
+    'test-setpayloadsig',
+  ],
+  'max_min': [
+    'test-fdim',
+    'test-fmax',
+    'test-fmin',
+  ],
+  'fma': [
+    'test-fma',
+  ],
+  'narrowing': [
+    'test-dadd',
+    'test-ddiv',
+    'test-dfma',
+    'test-dmul',
+    'test-dsqrt',
+    'test-dsub',
+    'test-fadd',
+    'test-fdiv',
+    'test-ffma',
+    'test-fmul',
+    'test-fsqrt',
+    'test-fsub',
+    'test-narrow-fenv',
+  ],
+  'comparison': [
+    'test-iseqsig',
+    'test-totalorder',
+    'test-totalordermag',
+  ],
+  'classification': [
+    'test-finite',
+    'test-isinf',
+    'test-isnan',
+    'test-m68k-inf',
+  ],
+  'bessel': [
+    'test-j0',
+    'test-j1',
+    'test-jn',
+    'test-y0',
+    'test-y1',
+    'test-yn',
+  ],
+  'complex': [
+    'test-cacos',
+    'test-cacosh',
+    'test-casin',
+    'test-casinh',
+    'test-catan',
+    'test-catanh',
+    'test-ccos',
+    'test-ccosh',
+    'test-cexp',
+    'test-clog',
+    'test-cpow',
+    'test-csin',
+    'test-csinh',
+    'test-csqrt',
+    'test-csqrt-special',
+    'test-ctan',
+    'test-ctanh',
+  ],
+  'common': [
+    'test-add',
+    'test-complex-funcs',
+    'test-fenv',
+    'test-fenv-names',
+    'test-fp-fast-fma',
+    'test-long-double-conv',
+    'test-math-errhandling',
+    'test-math-funcs',
+    'test-math_h',
+    'test-rounding-mode',
+    'test-tgmath',
+  ],
+}
 
-tests_real_exp = [
-  'test-compoundn',
-  'test-exp',
-  'test-exp10',
-  'test-exp2',
-  'test-expm1',
-  'test-exp10m1',
-  'test-exp2m1',
-  'test-log',
-  'test-log10',
-  'test-logp1',
-  'test-log10p1',
-  'test-log2p1',
-  'test-log2',
-  'test-pow',
-  'test-pown',
-  'test-powr',
-  'test-rootn',
-]
-
-tests_real_narrow = [
-  'test-fadd',
-  'test-fsub',
-  'test-fmul',
-  'test-fdiv',
-  'test-fsqrt',
-  'test-ffma',
-  'test-dadd',
-  'test-dsub',
-  'test-dmul',
-  'test-ddiv',
-  'test-dsqrt',
-  'test-dfma',
-]
-
-tests_real_other = [
-  'test-add',
-  'test-canonicalize',
-  'test-cbrt',
-  'test-ceil',
-  'test-erf',
-  'test-erfc',
-  'test-floor',
-  'test-fromfp',
-  'test-fromfpx',
-  'test-hypot',
-  'test-iseqsig',
-  'test-j0',
-  'test-j1',
-  'test-jn',
-  'test-y0',
-  'test-y1',
-  'test-yn',
-  'test-lgamma',
-  'test-m68k-inf',
-  'test-nextafter',
-  'test-nextdown',
-  'test-nextup',
-  'test-remainder',
-  'test-remquo-quo',
-  'test-round',
-  'test-roundeven',
-  'test-rsqrt',
-  'test-setpayload',
-  'test-setpayloadsig',
-  'test-sqrt',
-  'test-tgamma',
-  'test-totalorder',
-  'test-totalordermag',
-  'test-ufromfp',
-  'test-ufromfpx',
-]
-
-tests_complex_trig = [
-  'test-cacos',
-  'test-cacosh',
-  'test-casin',
-  'test-casinh',
-  'test-catan',
-  'test-catanh',
-  'test-ccos',
-  'test-ccosh',
-  'test-csin',
-  'test-csinh',
-  'test-ctan',
-  'test-ctanh'
-]
-
-tests_complex_exp = [
-  'test-cexp',
-  'test-clog',
-  'test-cpow'
-]
-
-tests_complex_other = [
-  'test-csqrt',
-  'test-csqrt-special',
-  'test-complex-funcs',
-  'test-tgmath',
-]
-
-tests_other = [
-  'test-fenv',
-  'test-fenv-names',
-  'test-fma',
-  'test-fp-fast-fma',
-  'test-long-double',
-  'test-math-errhandling',
-  'test-math_h',
-  'test-math-funcs',
-  'test-narrow-fenv',
-  'test-rint',
-  'test-rounding-mode',
-  'test-scalbn',
-  ]
-
-tests = tests_real_trig + tests_real_exp + tests_real_narrow + tests_real_other
-tests += tests_complex_trig + tests_complex_exp + tests_complex_other
-tests += tests_other
+tests = []
+test_dir = {}
+test_inc = {}
+foreach dir, dir_tests : tests_dirs
+  tests += dir_tests
+  foreach t : dir_tests
+    test_dir += {t: dir}
+  endforeach
+  test_inc += {dir: include_directories(dir, 'common')}
+endforeach
 
 functions = [ 'acos', 'acosh', 'acospi', 'asin', 'asinh', 'asinpi',
               'atan', 'atanh', 'atanpi', 'cbrt', 'ceil', 'cos',
@@ -190,14 +229,35 @@ functions = [ 'acos', 'acosh', 'acospi', 'asin', 'asinh', 'asinpi',
 test_extra_libs = {}
 
 test_extra_src = {
-  'test-rounding-mode': files(['test-rounding-mode-sub.c']),
+  'test-rounding-mode': files(['common/test-rounding-mode-sub.c']),
   }
 
 test_extra_c_args = {
+  'test-copysign': arg_fnobuiltin,
+  'test-drem': arg_fnobuiltin,
+  'test-fdim': arg_fnobuiltin,
+  'test-finite': arg_fnobuiltin,
+  'test-fmax': arg_fnobuiltin,
+  'test-fmin': arg_fnobuiltin,
+  'test-fmod': arg_fnobuiltin,
+  'test-ilogb': arg_fnobuiltin,
+  'test-isinf': arg_fnobuiltin,
+  'test-isnan': arg_fnobuiltin,
+  'test-ldexp': arg_fnobuiltin,
+  'test-llrint': arg_fnobuiltin,
+  'test-llround': arg_fnobuiltin,
+  'test-logb': arg_fnobuiltin,
+  'test-lrint': arg_fnobuiltin,
+  'test-lround': arg_fnobuiltin,
   'test-math-errhandling': arg_fnobuiltin,
+  'test-math-funcs': arg_fnobuiltin,
   'test-narrow-fenv': arg_fnobuiltin,
+  'test-nearbyint': arg_fnobuiltin,
   'test-rint': arg_fnobuiltin,
-  'test-rounding-mode': arg_fnobuiltin
+  'test-rint-vec': arg_fnobuiltin,
+  'test-rounding-mode': arg_fnobuiltin,
+  'test-scalb': arg_fnobuiltin,
+  'test-trunc': arg_fnobuiltin
 }
 
 test_args = {}
@@ -235,7 +295,7 @@ foreach params : targets
   _link_args = target_c_args + _lib_files + get_variable('test_link_args' + target, test_link_args)
   _link_depends = get_variable('test_link_depends' + target, test_link_depends) + _libs
   foreach t1 : tests
-    t1_src = t1 + '.c'
+    t1_src = test_dir[t1] / t1 + '.c'
     test_file_name_arg=['-DTEST_FILE_NAME="' + t1 + target + '.txt"']
 
     test(t1 + target,
@@ -245,7 +305,7 @@ foreach params : targets
 		    objects: _objs,
 		    link_depends:  _link_depends,
                     link_with: test_extra_libs.get(t1, []),
-		    include_directories: inc),
+		    include_directories: [inc, test_inc[test_dir[t1]]]),
          depends: bios_bin,
 	 timeout: 120,
          suite: 'test-math',
@@ -257,13 +317,13 @@ foreach params : targets
       test_name = 'test-math-compare-' + f + target
       test_function_name_arg=['-DTEST_FUNC=' + f]
       test(test_name,
-           executable(test_name, 'test-math-compare.c',
+           executable(test_name, 'common/test-math-compare.c',
                       c_args: printf_compile_args_d + test_function_name_arg + test_extra_c_args.get(test_name, []) + _c_args,
                       link_args: printf_link_args_d + _link_args,
                       objects: _objs,
                       link_depends: _link_depends,
                       link_with: test_extra_libs.get(test_name, []),
-                      include_directories: inc),
+                      include_directories: [inc, test_inc['common']]),
            depends: bios_bin,
 	   timeout: 7200,
            suite: 'test-math-compare',
@@ -280,7 +340,7 @@ if enable_native_math_tests
       continue
     endif
 
-    t1_src = t1 + '.c'
+    t1_src = test_dir[t1] / t1 + '.c'
     t1_name = t1 + '-native'
     test_file_name_arg=['-DTEST_FILE_NAME="' + t1_name + '.txt"']
 
@@ -288,6 +348,7 @@ if enable_native_math_tests
 	 executable(t1_name, [t1_src] + test_extra_src.get(t1, []),
 		    c_args: native_c_args + test_file_name_arg + ctype_c_args,
 		    link_args: native_c_args,
+                    include_directories: test_inc[test_dir[t1]],
                     dependencies: native_lib_m),
          suite: 'test-math',
          env: test_env
@@ -300,9 +361,10 @@ if enable_native_math_tests
       test_function_name_arg=['-DTEST_FUNC=' + f]
 
       test(test_name,
-	   executable(test_name, 'test-math-compare.c',
+	   executable(test_name, 'common/test-math-compare.c',
 		      c_args: native_c_args + test_function_name_arg + ctype_c_args,
 		      link_args: native_c_args,
+                      include_directories: test_inc['common'],
                       dependencies: native_lib_m),
            suite: 'test-math-compare',
            env: test_env,
