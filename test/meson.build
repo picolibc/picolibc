@@ -40,6 +40,7 @@ tests = [
   'test-c17-names',
   'test-environ',
   'test-except',
+  'test-float-runtime',
   'test-getdate',
   'test-getopt',
   'test-hello',
