@@ -1,0 +1,88 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+load "../common/test-float.5c"
+
+/* x * y + z with one rounding; test-fma has the other vectors */
+real
+fma(real x, real y, real z)
+{
+	if (is_nan(x) || is_nan(y) || is_nan(z))
+		raise nan();
+	return x * y + z;
+}
+
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_real_real(big_arg, big_arg, 1, plus_inf, E_OVERFLOW, 0, 0);
+	special_real_real_real(big_arg, neg_arg(big_arg), 1, minus_inf, E_OVERFLOW, 0, 0);
+	special_real_real_real(min_arg, min_arg, 1, 1, E_INEXACT, 0, F_DENORM);
+	special_real_real_real(min_arg, -min_arg, 1, 1, E_INEXACT, 0, F_DENORM);
+	special_real_real_real(min_arg, min_arg, plus_zero, plus_zero, E_UNDERFLOW, 0, F_DENORM);
+	special_real_real_real(min_arg, -min_arg, plus_zero, minus_zero, E_UNDERFLOW, 0, F_DENORM);
+	special_real_real_real(nan_arg, 1, 1, nan_arg, 0, 0, 0);
+	special_real_real_real(1, nan_arg, 1, nan_arg, 0, 0, 0);
+	special_real_real_real(1, 1, nan_arg, nan_arg, 0, 0, 0);
+	special_real_real_real(snan_arg, 1, 1, nan_arg, E_INVALID, 0, 0);
+	special_real_real_real(1, snan_arg, 1, nan_arg, E_INVALID, 0, 0);
+	special_real_real_real(1, 1, snan_arg, nan_arg, E_INVALID, 0, 0);
+	special_real_real_real(plus_inf, 1, minus_inf, nan_arg, E_INVALID, 0, 0);
+	special_real_real_real(1, plus_inf, minus_inf, nan_arg, E_INVALID, 0, 0);
+	special_real_real_real(1, minus_inf, plus_inf, nan_arg, E_INVALID, 0, 0);
+	special_real_real_real(minus_inf, 1, plus_inf, nan_arg, E_INVALID, 0, 0);
+	special_real_real_real(plus_inf, plus_zero, 1, nan_arg, E_INVALID, 0, 0);
+	special_real_real_real(plus_zero, plus_inf, 1, nan_arg, E_INVALID, 0, 0);
+	special_if("defined(__PICOLIBC__)", void func() { special_real_real_real(plus_inf, plus_zero, nan_arg, nan_arg, E_INVALID, 0, 0); });
+	special_if("defined(__PICOLIBC__)", void func() { special_real_real_real(plus_zero, plus_inf, nan_arg, nan_arg, E_INVALID, 0, 0); });
+	special_if("defined(__PICOLIBC__)", void func() { special_real_real_real(plus_inf, plus_zero, snan_arg, nan_arg, E_INVALID, 0, 0); });
+	special_if("defined(__PICOLIBC__)", void func() { special_real_real_real(plus_zero, plus_inf, snan_arg, nan_arg, E_INVALID, 0, 0); });
+}
+
+void
+main()
+{
+	specials();
+	real[*] values = { 1, 1.5, 3, pi, 0x1p-20, 0x1p20 };
+	for (int i = 0; i < dim(values); i++)
+		for (int j = 0; j < dim(values); j++)
+			for (int k = 0; k < dim(values); k++) {
+				compute_real_real_real(values[i], values[j], values[k], fma);
+				compute_real_real_real(values[i], -values[j], values[k], fma);
+			}
+}
+
+main();

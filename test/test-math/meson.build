@@ -154,6 +154,7 @@ tests_dirs = {
   ],
   'fma': [
     'test-fma',
+    'test-fma-special',
   ],
   'narrowing': [
     'test-dadd',

@@ -97,9 +97,10 @@ test_binary32(void)
             max_ulp = ulp;
         if (ulp > math_ulp_binary32) {
             ret = 0;
-            printf("%5zu " FMT32 " " FMT32 " " FMT32 " got " FMT32 " want " FMT32 " ulp %" PRIdULP "\n",
-                   i + 1, P32(test_32_vec[i].x1), P32(test_32_vec[i].x2), P32(test_32(vec[i].x3), P32(y),
-                   P32(test_32_vec[i].y), ulp);
+            printf("%5zu " FMT32 " " FMT32 " " FMT32 " got " FMT32 " want " FMT32 " ulp %" PRIdULP
+                   "\n",
+                   i + 1, P32(test_32_vec[i].x1), P32(test_32_vec[i].x2), P32(test_32_vec[i].x3),
+                   P32(y), P32(test_32_vec[i].y), ulp);
         }
     }
 #ifdef TEST_HAS_SPECIAL
@@ -359,7 +360,7 @@ main(void)
 
     size_t      len = strlen(MATH_STRING(TEST_FUNC));
     size_t      want_len = 10;
-    size_t      extra = want_len - len;
+    size_t      extra = len < want_len ? want_len - len : 0;
     const char *space = spaces + strlen(spaces) - extra;
     assert(strlen(space) == extra);
     printf("    { .name = \"%s\",%s .b32 = %7" PRIdULP ", .b64 = %7" PRIdULP ", .b80 = %7" PRIdULP

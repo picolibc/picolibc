@@ -162,6 +162,7 @@ set(tests_max_min
 
 set(tests_fma
   test-fma
+  test-fma-special
 )
 
 set(tests_narrowing

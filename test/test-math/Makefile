@@ -112,6 +112,7 @@ MAX_MIN = \
 	max_min/test-fminimum-num.h
 
 FMA = \
+	fma/test-fma-special.h \
 	fma/test-fma-vec.h
 
 NARROWING = \
@@ -189,7 +190,8 @@ FORMAT_FILES = \
 	max_min/test-fminimum.h \
 	max_min/test-fminimum-mag.h \
 	max_min/test-fminimum-mag-num.h \
-	max_min/test-fminimum-num.h
+	max_min/test-fminimum-num.h \
+	fma/test-fma-special.h
 
 .DELETE_ON_ERROR:
 
