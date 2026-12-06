@@ -37,20 +37,20 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t) && __SIZEOF_DOUBLE__ == 8
+#if defined(float_t) && defined(__FLOAT64_HW)
 
-/* float in double, for the same results as jn */
+/* float in binary64, for the same results as jn */
 float
 jnf(int n, float x)
 {
     float r;
 
-    /* without double hardware, float raises the exceptions */
+    /* float raises the exceptions */
     if (isnan(x))
         return clang_barrier_nan(x) + x;
     if (isinf(x))
         return 0.0f;
-    r = (float)jn(n, (double)x);
+    r = (float)_NAME_64(jn)(n, (__float64)x);
     if (x == 0)
         return r;
     return __math_inexactf(r);

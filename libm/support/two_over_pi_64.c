@@ -35,8 +35,6 @@
 
 #include "local-math.h"
 
-#ifdef HAVE_FLOAT64
-
 /*
  * 2/π, truncated, as 32-bit words, most significant first, after two
  * zero words so the fixed point reduction can start before the binary
@@ -60,5 +58,3 @@ const uint32_t __math_two_over_pi_64[41] = {
     0x6d367ecf, 0x27cb09b7, 0x4f463f66, 0x9e5fea2d, 0x7527bac7, 0xebe5f17b, 0x3d0739f7,
     0x8a5292ea, 0x6bfb5fb1, 0x1f8d5d08, 0x56033046, 0xfc7b6bab, 0xf0cfbc20,
 };
-
-#endif

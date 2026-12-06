@@ -96,11 +96,13 @@ u64_mulhi_u32(uint64_t a, uint32_t b)
 
 /*
  * Without that multiply, (a * b) >> 64 is a long sequence of calls or
- * partial products, so when optimizing for size, or always on 16-bit
- * MSP430, keep it and s64_mulhi_s64 out of line, in support/mulhi64.c
+ * partial products, so when optimizing for size, or always on 8-bit AVR
+ * and 16-bit MSP430, keep it and s64_mulhi_s64 out of line, in
+ * support/mulhi64.c
  */
-#if defined(__MATH_NO_MUL32X64)                                                                 \
-    && (defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__) || defined(__MSP430__))
+#if defined(__MATH_NO_MUL32X64)                                                             \
+    && (defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__) || defined(__AVR__) \
+        || defined(__MSP430__))
 #define __MATH_MUL_OUT_OF_LINE
 #endif
 
@@ -203,9 +205,79 @@ u64_isqrt(uint64_t s)
     return q;
 }
 
+/* 2^127 / b for b in [2^63, 2^64), within 2^-60 relative, from below */
+static __always_inline uint64_t
+u64_recip(uint64_t b)
+{
+    /* 16-bit estimate from the 32-bit divide, then three Newton steps */
+    uint64_t r = (uint64_t)(0xffffffffU / (uint32_t)(b >> 48)) << 47;
+    int      i;
+
+    if (b == 0x8000000000000000ULL)
+        return 0xffffffffffffffffULL;
+    for (i = 0; i < 3; i++) {
+        /* r += r (1 - b r), with b r as Q63 */
+        int64_t e = (int64_t)(0x8000000000000000ULL - u64_mulhi_u64(b, r));
+
+        r += (uint64_t)s64_mulhi_u64(e, r) * 2;
+    }
+    return r;
+}
+
+/* about sqrt(h 2^64 + l), at most 1 above its floor, for h in [2^62, 2^64) */
+static __always_inline uint64_t
+u128_isqrt(uint64_t h, uint64_t l)
+{
+    uint32_t y = u64_isqrt(h);
+    uint64_t r = h - (uint64_t)y * y; /* at most 2y */
+    /* y 2^32 + (r 2^64 + l) / (2 y 2^32), with 2^127 / (y 2^32) */
+    uint64_t num = (r << 31) + (l >> 33);
+
+    return ((uint64_t)y << 32) + (u64_mulhi_u64(num, u64_recip((uint64_t)y << 32)) >> 31);
+}
+
+/*
+ * The float nearest r 2^e, rounded to nearest even, for non-zero r,
+ * subnormal or not; with err, overflow and underflow to zero set errno
+ */
+static __always_inline float
+__math_round_float(uint64_t r, int e, uint32_t sign, int err)
+{
+    int      lz = (int)stdc_leading_zeros(r);
+    int      top = e + 63 - lz;                 /* exponent of the leading bit */
+    int      kb = top >= -126 ? 24 : top + 150; /* bits kept */
+    uint64_t m, rest;
+
+    if (top > 127)
+        return err ? __math_oflowf(sign != 0) : u32_to_f32(sign | 0x7f800000);
+    r <<= lz;
+    if (kb <= 0) {
+        m = 0;
+        rest = kb == 0 ? r : 1;
+    } else {
+        m = r >> (64 - kb);
+        rest = r << kb;
+    }
+    if (rest > 0x8000000000000000ULL || (rest == 0x8000000000000000ULL && (m & 1)))
+        m++;
+    if (m == 0)
+        return err ? __math_uflowf(sign != 0) : u32_to_f32(sign);
+    if (top < -126) /* subnormal, or rounded up to the smallest normal */
+        return u32_to_f32(sign | (uint32_t)m);
+    if (m >> 24) {
+        m >>= 1;
+        if (++top > 127)
+            return err ? __math_oflowf(sign != 0) : u32_to_f32(sign | 0x7f800000);
+    }
+    return u32_to_f32(sign | ((uint32_t)(top + 127) << 23) | ((uint32_t)m & 0x7fffff));
+}
+
 #ifdef __FLOAT_MATH_FIXED
 
-/* The float nearest a * 2^e, with sign, for non-zero a */
+/*
+ * The float nearest a * 2^e, with sign, for non-zero a, ties away from
+ * zero; the result must be normal
+ */
 static __always_inline float
 __math_u64_to_float(uint64_t a, int e, uint32_t sign)
 {
@@ -263,42 +335,6 @@ u32_recip(uint32_t d)
         r += (uint32_t)((((int64_t)e * r) >> 31));
     }
     return r;
-}
-
-/*
- * The float nearest r 2^e, rounded to nearest even, for non-zero r,
- * subnormal or not; with err, overflow and underflow to zero set errno
- */
-static __always_inline float
-__math_round_float(uint64_t r, int e, uint32_t sign, int err)
-{
-    int      lz = (int)stdc_leading_zeros(r);
-    int      top = e + 63 - lz;                 /* exponent of the leading bit */
-    int      kb = top >= -126 ? 24 : top + 150; /* bits kept */
-    uint64_t m, rest;
-
-    if (top > 127)
-        return err ? __math_oflowf(sign != 0) : u32_to_f32(sign | 0x7f800000);
-    r <<= lz;
-    if (kb <= 0) {
-        m = 0;
-        rest = kb == 0 ? r : 1;
-    } else {
-        m = r >> (64 - kb);
-        rest = r << kb;
-    }
-    if (rest > 0x8000000000000000ULL || (rest == 0x8000000000000000ULL && (m & 1)))
-        m++;
-    if (m == 0)
-        return err ? __math_uflowf(sign != 0) : u32_to_f32(sign);
-    if (top < -126) /* subnormal, or rounded up to the smallest normal */
-        return u32_to_f32(sign | (uint32_t)m);
-    if (m >> 24) {
-        m >>= 1;
-        if (++top > 127)
-            return err ? __math_oflowf(sign != 0) : u32_to_f32(sign | 0x7f800000);
-    }
-    return u32_to_f32(sign | ((uint32_t)(top + 127) << 23) | ((uint32_t)m & 0x7fffff));
 }
 
 /* x as m 2^(e - 23), m in [2^23, 2^24), for the bits a of finite non-zero |x| */
@@ -370,37 +406,6 @@ __math_u64_to_double_sub(uint64_t a, int e, uint64_t sign)
     if (a == 0)
         return __math_uflow(sign != 0);
     return u64_to_f64(sign | a);
-}
-
-/* 2^127 / b for b in [2^63, 2^64), within 2^-60 relative, from below */
-static __always_inline uint64_t
-u64_recip(uint64_t b)
-{
-    /* 16-bit estimate from the 32-bit divide, then three Newton steps */
-    uint64_t r = (uint64_t)(0xffffffffU / (uint32_t)(b >> 48)) << 47;
-    int      i;
-
-    if (b == 0x8000000000000000ULL)
-        return 0xffffffffffffffffULL;
-    for (i = 0; i < 3; i++) {
-        /* r += r (1 - b r), with b r as Q63 */
-        int64_t e = (int64_t)(0x8000000000000000ULL - u64_mulhi_u64(b, r));
-
-        r += (uint64_t)s64_mulhi_u64(e, r) * 2;
-    }
-    return r;
-}
-
-/* about sqrt(h 2^64 + l), at most 1 above its floor, for h in [2^62, 2^64) */
-static __always_inline uint64_t
-u128_isqrt(uint64_t h, uint64_t l)
-{
-    uint32_t y = u64_isqrt(h);
-    uint64_t r = h - (uint64_t)y * y; /* at most 2y */
-    /* y 2^32 + (r 2^64 + l) / (2 y 2^32), with 2^127 / (y 2^32) */
-    uint64_t num = (r << 31) + (l >> 33);
-
-    return ((uint64_t)y << 32) + (u64_mulhi_u64(num, u64_recip((uint64_t)y << 32)) >> 31);
 }
 
 #endif /* __DOUBLE_MATH_FIXED */

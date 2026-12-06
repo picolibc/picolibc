@@ -35,15 +35,51 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT32
+#include <limits.h>
 #include "local-math.h"
 
-#if defined(float_t) && __SIZEOF_DOUBLE__ != 8
+#include "bessel_fixed.h"
 
-#define BES_Y_TINY     float_f(0x1p-18)
-#define BES_TWO_PI     ((two_t) { .hi = float_f(0x1.45f306p-1), .lo = float_f(0x1.b9391p-26) })
+#if defined(float_t) && defined(BES_FIXED_N)
 
-#define BES_N_ALIAS(f) _MATH_ALIAS_f_if(f)
+/* without binary64 hardware, in fixed point */
+float
+jnf(int n, float x)
+{
+    int neg = 0;
 
-#include "bessel_n_inc.c"
+    if (n == INT_MIN) {
+        /* -INT_MIN doesn't fit; it is even, so step up from INT_MAX */
+        float j = jnf(INT_MAX, x);
+
+        if (j == 0)
+            return 0.0f;
+        return j * (2.0f * (float)INT_MAX / x) - jnf(INT_MAX - 1, x);
+    }
+    if (n < 0) {
+        n = -n;
+        neg = n & 1;
+    }
+    if (isnan(x))
+        return clang_barrier_nan(x) + x;
+    if (x < 0) {
+        x = -x;
+        neg ^= n & 1;
+    }
+    if (isinf(x))
+        return 0.0f;
+    if (n == 0)
+        return j0f(x);
+    if (n == 1) {
+        float r = j1f(x);
+
+        return neg ? -r : r;
+    }
+    if (x == 0)
+        return neg ? -x : x;
+    return bes_n_round(__bes_jn_fixed(n, bes_double(f32_to_u32(x))), neg);
+}
+
+_MATH_ALIAS_f_if(jn)
 
 #endif

@@ -42,23 +42,6 @@
 
 /* without float hardware, exceptions or rounding modes, in fixed point */
 
-/* the double with the value of the float with bits ux, nonzero */
-static uint64_t
-bes_double(uint32_t ux)
-{
-    uint64_t m = ux & 0x7fffff;
-    int      e = (int)((ux >> 23) & 0xff);
-
-    if (!e) {
-        int lz = (int)stdc_leading_zeros((uint32_t)m) - 8;
-
-        m <<= lz;
-        e = 1 - lz;
-        m &= 0x7fffff;
-    }
-    return ((uint64_t)(ux >> 31) << 63) | ((uint64_t)(e + 1023 - 127) << 52) | (m << 29);
-}
-
 float
 y0f(float x)
 {

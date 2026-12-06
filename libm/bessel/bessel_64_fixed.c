@@ -35,12 +35,13 @@
 
 #define WANT_FLOAT64
 #include "local-math.h"
+#include <limits.h>
 #include "../trigonometric/trig_64_fixed.h"
+#include "bessel_fixed.h"
 
-#if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
+#if (defined(float_t) && defined(__DOUBLE_MATH_FIXED)) || defined(BES_FIXED_N)
 
 #include "../trigonometric/rem_pio2_64_fixed.h"
-#include "bessel_fixed.h"
 
 /*
  * J and Y of order t->nu as bessel_inc.c computes them, in integers:
@@ -60,10 +61,13 @@ typedef struct {
 #define BES_B    0x401c000000000000ULL /* 7 */
 #define BES_S_HI 0x4000000000000000ULL /* 2 */
 
-static const bes_xf_t xf_zero = { 0, -100000, 0 };
+/* zero, its exponent far below any value and within a 16-bit int */
+#define BES_XF_ZERO_E (-30000)
+
+static const bes_xf_t xf_zero = { 0, BES_XF_ZERO_E, 0 };
 
 /* the add and multiply out of line when optimizing for size, inline for speed */
-#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__) || defined(__AVR__)
 #define bes_xf_op static
 #else
 #define bes_xf_op static __always_inline
@@ -244,7 +248,7 @@ xd_norm(uint64_t h, uint64_t l, int e, int s)
     if (!h) {
         if (!l) {
             r.h = r.l = 0;
-            r.e = -100000;
+            r.e = BES_XF_ZERO_E;
             r.s = 0;
             return r;
         }
@@ -558,5 +562,112 @@ __bes_y_fixed(uint64_t ux, const bes_xtab_t *t)
         g = xf_mul(g, xf_recip(x));
     return xf_add(l, g);
 }
+
+#ifdef BES_FIXED_N
+
+/*
+ * jn and yn as bessel_n_inc.c computes them, for float: each operation
+ * good to 2^-62 instead of float pairs' 2^-48, as the forward
+ * recurrence for Yn near its zeros cancels most of the bits
+ */
+
+/* past float's range */
+#define BES_N_BIG 160
+
+/* the next step: 2k/x b - a */
+static bes_xf_t
+bes_n_step(bes_xf_t a, bes_xf_t b, int k, bes_xf_t xi)
+{
+    return xf_add(xf_mul(xf_mul(xi, xf_make((uint64_t)k * 2, 0, 0)), b), xf_neg(a));
+}
+
+/* the exponent of the leading bit, very negative for zero */
+static int
+bes_n_exp(bes_xf_t a)
+{
+    return a.e + 63;
+}
+
+/* |a| >= |b| */
+static int
+bes_n_ge(bes_xf_t a, bes_xf_t b)
+{
+    return a.e > b.e || (a.e == b.e && a.m >= b.m);
+}
+
+bes_xf_t
+__bes_yn_fixed(int n, uint64_t ux)
+{
+    bes_xf_t x = xf_double(ux), xi = xf_recip(x), a, b, c;
+    int      k;
+
+    a = __bes_y_fixed(ux, &__bes_xtab0);
+    b = __bes_y_fixed(ux, &__bes_xtab1);
+    for (k = 1; k < n; k++) {
+        c = bes_n_step(a, b, k, xi);
+        a = b;
+        b = c;
+        /* past float, and |Yn| only grows from here */
+        if (bes_n_exp(b) > BES_N_BIG)
+            break;
+    }
+    return b;
+}
+
+bes_xf_t
+__bes_jn_fixed(int n, uint64_t ux)
+{
+    bes_xf_t x = xf_double(ux), xi = xf_recip(x), a, b, c, j0, j1;
+    int      k, m;
+
+    if (bes_n_ge(x, xf_make((uint64_t)n, 0, 0))) {
+        /* x >= n: forward */
+        a = __bes_j_fixed(ux, &__bes_xtab0);
+        b = __bes_j_fixed(ux, &__bes_xtab1);
+        for (k = 1; k < n; k++) {
+            c = bes_n_step(a, b, k, xi);
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+
+    /*
+     * J(n)/J(n-1) from its continued fraction, from k = m down; with
+     * n/x > 2^d the tail past m = n + 48/d is below 2^-48
+     */
+    for (m = 0; n >> m; m++)
+        ;
+    k = m - 1 - (bes_n_exp(x) + 1);
+    m = 48 + 16;
+    if (k > 0)
+        m = (48 + k - 1) / k;
+    m = n > INT_MAX - m ? INT_MAX : n + m;
+    b = xf_zero;
+    for (k = m; k >= n; k--)
+        b = xf_recip(xf_add(xf_mul(xi, xf_make((uint64_t)k * 2, 0, 0)), xf_neg(b)));
+
+    /* backward from J(n) = b, J(n-1) = 1 to J(1), J(0) */
+    c = b;
+    a = xf_make(1, 0, 0);
+    for (k = n - 1; k >= 1; k--) {
+        bes_xf_t p = bes_n_step(b, a, k, xi);
+
+        b = a;
+        a = p;
+        /* J(n) = c J(r)/a < c/a underflows float */
+        if (bes_n_exp(a) - bes_n_exp(c) > BES_N_BIG)
+            return xf_zero;
+    }
+
+    /* a ∝ J(0), b ∝ J(1): J(n) = c J(r)/a or b, r the larger */
+    j0 = __bes_j_fixed(ux, &__bes_xtab0);
+    j1 = __bes_j_fixed(ux, &__bes_xtab1);
+    if (bes_n_ge(j0, j1))
+        return xf_mul(c, xf_mul(j0, xf_recip(a)));
+    return xf_mul(c, xf_mul(j1, xf_recip(b)));
+}
+
+#endif
 
 #endif
