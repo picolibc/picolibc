@@ -85,39 +85,6 @@
 #define FLT_UWORD_HALF_MAX (FLT_UWORD_MAX - (1L << 23))
 #define FLT_LARGEST_EXP    (FLT_UWORD_MAX >> 23)
 
-/* rounding mode tests; nearest if not set. Assumes hardware
- * without rounding mode support uses nearest
- */
-
-/* If there are rounding modes other than FE_TONEAREST defined, then
- * add code to check which is active
- */
-#if (defined(FE_UPWARD) + defined(FE_DOWNWARD) + defined(FE_TOWARDZERO)) >= 1
-#define FE_DECL_ROUND(v) int v = fegetround()
-#define __is_nearest(r)  ((r) == FE_TONEAREST)
-#else
-#define FE_DECL_ROUND(v)
-#define __is_nearest(r) 1
-#endif
-
-#ifdef FE_UPWARD
-#define __is_upward(r) ((r) == FE_UPWARD)
-#else
-#define __is_upward(r) 0
-#endif
-
-#ifdef FE_DOWNWARD
-#define __is_downward(r) ((r) == FE_DOWNWARD)
-#else
-#define __is_downward(r) 0
-#endif
-
-#ifdef FE_TOWARDZERO
-#define __is_towardzero(r) ((r) == FE_TOWARDZERO)
-#else
-#define __is_towardzero(r) 0
-#endif
-
 /* Many routines check for zero and subnormal numbers.  Such things depend
    on whether the target supports denormals or not:
 
@@ -302,65 +269,18 @@ __get_float_word_mem(float d)
 
 #define SAFE_RIGHT_SHIFT(op, amt) (((amt) < (int)(8 * sizeof(op))) ? ((op) >> (amt)) : 0)
 
-int __undefined_shift_size(int x, int s);
-
-/*
- * Shift left of negative integers is UB. Cast to unsigned, shift,
- * cast back.
- *
- * Shift right of negative integers is ID. When we want arithmetic
- * shifts, we use the shift operator directly when the sanitizer is
- * disabled because the alternative is a whole lotta code.
- */
-#define lsl(__x, __s)                                                                       \
-    ((sizeof(__x) == sizeof(char))        ? (__typeof(__x))((unsigned char)(__x) << (__s))  \
-         : (sizeof(__x) == sizeof(short)) ? (__typeof(__x))((unsigned short)(__x) << (__s)) \
-         : (sizeof(__x) == sizeof(int))   ? (__typeof(__x))((unsigned int)(__x) << (__s))   \
-         : (sizeof(__x) == sizeof(long))  ? (__typeof(__x))((unsigned long)(__x) << (__s))  \
-         : (sizeof(__x) == sizeof(long long))                                               \
-         ? (__typeof(__x))((unsigned long long)(__x) << (__s))                              \
-         : __undefined_shift_size(__x, __s))
-
-#if defined(__has_feature) && __has_feature(undefined_behavior_sanitizer)
-
-/*
- * Compute arithmetic right shift. For negative values, flip the bits,
- * shift and flip back. Otherwise, just shift. Thanks to Per Vognsen
- * for this version which both gcc and clang both currently optimize
- * to a single asr instruction in small tests.
- */
-#define __asr(t, n)                         \
-    static inline t __asr_##n(t x, int s)   \
-    {                                       \
-        return x < 0 ? ~(~x >> s) : x >> s; \
-    }
-
-__asr(signed char, signed_char) __asr(short, short) __asr(int, int) __asr(long, long)
-    __asr(long long, long_long)
-
-#define asr(__x, __s)                                                                      \
-    ((sizeof(__x) == sizeof(char))            ? (__typeof(__x))__asr_signed_char(__x, __s) \
-         : (sizeof(__x) == sizeof(short))     ? (__typeof(__x))__asr_short(__x, __s)       \
-         : (sizeof(__x) == sizeof(int))       ? (__typeof(__x))__asr_int(__x, __s)         \
-         : (sizeof(__x) == sizeof(long))      ? (__typeof(__x))__asr_long(__x, __s)        \
-         : (sizeof(__x) == sizeof(long long)) ? (__typeof(__x))__asr_long_long(__x, __s)   \
-                                              : __undefined_shift_size(__x, __s))
-#else
-#define asr(__x, __s) ((__x) >> (__s))
-#endif
-
 #ifdef _COMPLEX_H
 
-    /*
-     * Quoting from ISO/IEC 9899:TC2:
-     *
-     * 6.2.5.13 Types
-     * Each complex type has the same representation and alignment requirements as
-     * an array type containing exactly two elements of the corresponding real type;
-     * the first element is equal to the real part, and the second element to the
-     * imaginary part, of the complex number.
-     */
-    typedef union {
+/*
+ * Quoting from ISO/IEC 9899:TC2:
+ *
+ * 6.2.5.13 Types
+ * Each complex type has the same representation and alignment requirements as
+ * an array type containing exactly two elements of the corresponding real type;
+ * the first element is equal to the real part, and the second element to the
+ * imaginary part, of the complex number.
+ */
+typedef union {
     float complex z;
     float         parts[2];
 } float_complex;
@@ -380,6 +300,6 @@ typedef union {
 
 #endif /* _COMPLEX_H */
 
-#include "math_fixed.h"
+#include "local-math-fixed.h"
 
 #endif /* _FDLIBM_H_ */

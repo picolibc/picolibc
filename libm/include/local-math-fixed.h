@@ -37,11 +37,11 @@
  * Fixed point versions of the math functions for targets with float
  * or double in software and neither exceptions nor rounding modes,
  * where integer arithmetic is much faster than the software float
- * operations. Included from fdlibm.h.
+ * operations.
  */
 
-#ifndef _MATH_FIXED_H_
-#define _MATH_FIXED_H_
+#ifndef _LOCAL_MATH_FIXED_H_
+#define _LOCAL_MATH_FIXED_H_
 
 #include <stddef.h>
 
@@ -3067,4 +3067,4 @@ __math_fma_fixed(__float64 x, __float64 y, __float64 z)
 #endif
 #endif /* _NEED_FLOAT64 */
 
-#endif /* _MATH_FIXED_H_ */
+#endif /* _LOCAL_MATH_FIXED_H_ */

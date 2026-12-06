@@ -733,8 +733,9 @@ Files: cmake/TC-rx.ld
  libc/ubsan/ubsan_val_to_string.c
  libc/ubsan/ubsan_val_to_umax.c
  libc/ubsan/ubsan_warning.c
- libm/include/local-libm-inc.h
  libm/include/local-libm.h
+ libm/include/local-math-format-inc.h
+ libm/include/local-math-format.h
  libos/linux/_exit.c
  libos/linux/meson.build
  libos/linux/open.c
@@ -1720,7 +1721,8 @@ Files: empty-libs/meson.build
  libm/include/exp_dbl_inc.h
  libm/include/exp_inc.h
  libm/include/fma_common_inc.c
- libm/include/math_fixed.h
+ libm/include/local-math-fixed.h
+ libm/include/local-math.h
  libm/include/pi_32_fixed.h
  libm/include/pi_64_fixed.h
  libm/include/rem_pio2_64_fixed.h
@@ -3525,7 +3527,12 @@ Files: libc/string/memmem.c
 Copyright: 2018 Arm Ltd.
 License: BSD3-12
 
-Files: libm/common/math_config.h
+Files: libm/common/local-math-bits.h
+ libm/common/math_config.h
+ libm/include/local-math-config.h
+ libm/include/local-math-except.h
+ libm/include/local-math-names.h
+ libm/include/local-math-tables.h
  libm/power/pow_32_64.c
  libm/support/divzero_32.c
  libm/support/invalid_32.c
