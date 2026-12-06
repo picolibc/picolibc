@@ -532,9 +532,9 @@ special_nan_kind128(const volatile binary128 *p)
 #ifdef TEST_EXCEPT_IGNORE
 /* the GDB simulator gets NaNs wrong too */
 #undef special_nan_kind32
-#define special_nan_kind32(p) 0
+#define special_nan_kind32(p) ((void)(p), 0)
 #undef special_nan_kind64
-#define special_nan_kind64(p) 0
+#define special_nan_kind64(p) ((void)(p), 0)
 #endif
 
 #ifdef HAS_BINARY32
