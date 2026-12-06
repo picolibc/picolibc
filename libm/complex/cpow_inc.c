@@ -39,8 +39,11 @@
 /*
  * cpow(a, w) = exp(w log(a)) with log(a) and the product carried as
  * float pairs: log |a| and arg(a) by series after reducing against
- * log(1 + j/4) and atan(j/4), good to about 2^-(p+17), so the error
- * grows by |w log(a)| 2^-17 ulp beyond that of exp, cos and sin.
+ * log(1 + j/4) and atan(j/4), good to about 2^-2p, as an angle
+ * multiplied up to next to a zero of cos or sin needs; binary32 takes
+ * them from double instead, except where only float is in hardware.
+ * The multiple of pi/2 in arg(a) times Re w is taken out exactly, so
+ * that an angle next to a zero of cos or sin keeps its low bits.
  *
  * The table entries are hi + lo pairs, from Sollya with p the precision:
  *
@@ -51,11 +54,19 @@
  *     h = round(log(1 + j/4), p, RN); print(h, round(log(1 + j/4) - h, p, RN));
  *   };
  *
- * CPOW_N and CPOW_M count the series terms past the pair ones.
+ * CPOW_N and CPOW_M count the atan and atanh series terms past t³,
+ * the first CPOW_K and CPOW_KM of them summed as pairs, enough for 2p
+ * bits at |t| <= 1/8 and 1/16.
  */
-#if FLOAT_LEN == 32
-#define CPOW_N 4
-#define CPOW_M 3
+#if FLOAT_LEN == 32 && __SIZEOF_DOUBLE__ == 8                   \
+    && (defined(__HAVE_HW_DOUBLE) || !defined(__HAVE_HW_FLOAT))
+/* binary32 takes log |a| and arg(a) from double */
+#define CPOW_DOUBLE_32
+#elif FLOAT_LEN == 32
+#define CPOW_N  6
+#define CPOW_K  2
+#define CPOW_M  4
+#define CPOW_KM 1
 static const float_t cpow_atan[3][2] = {
     { float_f(0x1.f5b76p-3),  float_f(-0x1.b4dfc8p-29) },
     { float_f(0x1.dac67p-2),  float_f(0x1.586ed4p-28)  },
@@ -67,8 +78,10 @@ static const float_t cpow_log[3][2] = {
     { float_f(0x1.1e85f6p-1), float_f(-0x1.8fbf3p-29) },
 };
 #elif FLOAT_LEN == 64
-#define CPOW_N 9
-#define CPOW_M 7
+#define CPOW_N  16
+#define CPOW_K  7
+#define CPOW_M  11
+#define CPOW_KM 5
 static const float_t cpow_atan[3][2] = {
     { float_f(0x1.f5b75f92c80ddp-3), float_f(0x1.8ab6e3cf7afbdp-57) },
     { float_f(0x1.dac670561bb4fp-2), float_f(0x1.a2b7f222f65e2p-56) },
@@ -80,8 +93,10 @@ static const float_t cpow_log[3][2] = {
     { float_f(0x1.1e85f5e7040dp-1),  float_f(0x1.ef62cd2f9f1e3p-56)  },
 };
 #elif FLOAT_LEN == 80
-#define CPOW_N 11
-#define CPOW_M 8
+#define CPOW_N  19
+#define CPOW_K  9
+#define CPOW_M  14
+#define CPOW_KM 6
 static const float_t cpow_atan[3][2] = {
     { float_f(0x1.f5b75f92c80dd62ap-3), float_f(0x1.b71e7bd7de885f96p-68) },
     { float_f(0x1.dac670561bb4f68ap-2), float_f(0x1.bf9117b2f0ea340ep-67) },
@@ -93,8 +108,10 @@ static const float_t cpow_log[3][2] = {
     { float_f(0x1.1e85f5e7040d03dep-1), float_f(0x1.8b34be7c78d7cbap-66)   },
 };
 #else
-#define CPOW_N 19
-#define CPOW_M 14
+#define CPOW_N  36
+#define CPOW_K  17
+#define CPOW_M  26
+#define CPOW_KM 12
 static const float_t cpow_atan[3][2] = {
     { float_f(0x1.f5b75f92c80dd62adb8f3debef44p-3),
      float_f(0x1.7e5aa7fa90388b3836b7a3a767c9p-118) },
@@ -113,53 +130,69 @@ static const float_t cpow_log[3][2] = {
 };
 #endif
 
+#ifndef CPOW_DOUBLE_32
 /* 1 / (2i + 5) */
 static const float_t cpow_inv[CPOW_N] = {
-    float_f(1.0) / 5,  float_f(1.0) / 7,  float_f(1.0) / 9,  float_f(1.0) / 11,
-#if CPOW_N > 4
-    float_f(1.0) / 13, float_f(1.0) / 15, float_f(1.0) / 17, float_f(1.0) / 19, float_f(1.0) / 21,
-#endif
-#if CPOW_N > 9
-    float_f(1.0) / 23, float_f(1.0) / 25,
-#endif
-#if CPOW_N > 11
+    float_f(1.0) / 5,  float_f(1.0) / 7,  float_f(1.0) / 9,  float_f(1.0) / 11, float_f(1.0) / 13,
+    float_f(1.0) / 15,
+#if CPOW_N > 6
+    float_f(1.0) / 17, float_f(1.0) / 19, float_f(1.0) / 21, float_f(1.0) / 23, float_f(1.0) / 25,
     float_f(1.0) / 27, float_f(1.0) / 29, float_f(1.0) / 31, float_f(1.0) / 33, float_f(1.0) / 35,
+#endif
+#if CPOW_N > 16
     float_f(1.0) / 37, float_f(1.0) / 39, float_f(1.0) / 41,
+#endif
+#if CPOW_N > 19
+    float_f(1.0) / 43, float_f(1.0) / 45, float_f(1.0) / 47, float_f(1.0) / 49, float_f(1.0) / 51,
+    float_f(1.0) / 53, float_f(1.0) / 55, float_f(1.0) / 57, float_f(1.0) / 59, float_f(1.0) / 61,
+    float_f(1.0) / 63, float_f(1.0) / 65, float_f(1.0) / 67, float_f(1.0) / 69, float_f(1.0) / 71,
+    float_f(1.0) / 73, float_f(1.0) / 75,
 #endif
 };
 
-/* t + c t³ / 3 + t⁵ (1/5 + c t²/7 + c² t⁴/9 ...) for c = ±1 and pair t */
+/* 1 / k as a pair, from h = 1 / k rounded */
 static two_t
-name(cpow_series)(two_t t, float_t c, int n)
+name(cpow_inv_two)(float_t h, float_t k)
 {
-    two_t   t2 = two_mul_two_bounded(t, t);
-    two_t   t3 = two_div_two(two_mul_two_bounded(t2, t), f_to_two(float_f(3.0)));
-    float_t q = 0;
+    two_t e = f_mul_f_bounded(h, k);
 
-    for (int i = n - 1; i >= 0; i--)
-        q = q * c * t2.hi + cpow_inv[i];
-    t3.hi *= c;
-    t3.lo *= c;
-    t3.lo += t3.hi * t2.hi * c * q * float_f(3.0);
-    return two_add_two_sloppy(t, t3);
+    return (two_t) { .hi = h, .lo = ((float_f(1.0) - e.hi) - e.lo) / k };
 }
 
-/* p.hi - a with |p| > |a|, as a pair */
+/*
+ * t + c t³ (1/3 + c t² (1/5 + c t² (1/7 + ...))) for c = ±1 and pair
+ * t, n terms past t³, the first m of them in pairs
+ */
 static two_t
-name(cpow_sub)(two_t p, two_t a)
+name(cpow_series)(two_t t, float_t c, int n, int m)
 {
-    two_t s = f_add_f(p.hi, -a.hi);
+    two_t   t2 = two_mul_two_bounded(t, t), q;
+    float_t s = 0;
+    int     i;
 
-    return f_add_f_ord(s.hi, s.lo + (p.lo - a.lo));
+    if (c < 0)
+        t2 = (two_t) { .hi = -t2.hi, .lo = -t2.lo };
+    for (i = n - 1; i >= m; i--)
+        s = s * t2.hi + cpow_inv[i];
+    q = f_to_two(s);
+    for (; i >= 0; i--)
+        q = two_add_two(name(cpow_inv_two)(cpow_inv[i], (float_t)(2 * i + 5)),
+                        two_mul_two_bounded(q, t2));
+    q = two_add_two(name(cpow_inv_two)(float_f(1.0) / 3, float_f(3.0)), two_mul_two_bounded(q, t2));
+    return two_add_two(t, two_mul_two_bounded(two_mul_two_bounded(t2, t), q));
 }
+#endif
 
-/* arg(x + iy) as a pair for finite x, y, not both zero */
+/*
+ * arg(x + iy) = *quad pi/2 + the returned pair, |pair| <= pi/4, for
+ * finite x, y, not both zero
+ */
 static two_t
-name(cpow_arg)(float_t x, float_t y)
+name(cpow_arg)(float_t x, float_t y, int *quad)
 {
-    float_t ax = name(fabs)(x), ay = name(fabs)(y), m, n, c;
-    two_t   q, r, e;
-    int     j;
+    float_t ax = name(fabs)(x), ay = name(fabs)(y), m, n;
+    two_t   r;
+    int     qd;
 
     if (ay > ax) {
         m = ay;
@@ -168,6 +201,19 @@ name(cpow_arg)(float_t x, float_t y)
         m = ax;
         n = ay;
     }
+#ifdef CPOW_DOUBLE_32
+    {
+        /* double carries the 2p bits more cheaply than float pairs */
+        double d = atan((double)n / (double)m);
+
+        r.hi = (float_t)d;
+        r.lo = (float_t)(d - (double)r.hi);
+    }
+#else
+    two_t   q, e;
+    float_t c;
+    int     j;
+
     /* keep the residual of n / m normal; twice for subnormals */
     while (m < CX_FOUR_SQRT_MIN / CX_EPS) {
         m /= CX_BIG_SCALE;
@@ -179,7 +225,7 @@ name(cpow_arg)(float_t x, float_t y)
     q.lo = ((n - e.hi) - e.lo) / m;
     j = (int)(q.hi * float_f(4.0) + float_f(0.5));
     if (j == 0) {
-        r = name(cpow_series)(q, float_f(-1.0), CPOW_N);
+        r = name(cpow_series)(q, float_f(-1.0), CPOW_N, CPOW_K);
     } else {
         /* atan(q) = atan(c) + atan((q - c) / (1 + q c)) */
         c = (float_t)j * float_f(0.25);
@@ -187,22 +233,29 @@ name(cpow_arg)(float_t x, float_t y)
         e = two_add_two_sloppy(f_to_two(float_f(1.0)),
                                (two_t) { .hi = e.hi, .lo = e.lo + q.lo * c });
         r = f_add_f(q.hi - c, q.lo);
-        r = name(cpow_series)(two_div_two(r, e), float_f(-1.0), CPOW_N);
+        r = name(cpow_series)(two_div_two(r, e), float_f(-1.0), CPOW_N, CPOW_K);
         if (j == 4)
             e = (two_t) { .hi = CX_PI_2 * float_f(0.5), .lo = CX_PI_2_LO * float_f(0.5) };
         else
             e = (two_t) { .hi = cpow_atan[j - 1][0], .lo = cpow_atan[j - 1][1] };
         r = two_add_two_sloppy(e, r);
     }
-    if (ay > ax)
-        r = name(cpow_sub)((two_t) { .hi = CX_PI_2, .lo = CX_PI_2_LO }, r);
-    if (signbit(x))
-        r = name(cpow_sub)(
-            (two_t) { .hi = CX_PI_2 * float_f(2.0), .lo = CX_PI_2_LO * float_f(2.0) }, r);
-    if (signbit(y)) {
-        r.hi = -r.hi;
-        r.lo = -r.lo;
+#endif
+    /* pi/2 - r, pi - that, the negation of that */
+    qd = 0;
+    if (ay > ax) {
+        qd = 1;
+        r = (two_t) { .hi = -r.hi, .lo = -r.lo };
     }
+    if (signbit(x)) {
+        qd = 2 - qd;
+        r = (two_t) { .hi = -r.hi, .lo = -r.lo };
+    }
+    if (signbit(y)) {
+        qd = -qd;
+        r = (two_t) { .hi = -r.hi, .lo = -r.lo };
+    }
+    *quad = qd;
     return r;
 }
 
@@ -210,6 +263,21 @@ name(cpow_arg)(float_t x, float_t y)
 static two_t
 name(cpow_log_abs)(float_t x, float_t y)
 {
+#ifdef CPOW_DOUBLE_32
+    {
+        /* as for the angle; in double the squares and their sum are exact or nearly */
+        double dx = (double)x, dy = (double)y, h = dx * dx + dy * dy, l;
+        two_t  res;
+
+        if (h > 0.5 && h < 2.0)
+            l = 0.5 * log1p((dx - 1.0) * (dx + 1.0) + dy * dy);
+        else
+            l = 0.5 * log(h);
+        res.hi = (float_t)l;
+        res.lo = (float_t)(l - (double)res.hi);
+        return res;
+    }
+#else
     float_t m = name(fabs)(x), n = name(fabs)(y), c, k;
     two_t   s, f, d;
     int     e, j;
@@ -251,7 +319,7 @@ name(cpow_log_abs)(float_t x, float_t y)
     f = f_add_f(s.hi - c, s.lo);
     d = f_add_f(s.hi, c);
     d = f_add_f_ord(d.hi, d.lo + s.lo);
-    f = name(cpow_series)(two_div_two(f, d), float_f(1.0), CPOW_M);
+    f = name(cpow_series)(two_div_two(f, d), float_f(1.0), CPOW_M, CPOW_KM);
     if (j != 0)
         f = two_add_two_sloppy((two_t) { .hi = cpow_log[j - 1][0] * float_f(0.5),
                                          .lo = cpow_log[j - 1][1] * float_f(0.5) },
@@ -261,14 +329,16 @@ name(cpow_log_abs)(float_t x, float_t y)
     d.lo += (float_t)e * float_f(0.5) * CX_LN2_LO;
     d = two_add_two_sloppy(d, (two_t) { .hi = k * CX_SCALE_LN2, .lo = k * CX_SCALE_LN2_LO });
     return two_add_two_sloppy(d, f);
+#endif
 }
 
 static __unused cfloat_t
 name(cx_cpow)(cfloat_t a, cfloat_t w)
 {
     float_t x = cre_f(a), y = cim_f(a), c = cre_f(w), d = cim_f(w);
-    float_t uf, vf;
-    two_t   lr, li, u, v;
+    float_t uf, vf, cj, m;
+    two_t   lr, li, t, u, v;
+    int     j, q;
 
     if (!isfinite(x) || !isfinite(y) || !isfinite(c) || !isfinite(d)
         || (x == 0 && y == 0 && !(c > 0)))
@@ -300,18 +370,31 @@ name(cx_cpow)(cfloat_t a, cfloat_t w)
         }
     }
 
-    /* u + iv = w log(a) */
+    /*
+     * u + iv = w log(a), with arg a = j pi/2 + t. c j is exact, so with
+     * m its nearest integer, v = m pi/2 + ((c j - m) pi/2 + c t + d log|a|)
+     * keeps the angle's low bits next to the zeros of cos v and sin v
+     */
     lr = name(cpow_log_abs)(x, y);
-    li = name(cpow_arg)(x, y);
+    t = name(cpow_arg)(x, y, &j);
+    li = two_add_two((two_t) { .hi = (float_t)j * CX_PI_2, .lo = (float_t)j * CX_PI_2_LO }, t);
     uf = c * lr.hi - d * li.hi;
     vf = c * li.hi + d * lr.hi;
-    v = two_add_two(two_mul_f_special(li, c), two_mul_f_special(lr, d));
-    /* keep the sign of a zero angle, and the angle where its products overflow */
-    if (v.hi == 0 || !isfinite(v.hi))
+    cj = c * (float_t)j;
+    m = name(rint)(cj);
+    v = two_add_two(two_mul_f_special((two_t) { .hi = CX_PI_2, .lo = CX_PI_2_LO }, cj - m),
+                    two_add_two(two_mul_f_special(t, c), two_mul_f_special(lr, d)));
+    q = (int)name(fmod)(m, float_f(4.0)) & 3;
+    /* the sign of a zero angle, and the angle where its products overflow */
+    if (v.hi == 0)
+        v = f_to_two(c * t.hi + d * lr.hi);
+    if (!isfinite(v.hi) || !isfinite(cj)) {
         v = f_to_two(vf);
+        q = 0;
+    }
     if (!(name(fabs)(uf) < CX_EXP_MAX))
         u = f_to_two(uf);
     else
         u = two_add_two(two_mul_f_special(lr, c), two_mul_f_special(li, -d));
-    return name(cx_exp_cis)(u, v);
+    return name(cx_exp_cis)(u, v, q);
 }

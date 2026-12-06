@@ -34,11 +34,12 @@
  */
 
 /*
- * exp(u) (cos v + i sin v) for pairs u, v with finite high parts, the
- * low parts added to first order. exp(u) and cos v, sin v are pairs,
- * each product rounded once, with the power of two from exp(u) kept
- * apart so that a small cos v or sin v under a huge exp(u) still comes
- * out finite. Large |u| takes exp(u - k ln 2) first.
+ * exp(u) (cos v + i sin v) turned by q pi/2, for pairs u, v with
+ * finite high parts, the low parts added to first order. exp(u) and
+ * cos v, sin v are pairs, each product rounded once, with the power of
+ * two from exp(u) kept apart so that a small cos v or sin v under a
+ * huge exp(u) still comes out finite. Large |u| takes exp(u - k ln 2)
+ * first.
  */
 
 #include "../exponential/exp_ff.h"
@@ -48,7 +49,7 @@
 #define CX_EXP_MAX ((float_t)(2 * (FLOAT_MAX_EXP + FLOAT_MANT_DIG)) * CX_LN2)
 
 static cfloat_t
-name(cx_exp_cis)(two_t u, two_t v)
+name(cx_exp_cis)(two_t u, two_t v, int q)
 {
     float_t re, im;
     two_t   t, e, s, c;
@@ -74,8 +75,20 @@ name(cx_exp_cis)(two_t u, two_t v)
         c = f_to_two(float_f(1.0));
     } else {
         name(_sincos_ff)(v.hi, &s, &c);
-        s.lo += c.hi * v.lo;
-        c.lo -= s.hi * v.lo;
+        /* near a zero of cos v or sin v these cancel, so renormalize */
+        t = f_add_f(s.hi, s.lo + c.hi * v.lo);
+        c = f_add_f(c.hi, c.lo - s.hi * v.lo);
+        s = t;
+    }
+    /* rotate by q pi/2 */
+    if (q & 1) {
+        t = s;
+        s = c;
+        c = (two_t) { .hi = -t.hi, .lo = -t.lo };
+    }
+    if (q & 2) {
+        s = (two_t) { .hi = -s.hi, .lo = -s.lo };
+        c = (two_t) { .hi = -c.hi, .lo = -c.lo };
     }
     re = cx_mul_scale_f(e, c, k);
     /* keep the sign of sin(±0) */
@@ -104,5 +117,5 @@ name(cx_cexp)(cfloat_t z)
     }
     if (!isfinite(y))
         return cmplx_f(y - y, y - y);
-    return name(cx_exp_cis)(f_to_two(x), f_to_two(y));
+    return name(cx_exp_cis)(f_to_two(x), f_to_two(y), 0);
 }
