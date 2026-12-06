@@ -70,7 +70,7 @@ Files: libc/machine/aarch64/machine/fenv-fp.h
  libc/machine/powerpc/machine/fenv.h
  libc/machine/sh/machine/fenv.h
  libc/machine/sparc/machine/fenv.h
- libm/ld/common/s_frexpl.c
+ libm/exponential/frexp_ld.c
 Copyright: 2004-2005 David Schultz <das@FreeBSD.ORG>
 License: BSD2-1
 
@@ -94,7 +94,6 @@ Copyright: 2010-2019 Red Hat, Inc.
 License: BSD2-1
 
 Files: libc/machine/x86_64/machine/_fpmath.h
- libm/ld/ld80/i386_fpmath.h
 Copyright: 2002, 2003 David Schultz <das@FreeBSD.ORG>
 License: BSD2-1
 
@@ -118,8 +117,8 @@ Files: libc/string/ffsl.c
  libc/string/fls.c
  libc/string/flsl.c
  libc/string/flsll.c
- libm/machine/arm/s_sqrt.c
- libm/machine/arm/sf_sqrt.c
+ libm/machine/arm/sqrt_32.c
+ libm/machine/arm/sqrt_64.c
 Copyright: 2017 embedded brains GmbH
 License: BSD2-1
 
@@ -142,43 +141,29 @@ Files: libc/string/wcscat.c
 Copyright: 1999 Citrus Project,
 License: BSD2-1
 
-Files: libm/common/fma_inc.h
-Copyright: 2005-2011 David Schultz <das@FreeBSD.ORG>
+Files: libm/classification/finite_ld.c
+ libm/classification/isinf_ld.c
+ libm/classification/isnan_ld.c
+ libm/classification/signbit_ld.c
+ libm/exponential/scalb_ld.c
+ libm/max_min/fdim_ld.c
+ libm/max_min/fmax_ld.c
+ libm/max_min/fmin_ld.c
+Copyright: 2004 David Schultz <das@FreeBSD.ORG>
 License: BSD2-1
 
 Files: libm/complex/csqrtl.c
 Copyright: 2007-2008 David Schultz <das@FreeBSD.ORG>
 License: BSD2-1
 
-Files: libm/ld/common/e_remainderl.c
- libm/ld/common/s_rintl.c
- libm/ld/ld128/invtrig.c
- libm/ld/ld128/invtrig.h
- libm/ld/ld80/invtrig.c
- libm/ld/ld80/invtrig.h
-Copyright: 2008 David Schultz <das@FreeBSD.ORG>
-License: BSD2-1
-
-Files: libm/ld/common/s_fdiml.c
- libm/ld/common/s_finitel.c
- libm/ld/common/s_fmaxl.c
- libm/ld/common/s_fminl.c
- libm/ld/common/s_isinfl.c
- libm/ld/common/s_isnanl.c
- libm/ld/common/s_scalbl.c
- libm/ld/common/s_scalbln.c
- libm/ld/common/s_signbitl.c
-Copyright: 2004 David Schultz <das@FreeBSD.ORG>
-License: BSD2-1
-
-Files: libm/ld/common/s_lrintl.c
- libm/ld/common/s_lround.c
+Files: libm/nearest_integer/lrint_ld.c
+ libm/nearest_integer/lround_ld_inc.c
 Copyright: 2005 David Schultz <das@FreeBSD.ORG>
 License: BSD2-1
 
-Files: libm/ld/ld128/s_exp2l.c
- libm/ld/ld80/s_exp2l.c
-Copyright: 2005-2008 David Schultz <das@FreeBSD.ORG>
+Files: libm/nearest_integer/rint_ld.c
+ libm/remainder/remainder_ld.c
+Copyright: 2008 David Schultz <das@FreeBSD.ORG>
 License: BSD2-1
 
 Files: test/test-stdio/test-fmemopen.c
@@ -254,9 +239,6 @@ Files: libc/include/ssp/strings.h
  libm/complex/ccoshf.c
  libm/complex/ccoshl.c
  libm/complex/ccosl.c
- libm/complex/cephes_subr.c
- libm/complex/cephes_subrf.c
- libm/complex/cephes_subrl.c
  libm/complex/cexp.c
  libm/complex/cexpf.c
  libm/complex/cexpl.c
@@ -306,16 +288,16 @@ Copyright: 2002 Niels Provos <provos@citi.umich.edu>
 License: BSD2-4
 
 Files: libc/machine/pru/setjmp.s
- libm/machine/pru/fpclassify.c
- libm/machine/pru/fpclassifyf.c
- libm/machine/pru/isfinite.c
- libm/machine/pru/isfinitef.c
- libm/machine/pru/isinf.c
- libm/machine/pru/isinff.c
- libm/machine/pru/isnan.c
- libm/machine/pru/isnanf.c
- libm/machine/pru/isnormal.c
- libm/machine/pru/isnormalf.c
+ libm/machine/unsupported/pru/fpclassify.c
+ libm/machine/unsupported/pru/fpclassifyf.c
+ libm/machine/unsupported/pru/isfinite.c
+ libm/machine/unsupported/pru/isfinitef.c
+ libm/machine/unsupported/pru/isinf.c
+ libm/machine/unsupported/pru/isinff.c
+ libm/machine/unsupported/pru/isnan.c
+ libm/machine/unsupported/pru/isnanf.c
+ libm/machine/unsupported/pru/isnormal.c
+ libm/machine/unsupported/pru/isnormalf.c
 Copyright: 2018-2019 Dimitar Dimitrov <dimitar@dinux.eu>
 License: BSD2-4
 
@@ -344,20 +326,17 @@ Files: libc/signal/sig2str.c
 Copyright: 2021 Matthew Joyce
 License: BSD2-10
 
-Files: libm/ld/common/e_sqrtl.c
- libm/ld/common/s_cosl.c
- libm/ld/common/s_sinl.c
- libm/ld/common/s_tanl.c
-Copyright: 2007 Steven G. Kargl
-License: BSD2-11
-
-Files: libm/ld/common/s_roundl.c
-Copyright: 2003, Steven G. Kargl
-License: BSD2-11
-
-Files: libm/ld/ld128/s_nanl.c
- libm/ld/ld80/s_nanl.c
+Files: libm/manipulation/nan_128.c
+ libm/manipulation/nan_80.c
 Copyright: 2007 David Schultz
+License: BSD2-11
+
+Files: libm/nearest_integer/round_ld.c
+Copyright: 2003, Steven G. Kargl
+License: BSD2-12
+
+Files: libm/power/sqrt_dd.c
+Copyright: 2007 Steven G. Kargl
 License: BSD2-12
 
 Files: CMakeLists.txt
@@ -389,6 +368,7 @@ Files: CMakeLists.txt
  libc/machine/arm/CMakeLists.txt
  libc/machine/arm/machine/CMakeLists.txt
  libc/machine/arm/sys/meson.build
+ libc/machine/avr/machine/CMakeLists.txt
  libc/machine/avr/meson.build
  libc/machine/m68k/machine/CMakeLists.txt
  libc/machine/mips/CMakeLists.txt
@@ -442,105 +422,29 @@ Files: CMakeLists.txt
  libc/time/CMakeLists.txt
  libc/xdr/CMakeLists.txt
  libm/CMakeLists.txt
- libm/common/CMakeLists.txt
- libm/common/s_iseqsig.c
- libm/common/sf_iseqsig.c
- libm/common/sl_iseqsig.c
+ libm/classification/fpclassify_dd.c
+ libm/classification/issignaling_ld.c
+ libm/exponential/scalbln_ld.c
+ libm/exponential/significand_ld.c
  libm/fenv/CMakeLists.txt
  libm/fenv/fegetmode.c
  libm/fenv/fesetmode.c
- libm/ld/CMakeLists.txt
- libm/ld/common/meson.build
- libm/ld/common/s_issignalingl.c
- libm/ld/common/s_significandl.c
- libm/ld/e_acoshl.c
- libm/ld/e_acosl.c
- libm/ld/e_asinl.c
- libm/ld/e_atan2l.c
- libm/ld/e_atanhl.c
- libm/ld/e_coshl.c
- libm/ld/e_expl.c
- libm/ld/e_fmodl.c
- libm/ld/e_hypotl.c
- libm/ld/e_lgammal.c
- libm/ld/e_lgammal_r.c
- libm/ld/e_log10l.c
- libm/ld/e_log2l.c
- libm/ld/e_logl.c
- libm/ld/e_powl.c
- libm/ld/e_remainderl.c
- libm/ld/e_sinhl.c
- libm/ld/e_sqrtl.c
- libm/ld/e_tgammal.c
- libm/ld/invtrig.c
- libm/ld/k_cosl.c
- libm/ld/k_rem_pio2l.c
- libm/ld/k_sinl.c
- libm/ld/k_tanl.c
- libm/ld/ldd/s_ceill.c
- libm/ld/ldd/s_floorl.c
- libm/ld/ldd/s_fpclassifyl.c
- libm/ld/ldd/s_nanl.c
- libm/ld/ldd/s_nearbyintl.c
- libm/ld/ldd/s_truncl.c
- libm/ld/math_ld.h
- libm/ld/meson.build
- libm/ld/polevll.c
- libm/ld/s_asinhl.c
- libm/ld/s_atanl.c
- libm/ld/s_cbrtl.c
- libm/ld/s_ceill.c
- libm/ld/s_copysignl.c
- libm/ld/s_cosl.c
- libm/ld/s_erfl.c
- libm/ld/s_exp2l.c
- libm/ld/s_expm1l.c
- libm/ld/s_fabsl.c
- libm/ld/s_fdiml.c
- libm/ld/s_finitel.c
- libm/ld/s_floorl.c
- libm/ld/s_fmal.c
- libm/ld/s_fmaxl.c
- libm/ld/s_fminl.c
- libm/ld/s_fpclassifyl.c
- libm/ld/s_frexpl.c
- libm/ld/s_getpayloadl.c
- libm/ld/s_ilogbl.c
- libm/ld/s_isnanl.c
- libm/ld/s_issignalingl.c
- libm/ld/s_llrintl.c
- libm/ld/s_llroundl.c
- libm/ld/s_log1pl.c
- libm/ld/s_logbl.c
- libm/ld/s_lrintl.c
- libm/ld/s_lroundl.c
- libm/ld/s_modfl.c
- libm/ld/s_nanl.c
- libm/ld/s_nextafterl.c
- libm/ld/s_nexttoward.c
- libm/ld/s_nexttowardf.c
- libm/ld/s_remquol.c
- libm/ld/s_rintl.c
- libm/ld/s_roundl.c
- libm/ld/s_scalbl.c
- libm/ld/s_scalbln.c
- libm/ld/s_scalbnl.c
- libm/ld/s_significandl.c
- libm/ld/s_sincosl.c
- libm/ld/s_sinl.c
- libm/ld/s_tanhl.c
- libm/ld/s_tanl.c
- libm/ld/s_truncl.c
  libm/machine/CMakeLists.txt
  libm/machine/aarch64/CMakeLists.txt
  libm/machine/arm/CMakeLists.txt
- libm/machine/arm/s_fabs.c
- libm/machine/arm/sf_fabs.c
+ libm/machine/arm/fabs_32.c
+ libm/machine/arm/fabs_64.c
  libm/machine/powerpc/CMakeLists.txt
  libm/machine/powerpc/complex128.c
  libm/machine/riscv/CMakeLists.txt
  libm/machine/x86/CMakeLists.txt
- libm/math/CMakeLists.txt
+ libm/manipulation/nan_dd.c
+ libm/nearest_integer/ceil_dd.c
+ libm/nearest_integer/floor_dd.c
+ libm/nearest_integer/llround_ld.c
+ libm/nearest_integer/lround_ld.c
+ libm/nearest_integer/rint_dd.c
+ libm/nearest_integer/trunc_dd.c
  libos/CMakeLists.txt
  libos/semihost/CMakeLists.txt
  libos/semihost/common/CMakeLists.txt
@@ -554,6 +458,7 @@ Files: CMakeLists.txt
  libos/semihost/fake/fake_open.c
  libos/semihost/fake/fake_read.c
  libos/semihost/fake/fake_stat.c
+ libos/semihost/fake/fake_times.c
  libos/semihost/fake/fake_unlink.c
  libos/semihost/fake/fake_write.c
  libos/semihost/fake/meson.build
@@ -577,11 +482,11 @@ Files: CMakeLists.txt
  test/lock-valid.c
  test/native-locks.c
  test/test-except.c
- test/test-math/test-long-double-vec.h
- test/test-math/test-long-double.c
+ test/test-math/common/test-long-double-conv.c
  test/test-riscv-jvt.c
  test/test-stdio/CMakeLists.txt
  test/test-stdio/test-fopen.c
+ test/test-stdio/test-long-double-io.c
  test/test-stdio/test-mktemp.c
  test/test-stdio/test-sprintf-time.c
  test/test-stdlib/test-efcvt.c
@@ -632,13 +537,12 @@ Files: cmake/TC-arm-none-eabi.ld
  libc/stdio/strtold_l.c
  libc/stdio/vasnprintf.c
  libc/stdio/vasprintf.c
- libm/machine/arm/s_fma_arm.c
- libm/machine/arm/sf_fma_arm.c
- libm/machine/riscv/s_fma.c
- libm/machine/riscv/s_sqrt.c
- libm/machine/riscv/sf_fma.c
- libm/machine/riscv/sf_sqrt.c
- libm/math/s_lgamma.c
+ libm/machine/arm/fma_32.c
+ libm/machine/arm/fma_64.c
+ libm/machine/riscv/fma_32.c
+ libm/machine/riscv/fma_64.c
+ libm/machine/riscv/sqrt_32.c
+ libm/machine/riscv/sqrt_64.c
  libos/semihost/common/fstat.c
  libos/semihost/common/isatty.c
  libos/semihost/common/mapstdio.c
@@ -693,9 +597,9 @@ Files: cmake/TC-arm-none-eabi.ld
  test/test-ilp32-sub.c
  test/test-ilp32.c
  test/test-ilp32.h
- test/test-math/test-fenv.c
- test/test-math/test-math-errhandling-tests.c
- test/test-math/test-math-errhandling.c
+ test/test-math/common/test-fenv.c
+ test/test-math/common/test-math-errhandling-tests.c
+ test/test-math/common/test-math-errhandling.c
  test/test-regex.c
  test/test-setjmp.c
  test/test-stack-smash.c
@@ -826,8 +730,8 @@ Files: cmake/TC-rx.ld
  libc/ubsan/ubsan_val_to_string.c
  libc/ubsan/ubsan_val_to_umax.c
  libc/ubsan/ubsan_warning.c
- libm/math/s_sincos.c
- libm/math/sf_sincos.c
+ libm/include/local-math-format-inc.h
+ libm/include/local-math-format.h
  libos/linux/_exit.c
  libos/linux/meson.build
  libos/linux/open.c
@@ -851,183 +755,304 @@ Files: cmake/TC-rx.ld
  test/test-iconv/meson.build
  test/test-iconv/test-iconv.c
  test/test-math/CMakeLists.txt
+ test/test-math/bessel/test-j0.5c
+ test/test-math/bessel/test-j0.c
+ test/test-math/bessel/test-j0.h
+ test/test-math/bessel/test-j1.5c
+ test/test-math/bessel/test-j1.c
+ test/test-math/bessel/test-j1.h
+ test/test-math/bessel/test-jn.5c
+ test/test-math/bessel/test-jn.c
+ test/test-math/bessel/test-jn.h
+ test/test-math/bessel/test-y0.h
+ test/test-math/bessel/test-y1.h
+ test/test-math/bessel/test-yn.h
+ test/test-math/classification/test-finite.h
+ test/test-math/classification/test-fpclassify.h
+ test/test-math/classification/test-isfinite.h
+ test/test-math/classification/test-isinf.h
+ test/test-math/classification/test-isnan.h
+ test/test-math/classification/test-isnormal.h
+ test/test-math/common/test-complex-complex.h
+ test/test-math/common/test-complex-one.h
+ test/test-math/common/test-complex.5c
+ test/test-math/common/test-float.5c
+ test/test-math/common/test-int-real.h
+ test/test-math/common/test-math-compare.c
+ test/test-math/common/test-math.h
+ test/test-math/common/test-real-int.h
+ test/test-math/common/test-real-one.h
+ test/test-math/common/test-real-real-int.h
+ test/test-math/common/test-real-real-real.h
+ test/test-math/common/test-real-real.h
+ test/test-math/common/test-ulp.h
+ test/test-math/comparison/test-totalorder.c
+ test/test-math/comparison/test-totalorder.h
+ test/test-math/comparison/test-totalordermag.c
+ test/test-math/comparison/test-totalordermag.h
+ test/test-math/complex/test-cacos.5c
+ test/test-math/complex/test-cacos.c
+ test/test-math/complex/test-cacos.h
+ test/test-math/complex/test-cacosh.5c
+ test/test-math/complex/test-cacosh.c
+ test/test-math/complex/test-cacosh.h
+ test/test-math/complex/test-casin.5c
+ test/test-math/complex/test-casin.c
+ test/test-math/complex/test-casin.h
+ test/test-math/complex/test-casinh.5c
+ test/test-math/complex/test-casinh.c
+ test/test-math/complex/test-casinh.h
+ test/test-math/complex/test-catan.5c
+ test/test-math/complex/test-catan.c
+ test/test-math/complex/test-catan.h
+ test/test-math/complex/test-catanh.5c
+ test/test-math/complex/test-catanh.c
+ test/test-math/complex/test-catanh.h
+ test/test-math/complex/test-ccos.5c
+ test/test-math/complex/test-ccos.c
+ test/test-math/complex/test-ccos.h
+ test/test-math/complex/test-ccosh.5c
+ test/test-math/complex/test-ccosh.c
+ test/test-math/complex/test-ccosh.h
+ test/test-math/complex/test-cexp.5c
+ test/test-math/complex/test-cexp.c
+ test/test-math/complex/test-cexp.h
+ test/test-math/complex/test-clog.5c
+ test/test-math/complex/test-clog.c
+ test/test-math/complex/test-clog.h
+ test/test-math/complex/test-clog10.h
+ test/test-math/complex/test-cpow.5c
+ test/test-math/complex/test-cpow.c
+ test/test-math/complex/test-cpow.h
+ test/test-math/complex/test-csin.5c
+ test/test-math/complex/test-csin.c
+ test/test-math/complex/test-csin.h
+ test/test-math/complex/test-csinh.5c
+ test/test-math/complex/test-csinh.c
+ test/test-math/complex/test-csinh.h
+ test/test-math/complex/test-csqrt.5c
+ test/test-math/complex/test-csqrt.c
+ test/test-math/complex/test-csqrt.h
+ test/test-math/complex/test-ctan.5c
+ test/test-math/complex/test-ctan.c
+ test/test-math/complex/test-ctan.h
+ test/test-math/complex/test-ctanh.5c
+ test/test-math/complex/test-ctanh.c
+ test/test-math/complex/test-ctanh.h
+ test/test-math/error_gamma/test-erf.5c
+ test/test-math/error_gamma/test-erf.c
+ test/test-math/error_gamma/test-erf.h
+ test/test-math/error_gamma/test-erfc.5c
+ test/test-math/error_gamma/test-erfc.c
+ test/test-math/error_gamma/test-erfc.h
+ test/test-math/error_gamma/test-lgamma.5c
+ test/test-math/error_gamma/test-lgamma.c
+ test/test-math/error_gamma/test-lgamma.h
+ test/test-math/error_gamma/test-tgamma.5c
+ test/test-math/error_gamma/test-tgamma.c
+ test/test-math/error_gamma/test-tgamma.h
+ test/test-math/exponential/test-exp.5c
+ test/test-math/exponential/test-exp.c
+ test/test-math/exponential/test-exp.h
+ test/test-math/exponential/test-exp10.5c
+ test/test-math/exponential/test-exp10.c
+ test/test-math/exponential/test-exp10.h
+ test/test-math/exponential/test-exp10m1.5c
+ test/test-math/exponential/test-exp10m1.c
+ test/test-math/exponential/test-exp10m1.h
+ test/test-math/exponential/test-exp2.5c
+ test/test-math/exponential/test-exp2.c
+ test/test-math/exponential/test-exp2.h
+ test/test-math/exponential/test-exp2m1.5c
+ test/test-math/exponential/test-exp2m1.c
+ test/test-math/exponential/test-exp2m1.h
+ test/test-math/exponential/test-expm1.5c
+ test/test-math/exponential/test-expm1.c
+ test/test-math/exponential/test-expm1.h
+ test/test-math/exponential/test-ilogb.h
+ test/test-math/exponential/test-ldexp.h
+ test/test-math/exponential/test-log.5c
+ test/test-math/exponential/test-log.c
+ test/test-math/exponential/test-log.h
+ test/test-math/exponential/test-log10.5c
+ test/test-math/exponential/test-log10.c
+ test/test-math/exponential/test-log10.h
+ test/test-math/exponential/test-log10p1.5c
+ test/test-math/exponential/test-log10p1.c
+ test/test-math/exponential/test-log10p1.h
+ test/test-math/exponential/test-log2.5c
+ test/test-math/exponential/test-log2.c
+ test/test-math/exponential/test-log2.h
+ test/test-math/exponential/test-log2p1.5c
+ test/test-math/exponential/test-log2p1.c
+ test/test-math/exponential/test-log2p1.h
+ test/test-math/exponential/test-logb.h
+ test/test-math/exponential/test-logp1.5c
+ test/test-math/exponential/test-logp1.c
+ test/test-math/exponential/test-logp1.h
+ test/test-math/exponential/test-scalb.h
+ test/test-math/exponential/test-scalbn.h
+ test/test-math/fma/test-fma-special.h
+ test/test-math/fma/test-fma-vec.h
+ test/test-math/hyperbolic/test-acosh.5c
+ test/test-math/hyperbolic/test-acosh.c
+ test/test-math/hyperbolic/test-acosh.h
+ test/test-math/hyperbolic/test-asinh.5c
+ test/test-math/hyperbolic/test-asinh.c
+ test/test-math/hyperbolic/test-asinh.h
+ test/test-math/hyperbolic/test-atanh.5c
+ test/test-math/hyperbolic/test-atanh.c
+ test/test-math/hyperbolic/test-atanh.h
+ test/test-math/hyperbolic/test-cosh.5c
+ test/test-math/hyperbolic/test-cosh.c
+ test/test-math/hyperbolic/test-cosh.h
+ test/test-math/hyperbolic/test-sinh.5c
+ test/test-math/hyperbolic/test-sinh.c
+ test/test-math/hyperbolic/test-sinh.h
+ test/test-math/hyperbolic/test-tanh.5c
+ test/test-math/hyperbolic/test-tanh.c
+ test/test-math/hyperbolic/test-tanh.h
+ test/test-math/manipulation/test-canonicalize-vec.h
+ test/test-math/manipulation/test-copysign.h
+ test/test-math/manipulation/test-nextafter.c
+ test/test-math/manipulation/test-nextafter.h
+ test/test-math/manipulation/test-nextdown.c
+ test/test-math/manipulation/test-nextdown.h
+ test/test-math/manipulation/test-nexttoward.h
+ test/test-math/manipulation/test-nextup.c
+ test/test-math/manipulation/test-nextup.h
+ test/test-math/manipulation/test-setpayload.h
+ test/test-math/manipulation/test-setpayloadsig.h
+ test/test-math/max_min/test-fdim.h
+ test/test-math/max_min/test-fmax.h
+ test/test-math/max_min/test-fmaximum-mag-num.h
+ test/test-math/max_min/test-fmaximum-mag.h
+ test/test-math/max_min/test-fmaximum-num.h
+ test/test-math/max_min/test-fmaximum.h
+ test/test-math/max_min/test-fmin.h
+ test/test-math/max_min/test-fminimum-mag-num.h
+ test/test-math/max_min/test-fminimum-mag.h
+ test/test-math/max_min/test-fminimum-num.h
+ test/test-math/max_min/test-fminimum.h
  test/test-math/meson.build
- test/test-math/test-acos.5c
- test/test-math/test-acos.c
- test/test-math/test-acos.h
- test/test-math/test-acosh.5c
- test/test-math/test-acosh.c
- test/test-math/test-acosh.h
- test/test-math/test-asin.5c
- test/test-math/test-asin.c
- test/test-math/test-asin.h
- test/test-math/test-asinh.5c
- test/test-math/test-asinh.c
- test/test-math/test-asinh.h
- test/test-math/test-atan.5c
- test/test-math/test-atan.c
- test/test-math/test-atan.h
- test/test-math/test-atan2.5c
- test/test-math/test-atan2.c
- test/test-math/test-atan2.h
- test/test-math/test-atanh.5c
- test/test-math/test-atanh.c
- test/test-math/test-atanh.h
- test/test-math/test-cacos.5c
- test/test-math/test-cacos.c
- test/test-math/test-cacos.h
- test/test-math/test-cacosh.5c
- test/test-math/test-cacosh.c
- test/test-math/test-cacosh.h
- test/test-math/test-casin.5c
- test/test-math/test-casin.c
- test/test-math/test-casin.h
- test/test-math/test-casinh.5c
- test/test-math/test-casinh.c
- test/test-math/test-casinh.h
- test/test-math/test-catan.5c
- test/test-math/test-catan.c
- test/test-math/test-catan.h
- test/test-math/test-catanh.5c
- test/test-math/test-catanh.c
- test/test-math/test-catanh.h
- test/test-math/test-cbrt.5c
- test/test-math/test-cbrt.c
- test/test-math/test-cbrt.h
- test/test-math/test-ccos.5c
- test/test-math/test-ccos.c
- test/test-math/test-ccos.h
- test/test-math/test-ccosh.5c
- test/test-math/test-ccosh.c
- test/test-math/test-ccosh.h
- test/test-math/test-ceil.5c
- test/test-math/test-ceil.c
- test/test-math/test-ceil.h
- test/test-math/test-cexp.5c
- test/test-math/test-cexp.c
- test/test-math/test-cexp.h
- test/test-math/test-clog.5c
- test/test-math/test-clog.c
- test/test-math/test-clog.h
- test/test-math/test-complex-complex.h
- test/test-math/test-complex-one.h
- test/test-math/test-complex.5c
- test/test-math/test-cos.5c
- test/test-math/test-cos.c
- test/test-math/test-cos.h
- test/test-math/test-cosh.5c
- test/test-math/test-cosh.c
- test/test-math/test-cosh.h
- test/test-math/test-cpow.5c
- test/test-math/test-cpow.c
- test/test-math/test-cpow.h
- test/test-math/test-csin.5c
- test/test-math/test-csin.c
- test/test-math/test-csin.h
- test/test-math/test-csinh.5c
- test/test-math/test-csinh.c
- test/test-math/test-csinh.h
- test/test-math/test-csqrt.5c
- test/test-math/test-csqrt.c
- test/test-math/test-csqrt.h
- test/test-math/test-ctan.5c
- test/test-math/test-ctan.c
- test/test-math/test-ctan.h
- test/test-math/test-ctanh.5c
- test/test-math/test-ctanh.c
- test/test-math/test-ctanh.h
- test/test-math/test-erf.5c
- test/test-math/test-erf.c
- test/test-math/test-erf.h
- test/test-math/test-erfc.5c
- test/test-math/test-erfc.c
- test/test-math/test-erfc.h
- test/test-math/test-exp.5c
- test/test-math/test-exp.c
- test/test-math/test-exp.h
- test/test-math/test-exp10.5c
- test/test-math/test-exp10.c
- test/test-math/test-exp10.h
- test/test-math/test-exp2.5c
- test/test-math/test-exp2.c
- test/test-math/test-exp2.h
- test/test-math/test-expm1.5c
- test/test-math/test-expm1.c
- test/test-math/test-expm1.h
- test/test-math/test-float.5c
- test/test-math/test-floor.5c
- test/test-math/test-floor.c
- test/test-math/test-floor.h
- test/test-math/test-hypot.5c
- test/test-math/test-hypot.c
- test/test-math/test-hypot.h
- test/test-math/test-int-real.h
- test/test-math/test-j0.5c
- test/test-math/test-j0.c
- test/test-math/test-j0.h
- test/test-math/test-j1.5c
- test/test-math/test-j1.c
- test/test-math/test-j1.h
- test/test-math/test-jn.5c
- test/test-math/test-jn.c
- test/test-math/test-jn.h
- test/test-math/test-lgamma.5c
- test/test-math/test-lgamma.c
- test/test-math/test-lgamma.h
- test/test-math/test-log.5c
- test/test-math/test-log.c
- test/test-math/test-log.h
- test/test-math/test-log10.5c
- test/test-math/test-log10.c
- test/test-math/test-log10.h
- test/test-math/test-log1p.5c
- test/test-math/test-log1p.c
- test/test-math/test-log1p.h
- test/test-math/test-log2.5c
- test/test-math/test-log2.c
- test/test-math/test-log2.h
- test/test-math/test-long-double-gen.5c
- test/test-math/test-math-compare.c
- test/test-math/test-math.h
- test/test-math/test-pow.5c
- test/test-math/test-pow.c
- test/test-math/test-pow.h
- test/test-math/test-real-int.h
- test/test-math/test-real-one.h
- test/test-math/test-real-real-int.h
- test/test-math/test-real-real.h
- test/test-math/test-remainder.5c
- test/test-math/test-remainder.c
- test/test-math/test-remainder.h
- test/test-math/test-remquo-quo.c
- test/test-math/test-remquo.5c
- test/test-math/test-remquo.c
- test/test-math/test-remquo.h
- test/test-math/test-round.5c
- test/test-math/test-round.c
- test/test-math/test-round.h
- test/test-math/test-scalbn.h
- test/test-math/test-sin.5c
- test/test-math/test-sin.c
- test/test-math/test-sin.h
- test/test-math/test-sincos-cos.c
- test/test-math/test-sincos-sin.c
- test/test-math/test-sinh.5c
- test/test-math/test-sinh.c
- test/test-math/test-sinh.h
- test/test-math/test-sqrt.5c
- test/test-math/test-sqrt.c
- test/test-math/test-sqrt.h
- test/test-math/test-tan.5c
- test/test-math/test-tan.c
- test/test-math/test-tan.h
- test/test-math/test-tanh.5c
- test/test-math/test-tanh.c
- test/test-math/test-tanh.h
- test/test-math/test-tgamma.5c
- test/test-math/test-tgamma.c
- test/test-math/test-tgamma.h
- test/test-math/test-ulp.h
+ test/test-math/narrowing/test-dadd.c
+ test/test-math/narrowing/test-dadd.h
+ test/test-math/narrowing/test-ddiv.c
+ test/test-math/narrowing/test-ddiv.h
+ test/test-math/narrowing/test-dfma.c
+ test/test-math/narrowing/test-dfma.h
+ test/test-math/narrowing/test-dmul.c
+ test/test-math/narrowing/test-dmul.h
+ test/test-math/narrowing/test-dsqrt.c
+ test/test-math/narrowing/test-dsqrt.h
+ test/test-math/narrowing/test-dsub.c
+ test/test-math/narrowing/test-dsub.h
+ test/test-math/narrowing/test-fadd.c
+ test/test-math/narrowing/test-fadd.h
+ test/test-math/narrowing/test-fdiv.c
+ test/test-math/narrowing/test-fdiv.h
+ test/test-math/narrowing/test-ffma.c
+ test/test-math/narrowing/test-ffma.h
+ test/test-math/narrowing/test-fmul.c
+ test/test-math/narrowing/test-fmul.h
+ test/test-math/narrowing/test-fsqrt.c
+ test/test-math/narrowing/test-fsqrt.h
+ test/test-math/narrowing/test-fsub.c
+ test/test-math/narrowing/test-fsub.h
+ test/test-math/nearest_integer/test-ceil.5c
+ test/test-math/nearest_integer/test-ceil.c
+ test/test-math/nearest_integer/test-ceil.h
+ test/test-math/nearest_integer/test-floor.5c
+ test/test-math/nearest_integer/test-floor.c
+ test/test-math/nearest_integer/test-floor.h
+ test/test-math/nearest_integer/test-fromfp.h
+ test/test-math/nearest_integer/test-fromfpx.h
+ test/test-math/nearest_integer/test-llrint.h
+ test/test-math/nearest_integer/test-llround.h
+ test/test-math/nearest_integer/test-lrint.h
+ test/test-math/nearest_integer/test-lround.h
+ test/test-math/nearest_integer/test-nearbyint.h
+ test/test-math/nearest_integer/test-rint-vec.h
+ test/test-math/nearest_integer/test-round.5c
+ test/test-math/nearest_integer/test-round.c
+ test/test-math/nearest_integer/test-round.h
+ test/test-math/nearest_integer/test-roundeven.5c
+ test/test-math/nearest_integer/test-roundeven.c
+ test/test-math/nearest_integer/test-roundeven.h
+ test/test-math/nearest_integer/test-trunc.h
+ test/test-math/nearest_integer/test-ufromfp.h
+ test/test-math/nearest_integer/test-ufromfpx.h
+ test/test-math/power/test-cbrt.5c
+ test/test-math/power/test-cbrt.c
+ test/test-math/power/test-cbrt.h
+ test/test-math/power/test-compoundn.c
+ test/test-math/power/test-compoundn.h
+ test/test-math/power/test-fabs.h
+ test/test-math/power/test-hypot.5c
+ test/test-math/power/test-hypot.c
+ test/test-math/power/test-hypot.h
+ test/test-math/power/test-pow.5c
+ test/test-math/power/test-pow.c
+ test/test-math/power/test-pow.h
+ test/test-math/power/test-pown.c
+ test/test-math/power/test-pown.h
+ test/test-math/power/test-powr.5c
+ test/test-math/power/test-powr.c
+ test/test-math/power/test-powr.h
+ test/test-math/power/test-rootn.h
+ test/test-math/power/test-rsqrt.5c
+ test/test-math/power/test-rsqrt.h
+ test/test-math/power/test-sqrt.h
+ test/test-math/remainder/test-fmod.h
+ test/test-math/remainder/test-remainder.5c
+ test/test-math/remainder/test-remainder.c
+ test/test-math/remainder/test-remainder.h
+ test/test-math/remainder/test-remquo-quo.c
+ test/test-math/remainder/test-remquo.5c
+ test/test-math/remainder/test-remquo.h
+ test/test-math/trigonometric/test-acos.5c
+ test/test-math/trigonometric/test-acos.c
+ test/test-math/trigonometric/test-acos.h
+ test/test-math/trigonometric/test-acospi.5c
+ test/test-math/trigonometric/test-acospi.c
+ test/test-math/trigonometric/test-acospi.h
+ test/test-math/trigonometric/test-asin.5c
+ test/test-math/trigonometric/test-asin.c
+ test/test-math/trigonometric/test-asin.h
+ test/test-math/trigonometric/test-asinpi.5c
+ test/test-math/trigonometric/test-asinpi.c
+ test/test-math/trigonometric/test-asinpi.h
+ test/test-math/trigonometric/test-atan.5c
+ test/test-math/trigonometric/test-atan.c
+ test/test-math/trigonometric/test-atan.h
+ test/test-math/trigonometric/test-atan2.5c
+ test/test-math/trigonometric/test-atan2.c
+ test/test-math/trigonometric/test-atan2.h
+ test/test-math/trigonometric/test-atan2pi.5c
+ test/test-math/trigonometric/test-atan2pi.c
+ test/test-math/trigonometric/test-atan2pi.h
+ test/test-math/trigonometric/test-atanpi.5c
+ test/test-math/trigonometric/test-atanpi.c
+ test/test-math/trigonometric/test-atanpi.h
+ test/test-math/trigonometric/test-cos.5c
+ test/test-math/trigonometric/test-cos.c
+ test/test-math/trigonometric/test-cos.h
+ test/test-math/trigonometric/test-cospi.5c
+ test/test-math/trigonometric/test-cospi.c
+ test/test-math/trigonometric/test-cospi.h
+ test/test-math/trigonometric/test-sin.5c
+ test/test-math/trigonometric/test-sin.c
+ test/test-math/trigonometric/test-sin.h
+ test/test-math/trigonometric/test-sincos-cos.c
+ test/test-math/trigonometric/test-sincos-sin.c
+ test/test-math/trigonometric/test-sinpi.5c
+ test/test-math/trigonometric/test-sinpi.c
+ test/test-math/trigonometric/test-sinpi.h
+ test/test-math/trigonometric/test-tan.5c
+ test/test-math/trigonometric/test-tan.c
+ test/test-math/trigonometric/test-tan.h
+ test/test-math/trigonometric/test-tanpi.5c
+ test/test-math/trigonometric/test-tanpi.h
  test/test-monetary/CMakeLists.txt
  test/test-monetary/meson.build
  test/test-posix/CMakeLists.txt
@@ -1054,7 +1079,6 @@ Files: cmake/TC-x86_64.ld
  hello-world/run-aarch64++
  hello-world/run-arm
  hello-world/run-riscv
- hello-world/run-riscv++
  libc/argz/meson.build
  libc/ctype/meson.build
  libc/errno/meson.build
@@ -1101,18 +1125,16 @@ Files: cmake/TC-x86_64.ld
  libc/string/meson.build
  libc/time/meson.build
  libc/xdr/meson.build
- libm/common/meson.build
- libm/common/s_issignaling.c
- libm/common/sf_issignaling.c
- libm/common/signgam.c
- libm/common/sl_issignaling.c
+ libm/classification/issignaling_32.c
+ libm/classification/issignaling_64.c
+ libm/classification/issignaling_ld_builtin.c
  libm/complex/meson.build
  libm/fenv/meson.build
  libm/machine/arm/meson.build
  libm/machine/riscv/meson.build
  libm/machine/x86/meson.build
- libm/math/meson.build
  libm/meson.build
+ libm/support/signgam.c
  libos/fallback/getpid.c
  libos/fallback/kill.c
  libos/fallback/sbrk.c
@@ -1172,10 +1194,11 @@ Files: cmake/TC-x86_64.ld
  scripts/do-aarch64-linux-gnu-configure
  scripts/do-aarch64-zephyr-configure
  scripts/do-aarch64-zephyr-elf-configure
- scripts/do-arc-configure
- scripts/do-arc64-configure
+ scripts/do-arc-zephyr-configure
+ scripts/do-arc64-zephyr-configure
  scripts/do-arm-configure
  scripts/do-arm-linux-gnueabihf-configure
+ scripts/do-arm-zephyr-configure
  scripts/do-avr-configure
  scripts/do-clang-aarch64-configure
  scripts/do-clang-aarch64-fvp-configure
@@ -1208,6 +1231,7 @@ Files: cmake/TC-x86_64.ld
  scripts/do-nios2-configure
  scripts/do-or1k-configure
  scripts/do-riscv-configure
+ scripts/do-riscv-zephyr-configure
  scripts/do-rv32imac-configure
  scripts/do-sh-unknown-elf-configure
  scripts/do-sparc-zephyr-configure
@@ -1318,9 +1342,9 @@ Files: doc/printf-sample/Makefile
  picocrt/machine/msp430/crt0.c
  picocrt/machine/nios2/crt0.c
  picocrt/machine/sparc/crt0.c
- test/fma_gen.5c
  test/test-atomic.c
- test/test-math/test-fma.c
+ test/test-math/fma/test-fma-vec.5c
+ test/test-math/fma/test-fma.c
  test/test-raise.c
  test/test-stdio/test-fread-fwrite.c
  test/test-stdio/test-gets.c
@@ -1346,15 +1370,14 @@ Files: empty-libs/empty.c
  libc/stdlib/exitprocs.c
  libc/stdlib/local-onexit.h
  libc/stdlib/onexit.c
- libm/common/exp10l.c
- libm/common/math_inexact.c
- libm/common/math_inexactf.c
- libm/common/math_inexactl.c
- libm/common/s_getpayload.c
- libm/common/sf_getpayload.c
- libm/ld/ld128/s_getpayloadl.c
- libm/ld/ld80/s_getpayloadl.c
  libm/machine/powerpc/meson.build
+ libm/manipulation/getpayload_128.c
+ libm/manipulation/getpayload_32.c
+ libm/manipulation/getpayload_64.c
+ libm/manipulation/getpayload_80.c
+ libm/support/inexact_32.c
+ libm/support/inexact_64.c
+ libm/support/inexact_ld.c
  libos/semihost/common/gettimeofday.c
  libos/semihost/machine/aarch64/aarch64_exit.c
  libos/semihost/machine/aarch64/meson.build
@@ -1410,11 +1433,11 @@ Files: empty-libs/empty.c
  test/constructor.c
  test/libc-testsuite/testcase.h
  test/test-hosted-exit.c
- test/test-math/test-complex-funcs.c
- test/test-math/test-math-funcs.c
- test/test-math/test-rounding-mode-sub.c
- test/test-math/test-rounding-mode.c
- test/test-math/test-rounding-mode.h
+ test/test-math/common/test-complex-funcs.c
+ test/test-math/common/test-math-funcs.c
+ test/test-math/common/test-rounding-mode-sub.c
+ test/test-math/common/test-rounding-mode.c
+ test/test-math/common/test-rounding-mode.h
  test/test-stdio/test-put.c
  test/test-stdlib/test-atexit.c
  test/test-stdlib/test-on_exit.c
@@ -1430,17 +1453,57 @@ License: BSD3-1
 
 Files: empty-libs/meson.build
  libc/ctype/ctype_class.h
+ libc/include/float.h
+ libc/include/machine/opt-barrier.h
+ libc/include/opt-barrier.h
  libc/include/poll.h
+ libc/include/stdbit.h
+ libc/include/stdc-predef.h
  libc/include/stdio-posix.h
+ libc/include/sys/_exactint.h
+ libc/include/sys/_fastint.h
+ libc/include/sys/_leastint.h
  libc/include/sys/dirent.h
  libc/include/sys/ioctl.h
  libc/include/sys/termios.h
+ libc/include/tgmath.h
+ libc/locale/locale_env.c
+ libc/machine/aarch64/machine/opt-barrier.h
+ libc/machine/arc/machine/CMakeLists.txt
+ libc/machine/arc/machine/math.h
+ libc/machine/arc/machine/meson.build
+ libc/machine/arc64/machine/CMakeLists.txt
+ libc/machine/arc64/machine/math.h
+ libc/machine/arc64/machine/meson.build
  libc/machine/arc64/sys/meson.build
  libc/machine/arc64/tls.c
  libc/machine/arc64/vector_table.c
+ libc/machine/arm/machine/opt-barrier.h
+ libc/machine/avr/CMakeLists.txt
+ libc/machine/avr/machine/fenv.h
+ libc/machine/avr/machine/meson.build
+ libc/machine/avr/machine/opt-barrier.h
+ libc/machine/hexagon/machine/math.h
  libc/machine/loongarch/CMakeLists.txt
  libc/machine/loongarch/machine/CMakeLists.txt
+ libc/machine/loongarch/machine/opt-barrier.h
+ libc/machine/m68k/machine/math.h
+ libc/machine/mips/machine/math.h
  libc/machine/msp430/CMakeLists.txt
+ libc/machine/or1k/machine/CMakeLists.txt
+ libc/machine/or1k/machine/math.h
+ libc/machine/or1k/machine/meson.build
+ libc/machine/powerpc/machine/math.h
+ libc/machine/powerpc/machine/opt-barrier.h
+ libc/machine/riscv/machine/opt-barrier.h
+ libc/machine/rx/machine/CMakeLists.txt
+ libc/machine/rx/machine/math.h
+ libc/machine/rx/machine/meson.build
+ libc/machine/sh/machine/math.h
+ libc/machine/sparc/machine/math.h
+ libc/machine/x86/machine/math.h
+ libc/machine/x86/machine/opt-barrier.h
+ libc/machine/xtensa/machine/math.h
  libc/native/fstat.c
  libc/native/fstat_host.c
  libc/native/if_native.h
@@ -1485,8 +1548,101 @@ Files: empty-libs/meson.build
  libc/posix/setpwent.c
  libc/posix/sleep.c
  libc/posix/wait.c
+ libc/signal/sigaddset.c
+ libc/signal/sigdelset.c
+ libc/signal/sigemptyset.c
+ libc/signal/sigfillset.c
+ libc/signal/sigismember.c
  libc/signal/sigjmp_getsigs.c
  libc/signal/sigjmp_setsigs.c
+ libc/signal/siglongjmp.c
+ libc/stdbit/CMakeLists.txt
+ libc/stdbit/local-stdbit.h
+ libc/stdbit/meson.build
+ libc/stdbit/stdc_bit_ceil_128.c
+ libc/stdbit/stdc_bit_ceil_16.c
+ libc/stdbit/stdc_bit_ceil_32.c
+ libc/stdbit/stdc_bit_ceil_64.c
+ libc/stdbit/stdc_bit_ceil_8.c
+ libc/stdbit/stdc_bit_ceil_inc.c
+ libc/stdbit/stdc_bit_floor_128.c
+ libc/stdbit/stdc_bit_floor_16.c
+ libc/stdbit/stdc_bit_floor_32.c
+ libc/stdbit/stdc_bit_floor_64.c
+ libc/stdbit/stdc_bit_floor_8.c
+ libc/stdbit/stdc_bit_floor_inc.c
+ libc/stdbit/stdc_bit_width_128.c
+ libc/stdbit/stdc_bit_width_16.c
+ libc/stdbit/stdc_bit_width_32.c
+ libc/stdbit/stdc_bit_width_64.c
+ libc/stdbit/stdc_bit_width_8.c
+ libc/stdbit/stdc_bit_width_inc.c
+ libc/stdbit/stdc_count_ones_128.c
+ libc/stdbit/stdc_count_ones_16.c
+ libc/stdbit/stdc_count_ones_32.c
+ libc/stdbit/stdc_count_ones_64.c
+ libc/stdbit/stdc_count_ones_8.c
+ libc/stdbit/stdc_count_ones_inc.c
+ libc/stdbit/stdc_count_zeros_128.c
+ libc/stdbit/stdc_count_zeros_16.c
+ libc/stdbit/stdc_count_zeros_32.c
+ libc/stdbit/stdc_count_zeros_64.c
+ libc/stdbit/stdc_count_zeros_8.c
+ libc/stdbit/stdc_count_zeros_inc.c
+ libc/stdbit/stdc_first_leading_one_128.c
+ libc/stdbit/stdc_first_leading_one_16.c
+ libc/stdbit/stdc_first_leading_one_32.c
+ libc/stdbit/stdc_first_leading_one_64.c
+ libc/stdbit/stdc_first_leading_one_8.c
+ libc/stdbit/stdc_first_leading_one_inc.c
+ libc/stdbit/stdc_first_leading_zero_128.c
+ libc/stdbit/stdc_first_leading_zero_16.c
+ libc/stdbit/stdc_first_leading_zero_32.c
+ libc/stdbit/stdc_first_leading_zero_64.c
+ libc/stdbit/stdc_first_leading_zero_8.c
+ libc/stdbit/stdc_first_leading_zero_inc.c
+ libc/stdbit/stdc_first_trailing_one_128.c
+ libc/stdbit/stdc_first_trailing_one_16.c
+ libc/stdbit/stdc_first_trailing_one_32.c
+ libc/stdbit/stdc_first_trailing_one_64.c
+ libc/stdbit/stdc_first_trailing_one_8.c
+ libc/stdbit/stdc_first_trailing_one_inc.c
+ libc/stdbit/stdc_first_trailing_zero_128.c
+ libc/stdbit/stdc_first_trailing_zero_16.c
+ libc/stdbit/stdc_first_trailing_zero_32.c
+ libc/stdbit/stdc_first_trailing_zero_64.c
+ libc/stdbit/stdc_first_trailing_zero_8.c
+ libc/stdbit/stdc_first_trailing_zero_inc.c
+ libc/stdbit/stdc_has_single_bit_128.c
+ libc/stdbit/stdc_has_single_bit_16.c
+ libc/stdbit/stdc_has_single_bit_32.c
+ libc/stdbit/stdc_has_single_bit_64.c
+ libc/stdbit/stdc_has_single_bit_8.c
+ libc/stdbit/stdc_has_single_bit_inc.c
+ libc/stdbit/stdc_leading_ones_128.c
+ libc/stdbit/stdc_leading_ones_16.c
+ libc/stdbit/stdc_leading_ones_32.c
+ libc/stdbit/stdc_leading_ones_64.c
+ libc/stdbit/stdc_leading_ones_8.c
+ libc/stdbit/stdc_leading_ones_inc.c
+ libc/stdbit/stdc_leading_zeros_128.c
+ libc/stdbit/stdc_leading_zeros_16.c
+ libc/stdbit/stdc_leading_zeros_32.c
+ libc/stdbit/stdc_leading_zeros_64.c
+ libc/stdbit/stdc_leading_zeros_8.c
+ libc/stdbit/stdc_leading_zeros_inc.c
+ libc/stdbit/stdc_trailing_ones_128.c
+ libc/stdbit/stdc_trailing_ones_16.c
+ libc/stdbit/stdc_trailing_ones_32.c
+ libc/stdbit/stdc_trailing_ones_64.c
+ libc/stdbit/stdc_trailing_ones_8.c
+ libc/stdbit/stdc_trailing_ones_inc.c
+ libc/stdbit/stdc_trailing_zeros_128.c
+ libc/stdbit/stdc_trailing_zeros_16.c
+ libc/stdbit/stdc_trailing_zeros_32.c
+ libc/stdbit/stdc_trailing_zeros_64.c
+ libc/stdbit/stdc_trailing_zeros_8.c
+ libc/stdbit/stdc_trailing_zeros_inc.c
  libc/stdio/atomic_store.c
  libc/stdio/bufio_close.c
  libc/stdio/bufio_close_nf.c
@@ -1495,12 +1651,851 @@ Files: empty-libs/meson.build
  libc/stdio/fseterr.c
  libc/stdio/pclose.c
  libc/stdio/popen.c
+ libc/stdlib/call_once.c
+ libc/stdlib/free_aligned_sized.c
+ libc/stdlib/free_sized.c
+ libc/stdlib/lcg64.h
  libc/stdlib/malloc-error.c
  libc/string/strerror.c
  libc/time/timespec_get.c
  libc/time/timespec_getres.c
+ libm/bessel/bessel.h
+ libm/bessel/bessel_128.c
+ libm/bessel/bessel_32.c
+ libm/bessel/bessel_32_64.c
+ libm/bessel/bessel_64.c
+ libm/bessel/bessel_64_fixed.c
+ libm/bessel/bessel_80.c
+ libm/bessel/bessel_dbl_inc.c
+ libm/bessel/bessel_fixed.h
+ libm/bessel/bessel_hp_128.c
+ libm/bessel/bessel_hp_64.c
+ libm/bessel/bessel_hp_80.c
+ libm/bessel/bessel_inc.c
+ libm/bessel/bessel_n_inc.c
+ libm/bessel/bessel_path.h
+ libm/bessel/j0_128.c
+ libm/bessel/j0_32.c
+ libm/bessel/j0_32_64.c
+ libm/bessel/j0_32_fixed.c
+ libm/bessel/j0_64.c
+ libm/bessel/j0_64_fixed.c
+ libm/bessel/j0_80.c
+ libm/bessel/j1_128.c
+ libm/bessel/j1_32.c
+ libm/bessel/j1_32_64.c
+ libm/bessel/j1_32_fixed.c
+ libm/bessel/j1_64.c
+ libm/bessel/j1_64_fixed.c
+ libm/bessel/j1_80.c
+ libm/bessel/jn_128.c
+ libm/bessel/jn_32_64.c
+ libm/bessel/jn_32_fixed.c
+ libm/bessel/jn_64.c
+ libm/bessel/jn_80.c
+ libm/bessel/jyhp0_128.c
+ libm/bessel/jyhp0_64.c
+ libm/bessel/jyhp0_80.c
+ libm/bessel/jyhp1_128.c
+ libm/bessel/jyhp1_64.c
+ libm/bessel/jyhp1_80.c
+ libm/bessel/y0_128.c
+ libm/bessel/y0_32.c
+ libm/bessel/y0_32_64.c
+ libm/bessel/y0_32_fixed.c
+ libm/bessel/y0_64.c
+ libm/bessel/y0_64_fixed.c
+ libm/bessel/y0_80.c
+ libm/bessel/y1_128.c
+ libm/bessel/y1_32.c
+ libm/bessel/y1_32_64.c
+ libm/bessel/y1_32_fixed.c
+ libm/bessel/y1_64.c
+ libm/bessel/y1_64_fixed.c
+ libm/bessel/y1_80.c
+ libm/bessel/yn_32_64.c
+ libm/bessel/yn_32_fixed.c
+ libm/classification/iscanonical_128.c
+ libm/classification/iscanonical_80.c
+ libm/classification/iscanonical_inc.c
+ libm/common/local-int128.h
+ libm/comparison/iseqsig_128.c
+ libm/comparison/iseqsig_32.c
+ libm/comparison/iseqsig_64.c
+ libm/comparison/iseqsig_80.c
+ libm/comparison/iseqsig_inc.c
+ libm/comparison/totalorder_128.c
+ libm/comparison/totalorder_32.c
+ libm/comparison/totalorder_64.c
+ libm/comparison/totalorder_80.c
+ libm/comparison/totalorder_inc.c
+ libm/comparison/totalordermag_128.c
+ libm/comparison/totalordermag_32.c
+ libm/comparison/totalordermag_64.c
+ libm/comparison/totalordermag_80.c
+ libm/complex/casin_inc.c
+ libm/complex/catanh_inc.c
+ libm/complex/cexp_inc.c
+ libm/complex/clog_inc.c
+ libm/complex/cpow_inc.c
+ libm/complex/csinh_inc.c
+ libm/complex/csqrt_inc.c
+ libm/complex/ctanh_inc.c
  libm/complex/local-complex.h
- libm/math/sf_rem_pio2.c
+ libm/error_gamma/erf_128.c
+ libm/error_gamma/erf_32.c
+ libm/error_gamma/erf_32_fixed.c
+ libm/error_gamma/erf_64.c
+ libm/error_gamma/erf_80.c
+ libm/error_gamma/erf_inc.c
+ libm/error_gamma/gamma_32_fixed.h
+ libm/error_gamma/gamma_ff_128.c
+ libm/error_gamma/gamma_ff_32.c
+ libm/error_gamma/gamma_ff_64.c
+ libm/error_gamma/gamma_ff_80.c
+ libm/error_gamma/gamma_ff_inc.c
+ libm/error_gamma/lgamma_128.c
+ libm/error_gamma/lgamma_32.c
+ libm/error_gamma/lgamma_64.c
+ libm/error_gamma/lgamma_80.c
+ libm/error_gamma/lgamma_inc.c
+ libm/error_gamma/lgamma_kernel_128.c
+ libm/error_gamma/lgamma_kernel_32.c
+ libm/error_gamma/lgamma_kernel_32.h
+ libm/error_gamma/lgamma_kernel_32_64.c
+ libm/error_gamma/lgamma_kernel_32_64_inc.c
+ libm/error_gamma/lgamma_kernel_64.c
+ libm/error_gamma/lgamma_kernel_80.c
+ libm/error_gamma/lgamma_kernel_ff_inc.c
+ libm/error_gamma/lgamma_r_128.c
+ libm/error_gamma/lgamma_r_32.c
+ libm/error_gamma/lgamma_r_32_64.c
+ libm/error_gamma/lgamma_r_32_64_inc.c
+ libm/error_gamma/lgamma_r_32_fixed.c
+ libm/error_gamma/lgamma_r_64.c
+ libm/error_gamma/lgamma_r_80.c
+ libm/error_gamma/lgamma_r_ff_inc.c
+ libm/error_gamma/tgamma_128.c
+ libm/error_gamma/tgamma_32.c
+ libm/error_gamma/tgamma_32_64.c
+ libm/error_gamma/tgamma_32_64_inc.c
+ libm/error_gamma/tgamma_32_fixed.c
+ libm/error_gamma/tgamma_64.c
+ libm/error_gamma/tgamma_80.c
+ libm/error_gamma/tgamma_ff_inc.c
+ libm/exponential/exp10_128.c
+ libm/exponential/exp10_32.c
+ libm/exponential/exp10_32_64.c
+ libm/exponential/exp10_32_fixed.c
+ libm/exponential/exp10_64.c
+ libm/exponential/exp10_64_fixed.c
+ libm/exponential/exp10_80.c
+ libm/exponential/exp10_inc.c
+ libm/exponential/exp10m1_128.c
+ libm/exponential/exp10m1_32.c
+ libm/exponential/exp10m1_32_64.c
+ libm/exponential/exp10m1_32_fixed.c
+ libm/exponential/exp10m1_64.c
+ libm/exponential/exp10m1_64_fixed.c
+ libm/exponential/exp10m1_80.c
+ libm/exponential/exp2_128.c
+ libm/exponential/exp2_32.c
+ libm/exponential/exp2_32_64.c
+ libm/exponential/exp2_32_fixed.c
+ libm/exponential/exp2_64.c
+ libm/exponential/exp2_64_fixed.c
+ libm/exponential/exp2_80.c
+ libm/exponential/exp2_inc.c
+ libm/exponential/exp2_mant_64_fixed.c
+ libm/exponential/exp2m1_128.c
+ libm/exponential/exp2m1_32.c
+ libm/exponential/exp2m1_32_64.c
+ libm/exponential/exp2m1_32_fixed.c
+ libm/exponential/exp2m1_64.c
+ libm/exponential/exp2m1_64_fixed.c
+ libm/exponential/exp2m1_80.c
+ libm/exponential/exp_128.c
+ libm/exponential/exp_32.c
+ libm/exponential/exp_32_64.c
+ libm/exponential/exp_32_fixed.c
+ libm/exponential/exp_32_fixed.h
+ libm/exponential/exp_64.c
+ libm/exponential/exp_64_fixed.c
+ libm/exponential/exp_64_fixed.h
+ libm/exponential/exp_80.c
+ libm/exponential/exp_core_128.c
+ libm/exponential/exp_core_128.h
+ libm/exponential/exp_core_32.c
+ libm/exponential/exp_core_32.h
+ libm/exponential/exp_core_32_fixed.c
+ libm/exponential/exp_core_64.c
+ libm/exponential/exp_core_64.h
+ libm/exponential/exp_core_80.c
+ libm/exponential/exp_core_80.h
+ libm/exponential/exp_core_inc.h
+ libm/exponential/exp_dbl_inc.h
+ libm/exponential/exp_ff.h
+ libm/exponential/exp_ff_128.c
+ libm/exponential/exp_ff_32.c
+ libm/exponential/exp_ff_32_64.c
+ libm/exponential/exp_ff_32_fixed.c
+ libm/exponential/exp_ff_64.c
+ libm/exponential/exp_ff_64_fixed.c
+ libm/exponential/exp_ff_80.c
+ libm/exponential/exp_ff_inc.c
+ libm/exponential/exp_inc.c
+ libm/exponential/exp_inc.h
+ libm/exponential/expbm1_core_64_fixed.c
+ libm/exponential/expm1_128.c
+ libm/exponential/expm1_32.c
+ libm/exponential/expm1_32_64.c
+ libm/exponential/expm1_32_fixed.c
+ libm/exponential/expm1_64.c
+ libm/exponential/expm1_64_fixed.c
+ libm/exponential/expm1_64_fixed.h
+ libm/exponential/expm1_80.c
+ libm/exponential/expm1_ff.h
+ libm/exponential/expm1_ff_128.c
+ libm/exponential/expm1_ff_32.c
+ libm/exponential/expm1_ff_32_64.c
+ libm/exponential/expm1_ff_32_fixed.c
+ libm/exponential/expm1_ff_64.c
+ libm/exponential/expm1_ff_64_fixed.c
+ libm/exponential/expm1_ff_80.c
+ libm/exponential/expm1_ff_inc.c
+ libm/exponential/expm1_inc.c
+ libm/exponential/expnm1_32_64_inc.c
+ libm/exponential/expnm1_32_fixed_inc.c
+ libm/exponential/expnm1_64_fixed_inc.c
+ libm/exponential/expnm1_inc.c
+ libm/exponential/llogb_32.c
+ libm/exponential/llogb_64.c
+ libm/exponential/llogb_ld.c
+ libm/exponential/log10_128.c
+ libm/exponential/log10_32.c
+ libm/exponential/log10_32_fixed.c
+ libm/exponential/log10_64.c
+ libm/exponential/log10_64_fixed.c
+ libm/exponential/log10_80.c
+ libm/exponential/log10_inc.c
+ libm/exponential/log10p1_128.c
+ libm/exponential/log10p1_32.c
+ libm/exponential/log10p1_32_64.c
+ libm/exponential/log10p1_32_fixed.c
+ libm/exponential/log10p1_64.c
+ libm/exponential/log10p1_64_fixed.c
+ libm/exponential/log10p1_80.c
+ libm/exponential/log1p_128.c
+ libm/exponential/log1p_32.c
+ libm/exponential/log1p_32_fixed.c
+ libm/exponential/log1p_64.c
+ libm/exponential/log1p_64_fixed.c
+ libm/exponential/log1p_80.c
+ libm/exponential/log1p_inc.c
+ libm/exponential/log2_128.c
+ libm/exponential/log2_32.c
+ libm/exponential/log2_32_fixed.c
+ libm/exponential/log2_64.c
+ libm/exponential/log2_64_fixed.c
+ libm/exponential/log2_80.c
+ libm/exponential/log2_inc.c
+ libm/exponential/log2p1_128.c
+ libm/exponential/log2p1_32.c
+ libm/exponential/log2p1_32_64.c
+ libm/exponential/log2p1_32_fixed.c
+ libm/exponential/log2p1_64.c
+ libm/exponential/log2p1_64_fixed.c
+ libm/exponential/log2p1_80.c
+ libm/exponential/log_128.c
+ libm/exponential/log_32.c
+ libm/exponential/log_32_fixed.c
+ libm/exponential/log_32_fixed.h
+ libm/exponential/log_64.c
+ libm/exponential/log_64_fixed.c
+ libm/exponential/log_64_fixed.h
+ libm/exponential/log_80.c
+ libm/exponential/log_core_128.h
+ libm/exponential/log_core_32.h
+ libm/exponential/log_core_64.h
+ libm/exponential/log_core_64_fixed.c
+ libm/exponential/log_core_80.h
+ libm/exponential/log_core_dbl_inc.c
+ libm/exponential/log_core_fma_inc.c
+ libm/exponential/log_core_inc.c
+ libm/exponential/log_ff_inc.c
+ libm/exponential/log_inc.c
+ libm/exponential/log_near_inc.c
+ libm/exponential/log_tab_128.c
+ libm/exponential/log_tab_32.c
+ libm/exponential/log_tab_32_fixed.c
+ libm/exponential/log_tab_64.c
+ libm/exponential/log_tab_64_fixed.c
+ libm/exponential/log_tab_80.c
+ libm/exponential/log_tab_lo_64.c
+ libm/exponential/lognp1_32_64_inc.c
+ libm/exponential/lognp1_32_fixed_inc.c
+ libm/exponential/lognp1_64_fixed_inc.c
+ libm/exponential/lognp1_inc.c
+ libm/fma/fma_128.c
+ libm/fma/fma_32.c
+ libm/fma/fma_32_fixed.c
+ libm/fma/fma_64.c
+ libm/fma/fma_64_fixed.c
+ libm/fma/fma_80.c
+ libm/fma/fma_common_inc.c
+ libm/fma/fma_inc.c
+ libm/hyperbolic/acosh_128.c
+ libm/hyperbolic/acosh_32.c
+ libm/hyperbolic/acosh_32_64.c
+ libm/hyperbolic/acosh_32_fixed.c
+ libm/hyperbolic/acosh_64.c
+ libm/hyperbolic/acosh_64_fixed.c
+ libm/hyperbolic/acosh_80.c
+ libm/hyperbolic/acosh_inc.c
+ libm/hyperbolic/ah_32_64_inc.h
+ libm/hyperbolic/ah_inc.h
+ libm/hyperbolic/asinh_128.c
+ libm/hyperbolic/asinh_32.c
+ libm/hyperbolic/asinh_32_64.c
+ libm/hyperbolic/asinh_32_fixed.c
+ libm/hyperbolic/asinh_64.c
+ libm/hyperbolic/asinh_64_fixed.c
+ libm/hyperbolic/asinh_80.c
+ libm/hyperbolic/asinh_inc.c
+ libm/hyperbolic/atanh_128.c
+ libm/hyperbolic/atanh_32.c
+ libm/hyperbolic/atanh_32_64.c
+ libm/hyperbolic/atanh_32_fixed.c
+ libm/hyperbolic/atanh_64.c
+ libm/hyperbolic/atanh_64_fixed.c
+ libm/hyperbolic/atanh_80.c
+ libm/hyperbolic/atanh_inc.c
+ libm/hyperbolic/cosh_128.c
+ libm/hyperbolic/cosh_32.c
+ libm/hyperbolic/cosh_32_64.c
+ libm/hyperbolic/cosh_32_fixed.c
+ libm/hyperbolic/cosh_64.c
+ libm/hyperbolic/cosh_64_fixed.c
+ libm/hyperbolic/cosh_80.c
+ libm/hyperbolic/cosh_inc.c
+ libm/hyperbolic/log_xsqrt_64_fixed.h
+ libm/hyperbolic/sinh_128.c
+ libm/hyperbolic/sinh_32.c
+ libm/hyperbolic/sinh_32_64.c
+ libm/hyperbolic/sinh_32_fixed.c
+ libm/hyperbolic/sinh_64.c
+ libm/hyperbolic/sinh_64_fixed.c
+ libm/hyperbolic/sinh_64_fixed.h
+ libm/hyperbolic/sinh_80.c
+ libm/hyperbolic/sinh_inc.c
+ libm/hyperbolic/sinhcosh_ff.h
+ libm/hyperbolic/sinhcosh_ff_128.c
+ libm/hyperbolic/sinhcosh_ff_32.c
+ libm/hyperbolic/sinhcosh_ff_32_64.c
+ libm/hyperbolic/sinhcosh_ff_32_fixed.c
+ libm/hyperbolic/sinhcosh_ff_64.c
+ libm/hyperbolic/sinhcosh_ff_64_fixed.c
+ libm/hyperbolic/sinhcosh_ff_80.c
+ libm/hyperbolic/sinhcosh_ff_inc.c
+ libm/hyperbolic/tanh_128.c
+ libm/hyperbolic/tanh_32.c
+ libm/hyperbolic/tanh_32_64.c
+ libm/hyperbolic/tanh_32_fixed.c
+ libm/hyperbolic/tanh_64.c
+ libm/hyperbolic/tanh_64_fixed.c
+ libm/hyperbolic/tanh_80.c
+ libm/hyperbolic/tanh_inc.c
+ libm/include/local-math-fixed.h
+ libm/include/local-math.h
+ libm/machine/arm/lrint_32.c
+ libm/machine/arm/lrint_64.c
+ libm/machine/arm/lround_32.c
+ libm/machine/arm/lround_64.c
+ libm/machine/avr/CMakeLists.txt
+ libm/machine/avr/fp_nanab.S
+ libm/machine/avr/meson.build
+ libm/machine/powerpc/fabs_32.c
+ libm/manipulation/canonicalize_128.c
+ libm/manipulation/canonicalize_32.c
+ libm/manipulation/canonicalize_64.c
+ libm/manipulation/canonicalize_80.c
+ libm/manipulation/canonicalize_inc.c
+ libm/manipulation/infinity_ld.c
+ libm/manipulation/nextdown_32.c
+ libm/manipulation/nextdown_64.c
+ libm/manipulation/nextdown_ld.c
+ libm/manipulation/nextup_32.c
+ libm/manipulation/nextup_64.c
+ libm/manipulation/nextup_ld.c
+ libm/manipulation/setpayload_128.c
+ libm/manipulation/setpayload_32.c
+ libm/manipulation/setpayload_64.c
+ libm/manipulation/setpayload_80.c
+ libm/manipulation/setpayload_inc.c
+ libm/manipulation/setpayloadsig_128.c
+ libm/manipulation/setpayloadsig_32.c
+ libm/manipulation/setpayloadsig_64.c
+ libm/manipulation/setpayloadsig_80.c
+ libm/max_min/fmaximum_128.c
+ libm/max_min/fmaximum_32.c
+ libm/max_min/fmaximum_64.c
+ libm/max_min/fmaximum_80.c
+ libm/max_min/fmaximum_mag_128.c
+ libm/max_min/fmaximum_mag_32.c
+ libm/max_min/fmaximum_mag_64.c
+ libm/max_min/fmaximum_mag_80.c
+ libm/max_min/fmaximum_mag_num_128.c
+ libm/max_min/fmaximum_mag_num_32.c
+ libm/max_min/fmaximum_mag_num_64.c
+ libm/max_min/fmaximum_mag_num_80.c
+ libm/max_min/fmaximum_num_128.c
+ libm/max_min/fmaximum_num_32.c
+ libm/max_min/fmaximum_num_64.c
+ libm/max_min/fmaximum_num_80.c
+ libm/max_min/fminimum_128.c
+ libm/max_min/fminimum_32.c
+ libm/max_min/fminimum_64.c
+ libm/max_min/fminimum_80.c
+ libm/max_min/fminimum_mag_128.c
+ libm/max_min/fminimum_mag_32.c
+ libm/max_min/fminimum_mag_64.c
+ libm/max_min/fminimum_mag_80.c
+ libm/max_min/fminimum_mag_num_128.c
+ libm/max_min/fminimum_mag_num_32.c
+ libm/max_min/fminimum_mag_num_64.c
+ libm/max_min/fminimum_mag_num_80.c
+ libm/max_min/fminimum_num_128.c
+ libm/max_min/fminimum_num_32.c
+ libm/max_min/fminimum_num_64.c
+ libm/max_min/fminimum_num_80.c
+ libm/max_min/fminmax_inc.c
+ libm/narrowing/dadd_128.c
+ libm/narrowing/dadd_32.c
+ libm/narrowing/dadd_64.c
+ libm/narrowing/dadd_80.c
+ libm/narrowing/dadd_inc.c
+ libm/narrowing/ddiv_128.c
+ libm/narrowing/ddiv_32.c
+ libm/narrowing/ddiv_64.c
+ libm/narrowing/ddiv_80.c
+ libm/narrowing/ddiv_inc.c
+ libm/narrowing/dfma_128.c
+ libm/narrowing/dfma_32.c
+ libm/narrowing/dfma_64.c
+ libm/narrowing/dfma_80.c
+ libm/narrowing/dmul_128.c
+ libm/narrowing/dmul_32.c
+ libm/narrowing/dmul_64.c
+ libm/narrowing/dmul_80.c
+ libm/narrowing/dmul_inc.c
+ libm/narrowing/dsqrt_128.c
+ libm/narrowing/dsqrt_32.c
+ libm/narrowing/dsqrt_64.c
+ libm/narrowing/dsqrt_80.c
+ libm/narrowing/dsub_128.c
+ libm/narrowing/dsub_32.c
+ libm/narrowing/dsub_64.c
+ libm/narrowing/dsub_80.c
+ libm/narrowing/dsub_inc.c
+ libm/narrowing/fadd_128.c
+ libm/narrowing/fadd_32.c
+ libm/narrowing/fadd_64.c
+ libm/narrowing/fadd_80.c
+ libm/narrowing/fadd_inc.c
+ libm/narrowing/fdiv_128.c
+ libm/narrowing/fdiv_32.c
+ libm/narrowing/fdiv_64.c
+ libm/narrowing/fdiv_80.c
+ libm/narrowing/fdiv_inc.c
+ libm/narrowing/ffma_128.c
+ libm/narrowing/ffma_32.c
+ libm/narrowing/ffma_64.c
+ libm/narrowing/ffma_80.c
+ libm/narrowing/fmul_128.c
+ libm/narrowing/fmul_32.c
+ libm/narrowing/fmul_64.c
+ libm/narrowing/fmul_80.c
+ libm/narrowing/fmul_inc.c
+ libm/narrowing/fsqrt_128.c
+ libm/narrowing/fsqrt_32.c
+ libm/narrowing/fsqrt_64.c
+ libm/narrowing/fsqrt_80.c
+ libm/narrowing/fsub_128.c
+ libm/narrowing/fsub_32.c
+ libm/narrowing/fsub_64.c
+ libm/narrowing/fsub_80.c
+ libm/narrowing/fsub_inc.c
+ libm/narrowing/narrow_fma_inc.c
+ libm/narrowing/narrow_sqrt_inc.c
+ libm/nearest_integer/fromfp_128.c
+ libm/nearest_integer/fromfp_32.c
+ libm/nearest_integer/fromfp_64.c
+ libm/nearest_integer/fromfp_80.c
+ libm/nearest_integer/fromfp_inc.c
+ libm/nearest_integer/fromfpx_128.c
+ libm/nearest_integer/fromfpx_32.c
+ libm/nearest_integer/fromfpx_64.c
+ libm/nearest_integer/fromfpx_80.c
+ libm/nearest_integer/roundeven_128.c
+ libm/nearest_integer/roundeven_32.c
+ libm/nearest_integer/roundeven_64.c
+ libm/nearest_integer/roundeven_80.c
+ libm/nearest_integer/roundeven_inc.c
+ libm/nearest_integer/ufromfp_128.c
+ libm/nearest_integer/ufromfp_32.c
+ libm/nearest_integer/ufromfp_64.c
+ libm/nearest_integer/ufromfp_80.c
+ libm/nearest_integer/ufromfpx_128.c
+ libm/nearest_integer/ufromfpx_32.c
+ libm/nearest_integer/ufromfpx_64.c
+ libm/nearest_integer/ufromfpx_80.c
+ libm/power/cbrt_32_fixed.c
+ libm/power/cbrt_64_fixed.c
+ libm/power/cbrt_fixed.h
+ libm/power/compoundn_128.c
+ libm/power/compoundn_32.c
+ libm/power/compoundn_32_fixed.c
+ libm/power/compoundn_64.c
+ libm/power/compoundn_64_fixed.c
+ libm/power/compoundn_80.c
+ libm/power/compoundn_inc.c
+ libm/power/ff_from_ll_inc.c
+ libm/power/ff_pown_128.c
+ libm/power/ff_pown_32.c
+ libm/power/ff_pown_32_64.c
+ libm/power/ff_pown_64.c
+ libm/power/ff_pown_80.c
+ libm/power/ff_pown_inc.c
+ libm/power/hypot_128.c
+ libm/power/hypot_32.c
+ libm/power/hypot_32_64.c
+ libm/power/hypot_32_fixed.c
+ libm/power/hypot_64.c
+ libm/power/hypot_64_fixed.c
+ libm/power/hypot_80.c
+ libm/power/hypot_inc.c
+ libm/power/pow_128.c
+ libm/power/pow_32_fixed.c
+ libm/power/pow_64_fixed.c
+ libm/power/pow_64_fixed.h
+ libm/power/pow_80.c
+ libm/power/pow_core_64_fixed.c
+ libm/power/pow_hp_inc.c
+ libm/power/pow_inc.c
+ libm/power/pown_128.c
+ libm/power/pown_32.c
+ libm/power/pown_32_fixed.c
+ libm/power/pown_64.c
+ libm/power/pown_64_fixed.c
+ libm/power/pown_80.c
+ libm/power/pown_inc.c
+ libm/power/powr_128.c
+ libm/power/powr_32.c
+ libm/power/powr_64.c
+ libm/power/powr_80.c
+ libm/power/powr_inc.c
+ libm/power/rootn_128.c
+ libm/power/rootn_32.c
+ libm/power/rootn_32_fixed.c
+ libm/power/rootn_64.c
+ libm/power/rootn_64_fixed.c
+ libm/power/rootn_80.c
+ libm/power/rootn_inc.c
+ libm/power/rsqrt_128.c
+ libm/power/rsqrt_64.c
+ libm/power/rsqrt_64_fixed.c
+ libm/power/rsqrt_80.c
+ libm/power/rsqrt_inc.c
+ libm/power/sqrt_128.c
+ libm/power/sqrt_80.c
+ libm/power/two_pown.h
+ libm/support/inv_pi_128.c
+ libm/support/inv_pi_32.c
+ libm/support/inv_pi_64.c
+ libm/support/inv_pi_80.c
+ libm/support/mulhi64.c
+ libm/support/pair_f_add_f_128.c
+ libm/support/pair_f_add_f_32.c
+ libm/support/pair_f_add_f_64.c
+ libm/support/pair_f_add_f_80.c
+ libm/support/pair_f_mul_f_128.c
+ libm/support/pair_f_mul_f_32.c
+ libm/support/pair_f_mul_f_64.c
+ libm/support/pair_f_mul_f_80.c
+ libm/support/pair_f_mul_f_big_128.c
+ libm/support/pair_f_mul_f_big_32.c
+ libm/support/pair_f_mul_f_big_64.c
+ libm/support/pair_f_mul_f_big_80.c
+ libm/support/pair_f_mul_f_err_128.c
+ libm/support/pair_f_mul_f_err_32.c
+ libm/support/pair_f_mul_f_err_64.c
+ libm/support/pair_f_mul_f_err_80.c
+ libm/support/pair_f_mul_f_scaled_128.c
+ libm/support/pair_f_mul_f_scaled_32.c
+ libm/support/pair_f_mul_f_scaled_64.c
+ libm/support/pair_f_mul_f_scaled_80.c
+ libm/support/pair_f_mul_f_special_128.c
+ libm/support/pair_f_mul_f_special_32.c
+ libm/support/pair_f_mul_f_special_64.c
+ libm/support/pair_f_mul_f_special_80.c
+ libm/support/pair_f_scale_tiny_128.c
+ libm/support/pair_f_scale_tiny_32.c
+ libm/support/pair_f_scale_tiny_64.c
+ libm/support/pair_f_scale_tiny_80.c
+ libm/support/pair_f_split_big_128.c
+ libm/support/pair_f_split_big_32.c
+ libm/support/pair_f_split_big_64.c
+ libm/support/pair_f_split_big_80.c
+ libm/support/pair_two_add_two_128.c
+ libm/support/pair_two_add_two_32.c
+ libm/support/pair_two_add_two_64.c
+ libm/support/pair_two_add_two_80.c
+ libm/support/pair_two_div_f_special_128.c
+ libm/support/pair_two_div_f_special_32.c
+ libm/support/pair_two_div_f_special_64.c
+ libm/support/pair_two_div_f_special_80.c
+ libm/support/pair_two_div_two_128.c
+ libm/support/pair_two_div_two_32.c
+ libm/support/pair_two_div_two_64.c
+ libm/support/pair_two_div_two_80.c
+ libm/support/pair_two_div_two_special_128.c
+ libm/support/pair_two_div_two_special_32.c
+ libm/support/pair_two_div_two_special_64.c
+ libm/support/pair_two_div_two_special_80.c
+ libm/support/pair_two_mul_f_128.c
+ libm/support/pair_two_mul_f_32.c
+ libm/support/pair_two_mul_f_64.c
+ libm/support/pair_two_mul_f_80.c
+ libm/support/pair_two_mul_f_special_128.c
+ libm/support/pair_two_mul_f_special_32.c
+ libm/support/pair_two_mul_f_special_64.c
+ libm/support/pair_two_mul_f_special_80.c
+ libm/support/pair_two_mul_two_128.c
+ libm/support/pair_two_mul_two_32.c
+ libm/support/pair_two_mul_two_64.c
+ libm/support/pair_two_mul_two_80.c
+ libm/support/pair_two_mul_two_special_128.c
+ libm/support/pair_two_mul_two_special_32.c
+ libm/support/pair_two_mul_two_special_64.c
+ libm/support/pair_two_mul_two_special_80.c
+ libm/support/pair_two_sqrt_128.c
+ libm/support/pair_two_sqrt_32.c
+ libm/support/pair_two_sqrt_64.c
+ libm/support/pair_two_sqrt_80.c
+ libm/support/pi_128.c
+ libm/support/pi_32.c
+ libm/support/pi_64.c
+ libm/support/pi_80.c
+ libm/support/rsqrt_tab.c
+ libm/support/two_over_pi_32.c
+ libm/support/two_over_pi_64.c
+ libm/support/two_over_pi_ld.c
+ libm/trigonometric/acos_128.c
+ libm/trigonometric/acos_32.c
+ libm/trigonometric/acos_32_64.c
+ libm/trigonometric/acos_32_64_inc.c
+ libm/trigonometric/acos_32_fixed.c
+ libm/trigonometric/acos_64.c
+ libm/trigonometric/acos_64_fixed.c
+ libm/trigonometric/acos_80.c
+ libm/trigonometric/acos_inc.c
+ libm/trigonometric/acospi_128.c
+ libm/trigonometric/acospi_32.c
+ libm/trigonometric/acospi_32_64.c
+ libm/trigonometric/acospi_32_fixed.c
+ libm/trigonometric/acospi_64.c
+ libm/trigonometric/acospi_64_fixed.c
+ libm/trigonometric/acospi_80.c
+ libm/trigonometric/asin_128.c
+ libm/trigonometric/asin_32.c
+ libm/trigonometric/asin_32_64.c
+ libm/trigonometric/asin_32_64_inc.c
+ libm/trigonometric/asin_32_fixed.c
+ libm/trigonometric/asin_64.c
+ libm/trigonometric/asin_64_fixed.c
+ libm/trigonometric/asin_80.c
+ libm/trigonometric/asin_inc.c
+ libm/trigonometric/asin_kernel_128.h
+ libm/trigonometric/asin_kernel_32.h
+ libm/trigonometric/asin_kernel_32_fixed.h
+ libm/trigonometric/asin_kernel_64.h
+ libm/trigonometric/asin_kernel_80.h
+ libm/trigonometric/asin_kernel_double_inc.h
+ libm/trigonometric/asin_kernel_inc.h
+ libm/trigonometric/asinpi_128.c
+ libm/trigonometric/asinpi_32.c
+ libm/trigonometric/asinpi_32_64.c
+ libm/trigonometric/asinpi_32_fixed.c
+ libm/trigonometric/asinpi_64.c
+ libm/trigonometric/asinpi_64_fixed.c
+ libm/trigonometric/asinpi_80.c
+ libm/trigonometric/atan2_128.c
+ libm/trigonometric/atan2_32.c
+ libm/trigonometric/atan2_32_64.c
+ libm/trigonometric/atan2_32_64_inc.c
+ libm/trigonometric/atan2_32_fixed.c
+ libm/trigonometric/atan2_64.c
+ libm/trigonometric/atan2_64_fixed.c
+ libm/trigonometric/atan2_80.c
+ libm/trigonometric/atan2_inc.c
+ libm/trigonometric/atan2pi_128.c
+ libm/trigonometric/atan2pi_32.c
+ libm/trigonometric/atan2pi_32_64.c
+ libm/trigonometric/atan2pi_32_fixed.c
+ libm/trigonometric/atan2pi_64.c
+ libm/trigonometric/atan2pi_64_fixed.c
+ libm/trigonometric/atan2pi_80.c
+ libm/trigonometric/atan_128.c
+ libm/trigonometric/atan_32.c
+ libm/trigonometric/atan_32_64.c
+ libm/trigonometric/atan_32_64_inc.c
+ libm/trigonometric/atan_32_fixed.c
+ libm/trigonometric/atan_64.c
+ libm/trigonometric/atan_64_fixed.c
+ libm/trigonometric/atan_80.c
+ libm/trigonometric/atan_inc.c
+ libm/trigonometric/atan_kernel_128.h
+ libm/trigonometric/atan_kernel_32.h
+ libm/trigonometric/atan_kernel_32_fixed.h
+ libm/trigonometric/atan_kernel_64.h
+ libm/trigonometric/atan_kernel_80.h
+ libm/trigonometric/atan_kernel_double_inc.h
+ libm/trigonometric/atan_kernel_inc.h
+ libm/trigonometric/atanpi_128.c
+ libm/trigonometric/atanpi_32.c
+ libm/trigonometric/atanpi_32_64.c
+ libm/trigonometric/atanpi_32_fixed.c
+ libm/trigonometric/atanpi_64.c
+ libm/trigonometric/atanpi_64_fixed.c
+ libm/trigonometric/atanpi_80.c
+ libm/trigonometric/cos_128.c
+ libm/trigonometric/cos_32.c
+ libm/trigonometric/cos_32_64.c
+ libm/trigonometric/cos_32_fixed.c
+ libm/trigonometric/cos_64.c
+ libm/trigonometric/cos_64_fixed.c
+ libm/trigonometric/cos_80.c
+ libm/trigonometric/cos_inc.c
+ libm/trigonometric/cos_kernel_128.h
+ libm/trigonometric/cos_kernel_32.h
+ libm/trigonometric/cos_kernel_64.h
+ libm/trigonometric/cos_kernel_80.h
+ libm/trigonometric/cos_kernel_inc.c
+ libm/trigonometric/cospi_128.c
+ libm/trigonometric/cospi_32.c
+ libm/trigonometric/cospi_32_64.c
+ libm/trigonometric/cospi_32_fixed.c
+ libm/trigonometric/cospi_64.c
+ libm/trigonometric/cospi_64_fixed.c
+ libm/trigonometric/cospi_80.c
+ libm/trigonometric/cospi_inc.c
+ libm/trigonometric/cospi_kernel_128.h
+ libm/trigonometric/cospi_kernel_32.h
+ libm/trigonometric/cospi_kernel_64.h
+ libm/trigonometric/cospi_kernel_80.h
+ libm/trigonometric/cospi_kernel_inc.c
+ libm/trigonometric/itrig_64_fixed.h
+ libm/trigonometric/itrig_pi.h
+ libm/trigonometric/pi_32_fixed.h
+ libm/trigonometric/pi_64_fixed.h
+ libm/trigonometric/pi_double_inc.c
+ libm/trigonometric/pi_reduce_inc.c
+ libm/trigonometric/rem_half.h
+ libm/trigonometric/rem_half_128.c
+ libm/trigonometric/rem_half_32.c
+ libm/trigonometric/rem_half_64.c
+ libm/trigonometric/rem_half_80.c
+ libm/trigonometric/rem_half_inc.c
+ libm/trigonometric/rem_pio2_128.c
+ libm/trigonometric/rem_pio2_128.h
+ libm/trigonometric/rem_pio2_32.c
+ libm/trigonometric/rem_pio2_32.h
+ libm/trigonometric/rem_pio2_32_fixed.c
+ libm/trigonometric/rem_pio2_64.c
+ libm/trigonometric/rem_pio2_64.h
+ libm/trigonometric/rem_pio2_64_fixed.c
+ libm/trigonometric/rem_pio2_64_fixed.h
+ libm/trigonometric/rem_pio2_80.c
+ libm/trigonometric/rem_pio2_80.h
+ libm/trigonometric/rem_pio2_inc.c
+ libm/trigonometric/rem_pio2_inline_inc.c
+ libm/trigonometric/sin_128.c
+ libm/trigonometric/sin_32.c
+ libm/trigonometric/sin_32_64.c
+ libm/trigonometric/sin_32_fixed.c
+ libm/trigonometric/sin_64.c
+ libm/trigonometric/sin_64_fixed.c
+ libm/trigonometric/sin_80.c
+ libm/trigonometric/sin_inc.c
+ libm/trigonometric/sin_kernel_128.h
+ libm/trigonometric/sin_kernel_32.h
+ libm/trigonometric/sin_kernel_64.h
+ libm/trigonometric/sin_kernel_80.h
+ libm/trigonometric/sin_kernel_inc.c
+ libm/trigonometric/sincos_128.c
+ libm/trigonometric/sincos_32.c
+ libm/trigonometric/sincos_32_64.c
+ libm/trigonometric/sincos_32_fixed.c
+ libm/trigonometric/sincos_64.c
+ libm/trigonometric/sincos_64_fixed.c
+ libm/trigonometric/sincos_80.c
+ libm/trigonometric/sincos_ff.h
+ libm/trigonometric/sincos_ff_128.c
+ libm/trigonometric/sincos_ff_32.c
+ libm/trigonometric/sincos_ff_32_64.c
+ libm/trigonometric/sincos_ff_32_fixed.c
+ libm/trigonometric/sincos_ff_64.c
+ libm/trigonometric/sincos_ff_64_fixed.c
+ libm/trigonometric/sincos_ff_80.c
+ libm/trigonometric/sincos_ff_inc.c
+ libm/trigonometric/sincos_inc.c
+ libm/trigonometric/sinpi_128.c
+ libm/trigonometric/sinpi_32.c
+ libm/trigonometric/sinpi_32_64.c
+ libm/trigonometric/sinpi_32_fixed.c
+ libm/trigonometric/sinpi_64.c
+ libm/trigonometric/sinpi_64_fixed.c
+ libm/trigonometric/sinpi_80.c
+ libm/trigonometric/sinpi_inc.c
+ libm/trigonometric/sinpi_kernel_128.h
+ libm/trigonometric/sinpi_kernel_32.h
+ libm/trigonometric/sinpi_kernel_64.h
+ libm/trigonometric/sinpi_kernel_80.h
+ libm/trigonometric/sinpi_kernel_inc.c
+ libm/trigonometric/tan_128.c
+ libm/trigonometric/tan_32.c
+ libm/trigonometric/tan_32_64.c
+ libm/trigonometric/tan_32_fixed.c
+ libm/trigonometric/tan_64.c
+ libm/trigonometric/tan_64_fixed.c
+ libm/trigonometric/tan_80.c
+ libm/trigonometric/tan_ff.h
+ libm/trigonometric/tan_ff_128.c
+ libm/trigonometric/tan_ff_32.c
+ libm/trigonometric/tan_ff_32_64.c
+ libm/trigonometric/tan_ff_32_fixed.c
+ libm/trigonometric/tan_ff_64.c
+ libm/trigonometric/tan_ff_64_fixed.c
+ libm/trigonometric/tan_ff_80.c
+ libm/trigonometric/tan_ff_inc.c
+ libm/trigonometric/tan_inc.c
+ libm/trigonometric/tan_kernel_128.h
+ libm/trigonometric/tan_kernel_32.h
+ libm/trigonometric/tan_kernel_64.h
+ libm/trigonometric/tan_kernel_80.h
+ libm/trigonometric/tan_kernel_inc.c
+ libm/trigonometric/tanpi_128.c
+ libm/trigonometric/tanpi_32.c
+ libm/trigonometric/tanpi_32_64.c
+ libm/trigonometric/tanpi_32_fixed.c
+ libm/trigonometric/tanpi_64.c
+ libm/trigonometric/tanpi_64_fixed.c
+ libm/trigonometric/tanpi_80.c
+ libm/trigonometric/tanpi_inc.c
+ libm/trigonometric/trig.h
+ libm/trigonometric/trig_32_fixed.h
+ libm/trigonometric/trig_64_fixed.h
+ libm/trigonometric/trig_double_inc.c
  libos/dummyhost/CMakeLists.txt
  libos/dummyhost/_exit.c
  libos/dummyhost/close.c
@@ -1524,6 +2519,7 @@ Files: empty-libs/meson.build
  libos/fallback/signal.c
  libos/fallback/sigprocmask.c
  libos/fallback/sysconf.c
+ libos/linux/_siginfo_from_linux.c
  libos/linux/_sigmask_from_linux.c
  libos/linux/_sigmask_to_linux.c
  libos/linux/_signal_from_linux.c
@@ -1540,7 +2536,10 @@ Files: empty-libs/meson.build
  libos/linux/cfsetspeed.c
  libos/linux/chdir.c
  libos/linux/chmod.c
+ libos/linux/clock_getres.c
  libos/linux/clock_gettime.c
+ libos/linux/clock_nanosleep.c
+ libos/linux/clock_settime.c
  libos/linux/close.c
  libos/linux/closedir.c
  libos/linux/dup.c
@@ -1595,6 +2594,7 @@ Files: empty-libs/meson.build
  libos/linux/machine/aarch64/linux/linux-resource.h
  libos/linux/machine/aarch64/linux/linux-rlimit-struct.h
  libos/linux/machine/aarch64/linux/linux-rlimit64-struct.h
+ libos/linux/machine/aarch64/linux/linux-rusage-struct.h
  libos/linux/machine/aarch64/linux/linux-siginfo-struct.h
  libos/linux/machine/aarch64/linux/linux-signal.h
  libos/linux/machine/aarch64/linux/linux-sigval-struct.h
@@ -1631,6 +2631,7 @@ Files: empty-libs/meson.build
  libos/linux/machine/arm/linux/linux-resource.h
  libos/linux/machine/arm/linux/linux-rlimit-struct.h
  libos/linux/machine/arm/linux/linux-rlimit64-struct.h
+ libos/linux/machine/arm/linux/linux-rusage-struct.h
  libos/linux/machine/arm/linux/linux-siginfo-struct.h
  libos/linux/machine/arm/linux/linux-signal.h
  libos/linux/machine/arm/linux/linux-sigval-struct.h
@@ -1653,6 +2654,38 @@ Files: empty-libs/meson.build
  libos/linux/machine/arm/meson.build
  libos/linux/machine/arm/sa-restore.S
  libos/linux/machine/arm/sys/meson.build
+ libos/linux/machine/hexagon/linux/linux-dirent.h
+ libos/linux/machine/hexagon/linux/linux-dirent64-struct.h
+ libos/linux/machine/hexagon/linux/linux-errno.h
+ libos/linux/machine/hexagon/linux/linux-fcntl.h
+ libos/linux/machine/hexagon/linux/linux-fsid-struct.h
+ libos/linux/machine/hexagon/linux/linux-ioctl.h
+ libos/linux/machine/hexagon/linux/linux-itimerspec-struct.h
+ libos/linux/machine/hexagon/linux/linux-itimerval-struct.h
+ libos/linux/machine/hexagon/linux/linux-mman.h
+ libos/linux/machine/hexagon/linux/linux-poll.h
+ libos/linux/machine/hexagon/linux/linux-resource.h
+ libos/linux/machine/hexagon/linux/linux-rlimit-struct.h
+ libos/linux/machine/hexagon/linux/linux-rlimit64-struct.h
+ libos/linux/machine/hexagon/linux/linux-rusage-struct.h
+ libos/linux/machine/hexagon/linux/linux-siginfo-struct.h
+ libos/linux/machine/hexagon/linux/linux-signal.h
+ libos/linux/machine/hexagon/linux/linux-sigval-struct.h
+ libos/linux/machine/hexagon/linux/linux-statfs-struct.h
+ libos/linux/machine/hexagon/linux/linux-statfs64-struct.h
+ libos/linux/machine/hexagon/linux/linux-statx-struct.h
+ libos/linux/machine/hexagon/linux/linux-statx_timestamp-struct.h
+ libos/linux/machine/hexagon/linux/linux-syscall.h
+ libos/linux/machine/hexagon/linux/linux-sysconf.h
+ libos/linux/machine/hexagon/linux/linux-termios-struct.h
+ libos/linux/machine/hexagon/linux/linux-termios.h
+ libos/linux/machine/hexagon/linux/linux-time.h
+ libos/linux/machine/hexagon/linux/linux-timespec-struct.h
+ libos/linux/machine/hexagon/linux/linux-timeval-struct.h
+ libos/linux/machine/hexagon/linux/linux-timezone-struct.h
+ libos/linux/machine/hexagon/linux/linux-tms-struct.h
+ libos/linux/machine/hexagon/linux/linux-wait.h
+ libos/linux/machine/hexagon/linux/linux-winsize-struct.h
  libos/linux/machine/i686/linux/linux-dirent.h
  libos/linux/machine/i686/linux/linux-dirent64-struct.h
  libos/linux/machine/i686/linux/linux-errno.h
@@ -1666,6 +2699,7 @@ Files: empty-libs/meson.build
  libos/linux/machine/i686/linux/linux-resource.h
  libos/linux/machine/i686/linux/linux-rlimit-struct.h
  libos/linux/machine/i686/linux/linux-rlimit64-struct.h
+ libos/linux/machine/i686/linux/linux-rusage-struct.h
  libos/linux/machine/i686/linux/linux-siginfo-struct.h
  libos/linux/machine/i686/linux/linux-signal.h
  libos/linux/machine/i686/linux/linux-sigval-struct.h
@@ -1700,6 +2734,7 @@ Files: empty-libs/meson.build
  libos/linux/machine/x86/linux/linux-resource.h
  libos/linux/machine/x86/linux/linux-rlimit-struct.h
  libos/linux/machine/x86/linux/linux-rlimit64-struct.h
+ libos/linux/machine/x86/linux/linux-rusage-struct.h
  libos/linux/machine/x86/linux/linux-siginfo-struct.h
  libos/linux/machine/x86/linux/linux-signal.h
  libos/linux/machine/x86/linux/linux-sigval-struct.h
@@ -1736,6 +2771,7 @@ Files: empty-libs/meson.build
  libos/linux/machine/x86_64/linux/linux-resource.h
  libos/linux/machine/x86_64/linux/linux-rlimit-struct.h
  libos/linux/machine/x86_64/linux/linux-rlimit64-struct.h
+ libos/linux/machine/x86_64/linux/linux-rusage-struct.h
  libos/linux/machine/x86_64/linux/linux-siginfo-struct.h
  libos/linux/machine/x86_64/linux/linux-signal.h
  libos/linux/machine/x86_64/linux/linux-sigval-struct.h
@@ -1816,32 +2852,287 @@ Files: empty-libs/meson.build
  libos/semihost/fake/fake_getrlimit.c
  libos/semihost/fake/fake_gettimeofday.c
  libos/semihost/fake/fake_setrlimit.c
+ libos/semihost/machine/avr/CMakeLists.txt
+ libos/semihost/machine/avr/avr_exit.c
+ libos/semihost/machine/avr/avr_iob.c
+ libos/semihost/machine/avr/avr_semihost.h
+ libos/semihost/machine/avr/meson.build
+ picocrt/machine/avr/CMakeLists.txt
+ picocrt/machine/avr/crt0.S
+ picocrt/machine/avr/meson.build
+ scripts/check-avr-lpm
+ scripts/check-deprecated
+ scripts/check-libm-names
+ scripts/check-soft-fp
+ scripts/check-wundef
+ scripts/run-arm-linux
+ scripts/run-avr
  scripts/strlen
+ test/libcxx/__config_site
+ test/semihost/semihost-fopen.c
+ test/stddef-wrapper/stddef.h
+ test/test-assert.c
+ test/test-c17-names.c
+ test/test-cplusplus-math-strict.cpp
+ test/test-cplusplus-math.cpp
  test/test-ctype/CMakeLists.txt
  test/test-ctype/meson.build
  test/test-ctype/test-iswctype.c
+ test/test-denorm.h
  test/test-environ.c
+ test/test-float-runtime.c
+ test/test-header-param-names.c
  test/test-hosted-exit-fail.c
- test/test-math/test-add.c
- test/test-math/test-scalbn.5c
- test/test-math/test-scalbn.c
+ test/test-libgen-basename.c
+ test/test-malloc-used.h
+ test/test-math-generic.c
+ test/test-math/bessel/test-y0.5c
+ test/test-math/bessel/test-y0.c
+ test/test-math/bessel/test-y1.5c
+ test/test-math/bessel/test-y1.c
+ test/test-math/bessel/test-yn.5c
+ test/test-math/bessel/test-yn.c
+ test/test-math/classification/test-finite.5c
+ test/test-math/classification/test-finite.c
+ test/test-math/classification/test-fpclassify.5c
+ test/test-math/classification/test-fpclassify.c
+ test/test-math/classification/test-isfinite.5c
+ test/test-math/classification/test-isfinite.c
+ test/test-math/classification/test-isinf.5c
+ test/test-math/classification/test-isinf.c
+ test/test-math/classification/test-isnan.5c
+ test/test-math/classification/test-isnan.c
+ test/test-math/classification/test-isnormal.5c
+ test/test-math/classification/test-isnormal.c
+ test/test-math/common/test-add.c
+ test/test-math/common/test-except.h
+ test/test-math/common/test-fenv-names.c
+ test/test-math/common/test-fp-fast-fma.c
+ test/test-math/common/test-math-group.c
+ test/test-math/common/test-math-group.h
+ test/test-math/common/test-math_h.c
+ test/test-math/common/test-next-common.5c
+ test/test-math/common/test-real-one-int.h
+ test/test-math/common/test-snan.c
+ test/test-math/common/test-snan.h
+ test/test-math/common/test-tgmath.c
+ test/test-math/common/test-vec-parts.h
+ test/test-math/common/test-vec-split.h
+ test/test-math/comparison/test-iseqsig.c
+ test/test-math/comparison/test-totalorder.5c
+ test/test-math/comparison/test-totalordermag.5c
+ test/test-math/complex/test-clog10.5c
+ test/test-math/complex/test-clog10.c
+ test/test-math/complex/test-complex-special.c
+ test/test-math/complex/test-csqrt-special.c
+ test/test-math/error_gamma/test-gamma.c
+ test/test-math/error_gamma/test-lgamma-r.c
+ test/test-math/exponential/test-ilogb.5c
+ test/test-math/exponential/test-ilogb.c
+ test/test-math/exponential/test-ldexp.5c
+ test/test-math/exponential/test-ldexp.c
+ test/test-math/exponential/test-llogb.c
+ test/test-math/exponential/test-log1p.c
+ test/test-math/exponential/test-logb.5c
+ test/test-math/exponential/test-logb.c
+ test/test-math/exponential/test-pow10.c
+ test/test-math/exponential/test-scalb.5c
+ test/test-math/exponential/test-scalb.c
+ test/test-math/exponential/test-scalbn.5c
+ test/test-math/exponential/test-scalbn.c
+ test/test-math/fma/test-fma-special.5c
+ test/test-math/fma/test-fma-special.c
+ test/test-math/manipulation/test-canonicalize-vec.5c
+ test/test-math/manipulation/test-canonicalize-vec.c
+ test/test-math/manipulation/test-canonicalize.c
+ test/test-math/manipulation/test-copysign.5c
+ test/test-math/manipulation/test-copysign.c
+ test/test-math/manipulation/test-nextafter.5c
+ test/test-math/manipulation/test-nextdown.5c
+ test/test-math/manipulation/test-nexttoward.5c
+ test/test-math/manipulation/test-nexttoward.c
+ test/test-math/manipulation/test-nextup.5c
+ test/test-math/manipulation/test-setpayload.5c
+ test/test-math/manipulation/test-setpayload.c
+ test/test-math/manipulation/test-setpayloadsig.5c
+ test/test-math/manipulation/test-setpayloadsig.c
+ test/test-math/max_min/test-fdim.5c
+ test/test-math/max_min/test-fdim.c
+ test/test-math/max_min/test-fmax.5c
+ test/test-math/max_min/test-fmax.c
+ test/test-math/max_min/test-fmaximum-common.5c
+ test/test-math/max_min/test-fmaximum-mag-num.5c
+ test/test-math/max_min/test-fmaximum-mag-num.c
+ test/test-math/max_min/test-fmaximum-mag.5c
+ test/test-math/max_min/test-fmaximum-mag.c
+ test/test-math/max_min/test-fmaximum-num.5c
+ test/test-math/max_min/test-fmaximum-num.c
+ test/test-math/max_min/test-fmaximum.5c
+ test/test-math/max_min/test-fmaximum.c
+ test/test-math/max_min/test-fmin.5c
+ test/test-math/max_min/test-fmin.c
+ test/test-math/max_min/test-fminimum-mag-num.5c
+ test/test-math/max_min/test-fminimum-mag-num.c
+ test/test-math/max_min/test-fminimum-mag.5c
+ test/test-math/max_min/test-fminimum-mag.c
+ test/test-math/max_min/test-fminimum-num.5c
+ test/test-math/max_min/test-fminimum-num.c
+ test/test-math/max_min/test-fminimum.5c
+ test/test-math/max_min/test-fminimum.c
+ test/test-math/narrowing/gen-narrowing.c
+ test/test-math/narrowing/test-dadd.5c
+ test/test-math/narrowing/test-ddiv.5c
+ test/test-math/narrowing/test-dfma.5c
+ test/test-math/narrowing/test-dmul.5c
+ test/test-math/narrowing/test-dsqrt.5c
+ test/test-math/narrowing/test-dsub.5c
+ test/test-math/narrowing/test-fadd.5c
+ test/test-math/narrowing/test-fdiv.5c
+ test/test-math/narrowing/test-ffma.5c
+ test/test-math/narrowing/test-fmul.5c
+ test/test-math/narrowing/test-fsqrt.5c
+ test/test-math/narrowing/test-fsub.5c
+ test/test-math/narrowing/test-narrow-fenv.c
+ test/test-math/narrowing/test-narrow-fenv.h
+ test/test-math/narrowing/test-narrow.5c
+ test/test-math/nearest_integer/test-fromfp-common.5c
+ test/test-math/nearest_integer/test-fromfp-inc.c
+ test/test-math/nearest_integer/test-fromfp.5c
+ test/test-math/nearest_integer/test-fromfp.c
+ test/test-math/nearest_integer/test-fromfpx.5c
+ test/test-math/nearest_integer/test-fromfpx.c
+ test/test-math/nearest_integer/test-llrint.5c
+ test/test-math/nearest_integer/test-llrint.c
+ test/test-math/nearest_integer/test-llround.5c
+ test/test-math/nearest_integer/test-llround.c
+ test/test-math/nearest_integer/test-lrint.5c
+ test/test-math/nearest_integer/test-lrint.c
+ test/test-math/nearest_integer/test-lround.5c
+ test/test-math/nearest_integer/test-lround.c
+ test/test-math/nearest_integer/test-nearbyint.5c
+ test/test-math/nearest_integer/test-nearbyint.c
+ test/test-math/nearest_integer/test-rint-vec.5c
+ test/test-math/nearest_integer/test-rint-vec.c
+ test/test-math/nearest_integer/test-trunc.5c
+ test/test-math/nearest_integer/test-trunc.c
+ test/test-math/nearest_integer/test-ufromfp.5c
+ test/test-math/nearest_integer/test-ufromfp.c
+ test/test-math/nearest_integer/test-ufromfpx.5c
+ test/test-math/nearest_integer/test-ufromfpx.c
+ test/test-math/power/test-compoundn.5c
+ test/test-math/power/test-fabs.5c
+ test/test-math/power/test-fabs.c
+ test/test-math/power/test-pown.5c
+ test/test-math/power/test-rootn.5c
+ test/test-math/power/test-rootn.c
+ test/test-math/power/test-rsqrt.c
+ test/test-math/power/test-sqrt.5c
+ test/test-math/power/test-sqrt.c
+ test/test-math/remainder/test-drem.c
+ test/test-math/remainder/test-fmod.5c
+ test/test-math/remainder/test-fmod.c
+ test/test-math/remainder/test-remquo-rem.c
+ test/test-math/trigonometric/test-tanpi.c
  test/test-posix/test-alarm.c
+ test/test-posix/test-clock-ids.c
+ test/test-posix/test-clock-nanosleep.c
+ test/test-posix/test-dprintf-leak.c
+ test/test-posix/test-fclose-std.c
+ test/test-posix/test-fflush-all.c
  test/test-posix/test-fnmatch.c
+ test/test-posix/test-fopencookie-flush.c
  test/test-posix/test-getdelim.c
  test/test-posix/test-getrlimit.c
  test/test-posix/test-grp.c
+ test/test-posix/test-hsearch.c
+ test/test-posix/test-langinfo.c
+ test/test-posix/test-locale.c
+ test/test-posix/test-locale_t.c
+ test/test-posix/test-main-envp.c
+ test/test-posix/test-ndbm.c
+ test/test-posix/test-ndbm_h.c
+ test/test-posix/test-pclose.c
+ test/test-posix/test-poll.c
  test/test-posix/test-popen.c
  test/test-posix/test-pwd.c
+ test/test-posix/test-sbrk-blocked.c
+ test/test-posix/test-search_h.c
  test/test-posix/test-setrlimit.c
+ test/test-posix/test-sig2str.c
+ test/test-posix/test-siginfo.c
  test/test-posix/test-signal.c
+ test/test-posix/test-sigsuspend.c
  test/test-posix/test-stat.c
+ test/test-posix/test-syscall-name.c
  test/test-posix/test-system.c
+ test/test-posix/test-time64.c
+ test/test-posix/test-wcsnlen.c
+ test/test-setjmp-iso.c
+ test/test-siglongjmp.c
+ test/test-ssp-pedantic.c
+ test/test-stdbit/CMakeLists.txt
+ test/test-stdbit/meson.build
+ test/test-stdbit/test-stdbit.h
+ test/test-stdbit/test-stdc-bit-ceil.c
+ test/test-stdbit/test-stdc-bit-floor.c
+ test/test-stdbit/test-stdc-bit-width.c
+ test/test-stdbit/test-stdc-count-ones.c
+ test/test-stdbit/test-stdc-count-zeros.c
+ test/test-stdbit/test-stdc-first-leading-one.c
+ test/test-stdbit/test-stdc-first-leading-zero.c
+ test/test-stdbit/test-stdc-first-trailing-one.c
+ test/test-stdbit/test-stdc-first-trailing-zero.c
+ test/test-stdbit/test-stdc-has-single-bit.c
+ test/test-stdbit/test-stdc-leading-ones.c
+ test/test-stdbit/test-stdc-leading-zeros.c
+ test/test-stdbit/test-stdc-trailing-ones.c
+ test/test-stdbit/test-stdc-trailing-zeros.c
  test/test-stdio/test-fdevopen.c
  test/test-stdio/test-fflush.c
  test/test-stdio/test-freopen.c
+ test/test-stdio/test-ftell-write.c
+ test/test-stdio/test-ftrylockfile.c
+ test/test-stdio/test-fwrite-fast-path.c
+ test/test-stdio/test-fwrite-flush-recover.c
+ test/test-stdio/test-printf-long-double-arg.c
+ test/test-stdio/test-stdin-stream.c
+ test/test-stdio/test-strfromf.c
+ test/test-stdio/test-ungetc-start-fflush.c
+ test/test-stdlib/test-a64l.c
+ test/test-stdlib/test-bsearch.c
+ test/test-stdlib/test-c-locale-bytes.c
+ test/test-stdlib/test-call-once-threads.c
+ test/test-stdlib/test-call-once.c
  test/test-stdlib/test-double-free.c
+ test/test-stdlib/test-getsubopt.c
+ test/test-stdlib/test-many-malloc.c
+ test/test-stdlib/test-mb-internal-state.c
+ test/test-stdlib/test-mbsrtowcs-null-ps.c
+ test/test-stdlib/test-mbstowcs-null.c
+ test/test-stdlib/test-optind.c
+ test/test-stdlib/test-qsort-r-cplusplus.cpp
+ test/test-stdlib/test-qsort-r-posix.c
+ test/test-stdlib/test-qsort-r.c
+ test/test-stdlib/test-rand-sequence.c
+ test/test-stdlib/test-realloc-zero.c
+ test/test-stdlib/test-setenv.c
+ test/test-stdlib/test-uchar-null.c
+ test/test-stdlib/test-wcrtomb-invalid.c
+ test/test-strict-posix.c
+ test/test-strict-xsi.c
  test/test-string/CMakeLists.txt
  test/test-string/test-strerror.c
+ test/test-string/test-strsep.c
+ test/test-string/test-strsignal.c
+ test/test-string/test-strverscmp.c
+ test/test-string/test-wcwidth.c
+ test/test-time-deprecated.c
+ test/test-types-size_t.c
+ test/test-types-wint_t.c
+ test/test-visibility-iso.c
+ test/test-visibility-posix.c
+ test/test-visibility-xsi.c
+ test/test-wint_t.c
 Copyright: 2026 Keith Packard
 License: BSD3-1
 
@@ -1916,7 +3207,16 @@ Copyright: 2024 Keith Packard
 License: BSD3-1
 
 Files: libc/include/dlfcn.h
+ libos/linux/machine/hexagon/linux/meson.build
+ libos/linux/machine/hexagon/meson.build
 Copyright: 2026 Qualcomm Technologies, Inc. and/or its subsidiaries.
+License: BSD3-1
+
+Files: libc/include/stdckdint.h
+ libc/stdlib/memalignment.c
+ test/test-stdlib/test-memalignment.c
+ test/test-stdlib/test-stdckdint.c
+Copyright: 2000-2026 MIPS Holding, Inc.
 License: BSD3-1
 
 Files: libc/machine/aarch64/meson.build
@@ -2057,31 +3357,43 @@ Files: libc/stdio/sprintf_s.c
 Copyright: 2024-2026 MIPS Holding, Inc.
 License: BSD3-1
 
-Files: libm/machine/riscv/s_copysign.c
- libm/machine/riscv/s_fabs.c
- libm/machine/riscv/s_finite.c
- libm/machine/riscv/s_fmax.c
- libm/machine/riscv/s_fmin.c
- libm/machine/riscv/s_fpclassify.c
- libm/machine/riscv/s_isinf.c
- libm/machine/riscv/s_isnan.c
- libm/machine/riscv/s_llrint.c
- libm/machine/riscv/s_llround.c
- libm/machine/riscv/s_lrint.c
- libm/machine/riscv/s_lround.c
- libm/machine/riscv/sf_copysign.c
- libm/machine/riscv/sf_fabs.c
- libm/machine/riscv/sf_finite.c
- libm/machine/riscv/sf_fmax.c
- libm/machine/riscv/sf_fmin.c
- libm/machine/riscv/sf_fpclassify.c
- libm/machine/riscv/sf_isinf.c
- libm/machine/riscv/sf_isnan.c
- libm/machine/riscv/sf_llrint.c
- libm/machine/riscv/sf_llround.c
- libm/machine/riscv/sf_lrint.c
- libm/machine/riscv/sf_lround.c
+Files: libm/machine/riscv/copysign_32.c
+ libm/machine/riscv/copysign_64.c
+ libm/machine/riscv/fabs_32.c
+ libm/machine/riscv/fabs_64.c
+ libm/machine/riscv/finite_32.c
+ libm/machine/riscv/finite_64.c
+ libm/machine/riscv/fmax_32.c
+ libm/machine/riscv/fmax_64.c
+ libm/machine/riscv/fmin_32.c
+ libm/machine/riscv/fmin_64.c
+ libm/machine/riscv/fpclassify_32.c
+ libm/machine/riscv/fpclassify_64.c
+ libm/machine/riscv/isinf_32.c
+ libm/machine/riscv/isinf_64.c
+ libm/machine/riscv/isnan_32.c
+ libm/machine/riscv/isnan_64.c
+ libm/machine/riscv/llrint_32.c
+ libm/machine/riscv/llrint_64.c
+ libm/machine/riscv/llround_32.c
+ libm/machine/riscv/llround_64.c
+ libm/machine/riscv/lrint_32.c
+ libm/machine/riscv/lrint_64.c
+ libm/machine/riscv/lround_32.c
+ libm/machine/riscv/lround_64.c
 Copyright: 2020 Kito Cheng
+License: BSD3-1
+
+Files: libm/power/rsqrt_32.c
+Copyright: 2025-2026 Dominik Kurz
+License: BSD3-1
+
+Files: libos/semihost/machine/arc/arc_getentropy.c
+ picocrt/machine/arc64/crt0.c
+ scripts/do-arc-configure
+ scripts/do-arc64-configure
+ test/test-stdio/test-fputc.c
+Copyright: 2026 MIPS Holding, Inc.
 License: BSD3-1
 
 Files: libos/semihost/machine/loongarch/meson.build
@@ -2168,6 +3480,28 @@ License: BSD3-1
 Files: test/test-monetary/test-strfmon.c
 Copyright: 2025 Keith Packard
  2025 The Zephyr Project Contributors
+License: BSD3-1
+
+Files: test/test-ssize-max.c
+Copyright: 2026 Polykarpos Vergos
+License: BSD3-1
+
+Files: test/test-stdio/test-fclose-flush-error.c
+ test/test-stdio/test-fclose-locking-error.c
+ test/test-stdio/test-fdevclose-flush-error.c
+ test/test-stdio/test-fdevclose-locking.c
+ test/test-stdio/test-fflush-error.c
+ test/test-stdio/test-fflush-input-error.c
+ test/test-stdio/test-fseek-failure.c
+ test/test-stdio/test-fwrite-error.c
+ test/test-stdio/test-ungetc-fflush.c
+ test/test-stdio/test-ungetc-reposition.c
+Copyright: 2026 Artem Kulyk
+License: BSD3-1
+
+Files: test/test-stdio/test-fmemopen-rplus.c
+ test/test-string/test-memmove.c
+Copyright: 2026 Artem Kulyk
 License: BSD3-1
 
 Files: test/test-stdio/test-sprintf-percent-n.c
@@ -2430,170 +3764,14 @@ Files: libc/string/strcasestr.c
 Copyright: 1990, 1993 The Regents of the University of California.
 License: BSD3-5
 
-Files: libc/include/rpc/types.h
- libc/include/rpc/xdr.h
- libc/xdr/xdr.c
- libc/xdr/xdr_array.c
- libc/xdr/xdr_float.c
- libc/xdr/xdr_float_vax.c
- libc/xdr/xdr_mem.c
- libc/xdr/xdr_rec.c
- libc/xdr/xdr_reference.c
- libc/xdr/xdr_sizeof.c
- libc/xdr/xdr_stdio.c
-Copyright: 2009, Sun Microsystems, Inc.
-License: BSD3-6
-
-Files: libc/include/stdio.h
-Copyright: 2002, 2005, 2007 Joerg Wunsch  
- 1990, 1991, 1993 The Regents of the University of California. 
-License: BSD3-7
-
-Files: libc/machine/avr/macros.inc
-Copyright: 2002, 2005, 2006, 2007 Marek Michalkiewicz
- 2006 Dmitry Xmelkov
-License: BSD3-7
-
-Files: libc/machine/avr/sectionname.h
-Copyright: 2009 Atmel Corporation
-License: BSD3-7
-
-Files: libc/machine/avr/setjmp.S
-Copyright: 2002, Marek Michalkiewicz
-License: BSD3-7
-
-Files: libc/stdio/atod_engine.c
- libc/stdio/atof_engine.c
- libc/stdio/conv_flt.c
- libc/stdio/scanf_private.h
- libc/stdio/strtoi.h
- libc/stdio/strtoimax.c
- libc/stdio/strtol.c
- libc/stdio/strtoll.c
- libc/stdio/strtoul.c
- libc/stdio/strtoull.c
- libc/stdio/strtoumax.c
- libc/stdio/vfscanf.c
-Copyright: 2002,2004,2005 Joerg Wunsch
- 2008  Dmitry Xmelkov
-License: BSD3-7
-
-Files: libc/stdio/clearerr.c
- libc/stdio/fclose.c
- libc/stdio/feof.c
- libc/stdio/ferror.c
- libc/stdio/fgetc.c
- libc/stdio/local-stdio.h
-Copyright: 2002,2005 Joerg Wunsch
-License: BSD3-7
-
-Files: libc/stdio/dtoa.h
- libc/stdio/dtoa_engine.c
- libc/stdio/sprintfd.c
- libc/stdio/sprintff.c
- libc/stdio/vffprintf.c
- libc/stdio/vffscanf.c
- libc/stdio/vfiprintf.c
- libc/stdio/vfiscanf.c
- libc/stdio/vflprintf.c
- libc/stdio/vflscanf.c
- libc/stdio/vfmprintf.c
- libc/stdio/vfmscanf.c
- libc/stdio/vfwprintf.c
- libc/stdio/vfwscanf.c
-Copyright: 2018, Keith Packard
-License: BSD3-7
-
-Files: libc/stdio/fdevopen.c
-Copyright: 2002,2005, 2007 Joerg Wunsch
-License: BSD3-7
-
-Files: libc/stdio/fgets.c
- libc/stdio/fgetwc.c
- libc/stdio/fgetws.c
- libc/stdio/fprintf.c
- libc/stdio/fputc.c
- libc/stdio/fputs.c
- libc/stdio/fputwc.c
- libc/stdio/fputws.c
- libc/stdio/fread.c
- libc/stdio/fscanf.c
- libc/stdio/fwprintf.c
- libc/stdio/fwrite.c
- libc/stdio/fwscanf.c
- libc/stdio/getchar.c
- libc/stdio/gets.c
- libc/stdio/getwchar.c
- libc/stdio/printf.c
- libc/stdio/putchar.c
- libc/stdio/puts.c
- libc/stdio/putwchar.c
- libc/stdio/scanf.c
- libc/stdio/snprintf.c
- libc/stdio/sprintf.c
- libc/stdio/sscanf.c
- libc/stdio/swscanf.c
- libc/stdio/ungetc.c
- libc/stdio/ungetwc.c
- libc/stdio/wprintf.c
- libc/stdio/wscanf.c
-Copyright: 2002, Joerg Wunsch
-License: BSD3-7
-
-Files: libc/stdio/snprintfd.c
- libc/stdio/snprintff.c
-Copyright: 2021 Keith Packard
-License: BSD3-7
-
-Files: libc/stdio/strtod.c
- libc/stdio/strtof.c
- libc/stdio/strtold.c
-Copyright: 2002-2005  Michael Stumpf  <mistumpf@de.pepperl-fuchs.com>
- 2006,2008  Dmitry Xmelkov 
-License: BSD3-7
-
-Files: libc/stdio/swprintfd.c
-Copyright: 2025 Keith Packard
-License: BSD3-7
-
-Files: libc/stdio/ultoa_invert.c
-Copyright: 2017 Keith Packard
-License: BSD3-7
-
-Files: libc/stdio/vfprintf.c
- libc/stdio/vfprintf_char.c
- libc/stdio/vfprintf_float.c
- libc/stdio/vfprintf_int.c
- libc/stdio/vfprintf_n.c
- libc/stdio/vfprintf_str.c
-Copyright: 2002, Alexander Popov (sasho@vip.bg)
- 2002,2004,2005 Joerg Wunsch
- 2005, Helmut Wallner
- 2007, Dmitry Xmelkov
-License: BSD3-7
-
-Files: libc/stdio/vprintf.c
- libc/stdio/vscanf.c
- libc/stdio/vsscanf.c
- libc/stdio/vswscanf.c
- libc/stdio/vwprintf.c
- libc/stdio/vwscanf.c
-Copyright: 2005, Joerg Wunsch
-License: BSD3-7
-
-Files: libc/stdio/vsnprintf.c
- libc/stdio/vsprintf.c
-Copyright: 2003, Joerg Wunsch
-License: BSD3-7
-
-Files: libc/include/sys/_sigset.h
-Copyright: 1982, 1986, 1989, 1991, 1993 The Regents of the University of California.
-License: BSD3-8
-
-Files: libc/include/sys/mman.h
+Files: libc/include/machine/_clockid.h
+ libc/include/machine/_sched.h
+ libc/include/sys/mman.h
  libc/include/sys/statvfs.h
  libc/machine/hexagon/fmemcpy.S
  libc/machine/hexagon/longjmp.S
+ libc/machine/hexagon/machine/_clockid.h
+ libc/machine/hexagon/machine/_sched.h
  libc/machine/hexagon/machine/fenv-fp.h
  libc/machine/hexagon/machine/fenv.h
  libc/machine/hexagon/machine/meson.build
@@ -2606,6 +3784,7 @@ Files: libc/include/sys/mman.h
  libc/machine/hexagon/strcmp.S
  libc/machine/hexagon/strlen.S
  libc/machine/hexagon/tls.c
+ libc/stdio/filewstrput.c
  libc/stdlib/at-quick-exit.c
  libc/stdlib/cxa-at-quick-exit.c
  libc/stdlib/quick-exit.c
@@ -2619,17 +3798,17 @@ Files: libc/include/sys/mman.h
  libdl/machine/hexagon/meson.build
  libdl/meson.build
  libm/machine/hexagon/CMakeLists.txt
+ libm/machine/hexagon/fabs_32.c
+ libm/machine/hexagon/fabs_64.c
+ libm/machine/hexagon/fma_32.c
+ libm/machine/hexagon/fma_64.c
+ libm/machine/hexagon/fmax_32.c
+ libm/machine/hexagon/fmax_64.c
+ libm/machine/hexagon/fmin_32.c
+ libm/machine/hexagon/fmin_64.c
  libm/machine/hexagon/meson.build
- libm/machine/hexagon/s_fabs.c
- libm/machine/hexagon/s_fma.c
- libm/machine/hexagon/s_fmax.c
- libm/machine/hexagon/s_fmin.c
- libm/machine/hexagon/s_sqrt.c
- libm/machine/hexagon/sf_fabs.c
- libm/machine/hexagon/sf_fma.c
- libm/machine/hexagon/sf_fmax.c
- libm/machine/hexagon/sf_fmin.c
- libm/machine/hexagon/sf_sqrt.c
+ libm/machine/hexagon/sqrt_32.c
+ libm/machine/hexagon/sqrt_64.c
  libos/dummyhost/fstatvfs.c
  libos/dummyhost/statvfs.c
  libos/linux/_statvfsbuf.c
@@ -2680,14 +3859,19 @@ Files: libc/include/sys/mman.h
  libos/semihost/machine/hexagon/hexagon_unlink.c
  libos/semihost/machine/hexagon/hexagon_write.c
  libos/semihost/machine/hexagon/meson.build
+ libos/semihost/machine/hexagon/system.c
+ libos/semihost/machine/hexagon/tmpnam.c
  picocrt/machine/hexagon/crt0.S
  picocrt/machine/hexagon/crt0.c
  picocrt/machine/hexagon/meson.build
+ scripts/cross-clang-hexagon-linux.txt
  scripts/cross-clang-hexagon.txt
  scripts/cross-eld-x86_64.txt
  scripts/do-clang-hexagon-configure
+ scripts/do-clang-hexagon-linux-configure
  scripts/do-eld-x86_64-configure
  scripts/run-hexagon
+ scripts/run-hexagon-linux
  test/test-argv.c
  test/test-libdl/meson.build
  test/test-libdl/test-libdl-error.c
@@ -2695,6 +3879,7 @@ Files: libc/include/sys/mman.h
  test/test-libdl/test-libdl-tls.c
  test/test-libdl/testmod.c
  test/test-lseek-overflow.c
+ test/test-math-cplusplus.cpp
  test/test-posix/test-access.c
  test/test-posix/test-dirent.c
  test/test-posix/test-ftrunc.c
@@ -2703,10 +3888,220 @@ Files: libc/include/sys/mman.h
  test/test-posix/test-posix-time.c
  test/test-posix/test-rename.c
  test/test-posix/test-statvfs.c
+ test/test-stdio/test-atexit-max.c
  test/test-stdio/test-bufio-lock-init.c
  test/test-stdlib/test-quick-exit.c
  test/test-thread-safety.c
 Copyright: 2026 Qualcomm Technologies, Inc. and/or its subsidiaries.
+License: BSD3-6
+
+Files: libc/include/rpc/types.h
+ libc/include/rpc/xdr.h
+ libc/xdr/xdr.c
+ libc/xdr/xdr_array.c
+ libc/xdr/xdr_float.c
+ libc/xdr/xdr_float_vax.c
+ libc/xdr/xdr_mem.c
+ libc/xdr/xdr_rec.c
+ libc/xdr/xdr_reference.c
+ libc/xdr/xdr_sizeof.c
+ libc/xdr/xdr_stdio.c
+Copyright: 2009, Sun Microsystems, Inc.
+License: BSD3-7
+
+Files: libc/include/stdio.h
+Copyright: 2002, 2005, 2007 Joerg Wunsch  
+ 1990, 1991, 1993 The Regents of the University of California. 
+License: BSD3-8
+
+Files: libc/machine/avr/macros.inc
+Copyright: 2002, 2005, 2006, 2007 Marek Michalkiewicz
+ 2006 Dmitry Xmelkov
+License: BSD3-8
+
+Files: libc/machine/avr/sectionname.h
+Copyright: 2009 Atmel Corporation
+License: BSD3-8
+
+Files: libc/machine/avr/setjmp.S
+Copyright: 2002, Marek Michalkiewicz
+License: BSD3-8
+
+Files: libc/stdio/atod_engine.c
+ libc/stdio/atof_engine.c
+ libc/stdio/conv_flt.c
+ libc/stdio/scanf_private.h
+ libc/stdio/strtoi.h
+ libc/stdio/strtoimax.c
+ libc/stdio/strtol.c
+ libc/stdio/strtoll.c
+ libc/stdio/strtoul.c
+ libc/stdio/strtoull.c
+ libc/stdio/strtoumax.c
+ libc/stdio/vfscanf.c
+Copyright: 2002,2004,2005 Joerg Wunsch
+ 2008  Dmitry Xmelkov
+License: BSD3-8
+
+Files: libc/stdio/clearerr.c
+ libc/stdio/fclose.c
+ libc/stdio/feof.c
+ libc/stdio/ferror.c
+ libc/stdio/fgetc.c
+ libc/stdio/local-stdio.h
+Copyright: 2002,2005 Joerg Wunsch
+License: BSD3-8
+
+Files: libc/stdio/dtoa.h
+ libc/stdio/dtoa_engine.c
+ libc/stdio/sprintfd.c
+ libc/stdio/sprintff.c
+ libc/stdio/vffprintf.c
+ libc/stdio/vffscanf.c
+ libc/stdio/vfiprintf.c
+ libc/stdio/vfiscanf.c
+ libc/stdio/vflprintf.c
+ libc/stdio/vflscanf.c
+ libc/stdio/vfmprintf.c
+ libc/stdio/vfmscanf.c
+ libc/stdio/vfwprintf.c
+ libc/stdio/vfwscanf.c
+Copyright: 2018, Keith Packard
+License: BSD3-8
+
+Files: libc/stdio/fdevopen.c
+Copyright: 2002,2005, 2007 Joerg Wunsch
+License: BSD3-8
+
+Files: libc/stdio/fgets.c
+ libc/stdio/fgetwc.c
+ libc/stdio/fgetws.c
+ libc/stdio/fprintf.c
+ libc/stdio/fputc.c
+ libc/stdio/fputs.c
+ libc/stdio/fputwc.c
+ libc/stdio/fputws.c
+ libc/stdio/fread.c
+ libc/stdio/fscanf.c
+ libc/stdio/fwprintf.c
+ libc/stdio/fwrite.c
+ libc/stdio/fwscanf.c
+ libc/stdio/getchar.c
+ libc/stdio/gets.c
+ libc/stdio/getwchar.c
+ libc/stdio/printf.c
+ libc/stdio/putchar.c
+ libc/stdio/puts.c
+ libc/stdio/putwchar.c
+ libc/stdio/scanf.c
+ libc/stdio/snprintf.c
+ libc/stdio/sprintf.c
+ libc/stdio/sscanf.c
+ libc/stdio/swscanf.c
+ libc/stdio/ungetc.c
+ libc/stdio/ungetwc.c
+ libc/stdio/wprintf.c
+ libc/stdio/wscanf.c
+Copyright: 2002, Joerg Wunsch
+License: BSD3-8
+
+Files: libc/stdio/snprintfd.c
+ libc/stdio/snprintff.c
+Copyright: 2021 Keith Packard
+License: BSD3-8
+
+Files: libc/stdio/strtod.c
+ libc/stdio/strtof.c
+ libc/stdio/strtold.c
+Copyright: 2002-2005  Michael Stumpf  <mistumpf@de.pepperl-fuchs.com>
+ 2006,2008  Dmitry Xmelkov 
+License: BSD3-8
+
+Files: libc/stdio/swprintfd.c
+Copyright: 2025 Keith Packard
+License: BSD3-8
+
+Files: libc/stdio/ultoa_invert.c
+Copyright: 2017 Keith Packard
+License: BSD3-8
+
+Files: libc/stdio/vfprintf.c
+ libc/stdio/vfprintf_char.c
+ libc/stdio/vfprintf_float.c
+ libc/stdio/vfprintf_int.c
+ libc/stdio/vfprintf_n.c
+ libc/stdio/vfprintf_str.c
+Copyright: 2002, Alexander Popov (sasho@vip.bg)
+ 2002,2004,2005 Joerg Wunsch
+ 2005, Helmut Wallner
+ 2007, Dmitry Xmelkov
+License: BSD3-8
+
+Files: libc/stdio/vprintf.c
+ libc/stdio/vscanf.c
+ libc/stdio/vsscanf.c
+ libc/stdio/vswscanf.c
+ libc/stdio/vwprintf.c
+ libc/stdio/vwscanf.c
+Copyright: 2005, Joerg Wunsch
+License: BSD3-8
+
+Files: libc/stdio/vsnprintf.c
+ libc/stdio/vsprintf.c
+Copyright: 2003, Joerg Wunsch
+License: BSD3-8
+
+Files: libm/machine/avr/addsf3.S
+ libm/machine/avr/addsf3x.S
+ libm/machine/avr/divsf3.S
+ libm/machine/avr/divsf3x.S
+ libm/machine/avr/fixsfdi.S
+ libm/machine/avr/fixsfsi.S
+ libm/machine/avr/floatdisf.S
+ libm/machine/avr/floatsisf.S
+ libm/machine/avr/floatundisf.S
+ libm/machine/avr/fp_inf.S
+ libm/machine/avr/fp_nan.S
+ libm/machine/avr/fp_pscA.S
+ libm/machine/avr/fp_pscB.S
+ libm/machine/avr/fp_round.S
+ libm/machine/avr/fp_split3.S
+ libm/machine/avr/fp_zero.S
+ libm/machine/avr/mulsf3.S
+ libm/machine/avr/mulsf3x.S
+ libm/machine/avr/negsf2.S
+Copyright: 2002  Michael Stumpf  <mistumpf@de.pepperl-fuchs.com>
+ 2006  Dmitry Xmelkov
+License: BSD3-8
+
+Files: libm/machine/avr/cmpsf2.S
+ libm/machine/avr/gesf2.S
+Copyright: 2002  Michael Stumpf  <mistumpf@de.pepperl-fuchs.com>
+ 2008  Dmitry Xmelkov
+License: BSD3-8
+
+Files: libm/machine/avr/fixunssfsi.S
+Copyright: 2002  Michael Stumpf  <mistumpf@de.pepperl-fuchs.com>
+ 2007  Dmitry Xmelkov
+License: BSD3-8
+
+Files: libm/machine/avr/fp32asm.h
+Copyright: 2002, 2005, 2006, 2007 Marek Michalkiewicz
+ 2006-2007 Dmitry Xmelkov
+ 2025 Georg-Johann Lay
+License: BSD3-8
+
+Files: libm/machine/avr/fp_cmp.S
+Copyright: 2002  Michael Stumpf  <mistumpf@de.pepperl-fuchs.com>
+ 2006,2008  Dmitry Xmelkov
+License: BSD3-8
+
+Files: libm/machine/avr/unordsf2.S
+Copyright: 2008  Dmitry Xmelkov
+License: BSD3-8
+
+Files: libc/include/sys/_sigset.h
+Copyright: 1982, 1986, 1989, 1991, 1993 The Regents of the University of California.
 License: BSD3-9
 
 Files: libc/machine/aarch64/memchr-stub.c
@@ -2768,44 +4163,44 @@ Copyright: 2013, 2014, 2015, 2020-2023 ARM Ltd.
 License: BSD3-11
 
 Files: libc/machine/aarch64/setjmp.S
- libm/machine/aarch64/s_ceil.c
- libm/machine/aarch64/s_floor.c
- libm/machine/aarch64/s_fma.c
- libm/machine/aarch64/s_fmax.c
- libm/machine/aarch64/s_fmin.c
- libm/machine/aarch64/s_llrint.c
- libm/machine/aarch64/s_llround.c
- libm/machine/aarch64/s_lrint.c
- libm/machine/aarch64/s_lround.c
- libm/machine/aarch64/s_nearbyint.c
- libm/machine/aarch64/s_rint.c
- libm/machine/aarch64/s_round.c
- libm/machine/aarch64/s_trunc.c
- libm/machine/aarch64/sf_ceil.c
- libm/machine/aarch64/sf_floor.c
- libm/machine/aarch64/sf_fma.c
- libm/machine/aarch64/sf_fmax.c
- libm/machine/aarch64/sf_fmin.c
- libm/machine/aarch64/sf_llrint.c
- libm/machine/aarch64/sf_llround.c
- libm/machine/aarch64/sf_lrint.c
- libm/machine/aarch64/sf_lround.c
- libm/machine/aarch64/sf_nearbyint.c
- libm/machine/aarch64/sf_rint.c
- libm/machine/aarch64/sf_round.c
- libm/machine/aarch64/sf_trunc.c
- libm/machine/arm/s_ceil.c
- libm/machine/arm/s_floor.c
- libm/machine/arm/s_nearbyint.c
- libm/machine/arm/s_rint.c
- libm/machine/arm/s_round.c
- libm/machine/arm/s_trunc.c
- libm/machine/arm/sf_ceil.c
- libm/machine/arm/sf_floor.c
- libm/machine/arm/sf_nearbyint.c
- libm/machine/arm/sf_rint.c
- libm/machine/arm/sf_round.c
- libm/machine/arm/sf_trunc.c
+ libm/machine/aarch64/ceil_32.c
+ libm/machine/aarch64/ceil_64.c
+ libm/machine/aarch64/floor_32.c
+ libm/machine/aarch64/floor_64.c
+ libm/machine/aarch64/fma_32.c
+ libm/machine/aarch64/fma_64.c
+ libm/machine/aarch64/fmax_32.c
+ libm/machine/aarch64/fmax_64.c
+ libm/machine/aarch64/fmin_32.c
+ libm/machine/aarch64/fmin_64.c
+ libm/machine/aarch64/llrint_32.c
+ libm/machine/aarch64/llrint_64.c
+ libm/machine/aarch64/llround_32.c
+ libm/machine/aarch64/llround_64.c
+ libm/machine/aarch64/lrint_32.c
+ libm/machine/aarch64/lrint_64.c
+ libm/machine/aarch64/lround_32.c
+ libm/machine/aarch64/lround_64.c
+ libm/machine/aarch64/nearbyint_32.c
+ libm/machine/aarch64/nearbyint_64.c
+ libm/machine/aarch64/rint_32.c
+ libm/machine/aarch64/rint_64.c
+ libm/machine/aarch64/round_32.c
+ libm/machine/aarch64/round_64.c
+ libm/machine/aarch64/trunc_32.c
+ libm/machine/aarch64/trunc_64.c
+ libm/machine/arm/ceil_32.c
+ libm/machine/arm/ceil_64.c
+ libm/machine/arm/floor_32.c
+ libm/machine/arm/floor_64.c
+ libm/machine/arm/nearbyint_32.c
+ libm/machine/arm/nearbyint_64.c
+ libm/machine/arm/rint_32.c
+ libm/machine/arm/rint_64.c
+ libm/machine/arm/round_32.c
+ libm/machine/arm/round_64.c
+ libm/machine/arm/trunc_32.c
+ libm/machine/arm/trunc_64.c
 Copyright: 2011, 2012 ARM Ltd
 License: BSD3-12
 
@@ -2817,10 +4212,10 @@ Files: libc/machine/arm/aeabi_memset.c
  libc/machine/arm/memset-thumb2.S
  libc/machine/arm/memset.S
  libc/machine/arm/memset.c
- libm/machine/aarch64/s_fabs.c
- libm/machine/aarch64/s_sqrt.c
- libm/machine/aarch64/sf_fabs.c
- libm/machine/aarch64/sf_sqrt.c
+ libm/machine/aarch64/fabs_32.c
+ libm/machine/aarch64/fabs_64.c
+ libm/machine/aarch64/sqrt_32.c
+ libm/machine/aarch64/sqrt_64.c
 Copyright: 2015 ARM Ltd
 License: BSD3-12
 
@@ -2831,6 +4226,10 @@ License: BSD3-12
 Files: libc/machine/arm/machine/acle-compat.h
  libc/machine/arm/strcmp-armv6m.S
 Copyright: 2014 ARM Ltd
+License: BSD3-12
+
+Files: libc/machine/arm/memcmp.c
+Copyright: 2026 Arm Ltd
 License: BSD3-12
 
 Files: libc/machine/arm/memcpy-armv7m.S
@@ -2882,62 +4281,53 @@ License: BSD3-12
 
 Files: libc/string/memmem.c
  libc/string/strstr.c
- libm/common/cosf.c
- libm/common/exp.c
- libm/common/exp2.c
- libm/common/exp_data.c
- libm/common/log.c
- libm/common/log2.c
- libm/common/log2_data.c
- libm/common/log_data.c
- libm/common/math_denorm.c
- libm/common/math_denormf.c
- libm/common/math_denorml.c
- libm/common/math_err_check_oflow.c
- libm/common/math_err_check_uflow.c
- libm/common/math_err_divzero.c
- libm/common/math_err_invalid.c
- libm/common/math_err_may_uflow.c
- libm/common/math_err_oflow.c
- libm/common/math_err_uflow.c
- libm/common/math_err_with_errno.c
- libm/common/math_errf_check_oflowf.c
- libm/common/math_errf_check_uflowf.c
- libm/common/pow.c
- libm/common/pow_log_data.c
- libm/common/sincosf.c
- libm/common/sincosf.h
- libm/common/sincosf_data.c
- libm/common/sinf.c
- libm/ld/math_errl_check_oflowl.c
- libm/ld/math_errl_check_uflowl.c
- libm/ld/math_errl_divzerol.c
- libm/ld/math_errl_invalidl.c
- libm/ld/math_errl_oflowl.c
- libm/ld/math_errl_uflowl.c
- libm/ld/math_errl_with_errnol.c
+ libm/exponential/exp_data_64.c
+ libm/power/pow_64.c
+ libm/power/pow_log_data_64.c
+ libm/support/check_oflow_32.c
+ libm/support/check_oflow_64.c
+ libm/support/check_oflow_ld.c
+ libm/support/check_uflow_32.c
+ libm/support/check_uflow_64.c
+ libm/support/check_uflow_ld.c
+ libm/support/denorm_32.c
+ libm/support/denorm_64.c
+ libm/support/denorm_ld.c
+ libm/support/divzero_64.c
+ libm/support/divzero_ld.c
+ libm/support/invalid_64.c
+ libm/support/invalid_ld.c
+ libm/support/may_uflow_64.c
+ libm/support/oflow_64.c
+ libm/support/oflow_ld.c
+ libm/support/uflow_64.c
+ libm/support/uflow_ld.c
+ libm/support/with_errno_64.c
+ libm/support/with_errno_ld.c
 Copyright: 2018 Arm Ltd.
 License: BSD3-12
 
-Files: libm/common/math_config.h
- libm/common/math_errf_divzerof.c
- libm/common/math_errf_invalidf.c
- libm/common/math_errf_may_uflowf.c
- libm/common/math_errf_oflowf.c
- libm/common/math_errf_uflowf.c
- libm/common/math_errf_with_errnof.c
- libm/common/sf_pow.c
+Files: libm/common/local-math-bits.h
+ libm/exponential/exp2_data_32.h
+ libm/exponential/exp_data_64.h
+ libm/include/local-math-config.h
+ libm/include/local-math-except.h
+ libm/include/local-math-names.h
+ libm/include/local-math-tables.h
+ libm/power/pow_32_64.c
+ libm/power/pow_log2_data_32.h
+ libm/power/pow_log_data_64.h
+ libm/support/divzero_32.c
+ libm/support/invalid_32.c
+ libm/support/may_uflow_32.c
+ libm/support/oflow_32.c
+ libm/support/uflow_32.c
+ libm/support/with_errno_32.c
 Copyright: 2017-2018 Arm Ltd.
 License: BSD3-12
 
-Files: libm/common/sf_exp.c
- libm/common/sf_exp2.c
- libm/common/sf_exp2_data.c
- libm/common/sf_log.c
- libm/common/sf_log2.c
- libm/common/sf_log2_data.c
- libm/common/sf_log_data.c
- libm/common/sf_pow_log2_data.c
+Files: libm/exponential/exp2_data_32.c
+ libm/power/pow_log2_data_32.c
 Copyright: 2017 Arm Ltd.
 License: BSD3-12
 
@@ -2947,11 +4337,7 @@ Copyright: 2011 ARM Ltd
 License: BSD3-12
 
 Files: libc/machine/arc/asm.h
- libc/machine/arc/strchr.S
-Copyright: 2015-2026 MIPS Holding, Inc.
-License: BSD3-13
-
-Files: libc/machine/arc/memcmp-bs-norm.S
+ libc/machine/arc/memcmp-bs-norm.S
  libc/machine/arc/memcmp-stub.c
  libc/machine/arc/memcmp.S
  libc/machine/arc/memcpy-archs.S
@@ -2966,6 +4352,7 @@ Files: libc/machine/arc/memcmp-bs-norm.S
  libc/machine/arc/strchr-bs-norm.S
  libc/machine/arc/strchr-bs.S
  libc/machine/arc/strchr-stub.c
+ libc/machine/arc/strchr.S
  libc/machine/arc/strcmp-archs.S
  libc/machine/arc/strcmp-stub.c
  libc/machine/arc/strcmp.S
@@ -3059,8 +4446,8 @@ Files: libc/machine/nds32/abort.c
 Copyright: 2013 Andes Technology Corporation.
 License: BSD3-21
 
-Files: libm/machine/nds32/w_sqrt.S
- libm/machine/nds32/wf_sqrt.S
+Files: libm/machine/unsupported/nds32/w_sqrt.S
+ libm/machine/unsupported/nds32/wf_sqrt.S
 Copyright: 2013-2014 Andes Technology Corporation.
 License: BSD3-21
 
@@ -3150,13 +4537,10 @@ Copyright: IBM Corp. 2007, 2008
 License: BSD3-24
 
 Files: libc/machine/spu/fdopen.c
- libm/common/copysignl.c
- libm/common/fabsl.c
- libm/common/frexpl.c
- libm/common/nanl.c
- libm/common/scalbnl.c
- libm/ld/s_isinfl.c
- libm/ld/s_signbitl.c
+ libm/exponential/frexp_ld_builtin.c
+ libm/manipulation/copysign_ld_builtin.c
+ libm/manipulation/nan_ld_builtin.c
+ libm/power/fabs_ld_builtin.c
 Copyright: IBM Corp. 2009 
 License: BSD3-24
 
@@ -3221,16 +4605,16 @@ License: BSD3-26
 
 Files: libc/machine/spu/machine/_types.h
  libc/machine/spu/sys/dirent.h
- libm/machine/spu/headers/dom_chkd_less_than.h
- libm/machine/spu/headers/dom_chkd_negone_one.h
- libm/machine/spu/headers/dom_chkf_less_than.h
- libm/machine/spu/headers/dom_chkf_negone_one.h
- libm/machine/spu/sf_finite.c
- libm/machine/spu/sf_isinf.c
- libm/machine/spu/sf_isinff.c
- libm/machine/spu/sf_isnan.c
- libm/machine/spu/sf_isnanf.c
- libm/machine/spu/sf_nan.c
+ libm/machine/unsupported/spu/finite_32.c
+ libm/machine/unsupported/spu/headers/dom_chkd_less_than.h
+ libm/machine/unsupported/spu/headers/dom_chkd_negone_one.h
+ libm/machine/unsupported/spu/headers/dom_chkf_less_than.h
+ libm/machine/unsupported/spu/headers/dom_chkf_negone_one.h
+ libm/machine/unsupported/spu/isinf_32.c
+ libm/machine/unsupported/spu/isnan_32.c
+ libm/machine/unsupported/spu/nan_32.c
+ libm/machine/unsupported/spu/sf_isinff.c
+ libm/machine/unsupported/spu/sf_isnanf.c
 Copyright: 2007 International Business Machines Corporation, Sony Computer Entertainment, Incorporated, Toshiba Corporation, 
 License: BSD3-26
 
@@ -3257,125 +4641,125 @@ Files: libc/machine/spu/memcpy.c
  libc/machine/spu/strspn.c
  libc/machine/spu/strxfrm.c
  libc/machine/spu/vec_literal.h
- libm/machine/spu/headers/atanf.h
- libm/machine/spu/headers/cbrt.h
- libm/machine/spu/headers/cbrtf.h
- libm/machine/spu/headers/ceil.h
- libm/machine/spu/headers/ceilf.h
- libm/machine/spu/headers/copysign.h
- libm/machine/spu/headers/copysignf.h
- libm/machine/spu/headers/exp2f.h
- libm/machine/spu/headers/expf.h
- libm/machine/spu/headers/fabs.h
- libm/machine/spu/headers/fabsf.h
- libm/machine/spu/headers/fdim.h
- libm/machine/spu/headers/fdimf.h
- libm/machine/spu/headers/feclearexcept.h
- libm/machine/spu/headers/fefpscr.h
- libm/machine/spu/headers/fegetenv.h
- libm/machine/spu/headers/fegetexceptflag.h
- libm/machine/spu/headers/fegetround.h
- libm/machine/spu/headers/feholdexcept.h
- libm/machine/spu/headers/feraiseexcept.h
- libm/machine/spu/headers/fesetenv.h
- libm/machine/spu/headers/fesetexceptflag.h
- libm/machine/spu/headers/fesetround.h
- libm/machine/spu/headers/fetestexcept.h
- libm/machine/spu/headers/feupdateenv.h
- libm/machine/spu/headers/floor.h
- libm/machine/spu/headers/floorf.h
- libm/machine/spu/headers/fma.h
- libm/machine/spu/headers/fmaf.h
- libm/machine/spu/headers/fmax.h
- libm/machine/spu/headers/fmaxf.h
- libm/machine/spu/headers/fmin.h
- libm/machine/spu/headers/fminf.h
- libm/machine/spu/headers/fmod.h
- libm/machine/spu/headers/fmodf.h
- libm/machine/spu/headers/frexp.h
- libm/machine/spu/headers/frexpf.h
- libm/machine/spu/headers/ilogb.h
- libm/machine/spu/headers/ilogbf.h
- libm/machine/spu/headers/ldexp.h
- libm/machine/spu/headers/ldexpf.h
- libm/machine/spu/headers/llrint.h
- libm/machine/spu/headers/llrintf.h
- libm/machine/spu/headers/llround.h
- libm/machine/spu/headers/llroundf.h
- libm/machine/spu/headers/log10f.h
- libm/machine/spu/headers/log2f.h
- libm/machine/spu/headers/logf.h
- libm/machine/spu/headers/lrint.h
- libm/machine/spu/headers/lrintf.h
- libm/machine/spu/headers/lround.h
- libm/machine/spu/headers/lroundf.h
- libm/machine/spu/headers/nearbyint.h
- libm/machine/spu/headers/remainder.h
- libm/machine/spu/headers/remainderf.h
- libm/machine/spu/headers/remquo.h
- libm/machine/spu/headers/remquof.h
- libm/machine/spu/headers/rint.h
- libm/machine/spu/headers/round.h
- libm/machine/spu/headers/roundf.h
- libm/machine/spu/headers/scalbn.h
- libm/machine/spu/headers/scalbnf.h
- libm/machine/spu/headers/sqrt.h
- libm/machine/spu/headers/trunc.h
- libm/machine/spu/headers/truncf.h
- libm/machine/spu/headers/vec_literal.h
- libm/machine/spu/llrint.c
- libm/machine/spu/llrintf.c
- libm/machine/spu/llround.c
- libm/machine/spu/llroundf.c
- libm/machine/spu/log2f.c
- libm/machine/spu/s_cbrt.c
- libm/machine/spu/s_ceil.c
- libm/machine/spu/s_copysign.c
- libm/machine/spu/s_fabs.c
- libm/machine/spu/s_fdim.c
- libm/machine/spu/s_floor.c
- libm/machine/spu/s_fma.c
- libm/machine/spu/s_fmax.c
- libm/machine/spu/s_fmin.c
- libm/machine/spu/s_frexp.c
- libm/machine/spu/s_ilogb.c
- libm/machine/spu/s_ldexp.c
- libm/machine/spu/s_lrint.c
- libm/machine/spu/s_lround.c
- libm/machine/spu/s_nearbyint.c
- libm/machine/spu/s_remquo.c
- libm/machine/spu/s_rint.c
- libm/machine/spu/s_round.c
- libm/machine/spu/s_scalbn.c
- libm/machine/spu/s_trunc.c
- libm/machine/spu/sf_atan.c
- libm/machine/spu/sf_cbrt.c
- libm/machine/spu/sf_ceil.c
- libm/machine/spu/sf_copysign.c
- libm/machine/spu/sf_fabs.c
- libm/machine/spu/sf_fdim.c
- libm/machine/spu/sf_floor.c
- libm/machine/spu/sf_fma.c
- libm/machine/spu/sf_fmax.c
- libm/machine/spu/sf_fmin.c
- libm/machine/spu/sf_frexp.c
- libm/machine/spu/sf_ilogb.c
- libm/machine/spu/sf_ldexp.c
- libm/machine/spu/sf_lrint.c
- libm/machine/spu/sf_lround.c
- libm/machine/spu/sf_remquo.c
- libm/machine/spu/sf_round.c
- libm/machine/spu/sf_scalbn.c
- libm/machine/spu/sf_trunc.c
- libm/machine/spu/w_fmod.c
- libm/machine/spu/w_remainder.c
- libm/machine/spu/w_sqrt.c
- libm/machine/spu/wf_exp.c
- libm/machine/spu/wf_exp2.c
- libm/machine/spu/wf_fmod.c
- libm/machine/spu/wf_log.c
- libm/machine/spu/wf_log10.c
- libm/machine/spu/wf_remainder.c
+ libm/machine/unsupported/spu/cbrt_32.c
+ libm/machine/unsupported/spu/cbrt_64.c
+ libm/machine/unsupported/spu/ceil_32.c
+ libm/machine/unsupported/spu/ceil_64.c
+ libm/machine/unsupported/spu/copysign_32.c
+ libm/machine/unsupported/spu/copysign_64.c
+ libm/machine/unsupported/spu/fabs_32.c
+ libm/machine/unsupported/spu/fabs_64.c
+ libm/machine/unsupported/spu/fdim_32.c
+ libm/machine/unsupported/spu/fdim_64.c
+ libm/machine/unsupported/spu/floor_32.c
+ libm/machine/unsupported/spu/floor_64.c
+ libm/machine/unsupported/spu/fmax_32.c
+ libm/machine/unsupported/spu/fmax_64.c
+ libm/machine/unsupported/spu/fmin_32.c
+ libm/machine/unsupported/spu/fmin_64.c
+ libm/machine/unsupported/spu/frexp_32.c
+ libm/machine/unsupported/spu/frexp_64.c
+ libm/machine/unsupported/spu/headers/atanf.h
+ libm/machine/unsupported/spu/headers/cbrt.h
+ libm/machine/unsupported/spu/headers/cbrtf.h
+ libm/machine/unsupported/spu/headers/ceil.h
+ libm/machine/unsupported/spu/headers/ceilf.h
+ libm/machine/unsupported/spu/headers/copysign.h
+ libm/machine/unsupported/spu/headers/copysignf.h
+ libm/machine/unsupported/spu/headers/exp2f.h
+ libm/machine/unsupported/spu/headers/expf.h
+ libm/machine/unsupported/spu/headers/fabs.h
+ libm/machine/unsupported/spu/headers/fabsf.h
+ libm/machine/unsupported/spu/headers/fdim.h
+ libm/machine/unsupported/spu/headers/fdimf.h
+ libm/machine/unsupported/spu/headers/feclearexcept.h
+ libm/machine/unsupported/spu/headers/fefpscr.h
+ libm/machine/unsupported/spu/headers/fegetenv.h
+ libm/machine/unsupported/spu/headers/fegetexceptflag.h
+ libm/machine/unsupported/spu/headers/fegetround.h
+ libm/machine/unsupported/spu/headers/feholdexcept.h
+ libm/machine/unsupported/spu/headers/feraiseexcept.h
+ libm/machine/unsupported/spu/headers/fesetenv.h
+ libm/machine/unsupported/spu/headers/fesetexceptflag.h
+ libm/machine/unsupported/spu/headers/fesetround.h
+ libm/machine/unsupported/spu/headers/fetestexcept.h
+ libm/machine/unsupported/spu/headers/feupdateenv.h
+ libm/machine/unsupported/spu/headers/floor.h
+ libm/machine/unsupported/spu/headers/floorf.h
+ libm/machine/unsupported/spu/headers/fma.h
+ libm/machine/unsupported/spu/headers/fmaf.h
+ libm/machine/unsupported/spu/headers/fmax.h
+ libm/machine/unsupported/spu/headers/fmaxf.h
+ libm/machine/unsupported/spu/headers/fmin.h
+ libm/machine/unsupported/spu/headers/fminf.h
+ libm/machine/unsupported/spu/headers/fmod.h
+ libm/machine/unsupported/spu/headers/fmodf.h
+ libm/machine/unsupported/spu/headers/frexp.h
+ libm/machine/unsupported/spu/headers/frexpf.h
+ libm/machine/unsupported/spu/headers/ilogb.h
+ libm/machine/unsupported/spu/headers/ilogbf.h
+ libm/machine/unsupported/spu/headers/ldexp.h
+ libm/machine/unsupported/spu/headers/ldexpf.h
+ libm/machine/unsupported/spu/headers/llrint.h
+ libm/machine/unsupported/spu/headers/llrintf.h
+ libm/machine/unsupported/spu/headers/llround.h
+ libm/machine/unsupported/spu/headers/llroundf.h
+ libm/machine/unsupported/spu/headers/log10f.h
+ libm/machine/unsupported/spu/headers/log2f.h
+ libm/machine/unsupported/spu/headers/logf.h
+ libm/machine/unsupported/spu/headers/lrint.h
+ libm/machine/unsupported/spu/headers/lrintf.h
+ libm/machine/unsupported/spu/headers/lround.h
+ libm/machine/unsupported/spu/headers/lroundf.h
+ libm/machine/unsupported/spu/headers/nearbyint.h
+ libm/machine/unsupported/spu/headers/remainder.h
+ libm/machine/unsupported/spu/headers/remainderf.h
+ libm/machine/unsupported/spu/headers/remquo.h
+ libm/machine/unsupported/spu/headers/remquof.h
+ libm/machine/unsupported/spu/headers/rint.h
+ libm/machine/unsupported/spu/headers/round.h
+ libm/machine/unsupported/spu/headers/roundf.h
+ libm/machine/unsupported/spu/headers/scalbn.h
+ libm/machine/unsupported/spu/headers/scalbnf.h
+ libm/machine/unsupported/spu/headers/sqrt.h
+ libm/machine/unsupported/spu/headers/trunc.h
+ libm/machine/unsupported/spu/headers/truncf.h
+ libm/machine/unsupported/spu/headers/vec_literal.h
+ libm/machine/unsupported/spu/ilogb_32.c
+ libm/machine/unsupported/spu/ilogb_64.c
+ libm/machine/unsupported/spu/llrint.c
+ libm/machine/unsupported/spu/llrintf.c
+ libm/machine/unsupported/spu/llround.c
+ libm/machine/unsupported/spu/llroundf.c
+ libm/machine/unsupported/spu/log2f.c
+ libm/machine/unsupported/spu/lrint_32.c
+ libm/machine/unsupported/spu/lrint_64.c
+ libm/machine/unsupported/spu/lround_32.c
+ libm/machine/unsupported/spu/lround_64.c
+ libm/machine/unsupported/spu/nearbyint_64.c
+ libm/machine/unsupported/spu/remquo_32.c
+ libm/machine/unsupported/spu/remquo_64.c
+ libm/machine/unsupported/spu/rint_64.c
+ libm/machine/unsupported/spu/round_32.c
+ libm/machine/unsupported/spu/round_64.c
+ libm/machine/unsupported/spu/s_fma.c
+ libm/machine/unsupported/spu/s_ldexp.c
+ libm/machine/unsupported/spu/scalbn_32.c
+ libm/machine/unsupported/spu/scalbn_64.c
+ libm/machine/unsupported/spu/sf_atan.c
+ libm/machine/unsupported/spu/sf_fma.c
+ libm/machine/unsupported/spu/sf_ldexp.c
+ libm/machine/unsupported/spu/trunc_32.c
+ libm/machine/unsupported/spu/trunc_64.c
+ libm/machine/unsupported/spu/w_fmod.c
+ libm/machine/unsupported/spu/w_remainder.c
+ libm/machine/unsupported/spu/w_sqrt.c
+ libm/machine/unsupported/spu/wf_exp.c
+ libm/machine/unsupported/spu/wf_exp2.c
+ libm/machine/unsupported/spu/wf_fmod.c
+ libm/machine/unsupported/spu/wf_log.c
+ libm/machine/unsupported/spu/wf_log10.c
+ libm/machine/unsupported/spu/wf_remainder.c
 Copyright: 2001,2006, International Business Machines Corporation, Sony Computer Entertainment, Incorporated, Toshiba Corporation, 
 License: BSD3-26
 
@@ -3420,221 +4804,228 @@ Files: libc/time/strptime.c
 Copyright: 1999 Kungliga Tekniska Högskolan Royal Institute of Technology, Stockholm, Sweden).
 License: BSD3-32
 
-Files: libm/common/nexttoward.c
- libm/common/nexttowardl.c
-Copyright: 2014 Mentor Graphics, Inc.
+Files: libm/machine/avr/fp32def.h
+Copyright: 2007  Dmitry Xmelkov
 License: BSD3-33
 
-Files: libm/ld/common/s_fabsl.c
-Copyright: 2003 Dag-Erling Coïdan Smørgrav
+Files: libm/machine/unsupported/spu/headers/acos.h
+ libm/machine/unsupported/spu/headers/acosd2.h
+ libm/machine/unsupported/spu/headers/acosf.h
+ libm/machine/unsupported/spu/headers/acosh.h
+ libm/machine/unsupported/spu/headers/acoshf.h
+ libm/machine/unsupported/spu/headers/asin.h
+ libm/machine/unsupported/spu/headers/asind2.h
+ libm/machine/unsupported/spu/headers/asinf.h
+ libm/machine/unsupported/spu/headers/asinh.h
+ libm/machine/unsupported/spu/headers/asinhf.h
+ libm/machine/unsupported/spu/headers/atan.h
+ libm/machine/unsupported/spu/headers/atan2.h
+ libm/machine/unsupported/spu/headers/atan2f.h
+ libm/machine/unsupported/spu/headers/atanh.h
+ libm/machine/unsupported/spu/headers/atanhf.h
+ libm/machine/unsupported/spu/headers/cos.h
+ libm/machine/unsupported/spu/headers/cosf.h
+ libm/machine/unsupported/spu/headers/cosh.h
+ libm/machine/unsupported/spu/headers/coshd2.h
+ libm/machine/unsupported/spu/headers/coshf.h
+ libm/machine/unsupported/spu/headers/coshf4.h
+ libm/machine/unsupported/spu/headers/erf.h
+ libm/machine/unsupported/spu/headers/erfc.h
+ libm/machine/unsupported/spu/headers/erfcf.h
+ libm/machine/unsupported/spu/headers/erff.h
+ libm/machine/unsupported/spu/headers/exp.h
+ libm/machine/unsupported/spu/headers/exp2.h
+ libm/machine/unsupported/spu/headers/expm1.h
+ libm/machine/unsupported/spu/headers/expm1f.h
+ libm/machine/unsupported/spu/headers/hypot.h
+ libm/machine/unsupported/spu/headers/hypotd2.h
+ libm/machine/unsupported/spu/headers/hypotf.h
+ libm/machine/unsupported/spu/headers/isnan.h
+ libm/machine/unsupported/spu/headers/isnand2.h
+ libm/machine/unsupported/spu/headers/isnanf.h
+ libm/machine/unsupported/spu/headers/isnanf4.h
+ libm/machine/unsupported/spu/headers/lgamma.h
+ libm/machine/unsupported/spu/headers/lgammaf.h
+ libm/machine/unsupported/spu/headers/log.h
+ libm/machine/unsupported/spu/headers/log10.h
+ libm/machine/unsupported/spu/headers/log1p.h
+ libm/machine/unsupported/spu/headers/log1pf.h
+ libm/machine/unsupported/spu/headers/log2.h
+ libm/machine/unsupported/spu/headers/logbf.h
+ libm/machine/unsupported/spu/headers/logbf4.h
+ libm/machine/unsupported/spu/headers/nearbyintf.h
+ libm/machine/unsupported/spu/headers/nextafter.h
+ libm/machine/unsupported/spu/headers/nextafterf.h
+ libm/machine/unsupported/spu/headers/pow.h
+ libm/machine/unsupported/spu/headers/powf.h
+ libm/machine/unsupported/spu/headers/rintf.h
+ libm/machine/unsupported/spu/headers/signbit.h
+ libm/machine/unsupported/spu/headers/signbitd2.h
+ libm/machine/unsupported/spu/headers/simdmath.h
+ libm/machine/unsupported/spu/headers/sin.h
+ libm/machine/unsupported/spu/headers/sincos.h
+ libm/machine/unsupported/spu/headers/sincosf.h
+ libm/machine/unsupported/spu/headers/sinf.h
+ libm/machine/unsupported/spu/headers/sinh.h
+ libm/machine/unsupported/spu/headers/sinhd2.h
+ libm/machine/unsupported/spu/headers/sinhf.h
+ libm/machine/unsupported/spu/headers/sinhf4.h
+ libm/machine/unsupported/spu/headers/sqrtf.h
+ libm/machine/unsupported/spu/headers/tan.h
+ libm/machine/unsupported/spu/headers/tanf.h
+ libm/machine/unsupported/spu/headers/tanh.h
+ libm/machine/unsupported/spu/headers/tanhf.h
+ libm/machine/unsupported/spu/headers/tgamma.h
+ libm/machine/unsupported/spu/headers/tgammaf.h
+ libm/machine/unsupported/spu/isnan_64.c
+ libm/machine/unsupported/spu/log2.c
+ libm/machine/unsupported/spu/logb_32.c
+ libm/machine/unsupported/spu/nearbyint_32.c
+ libm/machine/unsupported/spu/nextafter_32.c
+ libm/machine/unsupported/spu/nextafter_64.c
+ libm/machine/unsupported/spu/rint_32.c
+ libm/machine/unsupported/spu/s_asinh.c
+ libm/machine/unsupported/spu/s_atan.c
+ libm/machine/unsupported/spu/s_cos.c
+ libm/machine/unsupported/spu/s_erf.c
+ libm/machine/unsupported/spu/s_expm1.c
+ libm/machine/unsupported/spu/s_log1p.c
+ libm/machine/unsupported/spu/s_sin.c
+ libm/machine/unsupported/spu/s_tan.c
+ libm/machine/unsupported/spu/s_tanh.c
+ libm/machine/unsupported/spu/sf_asinh.c
+ libm/machine/unsupported/spu/sf_cos.c
+ libm/machine/unsupported/spu/sf_erf.c
+ libm/machine/unsupported/spu/sf_expm1.c
+ libm/machine/unsupported/spu/sf_log1p.c
+ libm/machine/unsupported/spu/sf_sin.c
+ libm/machine/unsupported/spu/sf_tan.c
+ libm/machine/unsupported/spu/sf_tanh.c
+ libm/machine/unsupported/spu/w_acos.c
+ libm/machine/unsupported/spu/w_acosh.c
+ libm/machine/unsupported/spu/w_asin.c
+ libm/machine/unsupported/spu/w_atan2.c
+ libm/machine/unsupported/spu/w_atanh.c
+ libm/machine/unsupported/spu/w_cosh.c
+ libm/machine/unsupported/spu/w_exp.c
+ libm/machine/unsupported/spu/w_exp2.c
+ libm/machine/unsupported/spu/w_hypot.c
+ libm/machine/unsupported/spu/w_lgamma.c
+ libm/machine/unsupported/spu/w_log.c
+ libm/machine/unsupported/spu/w_log10.c
+ libm/machine/unsupported/spu/w_pow.c
+ libm/machine/unsupported/spu/w_sincos.c
+ libm/machine/unsupported/spu/w_sinh.c
+ libm/machine/unsupported/spu/w_tgamma.c
+ libm/machine/unsupported/spu/wf_acos.c
+ libm/machine/unsupported/spu/wf_acosh.c
+ libm/machine/unsupported/spu/wf_asin.c
+ libm/machine/unsupported/spu/wf_atan2.c
+ libm/machine/unsupported/spu/wf_atanh.c
+ libm/machine/unsupported/spu/wf_cosh.c
+ libm/machine/unsupported/spu/wf_hypot.c
+ libm/machine/unsupported/spu/wf_lgamma.c
+ libm/machine/unsupported/spu/wf_pow.c
+ libm/machine/unsupported/spu/wf_sincos.c
+ libm/machine/unsupported/spu/wf_sinh.c
+ libm/machine/unsupported/spu/wf_sqrt.c
+ libm/machine/unsupported/spu/wf_tgamma.c
+Copyright: 2006,2008, International Business Machines Corporation
 License: BSD3-34
 
-Files: libm/machine/spu/headers/acos.h
- libm/machine/spu/headers/acosd2.h
- libm/machine/spu/headers/acosf.h
- libm/machine/spu/headers/acosh.h
- libm/machine/spu/headers/acoshf.h
- libm/machine/spu/headers/asin.h
- libm/machine/spu/headers/asind2.h
- libm/machine/spu/headers/asinf.h
- libm/machine/spu/headers/asinh.h
- libm/machine/spu/headers/asinhf.h
- libm/machine/spu/headers/atan.h
- libm/machine/spu/headers/atan2.h
- libm/machine/spu/headers/atan2f.h
- libm/machine/spu/headers/atanh.h
- libm/machine/spu/headers/atanhf.h
- libm/machine/spu/headers/cos.h
- libm/machine/spu/headers/cosf.h
- libm/machine/spu/headers/cosh.h
- libm/machine/spu/headers/coshd2.h
- libm/machine/spu/headers/coshf.h
- libm/machine/spu/headers/coshf4.h
- libm/machine/spu/headers/erf.h
- libm/machine/spu/headers/erfc.h
- libm/machine/spu/headers/erfcf.h
- libm/machine/spu/headers/erff.h
- libm/machine/spu/headers/exp.h
- libm/machine/spu/headers/exp2.h
- libm/machine/spu/headers/expm1.h
- libm/machine/spu/headers/expm1f.h
- libm/machine/spu/headers/hypot.h
- libm/machine/spu/headers/hypotd2.h
- libm/machine/spu/headers/hypotf.h
- libm/machine/spu/headers/isnan.h
- libm/machine/spu/headers/isnand2.h
- libm/machine/spu/headers/isnanf.h
- libm/machine/spu/headers/isnanf4.h
- libm/machine/spu/headers/lgamma.h
- libm/machine/spu/headers/lgammaf.h
- libm/machine/spu/headers/log.h
- libm/machine/spu/headers/log10.h
- libm/machine/spu/headers/log1p.h
- libm/machine/spu/headers/log1pf.h
- libm/machine/spu/headers/log2.h
- libm/machine/spu/headers/logbf.h
- libm/machine/spu/headers/logbf4.h
- libm/machine/spu/headers/nearbyintf.h
- libm/machine/spu/headers/nextafter.h
- libm/machine/spu/headers/nextafterf.h
- libm/machine/spu/headers/pow.h
- libm/machine/spu/headers/powf.h
- libm/machine/spu/headers/rintf.h
- libm/machine/spu/headers/signbit.h
- libm/machine/spu/headers/signbitd2.h
- libm/machine/spu/headers/simdmath.h
- libm/machine/spu/headers/sin.h
- libm/machine/spu/headers/sincos.h
- libm/machine/spu/headers/sincosf.h
- libm/machine/spu/headers/sinf.h
- libm/machine/spu/headers/sinh.h
- libm/machine/spu/headers/sinhd2.h
- libm/machine/spu/headers/sinhf.h
- libm/machine/spu/headers/sinhf4.h
- libm/machine/spu/headers/sqrtf.h
- libm/machine/spu/headers/tan.h
- libm/machine/spu/headers/tanf.h
- libm/machine/spu/headers/tanh.h
- libm/machine/spu/headers/tanhf.h
- libm/machine/spu/headers/tgamma.h
- libm/machine/spu/headers/tgammaf.h
- libm/machine/spu/log2.c
- libm/machine/spu/s_asinh.c
- libm/machine/spu/s_atan.c
- libm/machine/spu/s_cos.c
- libm/machine/spu/s_erf.c
- libm/machine/spu/s_expm1.c
- libm/machine/spu/s_isnan.c
- libm/machine/spu/s_log1p.c
- libm/machine/spu/s_nextafter.c
- libm/machine/spu/s_sin.c
- libm/machine/spu/s_tan.c
- libm/machine/spu/s_tanh.c
- libm/machine/spu/sf_asinh.c
- libm/machine/spu/sf_cos.c
- libm/machine/spu/sf_erf.c
- libm/machine/spu/sf_expm1.c
- libm/machine/spu/sf_log1p.c
- libm/machine/spu/sf_logb.c
- libm/machine/spu/sf_nearbyint.c
- libm/machine/spu/sf_nextafter.c
- libm/machine/spu/sf_rint.c
- libm/machine/spu/sf_sin.c
- libm/machine/spu/sf_tan.c
- libm/machine/spu/sf_tanh.c
- libm/machine/spu/w_acos.c
- libm/machine/spu/w_acosh.c
- libm/machine/spu/w_asin.c
- libm/machine/spu/w_atan2.c
- libm/machine/spu/w_atanh.c
- libm/machine/spu/w_cosh.c
- libm/machine/spu/w_exp.c
- libm/machine/spu/w_exp2.c
- libm/machine/spu/w_hypot.c
- libm/machine/spu/w_lgamma.c
- libm/machine/spu/w_log.c
- libm/machine/spu/w_log10.c
- libm/machine/spu/w_pow.c
- libm/machine/spu/w_sincos.c
- libm/machine/spu/w_sinh.c
- libm/machine/spu/w_tgamma.c
- libm/machine/spu/wf_acos.c
- libm/machine/spu/wf_acosh.c
- libm/machine/spu/wf_asin.c
- libm/machine/spu/wf_atan2.c
- libm/machine/spu/wf_atanh.c
- libm/machine/spu/wf_cosh.c
- libm/machine/spu/wf_hypot.c
- libm/machine/spu/wf_lgamma.c
- libm/machine/spu/wf_pow.c
- libm/machine/spu/wf_sincos.c
- libm/machine/spu/wf_sinh.c
- libm/machine/spu/wf_sqrt.c
- libm/machine/spu/wf_tgamma.c
-Copyright: 2006,2008, International Business Machines Corporation
-License: BSD3-35
-
-Files: libm/machine/spu/headers/acosf4.h
- libm/machine/spu/headers/asinf4.h
- libm/machine/spu/headers/atanf4.h
- libm/machine/spu/headers/cos_sin.h
- libm/machine/spu/headers/cosd2.h
- libm/machine/spu/headers/cosf4.h
- libm/machine/spu/headers/divd2.h
- libm/machine/spu/headers/divf4.h
- libm/machine/spu/headers/exp2d2.h
- libm/machine/spu/headers/exp2f4.h
- libm/machine/spu/headers/expd2.h
- libm/machine/spu/headers/expf4.h
- libm/machine/spu/headers/floord2.h
- libm/machine/spu/headers/floorf4.h
- libm/machine/spu/headers/ldexpd2.h
- libm/machine/spu/headers/ldexpf4.h
- libm/machine/spu/headers/log10d2.h
- libm/machine/spu/headers/log2d2.h
- libm/machine/spu/headers/log2f4.h
- libm/machine/spu/headers/logd2.h
- libm/machine/spu/headers/logf4.h
- libm/machine/spu/headers/powd2.h
- libm/machine/spu/headers/powf4.h
- libm/machine/spu/headers/recipd2.h
- libm/machine/spu/headers/recipf4.h
- libm/machine/spu/headers/sind2.h
- libm/machine/spu/headers/sinf4.h
- libm/machine/spu/headers/sqrtd2.h
- libm/machine/spu/headers/sqrtf4.h
- libm/machine/spu/headers/tand2.h
- libm/machine/spu/headers/tanf4.h
- libm/machine/spu/headers/truncd2.h
- libm/machine/spu/headers/truncf4.h
+Files: libm/machine/unsupported/spu/headers/acosf4.h
+ libm/machine/unsupported/spu/headers/asinf4.h
+ libm/machine/unsupported/spu/headers/atanf4.h
+ libm/machine/unsupported/spu/headers/cos_sin.h
+ libm/machine/unsupported/spu/headers/cosd2.h
+ libm/machine/unsupported/spu/headers/cosf4.h
+ libm/machine/unsupported/spu/headers/divd2.h
+ libm/machine/unsupported/spu/headers/divf4.h
+ libm/machine/unsupported/spu/headers/exp2d2.h
+ libm/machine/unsupported/spu/headers/exp2f4.h
+ libm/machine/unsupported/spu/headers/expd2.h
+ libm/machine/unsupported/spu/headers/expf4.h
+ libm/machine/unsupported/spu/headers/floord2.h
+ libm/machine/unsupported/spu/headers/floorf4.h
+ libm/machine/unsupported/spu/headers/ldexpd2.h
+ libm/machine/unsupported/spu/headers/ldexpf4.h
+ libm/machine/unsupported/spu/headers/log10d2.h
+ libm/machine/unsupported/spu/headers/log2d2.h
+ libm/machine/unsupported/spu/headers/log2f4.h
+ libm/machine/unsupported/spu/headers/logd2.h
+ libm/machine/unsupported/spu/headers/logf4.h
+ libm/machine/unsupported/spu/headers/powd2.h
+ libm/machine/unsupported/spu/headers/powf4.h
+ libm/machine/unsupported/spu/headers/recipd2.h
+ libm/machine/unsupported/spu/headers/recipf4.h
+ libm/machine/unsupported/spu/headers/sind2.h
+ libm/machine/unsupported/spu/headers/sinf4.h
+ libm/machine/unsupported/spu/headers/sqrtd2.h
+ libm/machine/unsupported/spu/headers/sqrtf4.h
+ libm/machine/unsupported/spu/headers/tand2.h
+ libm/machine/unsupported/spu/headers/tanf4.h
+ libm/machine/unsupported/spu/headers/truncd2.h
+ libm/machine/unsupported/spu/headers/truncf4.h
 Copyright: 2001,2008, International Business Machines Corporation, Sony Computer Entertainment, Incorporated, Toshiba Corporation, 
-License: BSD3-35
+License: BSD3-34
 
-Files: libm/machine/spu/headers/acoshd2.h
- libm/machine/spu/headers/acoshf4.h
- libm/machine/spu/headers/asinhd2.h
- libm/machine/spu/headers/asinhf4.h
- libm/machine/spu/headers/atan2d2.h
- libm/machine/spu/headers/atan2f4.h
- libm/machine/spu/headers/atand2.h
- libm/machine/spu/headers/atanhd2.h
- libm/machine/spu/headers/atanhf4.h
- libm/machine/spu/headers/erf_utils.h
- libm/machine/spu/headers/erfcd2.h
- libm/machine/spu/headers/erfcf4.h
- libm/machine/spu/headers/erfd2.h
- libm/machine/spu/headers/erff4.h
- libm/machine/spu/headers/expm1d2.h
- libm/machine/spu/headers/expm1f4.h
- libm/machine/spu/headers/hypotf4.h
- libm/machine/spu/headers/lgammad2.h
- libm/machine/spu/headers/lgammaf4.h
- libm/machine/spu/headers/log1pd2.h
- libm/machine/spu/headers/log1pf4.h
- libm/machine/spu/headers/nextafterd2.h
- libm/machine/spu/headers/nextafterf4.h
- libm/machine/spu/headers/sincosd2.h
- libm/machine/spu/headers/sincosf4.h
- libm/machine/spu/headers/tanhd2.h
- libm/machine/spu/headers/tanhf4.h
- libm/machine/spu/headers/tgammad2.h
- libm/machine/spu/headers/tgammaf4.h
+Files: libm/machine/unsupported/spu/headers/acoshd2.h
+ libm/machine/unsupported/spu/headers/acoshf4.h
+ libm/machine/unsupported/spu/headers/asinhd2.h
+ libm/machine/unsupported/spu/headers/asinhf4.h
+ libm/machine/unsupported/spu/headers/atan2d2.h
+ libm/machine/unsupported/spu/headers/atan2f4.h
+ libm/machine/unsupported/spu/headers/atand2.h
+ libm/machine/unsupported/spu/headers/atanhd2.h
+ libm/machine/unsupported/spu/headers/atanhf4.h
+ libm/machine/unsupported/spu/headers/erf_utils.h
+ libm/machine/unsupported/spu/headers/erfcd2.h
+ libm/machine/unsupported/spu/headers/erfcf4.h
+ libm/machine/unsupported/spu/headers/erfd2.h
+ libm/machine/unsupported/spu/headers/erff4.h
+ libm/machine/unsupported/spu/headers/expm1d2.h
+ libm/machine/unsupported/spu/headers/expm1f4.h
+ libm/machine/unsupported/spu/headers/hypotf4.h
+ libm/machine/unsupported/spu/headers/lgammad2.h
+ libm/machine/unsupported/spu/headers/lgammaf4.h
+ libm/machine/unsupported/spu/headers/log1pd2.h
+ libm/machine/unsupported/spu/headers/log1pf4.h
+ libm/machine/unsupported/spu/headers/nextafterd2.h
+ libm/machine/unsupported/spu/headers/nextafterf4.h
+ libm/machine/unsupported/spu/headers/sincosd2.h
+ libm/machine/unsupported/spu/headers/sincosf4.h
+ libm/machine/unsupported/spu/headers/tanhd2.h
+ libm/machine/unsupported/spu/headers/tanhf4.h
+ libm/machine/unsupported/spu/headers/tgammad2.h
+ libm/machine/unsupported/spu/headers/tgammaf4.h
 Copyright: 2007,2008, International Business Machines Corporation
+License: BSD3-34
+
+Files: libm/machine/unsupported/spu/headers/nearbyintf4.h
+ libm/machine/unsupported/spu/headers/rintf4.h
+ libm/machine/unsupported/spu/headers/scalbnf4.h
+Copyright: 2006,2008, International Business Machines Corporation, Sony Computer Entertainment, Incorporated, Toshiba Corporation, 
+License: BSD3-34
+
+Files: libm/manipulation/nexttoward_64.c
+Copyright: 2014 Mentor Graphics, Inc.
 License: BSD3-35
 
-Files: libm/machine/spu/headers/nearbyintf4.h
- libm/machine/spu/headers/rintf4.h
- libm/machine/spu/headers/scalbnf4.h
-Copyright: 2006,2008, International Business Machines Corporation, Sony Computer Entertainment, Incorporated, Toshiba Corporation, 
-License: BSD3-35
+Files: libm/power/fabs_ld.c
+Copyright: 2003 Dag-Erling Coïdan Smørgrav
+License: BSD3-36
 
 Files: picocrt/machine/riscv/cfiss-mmu.S
 Copyright: 2026 picolibc contributors
-License: BSD3-36
+License: BSD3-37
 
 Files: test/test-cdefs-cxx03.cpp
 Copyright: 2024 Qualcomm Innovation Center, Inc.
-License: BSD3-37
+License: BSD3-38
+
+Files: test/test-inttypes-cplusplus.cpp
+Copyright: 2026 Qualcomm Innovation Center, Inc.
+License: BSD3-39
 
 Files: .clang-format
  .editorconfig
@@ -3643,11 +5034,11 @@ Files: .clang-format
  .github/Dockerfile-check-format
  .github/Dockerfile-zephyr
  .github/do-build
+ .github/do-check-format
  .github/do-cmake-test
- .github/do-linux-arm-linux
  .github/do-linux-misc
- .github/do-linux-riscv
  .github/do-many
+ .github/do-math-paths
  .github/do-run
  .github/do-test
  .github/do-test-noopt
@@ -3655,6 +5046,7 @@ Files: .clang-format
  .github/linux-arm-packages.txt
  .github/linux-files.txt
  .github/workflows/Makefile
+ .github/workflows/cache-cleanup.yml
  .github/workflows/check-format.yml
  .github/workflows/head
  .github/workflows/head-arm
@@ -3671,8 +5063,10 @@ Files: .clang-format
  .github/workflows/native.yml
  .github/workflows/steps-head
  .github/workflows/variants
+ .github/workflows/variants-cmake
  .github/workflows/zephyr.yml
  .github/zephyr
+ .github/zephyr-toolchains.txt
  README.md
  cmake/TC-clang-thumbv6m.cmake
  cmake/TC-clang-thumbv7m.cmake
@@ -3681,12 +5075,14 @@ Files: .clang-format
  cmake/TC-thumbv7m.cmake
  cmake/TC-x86_64.cmake
  cmake/have-bitfields-in-packed-structs.c
+ cmake/have-builtin-complex.c
  cmake/have-cc-inhibit-loop-to-libcall.c
  doc/build.md
  doc/ctype.md
  doc/init.md
  doc/linking.md
  doc/locking.md
+ doc/math.md
  doc/os.md
  doc/picolibc.svg
  doc/printf.md
@@ -3696,8 +5092,9 @@ Files: .clang-format
  doc/tls.md
  doc/using.md
  hello-world/README.md
+ libc/ctype/update-unicode-tables
  libm/complex/CMakeLists.txt
- libm/ld/files
+ libm/nearest_integer/llrint_ld.c
  libos/linux/utils/dirent64.json
  libos/linux/utils/make-bits
  libos/linux/utils/make-struct
@@ -3712,6 +5109,7 @@ Files: .clang-format
  libos/linux/utils/type-analyze.c
  libos/semihost/machine/x86/bios.ld
  picocrt/machine/x86/crt0.S
+ picolibc-avr.ld.in
  picolibc-native.specs.in
  picolibc.h.in
  picolibc.ld.in
@@ -3719,6 +5117,7 @@ Files: .clang-format
  scripts/checkpatch
  scripts/cross-aarch64-none-elf.txt
  scripts/cross-aarch64-zephyr-elf.txt
+ scripts/cross-arc-none-elf.txt
  scripts/cross-arc-zephyr-elf.txt
  scripts/cross-arc64-zephyr-elf.txt
  scripts/cross-arm-linux-gnueabihf.txt
@@ -3730,7 +5129,6 @@ Files: .clang-format
  scripts/cross-clang-cortex-r82.txt
  scripts/cross-clang-msp430.txt
  scripts/cross-clang-riscv64-unknown-elf.txt
- scripts/cross-clang-riscv64-zephyr-elf.txt
  scripts/cross-clang-rv32imafc.txt
  scripts/cross-clang-rv32imafdc-unknown-elf.txt
  scripts/cross-clang-thumb-none-eabi.txt
@@ -3789,7 +5187,8 @@ Files: .clang-format
  test/CP720
  test/test-math/.clang-format-ignore
  test/test-math/Makefile
- test/test-math/math-test-copyright
+ test/test-math/common/math-test-copyright
+ test/test-math/narrowing/make-narrowing
 Copyright: 2026 Keith Packard <keithp@keithp.com>
 License: Default-1
 
@@ -3799,6 +5198,11 @@ License: Default-1
 
 Files: .github/Dockerfile-coreboot
 Copyright: 2026 Jeremy Bettis <jbettis@chromium.org>
+License: Default-1
+
+Files: .github/do-clang-avr-build
+ scripts/cross-clang-avr.txt
+Copyright: 2026 Jake Bailey <5341706+jakebailey@users.noreply.github.com>
 License: Default-1
 
 Files: .github/linux-packages.txt
@@ -3984,11 +5388,6 @@ License: Default-1
 
 Files: libc/include/tar.h
 Copyright: 2007 Ralf Corsepius <ralf.corsepius@rtems.org>
-License: Default-1
-
-Files: libc/libc.in.xml
- libm/libm.in.xml
-Copyright: 2026 Jon Turney <jon.turney@dronecode.org.uk>
 License: Default-1
 
 Files: libc/machine/aarch64/asmdefs.h
@@ -4284,6 +5683,10 @@ Files: scripts/cross-aarch64-linux-gnu.txt
 Copyright: 2026 Anthony Anderson <anderson@mdhs.info>
 License: Default-1
 
+Files: scripts/cross-arc64-none-elf.txt
+Copyright: 2026 Yuriy Kolerov <yuriy.kolerov@globalfoundries.com>
+License: Default-1
+
 Files: scripts/cross-clang-aarch64-none-elf-fvp.txt
 Copyright: 2024 Arm Limited and/or its affiliates <open-source-office@arm.com>
 License: Default-1
@@ -4319,6 +5722,14 @@ License: Default-1
 Files: test/check-aarch64-fvp-page-table.py
  test/test-crt0-page-table.c
 Copyright: 2026, Arm Limited.
+License: Default-1
+
+Files: test/test-lseek64-linux.c
+Copyright: 2026 Qualcomm Technologies, Inc. and/or its subsidiaries.
+License: Default-1
+
+Files: test/test-stdio/test-pipe-read-flush.c
+Copyright: 2026 artemkulyk <artem.kulyk@gmail.com>
 License: Default-1
 
 Files: zephyr/Kconfig
@@ -4391,17 +5802,15 @@ Files: libc/argz/argz_add.c
  libc/argz/envz_strip.c
  libc/include/argz.h
  libc/include/envz.h
- libm/common/s_fdim.c
- libm/common/s_fma.c
- libm/common/s_fmax.c
- libm/common/s_fmin.c
- libm/common/s_signbit.c
- libm/common/sf_fdim.c
- libm/common/sf_fma.c
- libm/common/sf_fmax.c
- libm/common/sf_fmin.c
- libm/common/sf_signbit.c
- libm/machine/spu/sf_fpclassify.c
+ libm/classification/signbit_32.c
+ libm/classification/signbit_64.c
+ libm/machine/unsupported/spu/fpclassify_32.c
+ libm/max_min/fdim_32.c
+ libm/max_min/fdim_64.c
+ libm/max_min/fmax_32.c
+ libm/max_min/fmax_64.c
+ libm/max_min/fmin_32.c
+ libm/max_min/fmin_64.c
  test/testsuite/config/default.exp
  test/testsuite/include/check.h
  test/testsuite/lib/checkoutput.exp
@@ -4492,28 +5901,18 @@ Files: libc/string/str-two-way.h
 Copyright: 2008, 2010 Eric Blake
 License: Other-1
 
-Files: libm/common/s_fpclassify.c
- libm/common/sf_fpclassify.c
- libm/ld/ld128/s_fpclassifyl.c
- libm/ld/ld80/s_fpclassifyl.c
+Files: libm/classification/fpclassify_128.c
+ libm/classification/fpclassify_32.c
+ libm/classification/fpclassify_64.c
+ libm/classification/fpclassify_80.c
 Copyright: 2002, 2007 Red Hat, Incorporated.
 License: Other-1
 
 Files: libm/complex/cabsl.c
  libm/complex/cimagl.c
  libm/complex/creall.c
- libm/math/sl_hypot.c
+ libm/power/hypot_ld_builtin.c
 Copyright: 2015 Red Hat, Incorporated.
-License: Other-1
-
-Files: libm/ld/common/s_sincosl.c
-Copyright: 2013 Elliot Saba Developed at the University of Washington
-License: Other-1
-
-Files: libm/ld/ld128/k_tanl.c
- libm/ld/ld80/k_tanl.c
-Copyright: 2004 Sun Microsystems, Inc.
- 2008 Steven G. Kargl, David Schultz, Bruce D. Evans.
 License: Other-1
 
 Files: test/testsuite/lib/flags.exp
@@ -4787,7 +6186,7 @@ Copyright: 2006 Tensilica Inc.
 License: Other-14
 
 Files: libc/string/strverscmp.c
- libm/common/nexttowardf.c
+ libm/manipulation/nexttoward_32.c
 Copyright: 2005-2014 Rich Felker, et al.
 License: Other-14
 
@@ -5009,29 +6408,6 @@ Files: libc/string/timingsafe_memcmp.c
 Copyright: 2014 Google Inc.
 License: Other-19
 
-Files: libm/ld/common/polevll.c
- libm/ld/ld128/e_expl.c
- libm/ld/ld128/e_lgammal_r.c
- libm/ld/ld128/e_log10l.c
- libm/ld/ld128/e_log2l.c
- libm/ld/ld128/e_logl.c
- libm/ld/ld128/s_expm1l.c
- libm/ld/ld128/s_log1pl.c
- libm/ld/ld80/e_expl.c
- libm/ld/ld80/e_log10l.c
- libm/ld/ld80/e_log2l.c
- libm/ld/ld80/e_logl.c
- libm/ld/ld80/e_powl.c
- libm/ld/ld80/e_tgammal.c
- libm/ld/ld80/s_expm1l.c
- libm/ld/ld80/s_log1pl.c
-Copyright: 2008 Stephen L. Moshier <steve@moshier.net>
-License: Other-19
-
-Files: libm/ld/ld128/e_tgammal.c
-Copyright: 2011 Martynas Venckus <martynas@openbsd.org>
-License: Other-19
-
 Files: libc/stdlib/drand48.c
  libc/stdlib/erand48.c
  libc/stdlib/jrand48.c
@@ -5058,216 +6434,93 @@ Files: libc/string/wcsnlen.c
 Copyright: 2003, Artem B. Bityuckiy (dedekind@mail.ru).
 License: Other-23
 
-Files: libm/common/fdlibm.h
- libm/common/isgreater.c
- libm/common/s_cbrt.c
- libm/common/s_copysign.c
- libm/common/s_exp10.c
- libm/common/s_expm1.c
- libm/common/s_finite.c
- libm/common/s_ilogb.c
- libm/common/s_infinity.c
- libm/common/s_isinf.c
- libm/common/s_isnan.c
- libm/common/s_llrint.c
- libm/common/s_llround.c
- libm/common/s_log1p.c
- libm/common/s_log2.c
- libm/common/s_logb.c
- libm/common/s_lrint.c
- libm/common/s_lround.c
- libm/common/s_modf.c
- libm/common/s_nan.c
- libm/common/s_nearbyint.c
- libm/common/s_nextafter.c
- libm/common/s_pow10.c
- libm/common/s_rint.c
- libm/common/s_round.c
- libm/common/s_scalbln.c
- libm/common/s_scalbn.c
- libm/common/s_trunc.c
- libm/common/sf_cbrt.c
- libm/common/sf_copysign.c
- libm/common/sf_exp10.c
- libm/common/sf_expm1.c
- libm/common/sf_finite.c
- libm/common/sf_ilogb.c
- libm/common/sf_infinity.c
- libm/common/sf_isinf.c
- libm/common/sf_isnan.c
- libm/common/sf_llrint.c
- libm/common/sf_llround.c
- libm/common/sf_log1p.c
- libm/common/sf_logb.c
- libm/common/sf_lrint.c
- libm/common/sf_lround.c
- libm/common/sf_modf.c
- libm/common/sf_nan.c
- libm/common/sf_nearbyint.c
- libm/common/sf_nextafter.c
- libm/common/sf_pow10.c
- libm/common/sf_rint.c
- libm/common/sf_round.c
- libm/common/sf_scalbln.c
- libm/common/sf_scalbn.c
- libm/common/sf_trunc.c
- libm/ld/common/s_atanl.c
- libm/ld/common/s_ilogbl.c
- libm/ld/common/s_logbl.c
- libm/ld/common/s_scalbnl.c
- libm/ld/ld128/e_acoshl.c
- libm/ld/ld128/e_atanhl.c
- libm/ld/ld128/e_coshl.c
- libm/ld/ld128/e_fmodl.c
- libm/ld/ld128/e_hypotl.c
- libm/ld/ld128/e_powl.c
- libm/ld/ld128/e_sinhl.c
- libm/ld/ld128/s_asinhl.c
- libm/ld/ld128/s_ceill.c
- libm/ld/ld128/s_copysignl.c
- libm/ld/ld128/s_erfl.c
- libm/ld/ld128/s_floorl.c
- libm/ld/ld128/s_modfl.c
- libm/ld/ld128/s_nextafterl.c
- libm/ld/ld128/s_nexttoward.c
- libm/ld/ld128/s_nexttowardf.c
- libm/ld/ld128/s_tanhl.c
- libm/ld/ld128/s_truncl.c
- libm/ld/ld80/e_acoshl.c
- libm/ld/ld80/e_atanhl.c
- libm/ld/ld80/e_coshl.c
- libm/ld/ld80/e_hypotl.c
- libm/ld/ld80/e_lgammal_r.c
- libm/ld/ld80/e_sinhl.c
- libm/ld/ld80/s_asinhl.c
- libm/ld/ld80/s_ceill.c
- libm/ld/ld80/s_copysignl.c
- libm/ld/ld80/s_erfl.c
- libm/ld/ld80/s_floorl.c
- libm/ld/ld80/s_modfl.c
- libm/ld/ld80/s_nextafterl.c
- libm/ld/ld80/s_nexttoward.c
- libm/ld/ld80/s_nexttowardf.c
- libm/ld/ld80/s_tanhl.c
- libm/ld/ld80/s_truncl.c
- libm/ld/math_private_openbsd.h
- libm/math/k_cos.c
- libm/math/k_rem_pio2.c
- libm/math/k_sin.c
- libm/math/k_tan.c
- libm/math/kf_cos.c
- libm/math/kf_sin.c
- libm/math/kf_tan.c
- libm/math/math.tex
- libm/math/s_acos.c
- libm/math/s_acosh.c
- libm/math/s_asin.c
- libm/math/s_asinh.c
- libm/math/s_atan.c
- libm/math/s_atan2.c
- libm/math/s_atanh.c
- libm/math/s_ceil.c
- libm/math/s_cos.c
- libm/math/s_cosh.c
- libm/math/s_drem.c
- libm/math/s_erf.c
- libm/math/s_exp.c
- libm/math/s_exp2.c
- libm/math/s_fabs.c
- libm/math/s_floor.c
- libm/math/s_fmod.c
- libm/math/s_frexp.c
- libm/math/s_gamma.c
- libm/math/s_hypot.c
- libm/math/s_j0.c
- libm/math/s_j1.c
- libm/math/s_jn.c
- libm/math/s_log.c
- libm/math/s_log10.c
- libm/math/s_pow.c
- libm/math/s_rem_pio2.c
- libm/math/s_remainder.c
- libm/math/s_scalb.c
- libm/math/s_signif.c
- libm/math/s_sin.c
- libm/math/s_sinh.c
- libm/math/s_sqrt.c
- libm/math/s_tan.c
- libm/math/s_tanh.c
- libm/math/s_tgamma.c
- libm/math/sf_acos.c
- libm/math/sf_acosh.c
- libm/math/sf_asin.c
- libm/math/sf_asinh.c
- libm/math/sf_atan.c
- libm/math/sf_atan2.c
- libm/math/sf_atanh.c
- libm/math/sf_ceil.c
- libm/math/sf_cos.c
- libm/math/sf_cosh.c
- libm/math/sf_drem.c
- libm/math/sf_erf.c
- libm/math/sf_exp.c
- libm/math/sf_exp2.c
- libm/math/sf_fabs.c
- libm/math/sf_floor.c
- libm/math/sf_fmod.c
- libm/math/sf_frexp.c
- libm/math/sf_gamma.c
- libm/math/sf_hypot.c
- libm/math/sf_j0.c
- libm/math/sf_j1.c
- libm/math/sf_jn.c
- libm/math/sf_lgamma.c
- libm/math/sf_log.c
- libm/math/sf_log10.c
- libm/math/sf_log2.c
- libm/math/sf_pow.c
- libm/math/sf_remainder.c
- libm/math/sf_scalb.c
- libm/math/sf_signif.c
- libm/math/sf_sin.c
- libm/math/sf_sinh.c
- libm/math/sf_sqrt.c
- libm/math/sf_tan.c
- libm/math/sf_tanh.c
- libm/math/sf_tgamma.c
- libm/math/sr_lgamma.c
- libm/math/srf_lgamma.c
+Files: libm/classification/finite_32.c
+ libm/classification/finite_64.c
+ libm/classification/isinf_32.c
+ libm/classification/isinf_64.c
+ libm/classification/isnan_32.c
+ libm/classification/isnan_64.c
+ libm/exponential/frexp_32.c
+ libm/exponential/frexp_64.c
+ libm/exponential/ilogb_32.c
+ libm/exponential/ilogb_64.c
+ libm/exponential/ilogb_ld.c
+ libm/exponential/logb_32.c
+ libm/exponential/logb_64.c
+ libm/exponential/logb_ld.c
+ libm/exponential/modf_128.c
+ libm/exponential/modf_32.c
+ libm/exponential/modf_64.c
+ libm/exponential/modf_80.c
+ libm/exponential/pow10_32.c
+ libm/exponential/pow10_64.c
+ libm/exponential/scalb_32.c
+ libm/exponential/scalb_64.c
+ libm/exponential/scalbln_32.c
+ libm/exponential/scalbln_64.c
+ libm/exponential/scalbn_32.c
+ libm/exponential/scalbn_64.c
+ libm/exponential/scalbn_ld.c
+ libm/exponential/significand_32.c
+ libm/exponential/significand_64.c
+ libm/manipulation/copysign_128.c
+ libm/manipulation/copysign_32.c
+ libm/manipulation/copysign_64.c
+ libm/manipulation/copysign_80.c
+ libm/manipulation/infinity_32.c
+ libm/manipulation/infinity_64.c
+ libm/manipulation/nan_32.c
+ libm/manipulation/nan_64.c
+ libm/manipulation/nextafter_128.c
+ libm/manipulation/nextafter_32.c
+ libm/manipulation/nextafter_64.c
+ libm/manipulation/nextafter_80.c
+ libm/manipulation/nexttoward_32_128.c
+ libm/manipulation/nexttoward_32_80.c
+ libm/manipulation/nexttoward_64_128.c
+ libm/manipulation/nexttoward_64_80.c
+ libm/nearest_integer/ceil_128.c
+ libm/nearest_integer/ceil_32.c
+ libm/nearest_integer/ceil_64.c
+ libm/nearest_integer/ceil_80.c
+ libm/nearest_integer/floor_128.c
+ libm/nearest_integer/floor_32.c
+ libm/nearest_integer/floor_64.c
+ libm/nearest_integer/floor_80.c
+ libm/nearest_integer/llrint_32.c
+ libm/nearest_integer/llrint_64.c
+ libm/nearest_integer/llround_32.c
+ libm/nearest_integer/llround_64.c
+ libm/nearest_integer/lrint_32.c
+ libm/nearest_integer/lrint_64.c
+ libm/nearest_integer/lround_32.c
+ libm/nearest_integer/lround_64.c
+ libm/nearest_integer/nearbyint_32.c
+ libm/nearest_integer/nearbyint_64.c
+ libm/nearest_integer/rint_32.c
+ libm/nearest_integer/rint_64.c
+ libm/nearest_integer/round_32.c
+ libm/nearest_integer/round_64.c
+ libm/nearest_integer/trunc_128.c
+ libm/nearest_integer/trunc_32.c
+ libm/nearest_integer/trunc_64.c
+ libm/nearest_integer/trunc_80.c
+ libm/power/cbrt_32.c
+ libm/power/cbrt_64.c
+ libm/power/fabs_32.c
+ libm/power/fabs_64.c
+ libm/power/pow_32.c
+ libm/power/sqrt_32.c
+ libm/power/sqrt_64.c
+ libm/remainder/drem_32.c
+ libm/remainder/drem_64.c
+ libm/remainder/fmod_128.c
+ libm/remainder/fmod_32.c
+ libm/remainder/fmod_64.c
+ libm/remainder/remainder_32.c
+ libm/remainder/remainder_64.c
 Copyright: 1993 Sun Microsystems, Inc.
 License: Other-24
-
-Files: libm/common/s_remquo.c
- libm/common/sf_remquo.c
- libm/ld/common/e_acosl.c
- libm/ld/common/e_asinl.c
- libm/ld/common/e_atan2l.c
- libm/ld/common/e_lgammal.c
- libm/ld/common/k_rem_pio2l.c
- libm/ld/ld128/s_remquol.c
- libm/ld/ld80/e_fmodl.c
- libm/ld/ld80/s_remquol.c
-Copyright: 1993 Sun Microsystems, Inc.
-License: Other-25
-
-Files: libm/ld/ld128/k_cosl.c
- libm/ld/ld128/k_sinl.c
- libm/ld/ld80/k_cosl.c
- libm/ld/ld80/k_sinl.c
-Copyright: 1993 Sun Microsystems, Inc.
- 2008 Steven G. Kargl, David Schultz, Bruce D. Evans.
-License: Other-25
-
-Files: libm/ld/common/s_cbrtl.c
-Copyright: 1993 Sun Microsystems, Inc.
- 2009-2011, Bruce D. Evans, Steven G. Kargl, David Schultz.
-License: Other-26
-
-Files: libm/ld/ld128/e_rem_pio2l.h
- libm/ld/ld80/e_rem_pio2l.h
-Copyright: 1993 Sun Microsystems, Inc.
- 2008 Steven G. Kargl, David Schultz, Bruce D. Evans.
-License: Other-27
 
 Files: libm/machine/x86/f_llrint.c
  libm/machine/x86/f_llrintf.c
@@ -5279,7 +6532,24 @@ Files: libm/machine/x86/f_llrint.c
  libm/machine/x86/f_rintf.c
  libm/machine/x86/f_rintl.c
 Copyright: 2007 Dave Korn
-License: Other-28
+License: Other-25
+
+Files: libm/power/cbrt_ld.c
+Copyright: 1993 Sun Microsystems, Inc.
+ 2009-2011, Bruce D. Evans, Steven G. Kargl, David Schultz.
+License: Other-26
+
+Files: libm/remainder/fmod_80.c
+ libm/remainder/remquo_128.c
+ libm/remainder/remquo_32.c
+ libm/remainder/remquo_64.c
+ libm/remainder/remquo_80.c
+Copyright: 1993 Sun Microsystems, Inc.
+License: Other-27
+
+Files: libos/linux/machine/hexagon/_syscall_raw.S
+Copyright: 2026 Qualcomm Technologies, Inc. and/or its subsidiaries.
+License: BSD3-1
 
 Files: libc/machine/d10v/setjmp.S
  libc/machine/d30v/setjmp.S
@@ -5605,28 +6875,6 @@ License: BSD2-11
  modification, are permitted provided that the following conditions
  are met:
  1. Redistributions of source code must retain the above copyright
- notice unmodified, this list of conditions, and the following
- disclaimer.
- 2. Redistributions in binary form must reproduce the above copyright
- notice, this list of conditions and the following disclaimer in the
- documentation and/or other materials provided with the distribution.
- .
- THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
- IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
- OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
- IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
- INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
- NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
- DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
- THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
- THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-License: BSD2-12
- Redistribution and use in source and binary forms, with or without
- modification, are permitted provided that the following conditions
- are met:
- 1. Redistributions of source code must retain the above copyright
  notice, this list of conditions and the following disclaimer.
  2. Redistributions in binary form must reproduce the above copyright
  notice, this list of conditions and the following disclaimer in the
@@ -5643,6 +6891,28 @@ License: BSD2-12
  LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
  OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  SUCH DAMAGE.
+
+License: BSD2-12
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+ 1. Redistributions of source code must retain the above copyright
+ notice unmodified, this list of conditions, and the following
+ disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+ notice, this list of conditions and the following disclaimer in the
+ documentation and/or other materials provided with the distribution.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+ IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+ INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+ NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 License: BSD3-1
  Redistribution and use in source and binary forms, with or without
@@ -5782,88 +7052,6 @@ License: BSD3-5
 
 License: BSD3-6
  Redistribution and use in source and binary forms, with or without
- modification, are permitted provided that the following conditions are met:
- Redistributions of source code must retain the above copyright notice,
- this list of conditions and the following disclaimer.
- Redistributions in binary form must reproduce the above copyright notice,
- this list of conditions and the following disclaimer in the documentation
- and/or other materials provided with the distribution.
- Neither the name of Sun Microsystems, Inc. nor the names of its
- contributors may be used to endorse or promote products derived
- from this software without specific prior written permission.
- .
- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
- ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
- LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
- POSSIBILITY OF SUCH DAMAGE.
-
-License: BSD3-7
- Redistribution and use in source and binary forms, with or without
- modification, are permitted provided that the following conditions are met:
- .
- Redistributions of source code must retain the above copyright
- notice, this list of conditions and the following disclaimer.
- .
- Redistributions in binary form must reproduce the above copyright
- notice, this list of conditions and the following disclaimer in
- the documentation and/or other materials provided with the
- distribution.
- .
- Neither the name of the copyright holders nor the names of
- contributors may be used to endorse or promote products derived
- from this software without specific prior written permission.
- .
- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
- ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
- LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
- POSSIBILITY OF SUCH DAMAGE.
-
-License: BSD3-8
- All or some portions of this file are derived from material licensed
- to the University of California by American Telephone and Telegraph
- Co. or Unix System Laboratories, Inc. and are reproduced herein with
- the permission of UNIX System Laboratories, Inc.
- .
- Redistribution and use in source and binary forms, with or without
- modification, are permitted provided that the following conditions
- are met:
- 1. Redistributions of source code must retain the above copyright
- notice, this list of conditions and the following disclaimer.
- 2. Redistributions in binary form must reproduce the above copyright
- notice, this list of conditions and the following disclaimer in the
- documentation and/or other materials provided with the distribution.
- 4. Neither the name of the University nor the names of its contributors
- may be used to endorse or promote products derived from this software
- without specific prior written permission.
- .
- THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
- ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
- ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
- FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
- DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
- OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
- HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
- LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
- OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
- SUCH DAMAGE.
-
-License: BSD3-9
- Redistribution and use in source and binary forms, with or without
  modification, are permitted (subject to the limitations in the
  disclaimer below) provided that the following conditions are met:
  .
@@ -5892,6 +7080,88 @@ License: BSD3-9
  IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: BSD3-7
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+ Redistributions of source code must retain the above copyright notice,
+ this list of conditions and the following disclaimer.
+ Redistributions in binary form must reproduce the above copyright notice,
+ this list of conditions and the following disclaimer in the documentation
+ and/or other materials provided with the distribution.
+ Neither the name of Sun Microsystems, Inc. nor the names of its
+ contributors may be used to endorse or promote products derived
+ from this software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+ LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+
+License: BSD3-8
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+ .
+ Redistributions of source code must retain the above copyright
+ notice, this list of conditions and the following disclaimer.
+ .
+ Redistributions in binary form must reproduce the above copyright
+ notice, this list of conditions and the following disclaimer in
+ the documentation and/or other materials provided with the
+ distribution.
+ .
+ Neither the name of the copyright holders nor the names of
+ contributors may be used to endorse or promote products derived
+ from this software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+
+License: BSD3-9
+ All or some portions of this file are derived from material licensed
+ to the University of California by American Telephone and Telegraph
+ Co. or Unix System Laboratories, Inc. and are reproduced herein with
+ the permission of UNIX System Laboratories, Inc.
+ .
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+ 1. Redistributions of source code must retain the above copyright
+ notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+ notice, this list of conditions and the following disclaimer in the
+ documentation and/or other materials provided with the distribution.
+ 4. Neither the name of the University nor the names of its contributors
+ may be used to endorse or promote products derived from this software
+ without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+ ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+ OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ SUCH DAMAGE.
 
 License: BSD3-10
  Redistribution and use in source and binary forms, with or without
@@ -6490,53 +7760,35 @@ License: BSD3-32
  ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 License: BSD3-33
+ AVR-LibC's fp32def.h carries no notice of its own; this is the
+ license from AVR-LibC's LICENSE file, which covers it.
+ .
  Redistribution and use in source and binary forms, with or without
  modification, are permitted provided that the following conditions are met:
+ .
  Redistributions of source code must retain the above copyright
  notice, this list of conditions and the following disclaimer.
  Redistributions in binary form must reproduce the above copyright
- notice, this list of conditions and the following disclaimer in the
- documentation and/or other materials provided with the distribution.
- Neither the name of Mentor Graphics nor the
- names of its contributors may be used to endorse or promote products
- derived from this software without specific prior written permission.
+ notice, this list of conditions and the following disclaimer in
+ the documentation and/or other materials provided with the
+ distribution.
+ Neither the name of the copyright holders nor the names of
+ contributors may be used to endorse or promote products derived
+ from this software without specific prior written permission.
  .
- THIS SOFTWARE IS PROVIDED BY CODESOURCERY, INC. ``AS IS'' AND ANY
- EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- DISCLAIMED. IN NO EVENT SHALL CODESOURCERY BE LIABLE FOR ANY
- DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
 
 License: BSD3-34
- Redistribution and use in source and binary forms, with or without
- modification, are permitted provided that the following conditions
- are met:
- 1. Redistributions of source code must retain the above copyright
- notice, this list of conditions and the following disclaimer
- in this position and unchanged.
- 2. Redistributions in binary form must reproduce the above copyright
- notice, this list of conditions and the following disclaimer in the
- documentation and/or other materials provided with the distribution.
- 3. The name of the author may not be used to endorse or promote products
- derived from this software without specific prior written permission.
- .
- THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
- IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
- OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
- IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
- INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
- NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
- DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
- THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
- THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-License: BSD3-35
  Redistribution and use in source and binary forms, with or
  without modification, are permitted provided that the
  following conditions are met:
@@ -6568,7 +7820,54 @@ License: BSD3-35
  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
  EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+License: BSD3-35
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+ Redistributions of source code must retain the above copyright
+ notice, this list of conditions and the following disclaimer.
+ Redistributions in binary form must reproduce the above copyright
+ notice, this list of conditions and the following disclaimer in the
+ documentation and/or other materials provided with the distribution.
+ Neither the name of Mentor Graphics nor the
+ names of its contributors may be used to endorse or promote products
+ derived from this software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY CODESOURCERY, INC. ``AS IS'' AND ANY
+ EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ DISCLAIMED. IN NO EVENT SHALL CODESOURCERY BE LIABLE FOR ANY
+ DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 License: BSD3-36
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+ 1. Redistributions of source code must retain the above copyright
+ notice, this list of conditions and the following disclaimer
+ in this position and unchanged.
+ 2. Redistributions in binary form must reproduce the above copyright
+ notice, this list of conditions and the following disclaimer in the
+ documentation and/or other materials provided with the distribution.
+ 3. The name of the author may not be used to endorse or promote products
+ derived from this software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+ IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+ INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+ NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: BSD3-37
  Redistribution and use in source and binary forms, with or without
  modification, are permitted provided that the following conditions
  are met:
@@ -6588,7 +7887,7 @@ License: BSD3-36
  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
  AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES.
 
-License: BSD3-37
+License: BSD3-38
  Redistribution and use in source and binary forms, with or without
  modification, are permitted (subject to the limitations in the
  disclaimer below) provided that the following conditions are met:
@@ -6619,6 +7918,33 @@ License: BSD3-37
  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
  OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
  EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: BSD3-39
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+ .
+ 1. Redistributions of source code must retain the above copyright notice,
+ this list of conditions and the following disclaimer.
+ .
+ 2. Redistributions in binary form must reproduce the above copyright
+ notice, this list of conditions and the following disclaimer in the
+ documentation and/or other materials provided with the distribution.
+ .
+ 3. Neither the name of the copyright holder nor the names of its
+ contributors may be used to endorse or promote products derived from
+ this software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+ LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
 
 License: Default-1
  Redistribution and use in source and binary forms, with or without
@@ -6970,10 +8296,10 @@ License: Other-24
  is preserved.
 
 License: Other-25
- Developed at SunSoft, a Sun Microsystems, Inc. business.
- Permission to use, copy, modify, and distribute this
- software is freely granted, provided that this notice
- is preserved.
+ x87 FP implementation contributed to Newlib by
+ Dave Korn, November 2007.  This file is placed in the
+ public domain.  Permission to use, copy, modify, and
+ distribute this software is freely granted.
 
 License: Other-26
  Developed at SunPro, a Sun Microsystems, Inc. business.
@@ -6991,15 +8317,6 @@ License: Other-27
  Permission to use, copy, modify, and distribute this
  software is freely granted, provided that this notice
  is preserved.
- .
- .
- Optimized by Bruce D. Evans.
-
-License: Other-28
- x87 FP implementation contributed to Newlib by
- Dave Korn, November 2007.  This file is placed in the
- public domain.  Permission to use, copy, modify, and
- distribute this software is freely granted.
 
 License: UCB-1
  Redistribution and use in source and binary forms are permitted
