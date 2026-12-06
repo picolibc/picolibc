@@ -34,6 +34,8 @@
  */
 
 #define WANT_FLOAT32
+/* hot enough to inline the large pair helpers at -O2 */
+#define __MATH_PAIR_HOT
 #include "local-math.h"
 
 #if defined(float_t) && !defined(__MATHF_FIXED)               \

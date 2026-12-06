@@ -34,6 +34,8 @@
  */
 
 #define WANT_FLOAT64
+/* hot enough to inline the large pair helpers at -O2 */
+#define __MATH_PAIR_HOT
 #include "local-math.h"
 
 /* work around gcc 15 "could not split insn" on arm vfp softfp at -O2 */

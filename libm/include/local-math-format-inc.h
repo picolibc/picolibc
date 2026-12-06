@@ -224,6 +224,58 @@ f_nudge(float_t v, float_t t)
 }
 
 /*
+ * Float pair helpers by size: small ones are always inline; medium ones
+ * inline when optimizing for speed with the format in hardware, large
+ * ones only where a source defines __MATH_PAIR_HOT, rare paths never.
+ * Out of line, each has one hidden definition per format, from
+ * libm/support/pair_<helper>_<format>.c, which defines
+ * __MATH_PAIR_DEFINE_<helper>
+ */
+#undef __MATH_PAIR_INLINE_SMALL
+#undef __MATH_PAIR_INLINE_MEDIUM
+#undef __MATH_PAIR_INLINE_LARGE
+#undef __MATH_PAIR_INLINE_RARE
+#undef __MATH_PAIR_INLINE_SMALL_FMA
+#undef __math_pair_inline
+#define __MATH_PAIR_INLINE_SMALL 1
+/* out of line calls to these crash on sh m4, and lm32 always inlined them */
+#if defined(__lm32__) || defined(__sh__)
+#define __MATH_PAIR_INLINE_RARE 1
+#else
+#define __MATH_PAIR_INLINE_RARE 0
+#endif
+#if defined(__lm32__) || defined(__sh__)
+#define __MATH_PAIR_INLINE_MEDIUM 1
+#define __MATH_PAIR_INLINE_LARGE  1
+#elif defined(__OPTIMIZE_SIZE__) || defined(__PREFER_SIZE_OVER_SPEED)
+#define __MATH_PAIR_INLINE_MEDIUM 0
+#define __MATH_PAIR_INLINE_LARGE  0
+#elif (FLOAT_LEN == 32 && defined(__HAVE_HW_FLOAT))                                                \
+    || (FLOAT_LEN == 64 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8) || FLOAT_LEN == 80
+#define __MATH_PAIR_INLINE_MEDIUM 1
+#ifdef __MATH_PAIR_HOT
+#define __MATH_PAIR_INLINE_LARGE 1
+#else
+#define __MATH_PAIR_INLINE_LARGE 0
+#endif
+#else
+#define __MATH_PAIR_INLINE_MEDIUM 0
+#define __MATH_PAIR_INLINE_LARGE  0
+#endif
+/* with fma, products are small */
+#ifdef __HAVE_FAST_FMA_F
+#define __MATH_PAIR_INLINE_SMALL_FMA __MATH_PAIR_INLINE_SMALL
+#else
+#define __MATH_PAIR_INLINE_SMALL_FMA __MATH_PAIR_INLINE_MEDIUM
+#endif
+/* gcc 15 fails to compile acosh for arm (a32) with these forced inline */
+#if defined(__arm__) && !defined(__thumb2__)
+#define __math_pair_inline inline
+#else
+#define __math_pair_inline __always_inline
+#endif
+
+/*
  * The float pair algorithms are from Joldes, Muller and Popescu, "Tight
  * and rigorous error bounds for basic building blocks of double-word
  * arithmetic", https://hal.archives-ouvertes.fr/hal-01351529v3/document
@@ -250,7 +302,14 @@ f_nudge(float_t v, float_t t)
 #define SPLIT_MAX     (FLOAT_MAX / SPLIT_SCALE)
 
 /* f_split for |x| <= SPLIT_MAX */
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_f_split_small) || __MATH_PAIR_INLINE_SMALL
+#ifdef __MATH_PAIR_DEFINE_f_split_small
+HIDDEN two_t f_split_small(float_t x);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 f_split_small(float_t x)
 {
     float_t a = SPLIT * x;
@@ -258,9 +317,20 @@ f_split_small(float_t x)
     float_t hi = a + b;
     return (two_t) { .hi = hi, .lo = x - hi };
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t f_split_small(float_t x);
+#endif
 
 /* f_split for |x| > SPLIT_MAX, scaled down */
-static __noinline __unused two_t
+#if defined(__MATH_PAIR_DEFINE_f_split_big) || __MATH_PAIR_INLINE_RARE
+#ifdef __MATH_PAIR_DEFINE_f_split_big
+HIDDEN two_t f_split_big(float_t x);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 f_split_big(float_t x)
 {
     float_t xs = x * (float_f(1.0) / SPLIT_SCALE);
@@ -276,6 +346,10 @@ f_split_big(float_t x)
     }
     return (two_t) { .hi = hi * SPLIT_SCALE, .lo = (xs - hi) * SPLIT_SCALE };
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t f_split_big(float_t x);
+#endif
 #endif
 
 /*
@@ -283,7 +357,14 @@ f_split_big(float_t x)
  * lo the rest, so that products of parts are exact (lo carries a sign
  * when p is odd): Veltkamp splitting, or masking bits in software
  */
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_f_split) || __MATH_PAIR_INLINE_SMALL
+#ifdef __MATH_PAIR_DEFINE_f_split
+HIDDEN two_t f_split(float_t x);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 f_split(float_t x)
 {
 #ifdef SPLIT_BITS
@@ -314,11 +395,22 @@ f_split(float_t x)
     return f_split_small(x);
 #endif
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t f_split(float_t x);
+#endif
 
 #define f_mul_f_err name(f_mul_f_err_)
 
 /* x y - hi exactly, for hi = x y rounded, |hi| <= FLOAT_MAX / 2, no underflow */
-static libm_inline float_t
+#if defined(__MATH_PAIR_DEFINE_f_mul_f_err) || __MATH_PAIR_INLINE_MEDIUM
+#ifdef __MATH_PAIR_DEFINE_f_mul_f_err
+HIDDEN float_t f_mul_f_err(float_t x, float_t y, float_t hi);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link float_t
 f_mul_f_err(float_t x, float_t y, float_t hi)
 {
     two_t xs = f_split(x);
@@ -326,11 +418,22 @@ f_mul_f_err(float_t x, float_t y, float_t hi)
 
     return ((xs.hi * ys.hi - hi) + xs.hi * ys.lo + xs.lo * ys.hi) + xs.lo * ys.lo;
 }
+#undef __math_pair_link
+#else
+HIDDEN float_t f_mul_f_err(float_t x, float_t y, float_t hi);
+#endif
 
 #define f_mul_f_err_small name(f_mul_f_err_small_)
 
 /* f_mul_f_err for |x|, |y| <= SPLIT_MAX */
-static libm_inline float_t
+#if defined(__MATH_PAIR_DEFINE_f_mul_f_err_small) || __MATH_PAIR_INLINE_SMALL
+#ifdef __MATH_PAIR_DEFINE_f_mul_f_err_small
+HIDDEN float_t f_mul_f_err_small(float_t x, float_t y, float_t hi);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link float_t
 f_mul_f_err_small(float_t x, float_t y, float_t hi)
 {
     two_t xs = f_split_small(x);
@@ -338,6 +441,10 @@ f_mul_f_err_small(float_t x, float_t y, float_t hi)
 
     return ((xs.hi * ys.hi - hi) + xs.hi * ys.lo + xs.lo * ys.hi) + xs.lo * ys.lo;
 }
+#undef __math_pair_link
+#else
+HIDDEN float_t f_mul_f_err_small(float_t x, float_t y, float_t hi);
+#endif
 
 /* true when x y fits f_mul_f_err_small with hi = x y rounded */
 #ifdef SPLIT_BITS
@@ -355,7 +462,14 @@ f_mul_f_err_small(float_t x, float_t y, float_t hi)
 /* x + y exactly as hi + lo, for |x| >= |y| or x zero: Fast2Sum */
 #define f_add_f_ord name(f_add_f_ord_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_f_add_f_ord) || __MATH_PAIR_INLINE_SMALL
+#ifdef __MATH_PAIR_DEFINE_f_add_f_ord
+HIDDEN two_t f_add_f_ord(float_t x, float_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 f_add_f_ord(float_t x, float_t y)
 {
     float_t s, z, t;
@@ -364,6 +478,10 @@ f_add_f_ord(float_t x, float_t y)
     t = y - z;
     return (two_t) { .hi = s, .lo = t };
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t f_add_f_ord(float_t x, float_t y);
+#endif
 
 #define f_scale_tiny name(f_scale_tiny_)
 
@@ -374,7 +492,14 @@ f_add_f_ord(float_t x, float_t y)
  * final division raises inexact and underflow and rounds in the current
  * direction
  */
-static libm_inline float_t
+#if defined(__MATH_PAIR_DEFINE_f_scale_tiny) || __MATH_PAIR_INLINE_MEDIUM
+#ifdef __MATH_PAIR_DEFINE_f_scale_tiny
+HIDDEN float_t f_scale_tiny(float_t hi, float_t lo, float_t s);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link float_t
 f_scale_tiny(float_t hi, float_t lo, float_t s)
 {
     float_t c = name(copysign)(FLOAT_MIN * s, hi);
@@ -389,11 +514,22 @@ f_scale_tiny(float_t hi, float_t lo, float_t s)
 
     return ((r - c) + rem * float_f(0.5)) / s;
 }
+#undef __math_pair_link
+#else
+HIDDEN float_t f_scale_tiny(float_t hi, float_t lo, float_t s);
+#endif
 
 /* a + b exactly as hi + lo: 2Sum, with lo zero when the sum overflows */
 #define f_add_f name(f_add_f_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_f_add_f) || __MATH_PAIR_INLINE_MEDIUM
+#ifdef __MATH_PAIR_DEFINE_f_add_f
+HIDDEN two_t f_add_f(float_t a, float_t b);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 f_add_f(float_t a, float_t b)
 {
     float_t s, ap, bp, da, db, t;
@@ -410,22 +546,44 @@ f_add_f(float_t a, float_t b)
     }
     return (two_t) { .hi = s, .lo = t };
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t f_add_f(float_t a, float_t b);
+#endif
 
 /* x + y: DWPlusFP */
 #define two_add_f name(two_add_f_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_add_f) || __MATH_PAIR_INLINE_SMALL
+#ifdef __MATH_PAIR_DEFINE_two_add_f
+HIDDEN two_t two_add_f(two_t x, float_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_add_f(two_t x, float_t y)
 {
     two_t   s = f_add_f(x.hi, y);
     float_t v = x.lo + s.lo;
     return f_add_f_ord(s.hi, v);
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_add_f(two_t x, float_t y);
+#endif
 
 /* x + y: AccurateDWPlusDW */
 #define two_add_two name(two_add_two_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_add_two) || __MATH_PAIR_INLINE_MEDIUM
+#ifdef __MATH_PAIR_DEFINE_two_add_two
+HIDDEN two_t two_add_two(two_t x, two_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_add_two(two_t x, two_t y)
 {
     two_t   s = f_add_f(x.hi, y.hi);
@@ -435,12 +593,23 @@ two_add_two(two_t x, two_t y)
     float_t w = t.lo + v.lo;
     return f_add_f_ord(v.hi, w);
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_add_two(two_t x, two_t y);
+#endif
 
 #ifndef __HAVE_FAST_FMA_F
 #define f_mul_f_scaled name(f_mul_f_scaled_)
 
 /* f_mul_f_special near overflow and underflow, scaling the factors with frexp */
-static __noinline __unused two_t
+#if defined(__MATH_PAIR_DEFINE_f_mul_f_scaled) || __MATH_PAIR_INLINE_RARE
+#ifdef __MATH_PAIR_DEFINE_f_mul_f_scaled
+HIDDEN two_t f_mul_f_scaled(float_t x, float_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 f_mul_f_scaled(float_t x, float_t y)
 {
     int     xexp, yexp;
@@ -469,6 +638,10 @@ f_mul_f_scaled(float_t x, float_t y)
     }
     return (two_t) { .hi = hi, .lo = lo };
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t f_mul_f_scaled(float_t x, float_t y);
+#endif
 #endif
 
 /*
@@ -477,7 +650,14 @@ f_mul_f_scaled(float_t x, float_t y)
  */
 #define f_mul_f_special name(f_mul_f_special_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_f_mul_f_special) || __MATH_PAIR_INLINE_SMALL_FMA
+#ifdef __MATH_PAIR_DEFINE_f_mul_f_special
+HIDDEN two_t f_mul_f_special(float_t x, float_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 f_mul_f_special(float_t x, float_t y)
 {
     /* Preserve zero signs */
@@ -506,11 +686,22 @@ f_mul_f_special(float_t x, float_t y)
     return f_mul_f_scaled(x, y);
 #endif
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t f_mul_f_special(float_t x, float_t y);
+#endif
 
 /* x y: DWTimesFP, passing through zero, infinite and NaN products */
 #define two_mul_f_special name(two_mul_f_special_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_mul_f_special) || __MATH_PAIR_INLINE_SMALL_FMA
+#ifdef __MATH_PAIR_DEFINE_two_mul_f_special
+HIDDEN two_t two_mul_f_special(two_t x, float_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_mul_f_special(two_t x, float_t y)
 {
     two_t c = f_mul_f_special(x.hi, y);
@@ -526,11 +717,22 @@ two_mul_f_special(two_t x, float_t y)
     return f_add_f_ord(t.hi, tl2);
 #endif
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_mul_f_special(two_t x, float_t y);
+#endif
 
 /* x y: DWTimesDW, passing through zero, infinite and NaN products */
 #define two_mul_two_special name(two_mul_two_special_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_mul_two_special) || __MATH_PAIR_INLINE_SMALL_FMA
+#ifdef __MATH_PAIR_DEFINE_two_mul_two_special
+HIDDEN two_t two_mul_two_special(two_t x, two_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_mul_two_special(two_t x, two_t y)
 {
     two_t c = f_mul_f_special(x.hi, y.hi);
@@ -546,6 +748,10 @@ two_mul_two_special(two_t x, two_t y)
     float_t cl3 = c.lo + cl2;
     return f_add_f_ord(c.hi, cl3);
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_mul_two_special(two_t x, two_t y);
+#endif
 
 /* float pair operations without special cases, for finite values in range */
 
@@ -553,7 +759,14 @@ two_mul_two_special(two_t x, two_t y)
 #define f_mul_f_big name(f_mul_f_big_)
 
 /* f_mul_f for huge factors or products */
-static __noinline __unused two_t
+#if defined(__MATH_PAIR_DEFINE_f_mul_f_big) || __MATH_PAIR_INLINE_RARE
+#ifdef __MATH_PAIR_DEFINE_f_mul_f_big
+HIDDEN two_t f_mul_f_big(float_t x, float_t y, float_t hi);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 f_mul_f_big(float_t x, float_t y, float_t hi)
 {
     if (!isfinite(hi))
@@ -567,6 +780,10 @@ f_mul_f_big(float_t x, float_t y, float_t hi)
         y *= float_f(0.5);
     return (two_t) { .hi = hi, .lo = f_mul_f_err(x, y, hi * float_f(0.5)) * 2 };
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t f_mul_f_big(float_t x, float_t y, float_t hi);
+#endif
 #endif
 
 #define f_mul_f name(f_mul_f_)
@@ -575,7 +792,14 @@ f_mul_f_big(float_t x, float_t y, float_t hi)
  * x y as hi + lo: 2MultFMA, or TwoProduct on Veltkamp halves; exact
  * unless the product underflows, lo = 0 when hi isn't finite
  */
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_f_mul_f) || __MATH_PAIR_INLINE_SMALL_FMA
+#ifdef __MATH_PAIR_DEFINE_f_mul_f
+HIDDEN two_t f_mul_f(float_t x, float_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 f_mul_f(float_t x, float_t y)
 {
     float_t hi = x * y;
@@ -589,11 +813,22 @@ f_mul_f(float_t x, float_t y)
     return f_mul_f_big(x, y, hi);
 #endif
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t f_mul_f(float_t x, float_t y);
+#endif
 
 /* x y: DWTimesFP */
 #define two_mul_f name(two_mul_f_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_mul_f) || __MATH_PAIR_INLINE_SMALL_FMA
+#ifdef __MATH_PAIR_DEFINE_two_mul_f
+HIDDEN two_t two_mul_f(two_t x, float_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_mul_f(two_t x, float_t y)
 {
 #ifdef __HAVE_FAST_FMA_F
@@ -612,11 +847,22 @@ two_mul_f(two_t x, float_t y)
 #endif
     return r;
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_mul_f(two_t x, float_t y);
+#endif
 
 /* x y: DWTimesDW */
 #define two_mul_two name(two_mul_two_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_mul_two) || __MATH_PAIR_INLINE_SMALL_FMA
+#ifdef __MATH_PAIR_DEFINE_two_mul_two
+HIDDEN two_t two_mul_two(two_t x, two_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_mul_two(two_t x, two_t y)
 {
     float_t t = x.hi * y.lo + x.lo * y.hi;
@@ -635,11 +881,22 @@ two_mul_two(two_t x, two_t y)
 #endif
     return r;
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_mul_two(two_t x, two_t y);
+#endif
 
 #define two_add_two_sloppy name(two_add_two_sloppy_)
 
 /* x + y, accurate unless x and y nearly cancel: SloppyDWPlusDW */
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_add_two_sloppy) || __MATH_PAIR_INLINE_SMALL
+#ifdef __MATH_PAIR_DEFINE_two_add_two_sloppy
+HIDDEN two_t two_add_two_sloppy(two_t x, two_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_add_two_sloppy(two_t x, two_t y)
 {
     float_t s = x.hi + y.hi;
@@ -648,11 +905,22 @@ two_add_two_sloppy(two_t x, two_t y)
 
     return f_add_f_ord(s, e + x.lo + y.lo);
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_add_two_sloppy(two_t x, two_t y);
+#endif
 
 /* x / y: DWDivDW */
 #define two_div_two name(two_div_two_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_div_two) || __MATH_PAIR_INLINE_MEDIUM
+#ifdef __MATH_PAIR_DEFINE_two_div_two
+HIDDEN two_t two_div_two(two_t x, two_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_div_two(two_t x, two_t y)
 {
     float_t th = x.hi / y.hi;
@@ -660,11 +928,22 @@ two_div_two(two_t x, two_t y)
 
     return f_add_f_ord(th, ((x.hi - r.hi) + (x.lo - r.lo)) / y.hi);
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_div_two(two_t x, two_t y);
+#endif
 
 #define two_sqrt name(two_sqrt_)
 
 /* sqrt(x) for x.hi positive and finite: DWSqrt */
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_sqrt) || __MATH_PAIR_INLINE_MEDIUM
+#ifdef __MATH_PAIR_DEFINE_two_sqrt
+HIDDEN two_t two_sqrt(two_t x);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_sqrt(two_t x)
 {
     float_t s = name(sqrt)(x.hi);
@@ -672,6 +951,10 @@ two_sqrt(two_t x)
 
     return (two_t) { .hi = s, .lo = (((x.hi - p.hi) - p.lo) + x.lo) / (s + s) };
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_sqrt(two_t x);
+#endif
 
 #define two_sum_sign name(two_sum_sign_)
 
@@ -735,7 +1018,14 @@ two_sum_sign(const float_t *terms)
 /* x / y: DWDivFP, scaled, passing through zero, infinite and NaN operands */
 #define two_div_f_special name(two_div_f_special_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_div_f_special) || __MATH_PAIR_INLINE_LARGE
+#ifdef __MATH_PAIR_DEFINE_two_div_f_special
+HIDDEN two_t two_div_f_special(two_t x, float_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_div_f_special(two_t x, float_t y)
 {
     if (y == 0 || !isfinite(y) || x.hi == 0 || !isfinite(x.hi))
@@ -767,11 +1057,22 @@ two_div_f_special(two_t x, float_t y)
         rr.lo = name(ldexp)(rr.lo, re);
     return rr;
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_div_f_special(two_t x, float_t y);
+#endif
 
 /* x / y: DWDivDW, scaled, passing through zero, infinite and NaN operands */
 #define two_div_two_special name(two_div_two_special_)
 
-static libm_inline two_t
+#if defined(__MATH_PAIR_DEFINE_two_div_two_special) || __MATH_PAIR_INLINE_LARGE
+#ifdef __MATH_PAIR_DEFINE_two_div_two_special
+HIDDEN two_t two_div_two_special(two_t x, two_t y);
+#define __math_pair_link HIDDEN
+#else
+#define __math_pair_link static __math_pair_inline
+#endif
+__math_pair_link two_t
 two_div_two_special(two_t x, two_t y)
 {
     if (y.hi == 0 || !isfinite(y.hi) || x.hi == 0 || !isfinite(x.hi))
@@ -817,6 +1118,10 @@ two_div_two_special(two_t x, two_t y)
         rr.lo = name(ldexp)(rr.lo, re);
     return rr;
 }
+#undef __math_pair_link
+#else
+HIDDEN two_t two_div_two_special(two_t x, two_t y);
+#endif
 
 static libm_inline bool
 is_odd_sig(float_t x)
