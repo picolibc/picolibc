@@ -369,7 +369,6 @@ unsigned int stdc_bit_width_u128(unsigned __int128 __value) __unsequenced __cons
     ((unsigned int)(sizeof(__typeof(__value)) * 8)                  \
      - __builtin_clzg(__value, (int)sizeof(__typeof(__value)) * 8))
 #else
-#warning using generic bit width
 #define stdc_bit_width(__value) __stdbit_generic_ui(stdc_bit_width, __value)
 #endif
 
