@@ -50,7 +50,7 @@ trig_double_reduce(double t, int *n)
 TRIG_INLINE double
 trig_double_large(float t, int *n)
 {
-    trig_rem_t r = name(_rem_pio2_large)(t);
+    trig_rem_t r = name(_rem_pio2_large)(t, 0);
 
     *n = (int)r.n;
     return (double)r.hi + (double)r.lo;

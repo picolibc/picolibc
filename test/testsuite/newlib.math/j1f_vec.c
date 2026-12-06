@@ -265,19 +265,25 @@
 {34, 0,123,__LINE__, 0x3fd23723, 0x3faffbfb, 0x400921fb, 0x54442d18},	/* 0.284615=f(3.14159)*/
 {34, 0,123,__LINE__, 0xbfd206ae, 0xf2c78d7b, 0x4012d97c, 0x7f3321d2},	/* -0.281658=f(4.71239)*/
 {31, 0,123,__LINE__, 0x3fbe6678, 0x5264feb3, 0xc03e0000, 0x00000000},	/* 0.118751=f(-30)*/
-{31, 0,123,__LINE__, 0xbfba145d, 0xe1d1af86, 0xc03c4ccc, 0xcccccccd},	/* -0.101873=f(-28.3)*/
+#ifdef __PICOLIBC__
+#define GLIBC_J1 31
+#else
+/* glibc is two ulps off here */
+#define GLIBC_J1 30
+#endif
+{GLIBC_J1, 0,123,__LINE__, 0xbfba145d, 0x9a8e6b61, 0xc03c4ccc, 0xcccccccd},	/* -0.101873=f(-28.3)*/
 {31, 0,123,__LINE__, 0xbfb965be, 0xc505b6a1, 0xc03a9999, 0x9999999a},	/* -0.0992088=f(-26.6)*/
 {32, 0,123,__LINE__, 0x3fc142f3, 0xfdfc9ad2, 0xc038e666, 0x66666667},	/* 0.134856=f(-24.9)*/
 {30, 0,123,__LINE__, 0x3fb20dc9, 0xbc32e4e6, 0xc0373333, 0x33333334},	/* 0.0705229=f(-23.2)*/
 {33, 0,123,__LINE__, 0xbfc4f91a, 0xf17ff04c, 0xc0358000, 0x00000001},	/* -0.163852=f(-21.5)*/
 {29, 0,123,__LINE__, 0xbfa0cd57, 0x741888a8, 0xc033cccc, 0xccccccce},	/* -0.0328166=f(-19.8)*/
-#ifdef __m68k__
-/* gcc -O2 generates poor accuracy for this test on 68k */
+#if defined(__m68k__) || !defined(__PICOLIBC__)
+/* gcc -O2 generates poor accuracy for this test on 68k, as does glibc */
 #define WEAK_J1 30
 #else
 #define WEAK_J1 33
 #endif
-{WEAK_J1, 0,123,__LINE__, 0x3fc7fb17, 0x7b33abe9, 0xc0321999, 0x9999999b},	/* 0.18735=f(-18.1)*/
+{WEAK_J1, 0,123,__LINE__, 0x3fc7fb17, 0x30e2f1ae, 0xc0321999, 0x9999999b},	/* 0.18735=f(-18.1)*/
 {27, 0,123,__LINE__, 0xbf8c74da, 0xb4bbaab5, 0xc0306666, 0x66666668},	/* -0.0138948=f(-16.4)*/
 {33, 0,123,__LINE__, 0xbfca24e7, 0xdd1f580e, 0xc02d6666, 0x6666666a},	/* -0.204251=f(-14.7)*/
 {31, 0,123,__LINE__, 0x3fb2005d, 0x483d9a3b, 0xc02a0000, 0x00000004},	/* 0.0703181=f(-13)*/

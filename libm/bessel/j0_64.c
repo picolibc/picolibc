@@ -1,439 +1,530 @@
-
-/* @(#)e_j0.c 5.1 93/09/24 */
 /*
- * ====================================================
- * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ * SPDX-License-Identifier: BSD-3-Clause
  *
- * Developed at SunPro, a Sun Microsystems, Inc. business.
- * Permission to use, copy, modify, and distribute this
- * software is freely granted, provided that this notice
- * is preserved.
- * ====================================================
- */
-
-/* j0(x), y0(x)
- * Bessel function of the first and second kinds of order zero.
- * Method -- j0(x):
- *	1. For tiny x, we use j0(x) = 1 - x^2/4 + x^4/64 - ...
- *	2. Reduce x to |x| since j0(x)=j0(-x),  and
- *	   for x in (0,2)
- *		j0(x) = 1-z/4+ z^2*R0/S0,  where z = x*x;
- *	   (precision:  |j0-1+z/4-z^2R0/S0 |<2**-63.67 )
- *	   for x in (2,inf)
- * 		j0(x) = sqrt(2/(pi*x))*(p0(x)*cos(x0)-q0(x)*sin(x0))
- * 	   where x0 = x-pi/4. It is better to compute sin(x0),cos(x0)
- *	   as follow:
- *		cos(x0) = cos(x)cos(pi/4)+sin(x)sin(pi/4)
- *			= 1/sqrt(2) * (cos(x) + sin(x))
- *		sin(x0) = sin(x)cos(pi/4)-cos(x)sin(pi/4)
- *			= 1/sqrt(2) * (sin(x) - cos(x))
- * 	   (To avoid cancellation, use
- *		sin(x) +- cos(x) = -cos(2x)/(sin(x) -+ cos(x))
- * 	    to compute the worse one.)
+ * Copyright © 2026 Keith Packard
  *
- *	3 Special cases
- *		j0(nan)= nan
- *		j0(0) = 1
- *		j0(inf) = 0
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
  *
- * Method -- y0(x):
- *	1. For x<2.
- *	   Since
- *		y0(x) = 2/pi*(j0(x)*(ln(x/2)+Euler) + x^2/4 - ...)
- *	   therefore y0(x)-2/pi*j0(x)*ln(x) is an even function.
- *	   We use the following function to approximate y0,
- *		y0(x) = U(z)/V(z) + (2/pi)*(j0(x)*ln(x)), z= x^2
- *	   where
- *		U(z) = u00 + u01*z + ... + u06*z^6
- *		V(z) = 1  + v01*z + ... + v04*z^4
- *	   with absolute approximation error bounded by 2**-72.
- *	   Note: For tiny x, U/V = u0 and j0(x)~1, hence
- *		y0(tiny) = u0 + (2/pi)*ln(tiny), (choose tiny<2**-27)
- *	2. For x>=2.
- * 		y0(x) = sqrt(2/(pi*x))*(p0(x)*cos(x0)+q0(x)*sin(x0))
- * 	   where x0 = x-pi/4. It is better to compute sin(x0),cos(x0)
- *	   by the method mentioned above.
- *	3. Special cases: y0(0)=-inf, y0(x<0)=NaN, y0(inf)=0.
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
 #define _GNU_SOURCE
-#include "fdlibm.h"
+#define WANT_FLOAT64
+#include "local-libm.h"
 
-#ifdef _NEED_FLOAT64
+#if defined(float_t) && !defined(__DOUBLE_MATH_FIXED)
 
-static __float64       pzero(__float64);
-static __float64       qzero(__float64);
+#include "bessel.h"
 
-static const __float64 huge = _F_64(1e300), one = _F_64(1.0),
-                       invsqrtpi = _F_64(5.64189583547756279280e-01), /* 0x3FE20DD7, 0x50429B6D */
-    tpi = _F_64(6.36619772367581382433e-01),                          /* 0x3FE45F30, 0x6DC9C883 */
-    /* R0/S0 on [0, 2.00] */
-    R02 = _F_64(1.56249999999999947958e-02),  /* 0x3F8FFFFF, 0xFFFFFFFD */
-    R03 = _F_64(-1.89979294238854721751e-04), /* 0xBF28E6A5, 0xB61AC6E9 */
-    R04 = _F_64(1.82954049532700665670e-06),  /* 0x3EBEB1D1, 0x0C503919 */
-    R05 = _F_64(-4.61832688532103189199e-09), /* 0xBE33D5E7, 0x73D63FCE */
-    S01 = _F_64(1.56191029464890010492e-02),  /* 0x3F8FFCE8, 0x82C8C2A4 */
-    S02 = _F_64(1.16926784663337450260e-04),  /* 0x3F1EA6D2, 0xDD57DBF4 */
-    S03 = _F_64(5.13546550207318111446e-07),  /* 0x3EA13B54, 0xCE84D5A9 */
-    S04 = _F_64(1.16614003333790000205e-09);  /* 0x3E1408BC, 0xF4745D8F */
+/*
+ * Each table is the output of this nickle program, bgen.5c: it prints a
+ * Sollya script fitting the function to a degree 100 (160 for q)
+ * Chebyshev interpolant of nickle's Bessel functions at 1000 bits, and,
+ * run with no arguments, prints the coefficients from the Sollya output
+ * as C:
+ *
+ *   nickle bgen.5c K NU A B C N P F | sollya | nickle bgen.5c
+ *
+ * K is s for J(x)/x^NU in x^2 on [0, B]; j for J(x) in x - C on [A, B],
+ * C a zero rounded to the format (to double for l); g for x^NU (Y(x) -
+ * 2/pi log(x/C) J(x)) the same; a for the phase and m for the modulus
+ * in 1/x^2 - C for x in [A, B] (B = 0 for infinity). N is the degree,
+ * the first P coefficients are pairs, F is d for double, f for float, e
+ * for float with each pair summed to one double, x and y for 64-bit
+ * fixed point fitted to double and float, l for 80-bit and q for
+ * binary128. The output is the initializer of the coefficient table, or
+ * of the m, lo (for P > 0) and es tables of fixed point, the error of
+ * the fit goes to stderr. The interval bounds (extrema) and centers
+ * (zeros) are the A, B and C arguments rounded to the format; lnc_hi +
+ * lnc_lo is ln of the first Y center, as a pair. The jn and yn tables
+ * are the same fits with higher degrees and more pairs.
+ *
+ *   # with no arguments, print the coefficients from the Sollya output as C
+ *   if (dim(argv) == 1) {
+ *       # |v| = m 2^e, 1 <= m < 2
+ *       int expo(rational v) {
+ *           int e = 0;
+ *           v = abs(v);
+ *           while (v >= 2) { v /= 2; e++; }
+ *           while (v < 1) { v *= 2; e--; }
+ *           return e;
+ *       }
+ *       # v rounded to b bits, to nearest even
+ *       rational rnd(rational v, int b) {
+ *           if (v == 0)
+ *               return 0;
+ *           rational s = 2**(b - 1 - expo(v)), t = v * s;
+ *           int f = floor(t);
+ *           if (t - f > 1/2 || (t - f == 1/2 && f % 2 == 1))
+ *               f++;
+ *           return f / s;
+ *       }
+ *       # C hex float, nd digits (0 for as few as needed), p+e when plus
+ *       string hexf(rational v, bool plus, int nd) {
+ *           if (v == 0)
+ *               return "0.0";
+ *           int e = expo(v);
+ *           rational f = abs(v) / 2**e - 1;
+ *           string s = (v < 0 ? "-" : "") + "0x1";
+ *           if (f != 0 || nd > 0)
+ *               s += ".";
+ *           for (int i = 0; f != 0 || i < nd; i++) {
+ *               f *= 16;
+ *               s += sprintf("%x", floor(f));
+ *               f -= floor(f);
+ *           }
+ *           return s + sprintf("p%s%d", plus && e >= 0 ? "+" : "", e);
+ *       }
+ *       string[] w = String::wordsplit(File::fgets(stdin), " ");
+ *       string fmt = w[0];
+ *       int np = string_to_integer(w[1]);
+ *       int bits = fmt == "d" ? 53 : fmt == "l" ? 64 : fmt == "q" ? 113 : 24;
+ *       rational[...] c = {};
+ *       while (!File::end(stdin)) {
+ *           w = String::wordsplit(File::fgets(stdin), " ");
+ *           if (w[0] == "error")
+ *               File::fprintf(stderr, "error 2^%d\n", expo(string_to_real(w[1])));
+ *           else
+ *               c[dim(c)] = string_to_real(w[0]);
+ *       }
+ *       if (fmt == "x" || fmt == "y") {
+ *           # c = (-1)^(es & 1) m 2^(es >> 1), (m 2^64 + lo) for the first np
+ *           int[dim(c)] m, lo, es;
+ *           for (int i = 0; i < dim(c); i++) {
+ *               rational v = rnd(c[i], i < np ? 128 : 64);
+ *               int e = expo(v), t = floor(abs(v) * 2**(127 - e));
+ *               m[i] = floor(t / 2**64);
+ *               lo[i] = t % 2**64;
+ *               es[i] = v == 0 ? 0 : 2 * (e - 63) + (v < 0 ? 1 : 0);
+ *               printf("0x%016xULL,\n", m[i]);
+ *           }
+ *           if (np > 0) {
+ *               printf("\n");
+ *               for (int i = 0; i < np; i++)
+ *                   printf("0x%016xULL,\n", lo[i]);
+ *           }
+ *           printf("\n");
+ *           for (int i = 0; i < dim(c); i++)
+ *               printf("%d,\n", es[i]);
+ *       } else if (fmt == "e") {
+ *           # float pairs summed to one double
+ *           for (int i = 0; i < dim(c); i++)
+ *               printf("float_f(%s),\n", hexf(c[i], true, 13));
+ *       } else {
+ *           # the first np as a pair, hi and lo
+ *           for (int i = 0; i < dim(c); i++) {
+ *               rational h = rnd(c[i], bits);
+ *               printf("float_f(%s),\n", hexf(h, false, 0));
+ *               if (i < np)
+ *                   printf("float_f(%s),\n", hexf(rnd(c[i] - h, bits), false,
+ * 0));
+ *           }
+ *       }
+ *       exit(0);
+ *   }
+ *
+ *   # degree of the reference interpolant
+ *   int    R = argv[8] == "q" ? 160 : 100;
+ *   # precision
+ *   int    Q = 1000;
+ *   string k = argv[1];
+ *   int    nu = string_to_integer(argv[2]);
+ *   int    n = string_to_integer(argv[6]);
+ *   int    np = string_to_integer(argv[7]);
+ *   # d double, f float, e float printed as doubles, x and y fixed point,
+ *   # l 80-bit, q 128-bit
+ *   string fm = argv[8];
+ *   bool   fl = fm == "f" || fm == "e" || fm == "y";
+ *   bool   fx = fm == "x" || fm == "y";
+ *   string fp = fx ? "128" : fl ? "48" : fm == "l" ? "128" : fm == "q" ? "226" : "DD";
+ *   string f1 = fx ? "64" : fl ? "SG" : fm == "l" ? "DE" : fm == "q" ? "QD" : "D";
+ *   # the value and slope at a zero are fixed to more bits than the rest
+ *   string fq = fx ? "128" : np > 0 ? fp : f1;
+ *   bool   z = k == "j" || k == "g";
+ *   real   pi = pi_value(Q);
+ *   # the center, in the format
+ *   real   c = imprecise(imprecise(string_to_real(argv[5]),
+ *                                  fl ? 24 : fm == "l" ? 64 : fm == "q" ? 113 : 53), Q);
+ *   real   lo = imprecise(string_to_real(argv[3]), Q);
+ *   real   hi = imprecise(string_to_real(argv[4]), Q);
+ *
+ *   # the function to fit at v
+ *   real f(real v) {
+ *       real x;
+ *       if (k == "s")
+ *           x = sqrt(v);
+ *       else {
+ *           x = v + c;
+ *           if (k == "a" || k == "m")
+ *               x = 1 / sqrt(x);
+ *       }
+ *       real j = Math::jn(nu, x), y = Math::yn(nu, x);
+ *       if (k == "j" || k == "s")
+ *           return k == "s" && nu == 1 ? j / x : j;
+ *       if (k == "g") {
+ *           real g = y - 2 / pi * log(x / c) * j;
+ *           return nu == 1 ? g * x : g;
+ *       }
+ *       if (k == "m")
+ *           return sqrt(j * j + y * y) * sqrt(pi * x / 2) - 1;
+ *       # (atan2(y, j) - x + (2 nu + 1) pi/4 reduced mod 2 pi) x
+ *       real t = Math::atan2(y, j) - (x - (2 * nu + 1) * pi / 4);
+ *       return (t - 2 * pi * floor(t / (2 * pi) + 0.5)) * x;
+ *   }
+ *
+ *   if (z) {
+ *       # x - C on [A - C, B - C]
+ *       lo -= c;
+ *       hi -= c;
+ *   } else if (k == "s") {
+ *       # x^2 on [0, B^2]
+ *       lo = imprecise(0, Q);
+ *       hi *= hi;
+ *   } else {
+ *       # 1/x^2 - C on [1/B^2 - C, 1/A^2 - C], B = 0 for infinity
+ *       real t = 1 / (lo * lo);
+ *       lo = (hi == 0 ? imprecise(0, Q) : 1 / (hi * hi)) - c;
+ *       hi = t - c;
+ *   }
+ *   # interpolate at R + 1 Chebyshev nodes, then Newton form to monomials
+ *   real[R + 1] v, p;
+ *   for (int i = 0; i <= R; i++) {
+ *       v[i] = lo + (hi - lo) * (1 + cos(pi * (2 * i + 1) / (2 * R + 2))) / 2;
+ *       p[i] = imprecise(f(v[i]), Q);
+ *   }
+ *   for (int j = 1; j <= R; j++)
+ *       for (int i = R; i >= j; i--)
+ *           p[i] = (p[i] - p[i - 1]) / (v[i] - v[i - j]);
+ *   for (int i = R - 1; i >= 0; i--)
+ *       for (int j = i; j < R; j++)
+ *           p[j] -= p[j + 1] * v[i];
+ *   printf("prec = 400!; display = hexadecimal!;\nF = ");
+ *   for (int i = 0; i <= R; i++)
+ *       printf("%a + x * (", p[i]);
+ *   printf("0");
+ *   for (int i = 0; i <= R; i++)
+ *       printf(")");
+ *   # the monomials of J/x^nu all vanish at 0
+ *   if (k == "s")
+ *       lo = hi / 2**80;
+ *   printf(";\nI = [%a; %a];\n", lo, hi);
+ *   # fix the value and slope at the zero, or the value at 0
+ *   if (z) {
+ *       # value and slope at the center directly, the interpolant is not
+ *       # close enough to them near a zero
+ *       real j = Math::jn(nu, c), y = Math::yn(nu, c);
+ *       real dj = nu == 0 ? -Math::jn(1, c) : Math::jn(0, c) - j / c;
+ *       real dy = nu == 0 ? -Math::yn(1, c) : Math::yn(0, c) - y / c;
+ *       real v0 = j, v1 = dj;
+ *       if (k == "g") {
+ *           v0 = nu == 1 ? y * c : y;
+ *           v1 = dy - 2 / (pi * c) * j;
+ *           if (nu == 1)
+ *               v1 = y + c * v1;
+ *       }
+ *       printf("q = round(%a, %s, RN) + round(%a, %s, RN) * x;\n",
+ *              imprecise(v0, Q), fq, imprecise(v1, Q), fq);
+ *   } else if (k == "s")
+ *       printf("q = round(coeff(F, 0), %s, RN);\n", fq);
+ *   else
+ *       printf("q = 0;\n");
+ *   int m = z ? 2 : k == "s" ? 1 : 0;
+ *   printf("p = fpminimax(F, [|%d,...,%d|], [|", m, n);
+ *   for (int i = m; i <= n; i++)
+ *       printf("%s%s", i > m ? ", " : "", i < np ? fp : f1);
+ *   bool rel = k == "s" || k == "a";
+ *   printf("|], I, floating, %s, q);\n", rel ? "relative" : "absolute");
+ *   printf("print(\"%s %d\");\n", argv[8], np);
+ *   printf("print(\"error\", dirtyinfnorm(%s, I));\n", rel ? "p / F - 1" : "p - F");
+ *   printf("for i from 0 to %d do print(coeff(p, i));\n", n);
+ */
 
-static const __float64 zero = _F_64(0.0);
+/*
+ * J0(x) = S(x²) for x < BES_S_HI, relative error 2^-71, from:
+ *
+ *   nickle bgen.5c s 0 0 2 0 10 5 d |
+ *       sollya | nickle bgen.5c
+ */
+#define BES_S_N  10
+#define BES_S_NP 5
+static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
+    float_f(0x1p0),
+    float_f(0.0),
+    float_f(-0x1p-2),
+    float_f(0x1.7edef2c4f14p-66),
+    float_f(0x1p-6),
+    float_f(-0x1.099765650e364p-62),
+    float_f(-0x1.c71c71c71c70cp-12),
+    float_f(-0x1.2aea28bdd5b63p-66),
+    float_f(0x1.c71c71c71bf4p-18),
+    float_f(-0x1.e8807507bdccp-75),
+    float_f(-0x1.2345678988574p-24),
+    float_f(0x1.02e85bfc24a94p-31),
+    float_f(-0x1.522a3e569bf64p-39),
+    float_f(0x1.5228a1499a5f4p-47),
+    float_f(-0x1.0ae555ca62b03p-55),
+    float_f(0x1.46616726fa1e4p-64),
+};
 
-__float64
-j064(__float64 x)
+/*
+ * J0(x) = P(x - c) around each zero c for x < BES_B, from:
+ *
+ *   nickle bgen.5c j 0 2 3.8317059702075125 2.4048255576957729 18 7 d |
+ *       sollya | nickle bgen.5c
+ *   (error 2^-82)
+ *
+ *   nickle bgen.5c j 0 3.8317059702075125 7 5.5200781102863106 18 7 d |
+ *       sollya | nickle bgen.5c
+ *   (error 2^-65)
+ */
+#define BES_J_K  2
+#define BES_J_N  18
+#define BES_J_NP 7
+static const float_t bes_j_bnd[BES_J_K - 1] = { float_f(0x1.ea75575af6f09p+1) };
+static const float_t bes_j_ctr[BES_J_K]
+    = { float_f(0x1.33d152e971b4p+1), float_f(0x1.6148f5b2c2e45p+2) };
+static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
+    float_f(-0x1.19b7921f03c8ep-54), float_f(-0x1.ece5cfc3b5051p-111),
+    float_f(-0x1.09cdb3655128p-1),   float_f(-0x1.8483706037fc7p-56),
+    float_f(0x1.ba1deea029495p-4),   float_f(0x1.a8eb5fd15682p-63),
+    float_f(0x1.cfae864368d7p-5),    float_f(-0x1.39857540c60e8p-60),
+    float_f(-0x1.1bb1cbe1a4072p-7),  float_f(0x1.a0c2b3de18f68p-64),
+    float_f(-0x1.1f992590d12bdp-9),  float_f(0x1.cc112a65acf0bp-63),
+    float_f(0x1.15382ba06cc46p-12),  float_f(0x1.8580c83da67cp-67),
+    float_f(0x1.6ed3b9f07eb44p-15),  float_f(-0x1.232c77d2287fdp-18),
+    float_f(-0x1.1cce3028270dep-21), float_f(0x1.7ff99166c742dp-25),
+    float_f(0x1.2951bd539edf2p-28),  float_f(-0x1.5c2c39f5e9181p-32),
+    float_f(-0x1.bdc46b387b727p-36), float_f(0x1.cd44c783a8d11p-40),
+    float_f(0x1.f6c230797046p-44),   float_f(-0x1.ce81bc2bac778p-48),
+    float_f(-0x1.d713691b0fc61p-52), float_f(0x1.f5c94bd2cfd45p-56),
+    float_f(-0x1.fbb40985f6e34p-56), float_f(0x1.1ac8a875e231p-110),
+    float_f(0x1.5c6e60a097823p-2),   float_f(-0x1.ee4aa18eb042fp-58),
+    float_f(-0x1.f8f72e7a848dcp-6),  float_f(-0x1.ade5c06c74144p-62),
+    float_f(-0x1.b2150cb41e8c1p-5),  float_f(0x1.34c04b061598ep-60),
+    float_f(0x1.2f7ffe90256a5p-8),   float_f(0x1.8098704c4c88ap-63),
+    float_f(0x1.27e31fe9a975cp-9),   float_f(0x1.58b760d9a2ebcp-63),
+    float_f(-0x1.6f641f41949f4p-13), float_f(-0x1.f1a62d4a52e91p-67),
+    float_f(-0x1.863f481a412aap-15), float_f(0x1.ad77d74822404p-19),
+    float_f(0x1.32e6d99b6d8b2p-21),  float_f(-0x1.2da37e0e19138p-25),
+    float_f(-0x1.41d72cf59e7ebp-28), float_f(0x1.1d042369ad749p-32),
+    float_f(0x1.e2f2c214248e3p-36),  float_f(-0x1.8491855d9d3cp-40),
+    float_f(-0x1.102d1f03f074ep-43), float_f(0x1.8f3e55e9da85bp-48),
+    float_f(0x1.d19ae8c5e10a9p-52),  float_f(-0x1.10412630b8d0ep-56),
+};
+
+/*
+ * Y0(x) = 2/π log(x/c) J0(x) + G(x - c) around each zero c for x <
+ * BES_B, from:
+ *
+ *   nickle bgen.5c g 0 0 2.1971413260310171 0.89357696627916749 20 9 d |
+ *       sollya | nickle bgen.5c
+ *   (error 2^-85)
+ *
+ *   nickle bgen.5c g 0 2.1971413260310171 5.4296810407941347 3.957678419314858 20 9 d |
+ *       sollya | nickle bgen.5c
+ *   (error 2^-74)
+ *
+ *   nickle bgen.5c g 0 5.4296810407941347 7 7.0860510603017728 20 9 d |
+ *       sollya | nickle bgen.5c
+ *   (error 2^-99)
+ */
+#define BES_Y_K  3
+#define BES_Y_N  20
+#define BES_Y_NP 9
+static const float_t bes_y_bnd[BES_Y_K - 1]
+    = { float_f(0x1.193bed4dff243p+1), float_f(0x1.5b7fe4e87b02ep+2) };
+static const float_t bes_y_ctr[BES_Y_K]
+    = { float_f(0x1.c982eb8d417eap-1), float_f(0x1.fa9534d98569cp+1),
+        float_f(0x1.c581dc4e72103p+2) };
+static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
+    float_f(-0x1.af74bfa0f1304p-56), float_f(-0x1.11721bf3251bdp-110),
+    float_f(0x1.3582afcd83afcp-2),   float_f(0x1.c8c30c553a86fp-57),
+    float_f(0x1.e52db13e9c881p-4),   float_f(-0x1.f7e9891f6fe2cp-58),
+    float_f(-0x1.b764e92760b01p-5),  float_f(0x1.4e42a66229568p-61),
+    float_f(-0x1.6205e65d73516p-7),  float_f(0x1.9391fb9a97507p-61),
+    float_f(0x1.5e13dda4f97acp-9),   float_f(0x1.e8319638fb7bep-63),
+    float_f(0x1.7a37794b3566ap-12),  float_f(-0x1.989ccd53e0828p-68),
+    float_f(-0x1.05cea9550112ap-14), float_f(0x1.c935fe4dfb07p-68),
+    float_f(-0x1.a8e17a0608b85p-18), float_f(-0x1.41b2dc1118d65p-72),
+    float_f(0x1.c72852f4e2cp-21),    float_f(0x1.278525d2c7fcbp-24),
+    float_f(-0x1.02d626fe0d63bp-27), float_f(-0x1.18065612a027ap-31),
+    float_f(0x1.9f6643292947fp-35),  float_f(0x1.810e58a1ee322p-39),
+    float_f(-0x1.efb4794238768p-43), float_f(-0x1.91e2e367299ep-47),
+    float_f(0x1.c93d5c13dfcdbp-51),  float_f(0x1.48a4aa4ba358p-55),
+    float_f(-0x1.523d90029edc7p-59), float_f(-0x1.3acf2a08112acp-64),
+    float_f(-0x1.8fa8956b4b481p-55), float_f(-0x1.54cfbecd28bbap-109),
+    float_f(-0x1.5a61dc95db6abp-2),  float_f(-0x1.5f823e0538f74p-57),
+    float_f(0x1.1c77746750248p-5),   float_f(0x1.4b28c2570c456p-60),
+    float_f(0x1.e7db187e2acf3p-6),   float_f(0x1.2c7258cea9e74p-62),
+    float_f(0x1.118cd1943fbdep-11),  float_f(-0x1.fa91a20194ca4p-67),
+    float_f(-0x1.402f6bd729adp-10),  float_f(0x1.c092328776f01p-64),
+    float_f(-0x1.545e4bb2e3a55p-14), float_f(0x1.a6633ccc8d249p-68),
+    float_f(0x1.ce055cb0e4d5ep-16),  float_f(-0x1.c35d0fc8deaap-70),
+    float_f(0x1.19f9830ef01bdp-19),  float_f(0x1.e153c9450cd6bp-73),
+    float_f(-0x1.9610d7666267ap-22), float_f(-0x1.dcaa92d2a4ce7p-26),
+    float_f(0x1.d906a98f788e7p-29),  float_f(0x1.fcfb74cf4205dp-33),
+    float_f(-0x1.859fccd29d849p-36), float_f(-0x1.7ba44c718ef7ap-40),
+    float_f(0x1.dcaeda6bf285dp-44),  float_f(0x1.a4895e803af5p-48),
+    float_f(-0x1.c1a3e92ec2db4p-52), float_f(-0x1.69f352f6822a9p-56),
+    float_f(0x1.49607590132bap-60),  float_f(0x1.11ec744955c0bp-64),
+    float_f(0x1.e91b198d39ce2p-56),  float_f(0x1.ee1b6e264023dp-110),
+    float_f(0x1.17c223fd00a15p-2),   float_f(-0x1.b85de8379e723p-56),
+    float_f(-0x1.1ce4b4929e6e3p-6),  float_f(0x1.04bb2fc104996p-60),
+    float_f(-0x1.1ee4a83dd5e2p-5),   float_f(-0x1.05a4ed5b9f31p-63),
+    float_f(0x1.82c42a99bcde7p-10),  float_f(-0x1.9a598736edfc8p-64),
+    float_f(0x1.533a61f5e373ap-10),  float_f(0x1.fa1aae8f77214p-66),
+    float_f(-0x1.c496b3ae03759p-17), float_f(-0x1.82a4f9e8899d5p-71),
+    float_f(-0x1.a9bacea182984p-16), float_f(-0x1.cf86c161280f2p-70),
+    float_f(-0x1.82184cd1dd4f6p-22), float_f(-0x1.d76eaeb5963p-84),
+    float_f(0x1.5294e3eb1d74dp-22),  float_f(0x1.3d47ac292c59ap-27),
+    float_f(-0x1.72d0c317e0a25p-29), float_f(-0x1.b8139ba54254p-34),
+    float_f(0x1.26b7e2635d7bp-36),   float_f(0x1.7c1e23bd8ab0fp-41),
+    float_f(-0x1.619836cbb97a3p-44), float_f(-0x1.cf82cef8e9107p-49),
+    float_f(0x1.48dce0c82ac1dp-52),  float_f(0x1.988236a9addebp-57),
+    float_f(-0x1.178a479a86e48p-60), float_f(-0x1.e88ddc6d27e9cp-65),
+};
+
+/*
+ * θ - x + 1π/4 = A(1/x² - c)/x in pieces above BES_B, from:
+ *
+ *   nickle bgen.5c a 0 7 16 0x1.9p-7 32 16 d |
+ *       sollya | nickle bgen.5c
+ *   (relative error 2^-102, for x < 16.0)
+ *
+ *   nickle bgen.5c a 0 16 0 0x1p-9 24 10 d |
+ *       sollya | nickle bgen.5c
+ *   (relative error 2^-106)
+ */
+static const float_t     bes_a_bnd[] = { float_f(16.0) };
+static const float_t     bes_a_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
+static const signed char bes_a_n[] = { 32, 24 };
+static const signed char bes_a_np[] = { 16, 10 };
+static const float_t     bes_a_coef[] = {
+    float_f(-0x1.fcdcb91cdb92ap-4),  float_f(0x1.1d827c347af54p-58),
+    float_f(0x1.f05b41c43f314p-5),   float_f(-0x1.bb19b4ceb02dp-62),
+    float_f(-0x1.507ed9076e01bp-3),  float_f(0x1.241b7c796cd1p-57),
+    float_f(0x1.e51ea9803f72cp-1),   float_f(-0x1.60344a17e4d5p-55),
+    float_f(-0x1.14fcca2adbe7dp3),   float_f(-0x1.9d83984d55532p-51),
+    float_f(0x1.b17877fbd3045p6),    float_f(-0x1.c1883678e6a7bp-48),
+    float_f(-0x1.aaef3e4eb6e0ep10),  float_f(0x1.f87a3d801a5fp-44),
+    float_f(0x1.f52631cd0aeb7p14),   float_f(0x1.45876103567d5p-40),
+    float_f(-0x1.51bd76c23078bp19),  float_f(-0x1.3e0e9f2fd5ac4p-37),
+    float_f(0x1.fd10b5262f0c8p23),   float_f(0x1.b5b2e3d97dc28p-32),
+    float_f(-0x1.a4bfc0f509babp28),  float_f(-0x1.62ab052aa3756p-26),
+    float_f(0x1.77ce5d88806d8p33),   float_f(0x1.addbe92886266p-21),
+    float_f(-0x1.669fe723413cfp38),  float_f(-0x1.27d58051c622ap-16),
+    float_f(0x1.6a5b3059e3c0ap43),   float_f(0x1.3234c1d7751e8p-13),
+    float_f(-0x1.80dbe98b5a52fp48),  float_f(0x1.8d29fed10c87p-6),
+    float_f(0x1.ab2340683adafp53),   float_f(0x1.a3d68dad9eb3ap-2),
+    float_f(-0x1.ecf4db4b89794p58),  float_f(0x1.2694480fb45eep64),
+    float_f(-0x1.6b53e50bc82a8p69),  float_f(0x1.cd5edf74278a6p74),
+    float_f(-0x1.2cce550cc3157p80),  float_f(0x1.8e4f55eba0d45p85),
+    float_f(-0x1.0c8f58979d2bp91),   float_f(0x1.91558c918ec6bp96),
+    float_f(-0x1.31ec15d555c8ap102), float_f(0x1.fbc683b001974p106),
+    float_f(-0x1.38354b3fa6739p111), float_f(0x1.fb8029ec69ee1p119),
+    float_f(-0x1.1a56c060aea08p126), float_f(-0x1.23176c07dbb61p131),
+    float_f(0x1.985c3b2b9053bp137),  float_f(0x1.7b940f9850c79p143),
+    float_f(-0x1.803bfee606b25p149), float_f(-0x1.ff7b7e1411878p-4),
+    float_f(0x1.91fa25a727909p-58),  float_f(0x1.07633a5317c48p-4),
+    float_f(0x1.935549780b9f7p-58),  float_f(-0x1.9a91a8c2fd842p-3),
+    float_f(-0x1.4ef992966488p-60),  float_f(0x1.7908f97963c1ap0),
+    float_f(-0x1.8cd225b62f2ccp-56), float_f(-0x1.317784758134p4),
+    float_f(0x1.9e39fd7751598p-52),  float_f(0x1.7896102146b68p8),
+    float_f(-0x1.23525c8e85c1ep-46), float_f(-0x1.4209b569db792p13),
+    float_f(0x1.5948e18c5edf9p-41),  float_f(0x1.667f1c00a013p18),
+    float_f(0x1.fe58237213fe8p-38),  float_f(-0x1.effe8a6f50f91p23),
+    float_f(-0x1.face2f1df8dep-36),  float_f(0x1.9bc484d6e6dc1p29),
+    float_f(-0x1.5d154a67ef1e4p-26), float_f(-0x1.8f404ccd34108p35),
+    float_f(0x1.ba7f7be204711p41),   float_f(-0x1.1379a74e95d4fp48),
+    float_f(0x1.7be39d9f48419p54),   float_f(-0x1.1ebaaaeb24ea5p61),
+    float_f(0x1.d5384004eb0f3p67),   float_f(-0x1.9cbf8ca767e21p74),
+    float_f(0x1.821184eef9298p81),   float_f(-0x1.7eedfc20fa697p88),
+    float_f(0x1.a8385812ae25fp95),   float_f(-0x1.e5384a1b3a4a4p102),
+    float_f(0x1.55726b4e5e5bp109),   float_f(-0x1.325def176af48p116),
+    float_f(0x1.9ee848fd851fbp125),  float_f(-0x1.30ccb7a33c667p133),
+};
+
+/*
+ * M √(πx/2) - 1 = U(1/x² - c) in pieces above BES_B, from:
+ *
+ *   nickle bgen.5c m 0 7 0 0x1.4p-7 14 0 d |
+ *       sollya | nickle bgen.5c
+ *   (error 2^-60)
+ */
+static const float_t     bes_m_bnd[] = { float_f(0.0) };
+static const float_t     bes_m_ctr[] = { float_f(0x1.4p-7) };
+static const signed char bes_m_n[] = { 14 };
+static const float_t     bes_m_coef[] = {
+    float_f(-0x1.3b10bc291bd98p-11), float_f(-0x1.f08fdb33f9e9ep-5), float_f(0x1.7199b7b085a5cp-4),
+    float_f(-0x1.8753ce7efe5a2p-2),  float_f(0x1.77a01ccf3851bp1),   float_f(-0x1.0ba5f11786555p5),
+    float_f(0x1.fa649e9b1bb28p8),    float_f(-0x1.286f12facecc4p13), float_f(0x1.9a4f9e667548bp17),
+    float_f(-0x1.490138ef3a7b3p22),  float_f(0x1.1f9bb06562da3p27),  float_f(-0x1.bea778dc1d3f6p31),
+    float_f(0x1.fe51812a0245p36),    float_f(-0x1.388394d9dfe47p43), float_f(0x1.51a8e44ffa41p48),
+};
+
+const BES(_bes_tab_t) BES(_bes_tab0) = {
+    .s = bes_s_coef,
+    .jb = bes_j_bnd,
+    .jc = bes_j_ctr,
+    .j = bes_j_coef,
+    .yb = bes_y_bnd,
+    .yc = bes_y_ctr,
+    .y = bes_y_coef,
+    .lnc_hi = float_f(-0x1.cce4b73e6f027p-4),
+    .lnc_lo = float_f(-0x1.d6c5bdb51d087p-58),
+    .ab = bes_a_bnd,
+    .ac = bes_a_ctr,
+    .a = bes_a_coef,
+    .a_n = bes_a_n,
+    .a_np = bes_a_np,
+    .mb = bes_m_bnd,
+    .mc = bes_m_ctr,
+    .m = bes_m_coef,
+    .m_n = bes_m_n,
+    .s_n = BES_S_N,
+    .s_np = BES_S_NP,
+    .j_k = BES_J_K,
+    .j_n = BES_J_N,
+    .j_np = BES_J_NP,
+    .y_k = BES_Y_K,
+    .y_n = BES_Y_N,
+    .y_np = BES_Y_NP,
+    .a_k = 2,
+    .m_k = 1,
+    .nu = 0,
+};
+
+float_t
+name(j0)(float_t x)
 {
-    __float64 z, s, c, ss, cc, r, u, v;
-    __int32_t hx, ix;
-
-    if (isnan(x))
-        return clang_barrier_nan(x) + x;
-
-    if (isinf(x))
-        return _F_64(0.0);
-
-    GET_HIGH_WORD(hx, x);
-    ix = hx & 0x7fffffff;
-    x = fabs64(x);
-    if (ix >= 0x40000000) { /* |x| >= 2.0 */
-        sincos64(x, &s, &c);
-        ss = s - c;
-        cc = s + c;
-        if (ix < 0x7fe00000) { /* make sure x+x not overflow */
-            z = -cos64(x + x);
-            if ((s * c) < zero)
-                cc = z / ss;
-            else
-                ss = z / cc;
-        }
-        /*
-         * j0(x) = 1/sqrt(pi) * (P(0,x)*cc - Q(0,x)*ss) / sqrt(x)
-         * y0(x) = 1/sqrt(pi) * (P(0,x)*ss + Q(0,x)*cc) / sqrt(x)
-         */
-        if (ix > 0x48000000)
-            z = (invsqrtpi * cc) / sqrt64(x);
-        else {
-            u = pzero(x);
-            v = qzero(x);
-            z = invsqrtpi * (u * cc - v * ss) / sqrt64(x);
-        }
-        return z;
-    }
-    if (ix < 0x3f200000) {    /* |x| < 2**-13 */
-        if (huge + x > one) { /* raise inexact if x != 0 */
-            if (ix < 0x3e400000)
-                return one; /* |x|<2**-27 */
-            else
-                return one - _F_64(0.25) * x * x;
-        }
-    }
-    z = x * x;
-    r = z * (R02 + z * (R03 + z * (R04 + z * R05)));
-    s = one + z * (S01 + z * (S02 + z * (S03 + z * S04)));
-    if (ix < 0x3FF00000) { /* |x| < 1.00 */
-        return one + z * (_F_64(-0.25) + (r / s));
-    } else {
-        u = _F_64(0.5) * x;
-        return ((one + u) * (one - u) + z * (r / s));
-    }
+    return BES(_bes_j)(x, &BES(_bes_tab0));
 }
 
 _MATH_ALIAS_d_d(j0)
 
-    static const __float64 u00
-    = _F_64(-7.38042951086872317523e-02),     /* 0xBFB2E4D6, 0x99CBD01F */
-    u01 = _F_64(1.76666452509181115538e-01),  /* 0x3FC69D01, 0x9DE9E3FC */
-    u02 = _F_64(-1.38185671945596898896e-02), /* 0xBF8C4CE8, 0xB16CFA97 */
-    u03 = _F_64(3.47453432093683650238e-04),  /* 0x3F36C54D, 0x20B29B6B */
-    u04 = _F_64(-3.81407053724364161125e-06), /* 0xBECFFEA7, 0x73D25CAD */
-    u05 = _F_64(1.95590137035022920206e-08),  /* 0x3E550057, 0x3B4EABD4 */
-    u06 = _F_64(-3.98205194132103398453e-11), /* 0xBDC5E43D, 0x693FB3C8 */
-    v01 = _F_64(1.27304834834123699328e-02),  /* 0x3F8A1270, 0x91C9C71A */
-    v02 = _F_64(7.60068627350353253702e-05),  /* 0x3F13ECBB, 0xF578C6C1 */
-    v03 = _F_64(2.59150851840457805467e-07),  /* 0x3E91642D, 0x7FF202FD */
-    v04 = _F_64(4.41110311332675467403e-10);  /* 0x3DFE5018, 0x3BD6D9EF */
-
-__float64
-y064(__float64 x)
-{
-    __float64 z, s, c, ss, cc, u, v;
-    __int32_t hx, ix, lx;
-
-    EXTRACT_WORDS(hx, lx, x);
-    ix = 0x7fffffff & hx;
-
-    if ((ix | lx) == 0)
-        return __math_divzero(1);
-
-    if (isnan(x))
-        return clang_barrier_nan(x) + x;
-
-    if (hx < 0)
-        return __math_invalid(x);
-
-    if (ix >= 0x7ff00000)
-        return _F_64(0.0);
-
-    if (ix >= 0x40000000) { /* |x| >= 2.0 */
-        /* y0(x) = sqrt(2/(pi*x))*(p0(x)*sin(x0)+q0(x)*cos(x0))
-         * where x0 = x-pi/4
-         *      Better formula:
-         *              cos(x0) = cos(x)cos(pi/4)+sin(x)sin(pi/4)
-         *                      =  1/sqrt(2) * (sin(x) + cos(x))
-         *              sin(x0) = sin(x)cos(3pi/4)-cos(x)sin(3pi/4)
-         *                      =  1/sqrt(2) * (sin(x) - cos(x))
-         * To avoid cancellation, use
-         *              sin(x) +- cos(x) = -cos(2x)/(sin(x) -+ cos(x))
-         * to compute the worse one.
-         */
-        sincos64(x, &s, &c);
-        ss = s - c;
-        cc = s + c;
-        /*
-         * j0(x) = 1/sqrt(pi) * (P(0,x)*cc - Q(0,x)*ss) / sqrt(x)
-         * y0(x) = 1/sqrt(pi) * (P(0,x)*ss + Q(0,x)*cc) / sqrt(x)
-         */
-        if (ix < 0x7fe00000) { /* make sure x+x not overflow */
-            z = -cos64(x + x);
-            if ((s * c) < zero)
-                cc = z / ss;
-            else
-                ss = z / cc;
-        }
-        if (ix > 0x48000000)
-            z = (invsqrtpi * ss) / sqrt64(x);
-        else {
-            u = pzero(x);
-            v = qzero(x);
-            z = invsqrtpi * (u * ss + v * cc) / sqrt64(x);
-        }
-        return z;
-    }
-    if (ix <= 0x3e400000) { /* x < 2**-27 */
-        return (u00 + tpi * log64(x));
-    }
-    z = x * x;
-    u = u00 + z * (u01 + z * (u02 + z * (u03 + z * (u04 + z * (u05 + z * u06)))));
-    v = one + z * (v01 + z * (v02 + z * (v03 + z * v04)));
-    return (u / v + tpi * (j064(x) * log64(x)));
-}
-
-_MATH_ALIAS_d_d(y0)
-
-    /* The asymptotic expansions of pzero is
-     *	1 - 9/128 s^2 + 11025/98304 s^4 - ...,	where s = 1/x.
-     * For x >= 2, We approximate pzero by
-     * 	pzero(x) = 1 + (R/S)
-     * where  R = pR0 + pR1*s^2 + pR2*s^4 + ... + pR5*s^10
-     * 	  S = 1 + pS0*s^2 + ... + pS4*s^10
-     * and
-     *	| pzero(x)-1-R/S | <= 2  ** ( -60.26)
-     */
-    static const __float64 pR8[6]
-    = {
-          /* for x in [inf, 8]=1/[0,0.125] */
-          _F_64(0.00000000000000000000e+00),  /* 0x00000000, 0x00000000 */
-          _F_64(-7.03124999999900357484e-02), /* 0xBFB1FFFF, 0xFFFFFD32 */
-          _F_64(-8.08167041275349795626e+00), /* 0xC02029D0, 0xB44FA779 */
-          _F_64(-2.57063105679704847262e+02), /* 0xC0701102, 0x7B19E863 */
-          _F_64(-2.48521641009428822144e+03), /* 0xC0A36A6E, 0xCD4DCAFC */
-          _F_64(-5.25304380490729545272e+03), /* 0xC0B4850B, 0x36CC643D */
-      };
-static const __float64 pS8[5] = {
-    _F_64(1.16534364619668181717e+02), /* 0x405D2233, 0x07A96751 */
-    _F_64(3.83374475364121826715e+03), /* 0x40ADF37D, 0x50596938 */
-    _F_64(4.05978572648472545552e+04), /* 0x40E3D2BB, 0x6EB6B05F */
-    _F_64(1.16752972564375915681e+05), /* 0x40FC810F, 0x8F9FA9BD */
-    _F_64(4.76277284146730962675e+04), /* 0x40E74177, 0x4F2C49DC */
-};
-
-static const __float64 pR5[6] = {
-    /* for x in [8,4.5454]=1/[0.125,0.22001] */
-    _F_64(-1.14125464691894502584e-11), /* 0xBDA918B1, 0x47E495CC */
-    _F_64(-7.03124940873599280078e-02), /* 0xBFB1FFFF, 0xE69AFBC6 */
-    _F_64(-4.15961064470587782438e+00), /* 0xC010A370, 0xF90C6BBF */
-    _F_64(-6.76747652265167261021e+01), /* 0xC050EB2F, 0x5A7D1783 */
-    _F_64(-3.31231299649172967747e+02), /* 0xC074B3B3, 0x6742CC63 */
-    _F_64(-3.46433388365604912451e+02), /* 0xC075A6EF, 0x28A38BD7 */
-};
-static const __float64 pS5[5] = {
-    _F_64(6.07539382692300335975e+01), /* 0x404E6081, 0x0C98C5DE */
-    _F_64(1.05125230595704579173e+03), /* 0x40906D02, 0x5C7E2864 */
-    _F_64(5.97897094333855784498e+03), /* 0x40B75AF8, 0x8FBE1D60 */
-    _F_64(9.62544514357774460223e+03), /* 0x40C2CCB8, 0xFA76FA38 */
-    _F_64(2.40605815922939109441e+03), /* 0x40A2CC1D, 0xC70BE864 */
-};
-
-static const __float64 pR3[6] = {
-    /* for x in [4.547,2.8571]=1/[0.2199,0.35001] */
-    _F_64(-2.54704601771951915620e-09), /* 0xBE25E103, 0x6FE1AA86 */
-    _F_64(-7.03119616381481654654e-02), /* 0xBFB1FFF6, 0xF7C0E24B */
-    _F_64(-2.40903221549529611423e+00), /* 0xC00345B2, 0xAEA48074 */
-    _F_64(-2.19659774734883086467e+01), /* 0xC035F74A, 0x4CB94E14 */
-    _F_64(-5.80791704701737572236e+01), /* 0xC04D0A22, 0x420A1A45 */
-    _F_64(-3.14479470594888503854e+01), /* 0xC03F72AC, 0xA892D80F */
-};
-static const __float64 pS3[5] = {
-    _F_64(3.58560338055209726349e+01), /* 0x4041ED92, 0x84077DD3 */
-    _F_64(3.61513983050303863820e+02), /* 0x40769839, 0x464A7C0E */
-    _F_64(1.19360783792111533330e+03), /* 0x4092A66E, 0x6D1061D6 */
-    _F_64(1.12799679856907414432e+03), /* 0x40919FFC, 0xB8C39B7E */
-    _F_64(1.73580930813335754692e+02), /* 0x4065B296, 0xFC379081 */
-};
-
-static const __float64 pR2[6] = {
-    /* for x in [2.8570,2]=1/[0.3499,0.5] */
-    _F_64(-8.87534333032526411254e-08), /* 0xBE77D316, 0xE927026D */
-    _F_64(-7.03030995483624743247e-02), /* 0xBFB1FF62, 0x495E1E42 */
-    _F_64(-1.45073846780952986357e+00), /* 0xBFF73639, 0x8A24A843 */
-    _F_64(-7.63569613823527770791e+00), /* 0xC01E8AF3, 0xEDAFA7F3 */
-    _F_64(-1.11931668860356747786e+01), /* 0xC02662E6, 0xC5246303 */
-    _F_64(-3.23364579351335335033e+00), /* 0xC009DE81, 0xAF8FE70F */
-};
-static const __float64 pS2[5] = {
-    _F_64(2.22202997532088808441e+01), /* 0x40363865, 0x908B5959 */
-    _F_64(1.36206794218215208048e+02), /* 0x4061069E, 0x0EE8878F */
-    _F_64(2.70470278658083486789e+02), /* 0x4070E786, 0x42EA079B */
-    _F_64(1.53875394208320329881e+02), /* 0x40633C03, 0x3AB6FAFF */
-    _F_64(1.46576176948256193810e+01), /* 0x402D50B3, 0x44391809 */
-};
-
-static __float64
-pzero(__float64 x)
-{
-    const __float64 *p, *q;
-    __float64        z, r, s;
-    __int32_t        ix;
-    GET_HIGH_WORD(ix, x);
-    ix &= 0x7fffffff;
-    if (ix >= 0x41b00000) {
-        return one;
-    } else if (ix >= 0x40200000) {
-        p = pR8;
-        q = pS8;
-    } else if (ix >= 0x40122E8B) {
-        p = pR5;
-        q = pS5;
-    } else if (ix >= 0x4006DB6D) {
-        p = pR3;
-        q = pS3;
-    } else {
-        p = pR2;
-        q = pS2;
-    }
-    z = one / (x * x);
-    r = p[0] + z * (p[1] + z * (p[2] + z * (p[3] + z * (p[4] + z * p[5]))));
-    s = one + z * (q[0] + z * (q[1] + z * (q[2] + z * (q[3] + z * q[4]))));
-    return one + r / s;
-}
-
-/* For x >= 8, the asymptotic expansions of qzero is
- *	-1/8 s + 75/1024 s^3 - ..., where s = 1/x.
- * We approximate qzero by
- * 	qzero(x) = s*(-1.25 + (R/S))
- * where  R = qR0 + qR1*s^2 + qR2*s^4 + ... + qR5*s^10
- * 	  S = 1 + qS0*s^2 + ... + qS5*s^12
- * and
- *	| qzero(x)/s +1.25-R/S | <= 2  ** ( -61.22)
- */
-static const __float64 qR8[6] = {
-    /* for x in [inf, 8]=1/[0,0.125] */
-    _F_64(0.00000000000000000000e+00), /* 0x00000000, 0x00000000 */
-    _F_64(7.32421874999935051953e-02), /* 0x3FB2BFFF, 0xFFFFFE2C */
-    _F_64(1.17682064682252693899e+01), /* 0x40278952, 0x5BB334D6 */
-    _F_64(5.57673380256401856059e+02), /* 0x40816D63, 0x15301825 */
-    _F_64(8.85919720756468632317e+03), /* 0x40C14D99, 0x3E18F46D */
-    _F_64(3.70146267776887834771e+04), /* 0x40E212D4, 0x0E901566 */
-};
-static const __float64 qS8[6] = {
-    _F_64(1.63776026895689824414e+02),  /* 0x406478D5, 0x365B39BC */
-    _F_64(8.09834494656449805916e+03),  /* 0x40BFA258, 0x4E6B0563 */
-    _F_64(1.42538291419120476348e+05),  /* 0x41016652, 0x54D38C3F */
-    _F_64(8.03309257119514397345e+05),  /* 0x412883DA, 0x83A52B43 */
-    _F_64(8.40501579819060512818e+05),  /* 0x4129A66B, 0x28DE0B3D */
-    _F_64(-3.43899293537866615225e+05), /* 0xC114FD6D, 0x2C9530C5 */
-};
-
-static const __float64 qR5[6] = {
-    /* for x in [8,4.5454]=1/[0.125,0.22001] */
-    _F_64(1.84085963594515531381e-11), /* 0x3DB43D8F, 0x29CC8CD9 */
-    _F_64(7.32421766612684765896e-02), /* 0x3FB2BFFF, 0xD172B04C */
-    _F_64(5.83563508962056953777e+00), /* 0x401757B0, 0xB9953DD3 */
-    _F_64(1.35111577286449829671e+02), /* 0x4060E392, 0x0A8788E9 */
-    _F_64(1.02724376596164097464e+03), /* 0x40900CF9, 0x9DC8C481 */
-    _F_64(1.98997785864605384631e+03), /* 0x409F17E9, 0x53C6E3A6 */
-};
-static const __float64 qS5[6] = {
-    _F_64(8.27766102236537761883e+01),  /* 0x4054B1B3, 0xFB5E1543 */
-    _F_64(2.07781416421392987104e+03),  /* 0x40A03BA0, 0xDA21C0CE */
-    _F_64(1.88472887785718085070e+04),  /* 0x40D267D2, 0x7B591E6D */
-    _F_64(5.67511122894947329769e+04),  /* 0x40EBB5E3, 0x97E02372 */
-    _F_64(3.59767538425114471465e+04),  /* 0x40E19118, 0x1F7A54A0 */
-    _F_64(-5.35434275601944773371e+03), /* 0xC0B4EA57, 0xBEDBC609 */
-};
-
-static const __float64 qR3[6] = {
-    /* for x in [4.547,2.8571]=1/[0.2199,0.35001] */
-    _F_64(4.37741014089738620906e-09), /* 0x3E32CD03, 0x6ADECB82 */
-    _F_64(7.32411180042911447163e-02), /* 0x3FB2BFEE, 0x0E8D0842 */
-    _F_64(3.34423137516170720929e+00), /* 0x400AC0FC, 0x61149CF5 */
-    _F_64(4.26218440745412650017e+01), /* 0x40454F98, 0x962DAEDD */
-    _F_64(1.70808091340565596283e+02), /* 0x406559DB, 0xE25EFD1F */
-    _F_64(1.66733948696651168575e+02), /* 0x4064D77C, 0x81FA21E0 */
-};
-static const __float64 qS3[6] = {
-    _F_64(4.87588729724587182091e+01),  /* 0x40486122, 0xBFE343A6 */
-    _F_64(7.09689221056606015736e+02),  /* 0x40862D83, 0x86544EB3 */
-    _F_64(3.70414822620111362994e+03),  /* 0x40ACF04B, 0xE44DFC63 */
-    _F_64(6.46042516752568917582e+03),  /* 0x40B93C6C, 0xD7C76A28 */
-    _F_64(2.51633368920368957333e+03),  /* 0x40A3A8AA, 0xD94FB1C0 */
-    _F_64(-1.49247451836156386662e+02), /* 0xC062A7EB, 0x201CF40F */
-};
-
-static const __float64 qR2[6] = {
-    /* for x in [2.8570,2]=1/[0.3499,0.5] */
-    _F_64(1.50444444886983272379e-07), /* 0x3E84313B, 0x54F76BDB */
-    _F_64(7.32234265963079278272e-02), /* 0x3FB2BEC5, 0x3E883E34 */
-    _F_64(1.99819174093815998816e+00), /* 0x3FFFF897, 0xE727779C */
-    _F_64(1.44956029347885735348e+01), /* 0x402CFDBF, 0xAAF96FE5 */
-    _F_64(3.16662317504781540833e+01), /* 0x403FAA8E, 0x29FBDC4A */
-    _F_64(1.62527075710929267416e+01), /* 0x403040B1, 0x71814BB4 */
-};
-static const __float64 qS2[6] = {
-    _F_64(3.03655848355219184498e+01),  /* 0x403E5D96, 0xF7C07AED */
-    _F_64(2.69348118608049844624e+02),  /* 0x4070D591, 0xE4D14B40 */
-    _F_64(8.44783757595320139444e+02),  /* 0x408A6645, 0x22B3BF22 */
-    _F_64(8.82935845112488550512e+02),  /* 0x408B977C, 0x9C5CC214 */
-    _F_64(2.12666388511798828631e+02),  /* 0x406A9553, 0x0E001365 */
-    _F_64(-5.31095493882666946917e+00), /* 0xC0153E6A, 0xF8B32931 */
-};
-
-static __float64
-qzero(__float64 x)
-{
-    const __float64 *p, *q;
-    __float64        s, r, z;
-    __int32_t        ix;
-    GET_HIGH_WORD(ix, x);
-    ix &= 0x7fffffff;
-    if (ix >= 0x41b00000) {
-        return _F_64(-.125) / x;
-    } else if (ix >= 0x40200000) {
-        p = qR8;
-        q = qS8;
-    } else if (ix >= 0x40122E8B) {
-        p = qR5;
-        q = qS5;
-    } else if (ix >= 0x4006DB6D) {
-        p = qR3;
-        q = qS3;
-    } else {
-        p = qR2;
-        q = qS2;
-    }
-    z = one / (x * x);
-    r = p[0] + z * (p[1] + z * (p[2] + z * (p[3] + z * (p[4] + z * p[5]))));
-    s = one + z * (q[0] + z * (q[1] + z * (q[2] + z * (q[3] + z * (q[4] + z * q[5])))));
-    return (_F_64(-.125) + r / s) / x;
-}
-
-#endif /* _NEED_FLOAT64 */
+#endif

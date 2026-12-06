@@ -54,6 +54,7 @@ _cchshf(float x, float *c, float *s)
     }
 }
 
+/* relative size of the last term ending the series, about 2^-25 */
 #define MACHEPF 3.0e-8f
 
 /* Taylor series expansion for cosh(2y) - cos(2x) */

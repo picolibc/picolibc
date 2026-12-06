@@ -50,10 +50,12 @@ extern const int32_t  name(_expm1_fixed_c)[6];
 
 /*
  * 2^r - 1 = r (b1 + b2 r + b3 r^2) for 0 <= r < 1/32, coefficients
- * scaled by 2^32, from Sollya:
+ * scaled by 2^32, error 2^-33.5, from Sollya:
  *
- *   p = fpminimax(2^x - 1, [|1,2,3|], [|32,32,32|], [2^-40; 2^-5], fixed, absolute);
- *   dirtyinfnorm(p - (2^x - 1), [2^-40; 2^-5]);  (2^-33.5)
+ *   prec = 165!;
+ *   I = [2^-40; 2^-5];
+ *   p = fpminimax(2^x - 1, [|1,2,3|], [|32,32,32|], I, fixed, absolute);
+ *   for i from 1 to 3 do print("#define EXP2_B" @ i @ " " @ coeff(p, i) * 2^32 @ "u");
  */
 #define EXP2_B1 2977044705u
 #define EXP2_B2 1031719731u
@@ -84,7 +86,7 @@ exp2_fixed_hp(int64_t t, int *k)
 {
     uint32_t f = (uint32_t)t, r = f & 0x07ffffff, c = name(_exp2_fixed_tab)[f >> 27], p;
 
-    /* (ln 2)ⁿ/n! as Q32 */
+    /* (ln 2)ⁿ/n! as Q32, rounded to nearest */
     p = 0x0e35846cU + __mulhi32(0x0276556eU, r);
     p = 0x3d7f7bffU + __mulhi32(p, r);
     p = 0xb17217f8U + __mulhi32(p, r);
@@ -143,6 +145,7 @@ static __always_inline float
 exp_fixed_cosh(uint32_t ax, uint32_t sign, int minus)
 {
     int      k;
+    /* 1/ln 2 = log2(e) as Q62 */
     uint32_t mm = exp2_fixed(__math_mulf_q32(ax, 0x5c551d94ae0bf85eULL, 0), &k);
     uint32_t rr = 2 + 2 * k >= 32 ? 0 : __recip32(mm << 1) >> (2 + 2 * k);
     uint64_t s = minus ? (uint64_t)mm - rr : (uint64_t)mm + rr;
