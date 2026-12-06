@@ -51,6 +51,15 @@ complex[] worst_values = {
 	cmplx(0x1.30f74319c07e30p-49, -0x1.45e1c219a54d80p+792),
 	cmplx(0x1.a19049ccebe340p-6, 0x1.00000000057280p+0),
 	cmplx(0x1.09788496f8f830p-31, -0x1.dfb0738a049630p-4),
+	/* worst cases before exp, cos and sin were pairs */
+	cmplx(0x1.5ce04ap+6, -0x1.000000p+0),
+	cmplx(-0x1.aec0647ec6fcc0p+1, -0x1.e5b21774083a20p+147),
+	/* worst cases with the pairs */
+	cmplx(0x1.0350ef5f57a1e0p-48, 0x1.d4c5f95fd1a080p+976),
+	cmplx(0x1.ffffffffffffffd4p-1, 0x1.f31923122a2f3a58p+1),
+	/* subnormal results and exp(x) beyond the format with a finite product */
+	cmplx(-0x1.740000p+9, 0x1.000000p+0),
+	cmplx(0x1.630000p+9, 0x1.921fb54442d180p+0),
 };
 
 void
