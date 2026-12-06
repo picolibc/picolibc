@@ -192,6 +192,29 @@
 #define __section(x)
 #endif
 
+/*
+ * Read-only table data that needs no RAM copy. Classic AVR keeps
+ * .rodata in RAM, so this places the data in program memory with the
+ * __flash named address space. That is a type qualifier: pointers to
+ * such data need it too. Empty elsewhere, including C++, and where
+ * .rodata already lives in flash (avrxmega3, avrtiny,
+ * -mno-rodata-in-ram). gcc only accepts __flash with GNU keywords
+ * (-std=gnu*, or -fasm as the library is built).
+ */
+#if defined(__AVR__) && !defined(__cplusplus)                                                    \
+    && (defined(__flash) || (defined(__FLASH) && (!defined(__STRICT_ANSI__) || defined(_LIBC))))
+#if defined(__AVR_RODATA_IN_RAM__)
+#if __AVR_RODATA_IN_RAM__
+#define __rodata __flash
+#endif
+#elif __AVR_ARCH__ != 100 && __AVR_ARCH__ != 103
+#define __rodata __flash
+#endif
+#endif
+#ifndef __rodata
+#define __rodata
+#endif
+
 #ifdef _LIBC
 /*
  * Don't warn about internal use of constructor and destructor

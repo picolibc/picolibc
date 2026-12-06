@@ -468,6 +468,13 @@ native_c_args += c_prep_flags + c_flags
 test_c_args = c_args + ['-D_TEST_LIBC']
 c_args += ['-D_LIBC', '-U_FORTIFY_SOURCE']
 
+# gcc only accepts avr's __flash, used by __rodata in sys/cdefs.h,
+# with GNU keywords enabled, and silently turns __flash pointers into
+# generic ones without -Waddr-space-convert
+if host_cpu_family == 'avr'
+  c_args += cc.get_supported_arguments(['-fasm', '-Waddr-space-convert'])
+endif
+
 if have_cplusplus
   test_cpp_args = cpp_args + ['-D_TEST_LIBC']
   cpp_args += ['-D_LIBC', '-U_FORTIFY_SOURCE']
