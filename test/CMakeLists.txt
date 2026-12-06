@@ -38,6 +38,7 @@ set(tests
   test-atomic
   test-c17-names
   test-environ
+  test-float-runtime
   test-getdate
   test-getopt
   test-hello

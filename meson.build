@@ -2140,6 +2140,43 @@ foreach params : targets
   endif
 endforeach
 
+# avr-gcc's libgcc leaves the single-precision float runtime to the C
+# library. CI doesn't run avr tests, so make sure a program using float
+# links against picolibc alone whenever avr is built. avrtiny has no
+# float runtime, in AVR-LibC either. The routines use libgcc's
+# __negsi2 and __negdi2, and clang with -nostdlib doesn't find
+# libgcc unless told where it is.
+if host_cpu_family == 'avr' and runtime_lib == []
+  message('no libgcc found, skipping avr float runtime link check')
+elif host_cpu_family == 'avr' and c_sanitize_flags != [] and not sanitize_trap_on_error
+  # the sanitizer handlers need stdio and don't fit
+  message('sanitizer handlers linked, skipping avr float runtime link check')
+elif host_cpu_family == 'avr'
+  foreach params : targets
+    target = params['name']
+    target_c_args = params['c_args']
+    if cc.get_define('__AVR_TINY__', args: target_c_args) != ''
+      continue
+    endif
+    _lib = get_variable('lib_c_link' + target)
+    # short-calls parts have at most 8 KB of flash, where rcall wraps
+    _wrap = []
+    if cc.get_define('__AVR_SHORT_CALLS__', args: target_c_args) != ''
+      _wrap = ['-Wl,--pmem-wrap-around=8k']
+    endif
+    executable('float-runtime-link' + target,
+               'test/test-float-runtime.c',
+               # -Os, so the checks fit 8 KB parts in -O2 builds too
+               c_args: target_c_args + c_args + ['-DFLOAT_RUNTIME_LINK_ONLY', '-Os'],
+               link_args: target_c_args + _wrap + ['-nostartfiles', '-Wl,--entry=main',
+                                                   _lib.full_path()] + runtime_lib,
+               link_depends: [_lib],
+               include_directories: inc,
+               build_by_default: true,
+               install: false)
+  endforeach
+endif
+
 if enable_tests
   subdir('test')
 endif
