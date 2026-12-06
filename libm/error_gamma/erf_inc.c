@@ -210,6 +210,12 @@ name(erf)(float_t x)
     if (ax < ERF_MID_LO) {
         if (x == 0)
             return x;
+        /* x * 0.128 underflows; scale so it doesn't flush to zero without subnormals */
+        if (ax < FLOAT_MIN * float_f(8.0)) {
+            float_t xs = x * float_f(8.0);
+
+            return (xs + erf_small(xs)) * float_f(0.125);
+        }
         return x + erf_small(x);
     }
     if (ax < ERF_TAIL_LO) {
