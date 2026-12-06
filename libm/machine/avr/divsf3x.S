@@ -118,9 +118,20 @@ ENTRY	__divsf3_pse		; post split entry
 	cpc	rB1, rA1
 	cpc	rB2, rA2
 	cpc	rBE, rAE
-	ldi	rAE, 0x80
+	breq	17f
+	brcs	18f
+  ; less than half: keep a sticky bit unless the remainder is zero,
+  ; for rounding after denormalization
+	or	rA0, rA1
+	or	rA0, rA2
+	or	rA0, rAE
+	ldi	rAE, 0
 	breq	4f
-	sbc	rAE, rAE
+	ldi	rAE, 1
+	rjmp	4f
+17:	ldi	rAE, 0x80	; exactly half
+	rjmp	4f
+18:	ldi	rAE, 0xff	; more than half
 
 4:	mov	rA2, r0
 	X_movw	rA0, ZL
@@ -147,7 +158,9 @@ ENTRY	__divsf3_pse		; post split entry
 	ror	rA0
 	ror	rAE
 	ror	ZH
-	subi	rA3, -1
+	brcc	16f
+	ori	ZH, 1		; sticky
+16:	subi	rA3, -1
 	brne	14b
   ; pack
 15:	lsl	rA2
