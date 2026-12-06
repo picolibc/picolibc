@@ -41,6 +41,9 @@
 #define TEST_FUNC sqrt
 #include "test-math.h"
 
+#define SPECIAL_ARGS(N, v)       SPECIAL_ARG(N, _x, (v)->x)
+#define SPECIAL_PRINT_ARGS(N, v) printf(FMT##N, P##N((v)->x))
+
 #ifdef __sh__
 #if !(defined(__SH4__) || defined(__SH4_SINGLE__) || defined(__SH4_SINGLE_ONLY__))
 /* The GDB simulator doesn't support floating-point exceptions */
@@ -217,8 +220,39 @@ VEC(32, binary32) = {
 };
 #undef REAL
 TEST_FORMAT(32, binary32, TEST_FUNC_32, FMT32, P32, SKIP_DENORM32, 0)
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary32      x, y;
+    int           exc;
+    unsigned char err, flags;
+} special_32[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                  32
+#define REAL(r32, r64, r80, r80m, r128) r32
+#include "test-sqrt.h"
+#undef REAL
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+
+static int
+specials_32(void)
+{
+    int ret = 1;
+
+    TEST_SPECIALS(32, 32, special_32, TEST_FUNC_32(_x), 0)
+#ifdef TEST_ALIAS32
+    TEST_SPECIALS(32, 32D, special_32, TEST_FUNC_32D(_x), 0)
+#endif
+    return !ret;
+}
 #else
-#define test_32() 0
+#define specials_32() 0
+#endif
+#else
+#define test_32()     0
+#define specials_32() 0
 #endif
 
 #if defined(HAS_BINARY64)
@@ -228,8 +262,39 @@ VEC(64, binary64) = {
 };
 #undef REAL
 TEST_FORMAT(64, binary64, TEST_FUNC_64, FMT64, P64, SKIP_DENORM64, 0)
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary64      x, y;
+    int           exc;
+    unsigned char err, flags;
+} special_64[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                  64
+#define REAL(r32, r64, r80, r80m, r128) r64
+#include "test-sqrt.h"
+#undef REAL
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+
+static int
+specials_64(void)
+{
+    int ret = 1;
+
+    TEST_SPECIALS(64, 64, special_64, TEST_FUNC_64(_x), 0)
+#ifdef TEST_ALIAS64
+    TEST_SPECIALS(64, 64L, special_64, TEST_FUNC_64L(_x), 0)
+#endif
+    return !ret;
+}
 #else
-#define test_64() 0
+#define specials_64() 0
+#endif
+#else
+#define test_64()     0
+#define specials_64() 0
 #endif
 
 #if defined(HAS_BINARY80)
@@ -239,8 +304,36 @@ VEC(80, binary80) = {
 };
 #undef REAL
 TEST_FORMAT(80, binary80, TEST_FUNC_80, FMT80, P80, SKIP_DENORM80, skip_binary80())
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary80      x, y;
+    int           exc;
+    unsigned char err, flags;
+} special_80[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                  80
+#define REAL(r32, r64, r80, r80m, r128) REAL80(r80, r80m)
+#include "test-sqrt.h"
+#undef REAL
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+
+static int
+specials_80(void)
+{
+    int ret = 1;
+
+    TEST_SPECIALS(80, 80, special_80, TEST_FUNC_80(_x), 0)
+    return !ret;
+}
 #else
-#define test_80() 0
+#define specials_80() 0
+#endif
+#else
+#define test_80()     0
+#define specials_80() 0
 #endif
 
 #if defined(HAS_BINARY128)
@@ -250,14 +343,48 @@ VEC(128, binary128) = {
 };
 #undef REAL
 TEST_FORMAT(128, binary128, TEST_FUNC_128, FMT128, P128, SKIP_DENORM128, 0)
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary128     x, y;
+    int           exc;
+    unsigned char err, flags;
+} special_128[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                  128
+#define REAL(r32, r64, r80, r80m, r128) r128
+#include "test-sqrt.h"
+#undef REAL
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+
+static int
+specials_128(void)
+{
+    int ret = 1;
+
+    TEST_SPECIALS(128, 128, special_128, TEST_FUNC_128(_x), 0)
+    return !ret;
+}
 #else
-#define test_128() 0
+#define specials_128() 0
+#endif
+#else
+#define test_128()     0
+#define specials_128() 0
 #endif
 
 int
 main(void)
 {
     int errors = test_32() + test_64() + test_80() + test_128();
+
+    errors += specials_32() + specials_64() + specials_128();
+#ifdef HAS_BINARY80
+    if (!skip_binary80())
+        errors += specials_80();
+#endif
 
     if (errors)
         printf("%d errors\n", errors);

@@ -362,9 +362,25 @@ real[] worst_values = {
 	0x1.ab4702177ffe6661dbedf98f020ep-3914,
 };
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_one(nan_arg, nan_arg, 0, 0, 0);
+	special_real_one(snan_arg, nan_arg, E_INVALID, 0, 0);
+	special_real_one(plus_zero, plus_zero, 0, 0, 0);
+	special_real_one(minus_zero, minus_zero, 0, 0, 0);
+	special_real_one(plus_inf, plus_inf, 0, 0, 0);
+	special_real_one(minus_inf, nan_arg, E_INVALID, ERR_EDOM, 0);
+	special_real_one(-2, nan_arg, E_INVALID, ERR_EDOM, 0);
+	special_real_one(2, sqrt(2), E_INEXACT, 0, 0);
+	special_real_one(4, 2, 0, 0, F_INEXACT);
+}
+
 void
 main()
 {
+	specials();
 	clamp_args = true;
 	for (int i = 0; i < dim(worst_values); i++)
 		check(worst_values[i]);

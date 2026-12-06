@@ -157,36 +157,6 @@ makemathname(test_canonicalize_snan)(void)
         return makemathname(infval);
     return output;
 }
-static FLOAT_T
-makemathname(test_cbrt_0)(void)
-{
-    return makemathname(cbrt)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_cbrt_neg0)(void)
-{
-    return makemathname(cbrt)(-makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_cbrt_inf)(void)
-{
-    return makemathname(cbrt)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_cbrt_neginf)(void)
-{
-    return makemathname(cbrt)(-makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_cbrt_qnan)(void)
-{
-    return makemathname(cbrt)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_cbrt_snan)(void)
-{
-    return makemathname(cbrt)(makemathname(snanval));
-}
 
 static FLOAT_T
 makemathname(test_drem_0)(void)
@@ -276,39 +246,6 @@ makemathname(test_erf_small)(void)
 }
 
 #endif /* SIMPLE_MATH_ONLY */
-
-static FLOAT_T
-makemathname(test_fabs_qnan)(void)
-{
-    return makemathname(fabs)(makemathname(qnanval));
-}
-#ifndef SKIP_SNAN_CHECKS
-static FLOAT_T
-makemathname(test_fabs_snan)(void)
-{
-    return makemathname(fabs)(makemathname(snanval));
-}
-#endif
-static FLOAT_T
-makemathname(test_fabs_0)(void)
-{
-    return makemathname(fabs)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_fabs_neg0)(void)
-{
-    return makemathname(fabs)(-makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_fabs_inf)(void)
-{
-    return makemathname(fabs)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_fabs_neginf)(void)
-{
-    return makemathname(fabs)(-makemathname(infval));
-}
 
 #ifndef SIMPLE_MATH_ONLY
 
@@ -1046,74 +983,6 @@ makemathname(test_fromfp_3_25_4)(void)
 }
 
 #endif
-
-static FLOAT_T
-makemathname(test_hypot_big)(void)
-{
-    return makemathname(hypot)(makemathname(big), makemathname(big));
-}
-static FLOAT_T
-makemathname(test_hypot_1_qnan)(void)
-{
-    return makemathname(hypot)(makemathname(one), makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_hypot_qnan_1)(void)
-{
-    return makemathname(hypot)(makemathname(qnanval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_hypot_inf_qnan)(void)
-{
-    return makemathname(hypot)(makemathname(infval), makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_hypot_neginf_qnan)(void)
-{
-    return makemathname(hypot)(-makemathname(infval), makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_hypot_qnan_inf)(void)
-{
-    return makemathname(hypot)(makemathname(qnanval), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_hypot_qnan_neginf)(void)
-{
-    return makemathname(hypot)(makemathname(qnanval), -makemathname(infval));
-}
-#ifndef SKIP_SNAN_CHECKS
-static FLOAT_T
-makemathname(test_hypot_snan_inf)(void)
-{
-    return makemathname(hypot)(makemathname(snanval), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_hypot_snan_neginf)(void)
-{
-    return makemathname(hypot)(makemathname(snanval), -makemathname(infval));
-}
-#endif
-static FLOAT_T
-makemathname(test_hypot_1_inf)(void)
-{
-    return makemathname(hypot)(makemathname(one), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_hypot_1_neginf)(void)
-{
-    return makemathname(hypot)(makemathname(one), -makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_hypot_inf_1)(void)
-{
-    return makemathname(hypot)(makemathname(infval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_hypot_neginf_1)(void)
-{
-    return makemathname(hypot)(-makemathname(infval), makemathname(one));
-}
 
 static long long
 makemathname(test_fpclassify_snan)(void)
@@ -2392,313 +2261,6 @@ makemathname(test_gamma_negbig)(void)
 #ifndef SIMPLE_MATH_ONLY
 
 static FLOAT_T
-makemathname(test_pow_neg_half)(void)
-{
-    return makemathname(pow)(-makemathname(two), makemathname(half));
-}
-static FLOAT_T
-makemathname(test_pow_big)(void)
-{
-    return makemathname(pow)(makemathname(two), makemathname(big));
-}
-static FLOAT_T
-makemathname(test_pow_negbig)(void)
-{
-    return makemathname(pow)(-makemathname(big), makemathname(three));
-}
-static FLOAT_T
-makemathname(test_pow_tiny)(void)
-{
-    return makemathname(pow)(makemathname(two), -makemathname(big));
-}
-static FLOAT_T
-makemathname(test_pow_1_1)(void)
-{
-    return makemathname(pow)(makemathname(one), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_pow_1_2)(void)
-{
-    return makemathname(pow)(makemathname(one), makemathname(two));
-}
-static FLOAT_T
-makemathname(test_pow_1_neg2)(void)
-{
-    return makemathname(pow)(makemathname(one), makemathname(two));
-}
-static FLOAT_T
-makemathname(test_pow_1_inf)(void)
-{
-    return makemathname(pow)(makemathname(one), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_1_neginf)(void)
-{
-    return makemathname(pow)(makemathname(one), -makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_1_qnan)(void)
-{
-    return makemathname(pow)(makemathname(one), makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_pow_qnan_0)(void)
-{
-    return makemathname(pow)(makemathname(qnanval), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_pow_qnan_neg0)(void)
-{
-    return makemathname(pow)(makemathname(qnanval), -makemathname(zero));
-}
-#ifndef SKIP_SNAN_CHECKS
-static FLOAT_T
-makemathname(test_pow_1_snan)(void)
-{
-    return makemathname(pow)(makemathname(one), makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_pow_snan_0)(void)
-{
-    return makemathname(pow)(makemathname(snanval), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_pow_snan_neg0)(void)
-{
-    return makemathname(pow)(makemathname(snanval), -makemathname(zero));
-}
-#endif
-static FLOAT_T
-makemathname(test_pow_1_0)(void)
-{
-    return makemathname(pow)(makemathname(one), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_pow_1_neg0)(void)
-{
-    return makemathname(pow)(makemathname(one), -makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_pow_0_0)(void)
-{
-    return makemathname(pow)(makemathname(zero), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_pow_0_neg0)(void)
-{
-    return makemathname(pow)(makemathname(zero), -makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_pow_inf_0)(void)
-{
-    return makemathname(pow)(makemathname(infval), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_pow_inf_neg0)(void)
-{
-    return makemathname(pow)(makemathname(infval), -makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_pow_0_odd)(void)
-{
-    return makemathname(pow)(makemathname(zero), makemathname(three));
-}
-static FLOAT_T
-makemathname(test_pow_neg0_odd)(void)
-{
-    return makemathname(pow)(-makemathname(zero), makemathname(three));
-}
-static FLOAT_T
-makemathname(test_pow_neg1_inf)(void)
-{
-    return makemathname(pow)(-makemathname(one), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_neg1_neginf)(void)
-{
-    return makemathname(pow)(-makemathname(one), -makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_half_neginf)(void)
-{
-    return makemathname(pow)(makemathname(half), -makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_neghalf_neginf)(void)
-{
-    return makemathname(pow)(-makemathname(half), -makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_2_neginf)(void)
-{
-    return makemathname(pow)(makemathname(two), -makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_neg2_neginf)(void)
-{
-    return makemathname(pow)(-makemathname(two), -makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_half_inf)(void)
-{
-    return makemathname(pow)(makemathname(half), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_neghalf_inf)(void)
-{
-    return makemathname(pow)(-makemathname(half), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_2_inf)(void)
-{
-    return makemathname(pow)(makemathname(two), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_2_qnan)(void)
-{
-    return makemathname(pow)(makemathname(two), makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_pow_2_snan)(void)
-{
-    return makemathname(pow)(makemathname(two), makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_pow_neg2_inf)(void)
-{
-    return makemathname(pow)(-makemathname(two), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_neginf_negodd)(void)
-{
-    return makemathname(pow)(-makemathname(infval), -makemathname(three));
-}
-static FLOAT_T
-makemathname(test_pow_neginf_neghalf)(void)
-{
-    return makemathname(pow)(-makemathname(infval), -makemathname(half));
-}
-static FLOAT_T
-makemathname(test_pow_neginf_neg2)(void)
-{
-    return makemathname(pow)(-makemathname(infval), -makemathname(two));
-}
-static FLOAT_T
-makemathname(test_pow_neginf_odd)(void)
-{
-    return makemathname(pow)(-makemathname(infval), makemathname(three));
-}
-static FLOAT_T
-makemathname(test_pow_neginf_half)(void)
-{
-    return makemathname(pow)(-makemathname(infval), makemathname(half));
-}
-static FLOAT_T
-makemathname(test_pow_neginf_2)(void)
-{
-    return makemathname(pow)(-makemathname(infval), makemathname(two));
-}
-static FLOAT_T
-makemathname(test_pow_inf_neg2)(void)
-{
-    return makemathname(pow)(makemathname(infval), -makemathname(two));
-}
-static FLOAT_T
-makemathname(test_pow_inf_2)(void)
-{
-    return makemathname(pow)(makemathname(infval), makemathname(two));
-}
-static FLOAT_T
-makemathname(test_pow_0_neg2)(void)
-{
-    return makemathname(pow)(makemathname(zero), -makemathname(two));
-}
-static FLOAT_T
-makemathname(test_pow_neg0_neg2)(void)
-{
-    return makemathname(pow)(-makemathname(zero), -makemathname(two));
-}
-static FLOAT_T
-makemathname(test_pow_0_neghalf)(void)
-{
-    return makemathname(pow)(makemathname(zero), -makemathname(half));
-}
-static FLOAT_T
-makemathname(test_pow_neg0_neghalf)(void)
-{
-    return makemathname(pow)(-makemathname(zero), -makemathname(half));
-}
-static FLOAT_T
-makemathname(test_pow_0_neg3)(void)
-{
-    return makemathname(pow)(makemathname(zero), -makemathname(three));
-}
-static FLOAT_T
-makemathname(test_pow_neg0_neg3)(void)
-{
-    return makemathname(pow)(-makemathname(zero), -makemathname(three));
-}
-static FLOAT_T
-makemathname(test_pow_negsmall_negbigodd)(void)
-{
-    return makemathname(pow)(-makemathname(small), -makemathname(bigodd));
-}
-static FLOAT_T
-makemathname(test_pow_negbig_bigodd)(void)
-{
-    return makemathname(pow)(-makemathname(big), makemathname(bigodd));
-}
-static FLOAT_T
-makemathname(test_pow_negsmall_negbigeven)(void)
-{
-    return makemathname(pow)(-makemathname(small), -makemathname(bigeven));
-}
-static FLOAT_T
-makemathname(test_pow_negbig_bigeven)(void)
-{
-    return makemathname(pow)(-makemathname(big), makemathname(bigeven));
-}
-static FLOAT_T
-makemathname(test_pow_min_neg1)(void)
-{
-    return makemathname(pow)(makemathname(min_val), -makemathname(one));
-}
-static FLOAT_T
-makemathname(test_pow_negmin_neg1)(void)
-{
-    return makemathname(pow)(-makemathname(min_val), -makemathname(one));
-}
-static FLOAT_T
-makemathname(test_pow_inf_inf)(void)
-{
-    return makemathname(pow)(makemathname(infval), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_neginf_inf)(void)
-{
-    return makemathname(pow)(-makemathname(infval), makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_inf_neginf)(void)
-{
-    return makemathname(pow)(makemathname(infval), -makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_neginf_neginf)(void)
-{
-    return makemathname(pow)(-makemathname(infval), -makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_pow_inf_big)(void)
-{
-    return makemathname(pow)(makemathname(infval), makemathname(big));
-}
-static FLOAT_T
-makemathname(test_pow_neginf_big)(void)
-{
-    return makemathname(pow)(-makemathname(infval), makemathname(big));
-}
-static FLOAT_T
 makemathname(test_remainder_0)(void)
 {
     return makemathname(remainder)(makemathname(two), makemathname(zero));
@@ -2787,52 +2349,6 @@ makemathname(test_remquo_1_2)(void)
 }
 
 #endif
-
-static FLOAT_T
-makemathname(test_sqrt_qnan)(void)
-{
-    return makemathname(sqrt)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_sqrt_snan)(void)
-{
-    return makemathname(sqrt)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_sqrt_0)(void)
-{
-    return makemathname(sqrt)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_sqrt_neg0)(void)
-{
-    return makemathname(sqrt)(-makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_sqrt_inf)(void)
-{
-    return makemathname(sqrt)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_sqrt_neginf)(void)
-{
-    return makemathname(sqrt)(-makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_sqrt_neg)(void)
-{
-    return makemathname(sqrt)(-makemathname(two));
-}
-static FLOAT_T
-makemathname(test_sqrt_2)(void)
-{
-    return makemathname(sqrt)(makemathname(two));
-}
-static FLOAT_T
-makemathname(test_sqrt_4)(void)
-{
-    return makemathname(sqrt)(makemathname(two) * makemathname(two));
-}
 
 #ifndef SIMPLE_MATH_ONLY
 
@@ -2982,13 +2498,6 @@ TEST_CONST struct {
     TEST(canonicalize_qnan, (FLOAT_T)NAN, 0, 0),
     TEST(canonicalize_snan, (FLOAT_T)NAN, FE_INVALID, 0),
 
-    TEST(cbrt_0, (FLOAT_T)0.0, 0, 0),
-    TEST(cbrt_neg0, -(FLOAT_T)0.0, 0, 0),
-    TEST(cbrt_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(cbrt_neginf, -(FLOAT_T)INFINITY, 0, 0),
-    TEST(cbrt_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(cbrt_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-
     TEST(drem_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
     TEST(drem_qnan_1, (FLOAT_T)NAN, 0, 0),
     TEST(drem_1_qnan, (FLOAT_T)NAN, 0, 0),
@@ -3010,14 +2519,6 @@ TEST_CONST struct {
           FE_UNDERFLOW, 0, FLAG_DENORM),
 
 #endif
-    TEST(fabs_qnan, (FLOAT_T)NAN, 0, 0),
-#ifndef SKIP_SNAN_CHECKS
-    TEST(fabs_snan, (FLOAT_T)sNAN_RET, sNAN_EXCEPTION, 0),
-#endif
-    TEST(fabs_0, (FLOAT_T)0.0, 0, 0),
-    TEST(fabs_neg0, (FLOAT_T)0.0, 0, 0),
-    TEST(fabs_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(fabs_neginf, (FLOAT_T)INFINITY, 0, 0),
 
 #ifndef SIMPLE_MATH_ONLY
     TEST(fdim_qnan_1, (FLOAT_T)NAN, 0, 0),
@@ -3216,22 +2717,6 @@ TEST_CONST struct {
 
 #endif
 
-    TEST(hypot_big, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
-    TEST(hypot_1_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(hypot_qnan_1, (FLOAT_T)NAN, 0, 0),
-    TEST(hypot_inf_qnan, (FLOAT_T)INFINITY, 0, 0),
-    TEST(hypot_neginf_qnan, (FLOAT_T)INFINITY, 0, 0),
-    TEST(hypot_qnan_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(hypot_qnan_neginf, (FLOAT_T)INFINITY, 0, 0),
-#ifndef SKIP_SNAN_CHECKS
-    TEST(hypot_snan_inf, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(hypot_snan_neginf, (FLOAT_T)NAN, FE_INVALID, 0),
-#endif
-    TEST(hypot_1_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(hypot_1_neginf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(hypot_inf_1, (FLOAT_T)INFINITY, 0, 0),
-    TEST(hypot_neginf_1, (FLOAT_T)INFINITY, 0, 0),
-
 #ifndef SIMPLE_MATH_ONLY
 
 #ifndef NO_BESSEL_TESTS
@@ -3305,70 +2790,6 @@ TEST_CONST struct {
     TEST(nearbyint_negbig, -BIG, 0, 0),
     TEST(nearbyint_half, (FLOAT_T)0.0, 0, 0),
     TEST(nearbyint_neghalf, (FLOAT_T)-0.0, 0, 0),
-
-    TEST(pow_neg_half, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(pow_big, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
-    TEST(pow_negbig, (FLOAT_T)-INFINITY, FE_OVERFLOW, ERANGE),
-    TEST(pow_tiny, (FLOAT_T)0.0, FE_UNDERFLOW, ERANGE),
-    TEST(pow_1_1, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_1_2, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_1_neg2, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_1_inf, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_1_neginf, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_1_qnan, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_qnan_0, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_qnan_neg0, (FLOAT_T)1.0, 0, 0),
-#ifndef SKIP_SNAN_CHECKS
-    TEST(pow_1_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(pow_snan_0, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(pow_snan_neg0, (FLOAT_T)NAN, FE_INVALID, 0),
-#endif
-    TEST(pow_1_0, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_1_neg0, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_0_0, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_0_neg0, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_inf_0, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_inf_neg0, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_0_odd, (FLOAT_T)0.0, 0, 0),
-    TEST(pow_neg0_odd, (FLOAT_T)-0.0, 0, 0),
-    TEST(pow_neg1_inf, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_neg1_neginf, (FLOAT_T)1.0, 0, 0),
-    TEST(pow_half_neginf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(pow_neghalf_neginf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(pow_2_neginf, (FLOAT_T)0.0, 0, 0),
-    TEST(pow_neg2_neginf, (FLOAT_T)0.0, 0, 0),
-    TEST(pow_half_inf, (FLOAT_T)0.0, 0, 0),
-    TEST(pow_neghalf_inf, (FLOAT_T)0.0, 0, 0),
-    TEST(pow_2_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(pow_2_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(pow_2_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(pow_neg2_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(pow_neginf_negodd, (FLOAT_T)-0.0, 0, 0),
-    TEST(pow_neginf_neghalf, (FLOAT_T)0.0, 0, 0),
-    TEST(pow_neginf_neg2, (FLOAT_T)0.0, 0, 0),
-    TEST(pow_neginf_odd, (FLOAT_T)-INFINITY, 0, 0),
-    TEST(pow_neginf_half, (FLOAT_T)INFINITY, 0, 0),
-    TEST(pow_neginf_2, (FLOAT_T)INFINITY, 0, 0),
-    TEST(pow_inf_neg2, (FLOAT_T)0.0, 0, 0),
-    TEST(pow_inf_2, (FLOAT_T)INFINITY, 0, 0),
-    TEST(pow_0_neg2, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(pow_neg0_neg2, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(pow_0_neghalf, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(pow_neg0_neghalf, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(pow_0_neg3, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(pow_neg0_neg3, (FLOAT_T)-INFINITY, FE_DIVBYZERO, ERANGE),
-    TESTF(pow_negsmall_negbigodd, (FLOAT_T)-INFINITY, FE_OVERFLOW, ERANGE, FLAG_DENORM),
-    TEST(pow_negbig_bigodd, (FLOAT_T)-INFINITY, FE_OVERFLOW, ERANGE),
-    TESTF(pow_negsmall_negbigeven, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE, FLAG_DENORM),
-    TEST(pow_negbig_bigeven, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
-    TESTF(pow_min_neg1, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE, FLAG_DENORM),
-    TESTF(pow_negmin_neg1, (FLOAT_T)-INFINITY, FE_OVERFLOW, ERANGE, FLAG_DENORM),
-    TEST(pow_inf_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(pow_inf_neginf, (FLOAT_T)0, 0, 0),
-    TEST(pow_neginf_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(pow_neginf_neginf, (FLOAT_T)0, 0, 0),
-    TEST(pow_inf_big, (FLOAT_T)INFINITY, 0, 0),
-    TEST(pow_neginf_big, (FLOAT_T)INFINITY, 0, 0),
 
     TEST(remainder_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
     TEST(remainder_qnan_1, (FLOAT_T)NAN, 0, 0),
@@ -3478,17 +2899,6 @@ TEST_CONST struct {
     TESTF(roundeven_m3_5, (FLOAT_T)-4.0, 0, 0, FLAG_ZEROSIGN),
 
 #endif
-
-    TEST(sqrt_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(sqrt_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(sqrt_0, (FLOAT_T)0.0, 0, 0),
-    TEST(sqrt_neg0, (FLOAT_T)-0.0, 0, 0),
-    TEST(sqrt_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(sqrt_neginf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(sqrt_neg, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(sqrt_2, (FLOAT_T)1.41421356237309504880168872420969807856967187537694807317667973799L,
-         FE_INEXACT, 0),
-    TESTF(sqrt_4, (FLOAT_T)2.0, 0, 0, FLAG_CHECK_INEXACT),
 
 #ifndef SIMPLE_MATH_ONLY
 

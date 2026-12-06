@@ -255,9 +255,29 @@ worst_pair_t[] worst_values = {
 	{ .x = 0x1.26e2565522f899cafb2cce9436bdp10437, .y = -0x1.559d97f3119040974ef8154c93b3p10438 },
 };
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_real(big_arg, big_arg, plus_inf, E_OVERFLOW, ERR_ERANGE, 0);
+	special_real_real(1, nan_arg, nan_arg, 0, 0, 0);
+	special_real_real(nan_arg, 1, nan_arg, 0, 0, 0);
+	special_real_real(plus_inf, nan_arg, plus_inf, 0, 0, 0);
+	special_real_real(minus_inf, nan_arg, plus_inf, 0, 0, 0);
+	special_real_real(nan_arg, plus_inf, plus_inf, 0, 0, 0);
+	special_real_real(nan_arg, minus_inf, plus_inf, 0, 0, 0);
+	special_if("!defined(SKIP_SNAN_CHECKS)", void func() { special_real_real(snan_arg, plus_inf, nan_arg, E_INVALID, 0, 0); });
+	special_if("!defined(SKIP_SNAN_CHECKS)", void func() { special_real_real(snan_arg, minus_inf, nan_arg, E_INVALID, 0, 0); });
+	special_real_real(1, plus_inf, plus_inf, 0, 0, 0);
+	special_real_real(1, minus_inf, plus_inf, 0, 0, 0);
+	special_real_real(plus_inf, 1, plus_inf, 0, 0, 0);
+	special_real_real(minus_inf, 1, plus_inf, 0, 0, 0);
+}
+
 void
 main()
 {
+	specials();
 	worst_real_real(worst_values, hypot);
 	for (int i = 0; i < dim(test_values); i++) {
 		real xi = imprecise(test_values[i].x, prec);

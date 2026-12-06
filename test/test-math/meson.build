@@ -86,6 +86,7 @@ tests_dirs = {
   'power': [
     'test-cbrt',
     'test-compoundn',
+    'test-fabs',
     'test-hypot',
     'test-pow',
     'test-pown',
@@ -245,6 +246,7 @@ test_extra_c_args = {
   'test-copysign': arg_fnobuiltin,
   'test-cos': arg_fnobuiltin,
   'test-drem': arg_fnobuiltin,
+  'test-fabs': arg_fnobuiltin,
   'test-fdim': arg_fnobuiltin,
   'test-finite': arg_fnobuiltin,
   'test-fmax': arg_fnobuiltin,

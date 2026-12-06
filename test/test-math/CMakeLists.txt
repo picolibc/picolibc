@@ -88,6 +88,7 @@ set(tests_exponential
 set(tests_power
   test-cbrt
   test-compoundn
+  test-fabs
   test-hypot
   test-pow
   test-pown

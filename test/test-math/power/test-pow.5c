@@ -275,9 +275,77 @@ worst_pair_t[] worst_values = {
 	{ .x = 0x1.6c796bbab8ef80c363b00c62165ep1350, .y = 0x1.24913dd085f2cfb4a9c54bc61879p2 },
 };
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_real(-2, 0.5, nan_arg, E_INVALID, ERR_EDOM, 0);
+	special_real_real(2, big_arg, plus_inf, E_OVERFLOW, ERR_ERANGE, 0);
+	special_real_real(neg_arg(big_arg), 3, minus_inf, E_OVERFLOW, ERR_ERANGE, 0);
+	special_real_real(2, neg_arg(big_arg), plus_zero, E_UNDERFLOW, ERR_ERANGE, 0);
+	special_real_real(1, 1, 1, 0, 0, 0);
+	special_real_real(1, 2, 1, 0, 0, 0);
+	special_real_real(1, 2, 1, 0, 0, 0);
+	special_real_real(1, plus_inf, 1, 0, 0, 0);
+	special_real_real(1, minus_inf, 1, 0, 0, 0);
+	special_real_real(1, nan_arg, 1, 0, 0, 0);
+	special_real_real(nan_arg, plus_zero, 1, 0, 0, 0);
+	special_real_real(nan_arg, minus_zero, 1, 0, 0, 0);
+	special_if("!defined(SKIP_SNAN_CHECKS)", void func() { special_real_real(1, snan_arg, nan_arg, E_INVALID, 0, 0); });
+	special_if("!defined(SKIP_SNAN_CHECKS)", void func() { special_real_real(snan_arg, plus_zero, nan_arg, E_INVALID, 0, 0); });
+	special_if("!defined(SKIP_SNAN_CHECKS)", void func() { special_real_real(snan_arg, minus_zero, nan_arg, E_INVALID, 0, 0); });
+	special_real_real(1, plus_zero, 1, 0, 0, 0);
+	special_real_real(1, minus_zero, 1, 0, 0, 0);
+	special_real_real(plus_zero, plus_zero, 1, 0, 0, 0);
+	special_real_real(plus_zero, minus_zero, 1, 0, 0, 0);
+	special_real_real(plus_inf, plus_zero, 1, 0, 0, 0);
+	special_real_real(plus_inf, minus_zero, 1, 0, 0, 0);
+	special_real_real(plus_zero, 3, plus_zero, 0, 0, 0);
+	special_real_real(minus_zero, 3, minus_zero, 0, 0, 0);
+	special_real_real(-1, plus_inf, 1, 0, 0, 0);
+	special_real_real(-1, minus_inf, 1, 0, 0, 0);
+	special_real_real(0.5, minus_inf, plus_inf, 0, 0, 0);
+	special_real_real(-0.5, minus_inf, plus_inf, 0, 0, 0);
+	special_real_real(2, minus_inf, plus_zero, 0, 0, 0);
+	special_real_real(-2, minus_inf, plus_zero, 0, 0, 0);
+	special_real_real(0.5, plus_inf, plus_zero, 0, 0, 0);
+	special_real_real(-0.5, plus_inf, plus_zero, 0, 0, 0);
+	special_real_real(2, plus_inf, plus_inf, 0, 0, 0);
+	special_real_real(2, nan_arg, nan_arg, 0, 0, 0);
+	special_real_real(2, snan_arg, nan_arg, E_INVALID, 0, 0);
+	special_real_real(-2, plus_inf, plus_inf, 0, 0, 0);
+	special_real_real(minus_inf, -3, minus_zero, 0, 0, 0);
+	special_real_real(minus_inf, -0.5, plus_zero, 0, 0, 0);
+	special_real_real(minus_inf, -2, plus_zero, 0, 0, 0);
+	special_real_real(minus_inf, 3, minus_inf, 0, 0, 0);
+	special_real_real(minus_inf, 0.5, plus_inf, 0, 0, 0);
+	special_real_real(minus_inf, 2, plus_inf, 0, 0, 0);
+	special_real_real(plus_inf, -2, plus_zero, 0, 0, 0);
+	special_real_real(plus_inf, 2, plus_inf, 0, 0, 0);
+	special_real_real(plus_zero, -2, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_real(minus_zero, -2, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_real(plus_zero, -0.5, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_real(minus_zero, -0.5, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_real(plus_zero, -3, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_real(minus_zero, -3, minus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_real(-min_arg, neg_arg(bigodd_arg), minus_inf, E_OVERFLOW, ERR_ERANGE, F_DENORM);
+	special_real_real(neg_arg(big_arg), bigodd_arg, minus_inf, E_OVERFLOW, ERR_ERANGE, 0);
+	special_real_real(-min_arg, neg_arg(bigeven_arg), plus_inf, E_OVERFLOW, ERR_ERANGE, F_DENORM);
+	special_real_real(neg_arg(big_arg), bigeven_arg, plus_inf, E_OVERFLOW, ERR_ERANGE, 0);
+	special_real_real(min_arg, -1, plus_inf, E_OVERFLOW, ERR_ERANGE, F_DENORM);
+	special_real_real(-min_arg, -1, minus_inf, E_OVERFLOW, ERR_ERANGE, F_DENORM);
+	special_real_real(plus_inf, plus_inf, plus_inf, 0, 0, 0);
+	special_real_real(plus_inf, minus_inf, plus_zero, 0, 0, 0);
+	special_real_real(minus_inf, plus_inf, plus_inf, 0, 0, 0);
+	special_real_real(minus_inf, minus_inf, plus_zero, 0, 0, 0);
+	special_real_real(plus_inf, big_arg, plus_inf, 0, 0, 0);
+	special_real_real(minus_inf, big_arg, plus_inf, 0, 0, 0);
+}
+
 void
 main()
 {
+	specials();
 	worst_real_real(worst_values, wrap_pow);
 	for (int i = 0; i < dim(test_values); i++) {
 		real xi = imprecise(test_values[i].x, prec);

@@ -51,6 +51,7 @@ EXPONENTIAL = \
 POWER = \
 	power/test-cbrt.h \
 	power/test-compoundn.h \
+	power/test-fabs.h \
 	power/test-hypot.h \
 	power/test-pow.h \
 	power/test-pown.h \
@@ -165,7 +166,8 @@ $(TEST_FILES): common/test-complex.5c common/test-float.5c common/math-test-copy
 
 # Generated vectors kept clang-formatted instead of ignored
 FORMAT_FILES = \
-	complex/test-clog10.h
+	complex/test-clog10.h \
+	power/test-fabs.h
 
 .DELETE_ON_ERROR:
 
