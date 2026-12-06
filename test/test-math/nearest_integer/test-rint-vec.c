@@ -34,6 +34,8 @@
  */
 
 #define TEST_ZERO_SIGN
+#define TEST_ROUNDING_MODES
+#define TEST_CHECK_INEXACT
 #define TEST_VECTORS "test-rint-vec.h"
 #define TEST_FUNC    rint
 

@@ -33,6 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define TEST_ROUNDING_MODES
 #define TEST_VECTORS "test-round.h"
 #define TEST_FUNC    round
 

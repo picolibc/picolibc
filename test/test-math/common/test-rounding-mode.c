@@ -44,60 +44,6 @@
 #endif
 #endif
 
-#ifndef __DOUBLE_NOROUND
-static double
-do_round_int(double value, int mode)
-{
-    switch (mode) {
-#ifdef FE_TONEAREST
-    case FE_TONEAREST:
-        return round(value);
-#endif
-#ifdef FE_UPWARD
-    case FE_UPWARD:
-        return ceil(value);
-#endif
-#ifdef FE_DOWNWARD
-    case FE_DOWNWARD:
-        return floor(value);
-#endif
-#ifdef FE_TOWARDZERO
-    case FE_TOWARDZERO:
-        return trunc(value);
-#endif
-    default:
-        return value;
-    }
-}
-#endif
-
-#ifndef __FLOAT_NOROUND
-static float
-do_roundf_int(float value, int mode)
-{
-    switch (mode) {
-#ifdef FE_TONEAREST
-    case FE_TONEAREST:
-        return roundf(value);
-#endif
-#ifdef FE_UPWARD
-    case FE_UPWARD:
-        return ceilf(value);
-#endif
-#ifdef FE_DOWNWARD
-    case FE_DOWNWARD:
-        return floorf(value);
-#endif
-#ifdef FE_TOWARDZERO
-    case FE_TOWARDZERO:
-        return truncf(value);
-#endif
-    default:
-        return value;
-    }
-}
-#endif
-
 #if defined(FE_UPWARD) && defined(FE_DOWNWARD) && defined(FE_TOWARDZERO)
 
 #ifndef __DOUBLE_NOROUND
@@ -126,25 +72,27 @@ div_f_mul_sub(float a, float b, float c, float d)
 
 #endif
 
+/*
+ * Set mode, check that setting an invalid mode fails and doesn't
+ * change it. The functions' results in each mode are checked by
+ * their vectors
+ */
 static int
-check(int mode, char *name, double value)
+check(int mode, char *name)
 {
     int ret = 0;
 
+#if defined(__DOUBLE_NOROUND) && defined(__FLOAT_NOROUND)
+    /* no rounding modes to set */
     (void)mode;
     (void)name;
-    (void)value;
-#ifndef __DOUBLE_NOROUND
-    double want, got;
-    printf("test double %s for value %g \n", name, value);
-    want = do_round_int(value, mode);
+    return 0;
+#endif
+    printf("test fesetround %s\n", name);
     if (fesetround(mode) != 0) {
         printf("ERROR fesetround %s failed\n", name);
         ret++;
     }
-    /* Make sure setting an invalid rounding mode fails and doesn't
-     * change the test results
-     */
     if (fesetround(FE_ALL_EXCEPT + 1) == 0) {
         printf("ERROR fesetround %d succeeded\n", FE_ALL_EXCEPT + 1);
         ret++;
@@ -153,100 +101,30 @@ check(int mode, char *name, double value)
         printf("ERROR fegetround() != %s\n", name);
         ret++;
     }
-    got = nearbyint(value);
-    if (want != got) {
-        printf("ERROR double %s: value %g want %g got %g\n", name, value, want, got);
-        ret++;
-    }
-
-    want = do_round_int(-value, mode);
-    if (fesetround(mode) != 0) {
-        printf("ERROR fesetround %s failed\n", name);
-        ret++;
-    }
-    got = nearbyint(-value);
-    if (want != got) {
-        printf("ERROR double %s: -value %g want %g got %g\n", name, value, want, got);
-        ret++;
-    }
-#endif
-#ifndef __FLOAT_NOROUND
-    float valuef = value, wantf, gotf;
-
-    printf("test float %s for value %g \n", name, value);
-    wantf = do_roundf_int(valuef, mode);
-    if (fesetround(mode) != 0) {
-        printf("ERROR fesetround %s failed\n", name);
-        ret++;
-    }
-    /* Make sure setting an invalid rounding mode fails and doesn't
-     * change the test results
-     */
-    if (fesetround(FE_ALL_EXCEPT + 1) == 0) {
-        printf("ERROR fesetround %d succeeded\n", FE_ALL_EXCEPT + 1);
-        ret++;
-    }
-    if (fegetround() != mode) {
-        printf("ERROR fegetround() != %s\n", name);
-        ret++;
-    }
-    gotf = nearbyintf(valuef);
-    if (wantf != gotf) {
-        printf("ERROR float %s: value %g want %g got %g\n", name, (double)valuef, (double)wantf,
-               (double)gotf);
-        ret++;
-    }
-
-    wantf = do_roundf_int(-valuef, mode);
-    if (fesetround(mode) != 0) {
-        printf("ERROR fesetround %s failed\n", name);
-        ret++;
-    }
-    gotf = nearbyintf(-valuef);
-    if (wantf != gotf) {
-        printf("ERROR float %s: -value %g want %g got %g\n", name, (double)valuef, (double)wantf,
-               (double)gotf);
-        ret++;
-    }
-#endif
-    if (ret)
-        printf("ERROR %s failed\n", name);
     return ret;
 }
-
-static const double my_values[] = {
-    1.0,
-    1.0 / 3.0,
-    3.0 / 2.0, /* let either round out or round even work */
-    2.0 / 3.0,
-};
-
-#define NUM_VALUE (sizeof(my_values) / sizeof(my_values[0]))
 
 int
 main(void)
 {
-    unsigned i;
-    int      ret = 0;
+    int ret = 0;
 
 #ifdef GDB_SIMULATOR
     printf("GDB simulator doesn't support rounding modes. Skipping\n");
     return 77;
 #endif
-    for (i = 0; i < NUM_VALUE; i++) {
 #ifdef FE_TONEAREST
-        ret += check(FE_TONEAREST, "FE_TONEAREST", my_values[i]);
+    ret += check(FE_TONEAREST, "FE_TONEAREST");
 #endif
 #ifdef FE_UPWARD
-        ret += check(FE_UPWARD, "FE_UPWARD", my_values[i]);
+    ret += check(FE_UPWARD, "FE_UPWARD");
 #endif
 #ifdef FE_DOWNWARD
-        ret += check(FE_DOWNWARD, "FE_DOWNWARD", my_values[i]);
+    ret += check(FE_DOWNWARD, "FE_DOWNWARD");
 #endif
 #ifdef FE_TOWARDZERO
-        ret += check(FE_TOWARDZERO, "FE_TOWARDZERO", my_values[i]);
+    ret += check(FE_TOWARDZERO, "FE_TOWARDZERO");
 #endif
-    }
 #if defined(FE_UPWARD) && defined(FE_DOWNWARD) && defined(FE_TOWARDZERO)
 
 #define check_func(big, small, name)                                                \

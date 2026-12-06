@@ -34,6 +34,8 @@
  */
 
 #define TEST_ZERO_SIGN
+#define TEST_ROUNDING_MODES
+#define TEST_NEVER_INEXACT
 #define TEST_VECTORS "test-nearbyint.h"
 #define TEST_FUNC    nearbyint
 

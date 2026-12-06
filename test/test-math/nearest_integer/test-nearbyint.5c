@@ -35,18 +35,35 @@
 
 load "../common/test-float.5c"
 
-/* Round to nearest, ties to even, as in the default rounding mode */
+vector_modes = true;
+
+/* Round to an integer in the current rounding mode, ties to even when rounding to nearest */
 real
 rint(real x)
 {
 	if (is_nan(x))
 		raise nan();
-	if (is_inf(x))
+	x = in_format(x);
+	if (abs(x) >= plus_inf || abs(x) <= plus_zero)
 		return x;
 	int y = floor(x);
 	real d = x - y;
-	if (d > 0.5 || (d == 0.5 && (y & 1) != 0))
-		y += 1;
+	switch (current_mode) {
+	case RN:
+		if (d > 0.5 || (d == 0.5 && (y & 1) != 0))
+			y += 1;
+		break;
+	case RU:
+		if (d != 0)
+			y += 1;
+		break;
+	case RD:
+		break;
+	case RZ:
+		if (d != 0 && x < 0)
+			y += 1;
+		break;
+	}
 	/* Zero results keep the sign of x */
 	if (y == 0)
 		return copysign(plus_zero, x);
@@ -57,6 +74,17 @@ rint(real x)
 void
 round_inputs(void(real) f)
 {
+	/* the values test-rint and test-rounding-mode checked */
+	real[*] extra = {
+		0.25, 0.5, 0.75, 1.5, 2.5, 3,
+		0x1.fffffffffffffp51, 0x1.0000000000001p52, 0x1p300,
+		0x1.fffffep22, 0x1p100,
+		1, 1/3, 2/3,
+	};
+	for (int i = 0; i < dim(extra); i++) {
+		f(extra[i]);
+		f(-extra[i]);
+	}
 	real[*] edges = edge_values();
 	for (int i = 0; i < dim(edges); i++)
 		f(edges[i]);
@@ -100,10 +128,10 @@ specials()
 	special_real_one(snan_arg, nan_arg, E_INVALID, 0, 0);
 	special_real_one(plus_inf, plus_inf, 0, 0, 0);
 	special_real_one(minus_inf, minus_inf, 0, 0, 0);
-	special_real_one(big_arg, big_arg, 0, 0, 0);
-	special_real_one(neg_arg(big_arg), neg_arg(big_arg), 0, 0, 0);
-	special_real_one(0.5, plus_zero, 0, 0, 0);
-	special_real_one(0.5, plus_zero, 0, 0, 0);
+	special_real_one(big_arg, (poly[*]) { big_arg, big_arg, big_arg, big_arg }, 0, 0, 0);
+	special_real_one(neg_arg(big_arg), (poly[*]) { neg_arg(big_arg), neg_arg(big_arg), neg_arg(big_arg), neg_arg(big_arg) }, 0, 0, 0);
+	special_real_one(0.5, (poly[*]) { plus_zero, 1, plus_zero, plus_zero }, 0, 0, 0);
+	special_real_one(0.5, (poly[*]) { plus_zero, 1, plus_zero, plus_zero }, 0, 0, 0);
 }
 
 specials();

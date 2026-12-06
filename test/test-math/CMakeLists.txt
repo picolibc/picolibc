@@ -117,7 +117,6 @@ set(tests_nearest_integer
   test-lrint
   test-lround
   test-nearbyint
-  test-rint
   test-rint-vec
   test-round
   test-roundeven
