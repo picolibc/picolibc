@@ -14,8 +14,8 @@
 int
 __tzcalc_limits(int year)
 {
-    int days, year_days, years;
-    int i, j;
+    long days, year_days, years;
+    int  i, j;
 
     if (year < EPOCH_YEAR)
         return 0;
@@ -46,7 +46,7 @@ __tzcalc_limits(int year)
             for (j = 1; j < __tzinfo.rule[i].m; ++j)
                 days += ip[j - 1];
 
-            m_wday = (EPOCH_WDAY + days) % DAYSPERWEEK;
+            m_wday = (int)((EPOCH_WDAY + days) % DAYSPERWEEK);
 
             wday_diff = __tzinfo.rule[i].d - m_wday;
             if (wday_diff < 0)
