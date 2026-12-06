@@ -46,11 +46,28 @@
 #endif
 #endif
 
+/*
+ * 1 / d for finite non-zero d. Some compiler-rt versions' software
+ * binary128 division returns 2 / d for a d whose significand is all
+ * ones; the product with d catches that
+ */
+static __always_inline float_t
+itrig_recip(float_t d)
+{
+    float_t r = float_f(1.0) / d;
+
+#if FLOAT_LEN == 128
+    if (r * d > float_f(1.5))
+        r *= float_f(0.5);
+#endif
+    return r;
+}
+
 /* n / d as hi + lo, with the low parts nl and dl optional */
 static __always_inline two_t
 atan_div(float_t n, float_t nl, float_t d, float_t dl, bool use_nl, bool use_dl)
 {
-    float_t r = float_f(1.0) / d;
+    float_t r = itrig_recip(d);
     float_t t = n * r;
 #ifdef __HAVE_FAST_FMA_F
     float_t e = itrig_fma(-t, d, n);
