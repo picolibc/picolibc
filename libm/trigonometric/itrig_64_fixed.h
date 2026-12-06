@@ -49,7 +49,7 @@ __math_u64_to_double_pi(int pi, uint64_t a, int e, uint64_t sign)
 {
     if (pi) {
         /* 1/pi as Q65 */
-        uint64_t h = __mulhi64(a, 0xa2f9836e4e44152aULL), l = a * 0xa2f9836e4e44152aULL;
+        uint64_t h = u64_mulhi_u64(a, 0xa2f9836e4e44152aULL), l = a * 0xa2f9836e4e44152aULL;
         int      lz = (int)stdc_leading_zeros(h);
 
         if (lz)
@@ -86,8 +86,8 @@ __math_atan_series(uint64_t s)
         p32 = (int32_t)(atan_c[i] >> 32) + (int32_t)(((int64_t)p32 * s32) >> 32);
     p = __math_shl64(p32, 32);
     for (; i < 5; i++)
-        p = atan_c[i] + __smulhi64u(p, s);
-    return __smulhi64u(p, s);
+        p = atan_c[i] + s64_mulhi_u64(p, s);
+    return s64_mulhi_u64(p, s);
 }
 
 /*
@@ -146,13 +146,13 @@ __math_atan2_pi_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign, int pi
     }
     d = eb - ea;
     /* t = ma / mb as Q63, so atan's argument is t 2^(-63 - d) */
-    t = __mulhi64(ma << 11, __recip64(mb << 11));
+    t = u64_mulhi_u64(ma << 11, u64_recip(mb << 11));
     j = d >= 5 ? 0 : (int)(t >> (59 + d));
     if (j == 0) {
         /* s = (t 2^(-63 - d))^2 as Q64 */
-        uint64_t s = 2 * d >= 64 ? 0 : (__mulhi64(t, t) >> (2 * d)) << 2;
+        uint64_t s = 2 * d >= 64 ? 0 : (u64_mulhi_u64(t, t) >> (2 * d)) << 2;
 
-        t += (uint64_t)__smulhi64u(__math_atan_series(s), t) * 2;
+        t += (uint64_t)s64_mulhi_u64(__math_atan_series(s), t) * 2;
         if (!sw && !xneg)
             return pi ? __math_u64_to_double_pi(pi, t, -63 - d, ysign)
                       : __math_u64_to_double_sub(t, -63 - d, ysign);
@@ -162,12 +162,12 @@ __math_atan2_pi_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign, int pi
         uint64_t t62 = t >> (d + 1);
         uint64_t c62 = (uint64_t)j << 58;
         uint64_t num = t62 - c62;
-        uint64_t den = (1ULL << 62) + (__mulhi64(t62, c62) << 2);
+        uint64_t den = (1ULL << 62) + (u64_mulhi_u64(t62, c62) << 2);
         /* |y| = |x| makes t = c = 1 and den 2, out of the reciprocal's range */
-        uint64_t u = num == 0 ? 0 : __mulhi64(num, __recip64(den << 1));
-        uint64_t s = __mulhi64(u, u) << 4;
+        uint64_t u = num == 0 ? 0 : u64_mulhi_u64(num, u64_recip(den << 1));
+        uint64_t s = u64_mulhi_u64(u, u) << 4;
 
-        u += (uint64_t)__smulhi64u(__math_atan_series(s), u) * 2;
+        u += (uint64_t)s64_mulhi_u64(__math_atan_series(s), u) * 2;
         v = (atan_t[j] >> 2) + u;
         if (!sw && !xneg)
             return __math_u64_to_double_pi(pi, v, -62, ysign);
@@ -227,14 +227,14 @@ __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
 
     if (e < -1) {
         /* s = 4 x^2 as Q64, x = m 2^(e - 62) */
-        s = __mulhi64(m, m);
+        s = u64_mulhi_u64(m, m);
         s = e == -2 ? s << 2 : -2 * e - 6 >= 64 ? 0 : s >> (-2 * e - 6);
         p = asin_c[13];
         for (i = 12; i >= 0; i--)
-            p = asin_c[i] + __smulhi64u(p, s);
-        p = __smulhi64u(p, s);
+            p = asin_c[i] + s64_mulhi_u64(p, s);
+        p = s64_mulhi_u64(p, s);
         /* asin(x) = x (1 + p) */
-        m += (uint64_t)__smulhi64u(p, m) * 2;
+        m += (uint64_t)s64_mulhi_u64(p, m) * 2;
         if (!acos)
             return __math_u64_to_double_pi(pi, m, e - 62, sign);
         v = m >> -e; /* as Q62, π/2 as Q62 */
@@ -255,16 +255,18 @@ __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
         h = (8 - k) / 2;
         /* 1/sqrt(a / 2^62) to 29 bits, then one 64-bit Newton step */
         aa = (uint32_t)(a >> 32);
-        rr = __math_rsqrt32(aa);
+        rr = u32_rsqrt(aa);
         y = (uint64_t)rr << 32; /* Q63 */
-        y += (uint64_t)__smulhi64u((int64_t)((1ULL << 60) - __mulhi64(a, __mulhi64(y, y))), y) << 3;
-        w = __mulhi64(a, y); /* sqrt(a / 2^62) as Q61, w = sqrt(z) 2^(61 - h) */
+        y += (uint64_t)s64_mulhi_u64(
+                 (int64_t)((1ULL << 60) - u64_mulhi_u64(a, u64_mulhi_u64(y, y))), y)
+            << 3;
+        w = u64_mulhi_u64(a, y); /* sqrt(a / 2^62) as Q61, w = sqrt(z) 2^(61 - h) */
         p = asin_c[13];
         for (i = 12; i >= 0; i--)
-            p = asin_c[i] + __smulhi64u(p, s);
-        p = __smulhi64u(p, s);
+            p = asin_c[i] + s64_mulhi_u64(p, s);
+        p = s64_mulhi_u64(p, s);
         /* asin(sqrt(z)) = w (1 + p) 2^(h - 61) */
-        w += (uint64_t)__smulhi64u(p, w) * 2;
+        w += (uint64_t)s64_mulhi_u64(p, w) * 2;
         if (acos && !sign)
             return __math_u64_to_double_pi(pi, w, h - 60, 0);
         /* 2 asin(sqrt(z)) as Q62, π and π/2 as Q62 */

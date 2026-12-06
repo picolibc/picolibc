@@ -44,7 +44,7 @@
 float_t
 name(y0)(float_t x)
 {
-    uint64_t ux = asuint64(x);
+    uint64_t ux = f64_to_u64(x);
     bes_xf_t r;
 
     if ((ux & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL)

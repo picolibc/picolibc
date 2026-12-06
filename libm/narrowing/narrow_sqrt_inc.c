@@ -78,16 +78,16 @@ func(float_t x)
     x = opt_barrier_float(x);
     frac = name(frexp)(x, &exp);
 
-    ff_t yy = f_to_ff(name(ldexp)(frac / 2, exp / 2));
-    ff_t xx = f_to_ff(x);
+    two_t yy = f_to_two(name(ldexp)(frac / 2, exp / 2));
+    two_t xx = f_to_two(x);
 
-    int  loop;
-    int  bounds = 128;
+    int   loop;
+    int   bounds = 128;
 
     for (loop = 0; loop < bounds; loop++) {
-        ff_t qq = ff_div_ff(xx, yy);
-        ff_t ss = ff_add_ff(yy, qq);
-        ff_t nn = { .hi = ss.hi / 2, .lo = ss.lo / 2 };
+        two_t qq = two_div_two_special(xx, yy);
+        two_t ss = two_add_two(yy, qq);
+        two_t nn = { .hi = ss.hi / 2, .lo = ss.lo / 2 };
 
         /*
          * Once the upper term is stable, run the loop twice more to
@@ -99,12 +99,12 @@ func(float_t x)
         yy = nn;
     }
 
-    ff_t test = f_mul_f(yy.hi, yy.hi);
+    two_t test = f_mul_f_special(yy.hi, yy.hi);
     if (test.hi == x && test.lo == 0)
         yy.lo = 0;
 
     /* Round to odd, which doesn't depend on the rounding mode */
-    float_t r = opt_barrier_float(round_odd_ff(yy));
+    float_t r = opt_barrier_float(two_round_odd(yy));
     FENV_RESTORE;
 
     /*

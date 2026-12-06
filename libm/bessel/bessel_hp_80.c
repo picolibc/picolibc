@@ -53,10 +53,10 @@
 #define BES_SMALL_H float_f(0.25)
 
 /* 2/π and √(2/π) as pairs */
-#define BES_TWO_PI                                                                                \
-    ((ff_t) { .hi = float_f(0x1.45f306dc9c882a54p-1), .lo = float_f(-0x1.ec54170565911f92p-71) })
-#define BES_SQRT_TWO_PI                                                                         \
-    ((ff_t) { .hi = float_f(0x1.9884533d436508dp-1), .lo = float_f(0x1.f9678a017571c5fep-66) })
+#define BES_TWO_PI                                                                                 \
+    ((two_t) { .hi = float_f(0x1.45f306dc9c882a54p-1), .lo = float_f(-0x1.ec54170565911f92p-71) })
+#define BES_SQRT_TWO_PI                                                                          \
+    ((two_t) { .hi = float_f(0x1.9884533d436508dp-1), .lo = float_f(0x1.f9678a017571c5fep-66) })
 
 /* the series coefficients come from fact.py, in bessel_hp_64.c */
 

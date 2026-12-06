@@ -64,7 +64,7 @@ lg_kernel(uint32_t ax)
     int     k;
 
     for (k = 1; k < LGK_N; k++)
-        r = lgk_c[i][k] + __smulhi32(r, d);
+        r = lgk_c[i][k] + s32_mulhi_s32(r, d);
     if (q == 0)
         return 0.0f;
     a = gfx_norm(q < 0 ? -(uint64_t)q : (uint64_t)q, -58);
@@ -100,13 +100,13 @@ lg_stirling(uint32_t ax, int64_t a0, int ra, uint32_t sign)
     a <<= sh;
     ea -= sh;
     /* the high 64 bits of (x - 1/2) log(x / e), with the top bit at 62 */
-    h = __umul64x32hi(a, le.m);
+    h = u64_mulhi_u32(a, le.m);
     eh = ea + le.e + 32;
     sh = (int)stdc_leading_zeros(h) - 1;
     h = sh >= 0 ? h << sh : h >> -sh;
     eh -= sh;
     /* t = 1/x as Q36 from 2^63 / m 2^(-63 - e), then C + W(t) as Q36 */
-    r = __recip32(xx.m);
+    r = u32_recip(xx.m);
     sh = 27 + xx.e;
     t = sh >= 32 ? 0 : r >> sh;
     u = (uint32_t)(((uint64_t)t * t) >> 40); /* t^2 as Q32 */
@@ -145,7 +145,7 @@ lg_neg_reduce(uint32_t ax, int *signgamp)
         f = j <= n ? q - ((uint32_t)j << 22) : 0x400000 - g;
         sh = (int)stdc_leading_zeros(f);
         f <<= sh;
-        h = __umul64x32hi(pm, f);
+        h = u64_mulhi_u32(pm, f);
         pe += 10 - sh;
         if (!(h >> 63)) {
             h <<= 1;
@@ -157,12 +157,12 @@ lg_neg_reduce(uint32_t ax, int *signgamp)
     u = (int32_t)(0x80000000U - (g << 10));
     r32 = lgr_c32[0];
     for (j = 1; j < LGR_N32; j++)
-        r32 = lgr_c32[j] + __smulhi32(r32, u);
+        r32 = lgr_c32[j] + s32_mulhi_s32(r32, u);
     r = __math_shl64(r32, 13); /* Q49 to Q62 */
     for (j = 0; j < LGR_N64; j++)
-        r = lgr_c64[j] + __smul64x32(r, (uint32_t)u) - (u < 0 ? r : 0);
+        r = lgr_c64[j] + s64_mulhi_u32(r, (uint32_t)u) - (u < 0 ? r : 0);
     /* R P = h 2^(pe + 2) */
-    h = (uint64_t)__smulhi64u(r, pm);
+    h = (uint64_t)s64_mulhi_u64(r, pm);
     sh = (int)stdc_leading_zeros(h);
     r = __math_lnf_fixed(h << sh, pe + 65 - sh, &re);
     return __math_i64_to_float(-r, re);
@@ -178,14 +178,14 @@ lg_neg_reduce(uint32_t ax, int *signgamp)
 float
 _name(name(lgamma), _r)(float x, int *signgamp)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
     gfx_t    n, d, s;
     int      neg, re;
     int64_t  v;
 
     *signgamp = 1;
     if (ax >= 0x7f800000)
-        return ax > 0x7f800000 ? __math_quietf(x) : asfloat(ax);
+        return ax > 0x7f800000 ? __math_quietf(x) : u32_to_f32(ax);
     if (ax == 0) {
         if (ix >> 31)
             *signgamp = -1;

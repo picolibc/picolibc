@@ -48,11 +48,11 @@ void
 name(sincos)(float_t x, float_t *s, float_t *c)
 {
 #ifdef TRIG_DOUBLE_32
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
     double   r, sv, cv, t;
     int      n = 0;
 
-    if (ax <= asuint(RP_PIO4_HI)) {
+    if (ax <= f32_to_u32(RP_PIO4_HI)) {
         if (ax == 0) {
             *s = x;
             *c = 1.0f;

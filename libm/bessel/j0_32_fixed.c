@@ -230,7 +230,7 @@ bes_double(uint32_t ux)
 float
 j0f(float x)
 {
-    uint32_t ux = asuint(x) & 0x7fffffff;
+    uint32_t ux = f32_to_u32(x) & 0x7fffffff;
     bes_xf_t r;
 
     if (ux >= 0x7f800000)

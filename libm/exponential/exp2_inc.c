@@ -38,7 +38,7 @@
 static float_t
 exp2_slow(float_t x)
 {
-    ff_t    t;
+    two_t   t;
     float_t r;
     int32_t n;
 
@@ -51,8 +51,8 @@ exp2_slow(float_t x)
     n = exp_round(x * float_f(32.0));
     r = x - (float_t)n * float_f(0.03125);
     t = exp_two_prod(r, EXP2_LN2_HI);
-    return exp_scale((ff_t) { .hi = exp_kernel(t.hi, t.lo + r * EXP2_LN2_LO, (int)(n & 31)),
-                              .lo = float_f(0.0) },
+    return exp_scale((two_t) { .hi = exp_kernel(t.hi, t.lo + r * EXP2_LN2_LO, (int)(n & 31)),
+                               .lo = float_f(0.0) },
                      exp_k(n), 0);
 }
 
@@ -61,7 +61,7 @@ float_t
 name(exp2)(float_t x)
 {
     float_t r;
-    ff_t    t;
+    two_t   t;
     int32_t n;
 
     if (!isless(name(fabs)(x), (float_t)(FLOAT_MAX_EXP - 3)))

@@ -44,7 +44,7 @@
 float_t
 name(pown)(float_t x, long long int k)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL, sign = 0;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL, sign = 0;
     uint64_t uk;
     __u128   l;
     int      sh, z;
@@ -57,11 +57,11 @@ name(pown)(float_t x, long long int k)
         sign = 0x8000000000000000ULL;
     if (ax == 0) {
         if (k > 0)
-            return asfloat64(sign);
+            return u64_to_f64(sign);
         return __math_divzero(sign != 0);
     }
     if (ax == 0x7ff0000000000000ULL)
-        return asfloat64(sign | (k > 0 ? 0x7ff0000000000000ULL : 0));
+        return u64_to_f64(sign | (k > 0 ? 0x7ff0000000000000ULL : 0));
     if (k == 1)
         return x;
     sh = __math_log2_l(ax, &l);

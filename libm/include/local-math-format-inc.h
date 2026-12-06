@@ -44,7 +44,7 @@
 #define ldexp_f(x, a)          name(ldexp)(x, a)
 #define ldexp_no_errno_f(x, a) name(ldexp_no_errno)(x, a)
 
-#define ff_t                   name(ff)
+#define two_t                  name(two)
 
 /*
  * inline the float pair helpers when the format is in hardware; not
@@ -206,12 +206,12 @@ f_classify(float_t x)
 
 typedef struct {
     float_t hi, lo;
-} ff_t;
+} two_t;
 
-static libm_inline ff_t
-f_to_ff(float_t x)
+static libm_inline two_t
+f_to_two(float_t x)
 {
-    return (ff_t) { .hi = x, .lo = 0 };
+    return (two_t) { .hi = x, .lo = 0 };
 }
 
 /* v + t for t far below an ulp of v, rounded in the current mode, raising inexact */
@@ -223,33 +223,39 @@ f_nudge(float_t v, float_t t)
     return clang_barrier_float(v) + t;
 }
 
-/* From https://hal.archives-ouvertes.fr/hal-01351529v3/document */
+/*
+ * The float pair algorithms are from Joldes, Muller and Popescu, "Tight
+ * and rigorous error bounds for basic building blocks of double-word
+ * arithmetic", https://hal.archives-ouvertes.fr/hal-01351529v3/document
+ */
 
 #ifndef __HAVE_FAST_FMA_F
-#define SPLIT   (float_f(SPLIT_VAL) + float_f(1.0))
-#define split_f name(split)
+#define SPLIT (float_f(SPLIT_VAL) + float_f(1.0))
+/* x as hi + lo, each with half the bits: Veltkamp splitting */
+#define f_split name(split)
 
-static libm_inline ff_t
-split_f(float_t x)
+static libm_inline two_t
+f_split(float_t x)
 {
     float_t a = SPLIT * x;
     float_t b = x - a;
     float_t hi = a + b;
     float_t lo = x - hi;
-    return (ff_t) { .hi = hi, .lo = lo };
+    return (two_t) { .hi = hi, .lo = lo };
 }
 #endif
 
-#define f_add_f_fast name(f_add_f_fast_)
+/* x + y exactly as hi + lo, for |x| >= |y| or x zero: Fast2Sum */
+#define f_add_f_ord name(f_add_f_ord_)
 
-static libm_inline ff_t
-f_add_f_fast(float_t x, float_t y)
+static libm_inline two_t
+f_add_f_ord(float_t x, float_t y)
 {
     float_t s, z, t;
     s = x + y;
     z = s - x;
     t = y - z;
-    return (ff_t) { .hi = s, .lo = t };
+    return (two_t) { .hi = s, .lo = t };
 }
 
 #define f_scale_tiny name(f_scale_tiny_)
@@ -269,7 +275,7 @@ f_scale_tiny(float_t hi, float_t lo, float_t s)
     if (name(fabs)(hi) >= name(fabs)(c))
         return (hi + lo) / s;
 
-    ff_t    v = f_add_f_fast(c, hi);
+    two_t   v = f_add_f_ord(c, hi);
     float_t w = v.lo + lo;
     float_t r = v.hi + w;
     float_t rem = w - (r - v.hi);
@@ -277,9 +283,10 @@ f_scale_tiny(float_t hi, float_t lo, float_t s)
     return ((r - c) + rem * float_f(0.5)) / s;
 }
 
+/* a + b exactly as hi + lo: 2Sum, with lo zero when the sum overflows */
 #define f_add_f name(f_add_f_)
 
-static libm_inline ff_t
+static libm_inline two_t
 f_add_f(float_t a, float_t b)
 {
     float_t s, ap, bp, da, db, t;
@@ -294,40 +301,46 @@ f_add_f(float_t a, float_t b)
         db = b - bp;
         t = da + db;
     }
-    return (ff_t) { .hi = s, .lo = t };
+    return (two_t) { .hi = s, .lo = t };
 }
 
-#define ff_add_f name(ff_add_f_)
+/* x + y: DWPlusFP */
+#define two_add_f name(two_add_f_)
 
-static libm_inline ff_t
-ff_add_f(ff_t x, float_t y)
+static libm_inline two_t
+two_add_f(two_t x, float_t y)
 {
-    ff_t    s = f_add_f(x.hi, y);
+    two_t   s = f_add_f(x.hi, y);
     float_t v = x.lo + s.lo;
-    return f_add_f_fast(s.hi, v);
+    return f_add_f_ord(s.hi, v);
 }
 
-#define ff_add_ff name(ff_add_ff_)
+/* x + y: AccurateDWPlusDW */
+#define two_add_two name(two_add_two_)
 
-static libm_inline ff_t
-ff_add_ff(ff_t x, ff_t y)
+static libm_inline two_t
+two_add_two(two_t x, two_t y)
 {
-    ff_t    s = f_add_f(x.hi, y.hi);
-    ff_t    t = f_add_f(x.lo, y.lo);
+    two_t   s = f_add_f(x.hi, y.hi);
+    two_t   t = f_add_f(x.lo, y.lo);
     float_t c = s.lo + t.hi;
-    ff_t    v = f_add_f_fast(s.hi, c);
+    two_t   v = f_add_f_ord(s.hi, c);
     float_t w = t.lo + v.lo;
-    return f_add_f_fast(v.hi, w);
+    return f_add_f_ord(v.hi, w);
 }
 
-#define f_mul_f name(f_mul_f_)
+/*
+ * x y as hi + lo: 2MultFMA, or Dekker's TwoProduct on Veltkamp halves
+ * scaled to avoid overflow; zero, infinite and NaN products have lo zero
+ */
+#define f_mul_f_special name(f_mul_f_special_)
 
-static libm_inline ff_t
-f_mul_f(float_t x, float_t y)
+static libm_inline two_t
+f_mul_f_special(float_t x, float_t y)
 {
     /* Preserve zero signs */
     if (x == 0 || y == 0)
-        return (ff_t) { .hi = x * y, .lo = 0 };
+        return (two_t) { .hi = x * y, .lo = 0 };
 #ifdef __HAVE_FAST_FMA_F
     /* 2mul with FMA */
     float_t hi = x * y;
@@ -336,7 +349,7 @@ f_mul_f(float_t x, float_t y)
         lo = 0;
     else
         lo = fma_f(x, y, -hi);
-    return (ff_t) {
+    return (two_t) {
         .hi = hi,
         .lo = lo,
     };
@@ -345,8 +358,8 @@ f_mul_f(float_t x, float_t y)
     int     xexp, yexp;
     float_t xi = frexp_f(x, &xexp);
     float_t yi = frexp_f(y, &yexp);
-    ff_t    xs = split_f(xi);
-    ff_t    ys = split_f(yi);
+    two_t   xs = f_split(xi);
+    two_t   ys = f_split(yi);
     float_t r1 = xi * yi;
     float_t hi, lo;
 #ifdef __sh__
@@ -366,35 +379,37 @@ f_mul_f(float_t x, float_t y)
         if (isfinite(hi))
             lo = ldexp_no_errno_f(r2, xexp + yexp);
     }
-    return (ff_t) { .hi = hi, .lo = lo };
+    return (two_t) { .hi = hi, .lo = lo };
 #endif
 }
 
-#define ff_mul_f name(ff_mul_f_)
+/* x y: DWTimesFP, passing through zero, infinite and NaN products */
+#define two_mul_f_special name(two_mul_f_special_)
 
-static libm_inline ff_t
-ff_mul_f(ff_t x, float_t y)
+static libm_inline two_t
+two_mul_f_special(two_t x, float_t y)
 {
-    ff_t c = f_mul_f(x.hi, y);
+    two_t c = f_mul_f_special(x.hi, y);
     if (!isfinite(c.hi) || c.hi == 0)
         return c;
 #ifdef __HAVE_FAST_FMA_F
     float_t cl3 = fma_f(x.lo, y, c.lo);
-    return f_add_f_fast(c.hi, cl3);
+    return f_add_f_ord(c.hi, cl3);
 #else
     float_t cl2 = x.lo * y;
-    ff_t    t = f_add_f_fast(c.hi, cl2);
+    two_t   t = f_add_f_ord(c.hi, cl2);
     float_t tl2 = t.lo + c.lo;
-    return f_add_f_fast(t.hi, tl2);
+    return f_add_f_ord(t.hi, tl2);
 #endif
 }
 
-#define ff_mul_ff name(ff_mul_ff_)
+/* x y: DWTimesDW, passing through zero, infinite and NaN products */
+#define two_mul_two_special name(two_mul_two_special_)
 
-static libm_inline ff_t
-ff_mul_ff(ff_t x, ff_t y)
+static libm_inline two_t
+two_mul_two_special(two_t x, two_t y)
 {
-    ff_t c = f_mul_f(x.hi, y.hi);
+    two_t c = f_mul_f_special(x.hi, y.hi);
     if (!isfinite(c.hi) || c.hi == 0)
         return c;
     float_t tl1 = x.hi * y.lo;
@@ -405,93 +420,96 @@ ff_mul_ff(ff_t x, ff_t y)
     float_t cl2 = tl1 + tl2;
 #endif
     float_t cl3 = c.lo + cl2;
-    return f_add_f_fast(c.hi, cl3);
+    return f_add_f_ord(c.hi, cl3);
 }
 
 /* float pair operations without special cases, for finite values in range */
 
-#define f_mul_f_fast name(f_mul_f_fast_)
+#define f_mul_f name(f_mul_f_)
 
-/* x y exactly as a float pair */
-static libm_inline ff_t
-f_mul_f_fast(float_t x, float_t y)
+/* x y exactly as hi + lo: 2MultFMA, or TwoProduct on Veltkamp halves */
+static libm_inline two_t
+f_mul_f(float_t x, float_t y)
 {
     float_t hi = x * y;
 #ifdef __HAVE_FAST_FMA_F
-    return (ff_t) { .hi = hi, .lo = fma_f(x, y, -hi) };
+    return (two_t) { .hi = hi, .lo = fma_f(x, y, -hi) };
 #else
-    ff_t xs = split_f(x);
-    ff_t ys = split_f(y);
+    two_t xs = f_split(x);
+    two_t ys = f_split(y);
 
-    return (ff_t) { .hi = hi,
-                    .lo = ((xs.hi * ys.hi - hi) + xs.hi * ys.lo + xs.lo * ys.hi) + xs.lo * ys.lo };
+    return (two_t) { .hi = hi,
+                     .lo = ((xs.hi * ys.hi - hi) + xs.hi * ys.lo + xs.lo * ys.hi) + xs.lo * ys.lo };
 #endif
 }
 
-#define ff_mul_f_fast name(ff_mul_f_fast_)
+/* x y: DWTimesFP */
+#define two_mul_f name(two_mul_f_)
 
-static libm_inline ff_t
-ff_mul_f_fast(ff_t x, float_t y)
+static libm_inline two_t
+two_mul_f(two_t x, float_t y)
 {
-    ff_t c = f_mul_f_fast(x.hi, y);
+    two_t c = f_mul_f(x.hi, y);
 #ifdef __HAVE_FAST_FMA_F
-    return f_add_f_fast(c.hi, fma_f(x.lo, y, c.lo));
+    return f_add_f_ord(c.hi, fma_f(x.lo, y, c.lo));
 #else
-    return f_add_f_fast(c.hi, c.lo + x.lo * y);
+    return f_add_f_ord(c.hi, c.lo + x.lo * y);
 #endif
 }
 
-#define ff_mul_ff_fast name(ff_mul_ff_fast_)
+/* x y: DWTimesDW */
+#define two_mul_two name(two_mul_two_)
 
-static libm_inline ff_t
-ff_mul_ff_fast(ff_t x, ff_t y)
+static libm_inline two_t
+two_mul_two(two_t x, two_t y)
 {
-    ff_t c = f_mul_f_fast(x.hi, y.hi);
+    two_t c = f_mul_f(x.hi, y.hi);
 
-    return f_add_f_fast(c.hi, c.lo + (x.hi * y.lo + x.lo * y.hi));
+    return f_add_f_ord(c.hi, c.lo + (x.hi * y.lo + x.lo * y.hi));
 }
 
-#define ff_add_ff_fast name(ff_add_ff_fast_)
+#define two_add_two_sloppy name(two_add_two_sloppy_)
 
-/* x + y, accurate unless x and y nearly cancel */
-static libm_inline ff_t
-ff_add_ff_fast(ff_t x, ff_t y)
+/* x + y, accurate unless x and y nearly cancel: SloppyDWPlusDW */
+static libm_inline two_t
+two_add_two_sloppy(two_t x, two_t y)
 {
     float_t s = x.hi + y.hi;
     float_t v = s - x.hi;
     float_t e = (x.hi - (s - v)) + (y.hi - v);
 
-    return f_add_f_fast(s, e + x.lo + y.lo);
+    return f_add_f_ord(s, e + x.lo + y.lo);
 }
 
-#define ff_div_ff_fast name(ff_div_ff_fast_)
+/* x / y: DWDivDW */
+#define two_div_two name(two_div_two_)
 
-static libm_inline ff_t
-ff_div_ff_fast(ff_t x, ff_t y)
+static libm_inline two_t
+two_div_two(two_t x, two_t y)
 {
     float_t th = x.hi / y.hi;
-    ff_t    r = ff_mul_f_fast(y, th);
+    two_t   r = two_mul_f(y, th);
 
-    return f_add_f_fast(th, ((x.hi - r.hi) + (x.lo - r.lo)) / y.hi);
+    return f_add_f_ord(th, ((x.hi - r.hi) + (x.lo - r.lo)) / y.hi);
 }
 
-#define ff_sqrt_ff_fast name(ff_sqrt_ff_fast_)
+#define two_sqrt name(two_sqrt_)
 
-/* sqrt(x) for x.hi positive and finite, as hi + lo */
-static libm_inline ff_t
-ff_sqrt_ff_fast(ff_t x)
+/* sqrt(x) for x.hi positive and finite: DWSqrt */
+static libm_inline two_t
+two_sqrt(two_t x)
 {
     float_t s = name(sqrt)(x.hi);
-    ff_t    p = f_mul_f_fast(s, s);
+    two_t   p = f_mul_f(s, s);
 
-    return (ff_t) { .hi = s, .lo = (((x.hi - p.hi) - p.lo) + x.lo) / (s + s) };
+    return (two_t) { .hi = s, .lo = (((x.hi - p.hi) - p.lo) + x.lo) / (s + s) };
 }
 
-#define f_sum_sign name(f_sum_sign_)
+#define two_sum_sign name(two_sum_sign_)
 
 /* sign of the exact sum of the 8 terms, by growing a nonoverlapping expansion without zeros */
 static __noinline __unused int
-f_sum_sign(const float_t *terms)
+two_sum_sign(const float_t *terms)
 {
     float_t e[8];
     int     n = 0;
@@ -501,7 +519,7 @@ f_sum_sign(const float_t *terms)
         int     k = 0;
 
         for (int j = 0; j < n; j++) {
-            ff_t r = f_add_f(q, e[j]);
+            two_t r = f_add_f(q, e[j]);
 
             q = r.hi;
             if (r.lo != 0)
@@ -546,13 +564,14 @@ f_sum_sign(const float_t *terms)
 #define FENV_RESTORE
 #endif
 
-#define ff_div_f name(ff_div_f_)
+/* x / y: DWDivFP, scaled, passing through zero, infinite and NaN operands */
+#define two_div_f_special name(two_div_f_special_)
 
-static libm_inline ff_t
-ff_div_f(ff_t x, float_t y)
+static libm_inline two_t
+two_div_f_special(two_t x, float_t y)
 {
     if (y == 0 || !isfinite(y) || x.hi == 0 || !isfinite(x.hi))
-        return (ff_t) { .hi = x.hi / y, .lo = 0 };
+        return (two_t) { .hi = x.hi / y, .lo = 0 };
 
     /* Scale everyone to [0.5,1) */
     int xe, ye;
@@ -563,16 +582,16 @@ ff_div_f(ff_t x, float_t y)
     /* Perform the division */
     float_t th = x.hi / y;
     float_t tl;
-    ff_t    pi = f_mul_f(th, y);
-    ff_t    de1 = f_add_f(x.hi, -pi.hi);
+    two_t   pi = f_mul_f_special(th, y);
+    two_t   de1 = f_add_f(x.hi, -pi.hi);
     float_t del2 = x.lo - pi.lo;
     float_t del = de1.lo + del2;
     float_t de = de1.hi + del;
     tl = de / y;
-    ff_t rr = f_add_f_fast(th, tl);
+    two_t rr = f_add_f_ord(th, tl);
 
     /* Scale back */
-    int  re = xe - ye;
+    int   re = xe - ye;
     rr.hi = name(ldexp)(rr.hi, re);
     if (!isfinite(rr.hi))
         rr.lo = 0;
@@ -581,13 +600,14 @@ ff_div_f(ff_t x, float_t y)
     return rr;
 }
 
-#define ff_div_ff name(ff_div_ff_)
+/* x / y: DWDivDW, scaled, passing through zero, infinite and NaN operands */
+#define two_div_two_special name(two_div_two_special_)
 
-static libm_inline ff_t
-ff_div_ff(ff_t x, ff_t y)
+static libm_inline two_t
+two_div_two_special(two_t x, two_t y)
 {
     if (y.hi == 0 || !isfinite(y.hi) || x.hi == 0 || !isfinite(x.hi))
-        return (ff_t) { .hi = x.hi / y.hi, .lo = 0 };
+        return (two_t) { .hi = x.hi / y.hi, .lo = 0 };
 
     /* Scale everything to [0.5,1) */
     int xe, ye;
@@ -600,24 +620,24 @@ ff_div_ff(ff_t x, ff_t y)
     /* Algorithm 18 */
     float_t th = 1 / y.hi;
     if (!isfinite(th) || th == 0)
-        return (ff_t) { .hi = th, .lo = 0 };
+        return (two_t) { .hi = th, .lo = 0 };
     float_t rh = -fma_f(y.hi, th, -1);
     float_t rl = -y.lo * th;
-    ff_t    e = f_add_f_fast(rh, rl);
-    ff_t    de = ff_mul_f(e, th);
-    ff_t    m = ff_add_f(de, th);
-    ff_t    rr = ff_mul_ff(x, m);
+    two_t   e = f_add_f_ord(rh, rl);
+    two_t   de = two_mul_f_special(e, th);
+    two_t   m = two_add_f(de, th);
+    two_t   rr = two_mul_two_special(x, m);
 #else
     /* Algorithm 17 */
     float_t th = x.hi / y.hi;
     if (!isfinite(th) || th == 0)
-        return (ff_t) { .hi = th, .lo = 0 };
-    ff_t    r = ff_mul_f(y, th);
+        return (two_t) { .hi = th, .lo = 0 };
+    two_t   r = two_mul_f_special(y, th);
     float_t pih = x.hi - r.hi;
     float_t del = x.lo - r.lo;
     float_t de = pih + del;
     float_t tl = de / y.hi;
-    ff_t    rr = f_add_f_fast(th, tl);
+    two_t   rr = f_add_f_ord(th, tl);
 #endif
 
     /* Scale back */
@@ -647,7 +667,7 @@ is_even_sig(float_t x)
  * compiler bug with gcc 14.2.0 for lm32-unknown-elf
  */
 static libm_inline float_t
-ff_round_odd_f(float_t hi, float_t lo)
+two_round_odd_hl(float_t hi, float_t lo)
 {
     if (lo) {
         if (is_even_sig(hi))
@@ -657,10 +677,10 @@ ff_round_odd_f(float_t hi, float_t lo)
 }
 
 static libm_inline float_t
-round_odd_ff(ff_t x)
+two_round_odd(two_t x)
 {
-    return ff_round_odd_f(x.hi, x.lo);
+    return two_round_odd_hl(x.hi, x.lo);
 }
 
-extern const ff_t name(_pi_ff_);
-extern const ff_t name(_inv_pi_ff_);
+extern const two_t name(_pi_two_);
+extern const two_t name(_inv_pi_two_);

@@ -61,12 +61,12 @@
 #endif
 #include "exp_core_inc.h"
 
-static const ff_t _log_n = { .hi = LOG_N_HI, .lo = LOG_N_LO };
+static const two_t _log_n = { .hi = LOG_N_HI, .lo = LOG_N_LO };
 
 float_t
 name(FUNC)(float_t x)
 {
-    ff_t    p, v, t;
+    two_t   p, v, t;
     float_t th, tl;
     int32_t n;
 
@@ -89,12 +89,12 @@ name(FUNC)(float_t x)
     if (name(fabs)(x) < FLOAT_MIN * NP1_SCALE) {
         float_t xs = x * NP1_SCALE, r;
 
-        p = f_mul_f(LOG_N_HI, xs);
+        p = f_mul_f_special(LOG_N_HI, xs);
         r = p.hi + (p.lo + LOG_N_LO * xs);
         return r / NP1_SCALE;
     }
     /* p = log(N) x, exactly but for the rounding of the low product */
-    p = ff_mul_f(_log_n, x);
+    p = two_mul_f_special(_log_n, x);
     if (islessequal(name(fabs)(p.hi), float_f(0.25))) {
         /* expm1(p.hi + p.lo) = v + (1 + v) p.lo */
         v = expm1_ff(p.hi);
@@ -112,7 +112,7 @@ name(FUNC)(float_t x)
         return exp_scale(v, exp_k(n), 0);
     {
         float_t p2 = exp_pow2(exp_k(n));
-        ff_t    m = exp_two_sum(v.hi * p2, float_f(-1.0));
+        two_t   m = exp_two_sum(v.hi * p2, float_f(-1.0));
 
         return m.hi + (m.lo + v.lo * p2);
     }

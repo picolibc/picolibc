@@ -73,13 +73,13 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
     }
     d = ea - eb;
     if (d > 28) /* |y| / |x| < 2^-28 */
-        return asfloat64(ax);
+        return u64_to_f64(ax);
     ma <<= 10;
     mb <<= 10;
     /* s = ma^2 + mb^2 2^(-2d) in [2^124, 2^127), with mb^2's low bits sticky */
-    sh = __mulhi64(ma, ma);
+    sh = u64_mulhi_u64(ma, ma);
     sl = ma * ma;
-    bh = __mulhi64(mb, mb);
+    bh = u64_mulhi_u64(mb, mb);
     bl = mb * mb;
     n = 2 * d;
     sticky = 0;
@@ -95,19 +95,20 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
     nh = k ? (sh << k) | (sl >> (64 - k)) : sh;
     /* 1/sqrt(s 2^k / 2^126) to 29 bits, then one 64-bit Newton step */
     aa = (uint32_t)(nh >> 32);
-    rr = __math_rsqrt32(aa);
+    rr = u32_rsqrt(aa);
     y = (uint64_t)rr << 32; /* Q63 */
     for (i = 0; i < 2; i++)
-        y += (uint64_t)__smulhi64u((int64_t)((1ULL << 60) - __mulhi64(nh, __mulhi64(y, y))), y)
+        y += (uint64_t)s64_mulhi_u64(
+                 (int64_t)((1ULL << 60) - u64_mulhi_u64(nh, u64_mulhi_u64(y, y))), y)
             << 3;
     /* q = sqrt(s) within a few units, in [2^62, 2^64) */
-    q = __mulhi64(nh, y) << 2;
+    q = u64_mulhi_u64(nh, y) << 2;
     if (q < (1ULL << 63))
         q = 1ULL << 63;
     q >>= k / 2;
     /* correct q to floor(sqrt(s)) with the exact square */
     for (;;) {
-        uint64_t qh = __mulhi64(q, q), ql = q * q;
+        uint64_t qh = u64_mulhi_u64(q, q), ql = q * q;
 
         if (qh < sh || (qh == sh && ql <= sl))
             break;
@@ -118,13 +119,13 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
 
         if (q1 == 0)
             break;
-        qh = __mulhi64(q1, q1);
+        qh = u64_mulhi_u64(q1, q1);
         ql = q1 * q1;
         if (qh > sh || (qh == sh && ql > sl))
             break;
         q = q1;
     }
-    sticky |= (__mulhi64(q, q) != sh) || (q * q != sl);
+    sticky |= (u64_mulhi_u64(q, q) != sh) || (q * q != sl);
     /* to [2^63, 2^64); sticky covers the bit shifted in */
     q <<= k / 2;
     /* hypot = q 2^(ea - 1085 - k/2), q's top bit at 2^e */
@@ -133,7 +134,7 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
         return __math_oflow(0);
     if (e >= -1022) {
         r = (q >> 11) + ((q >> 10) & 1 & (((q & 0x3ff) != 0) | sticky | ((q >> 11) & 1)));
-        return asfloat64(((uint64_t)(e + 1022) << 52) + r);
+        return u64_to_f64(((uint64_t)(e + 1022) << 52) + r);
     }
     /* subnormal result, in units of 2^-1074 */
     n = 11 + (-1022 - e);
@@ -146,19 +147,19 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
         r = n == 64 ? 0 : q >> n;
         r += (low > half) || (low == half && (sticky || (r & 1)));
     }
-    return asfloat64(r);
+    return u64_to_f64(r);
 }
 
 /* hypot in 64-bit fixed point, correctly rounded */
 __float64
 name(hypot)(__float64 x, __float64 y)
 {
-    uint64_t ax = asuint64(x) & 0x7fffffffffffffffULL, ay = asuint64(y) & 0x7fffffffffffffffULL;
+    uint64_t ax = f64_to_u64(x) & 0x7fffffffffffffffULL, ay = f64_to_u64(y) & 0x7fffffffffffffffULL;
 
     if (issignaling64_inline(x) || issignaling64_inline(y))
         return __math_quiet2_64(x, y);
     if (ax == 0x7ff0000000000000ULL || ay == 0x7ff0000000000000ULL)
-        return asfloat64(0x7ff0000000000000ULL); /* hypot(+-inf, qNaN) is +inf */
+        return u64_to_f64(0x7ff0000000000000ULL); /* hypot(+-inf, qNaN) is +inf */
     if (ax > 0x7ff0000000000000ULL || ay > 0x7ff0000000000000ULL)
         return __math_quiet2_64(x, y);
     if (ax < ay) {
@@ -168,7 +169,7 @@ name(hypot)(__float64 x, __float64 y)
         ay = t;
     }
     if (ay == 0)
-        return asfloat64(ax);
+        return u64_to_f64(ax);
     return __math_hypot_fixed(ax, ay);
 }
 

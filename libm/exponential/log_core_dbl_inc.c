@@ -61,7 +61,7 @@ log_dbl(uint64_t iz)
     /* LOGD_OFF as double bits */
     uint64_t tmp = iz - (((uint64_t)LOGD_OFF + ((uint64_t)(0x3ff - 0x7f) << 23)) << 29);
     int      i = (int)(tmp >> (52 - LOGD_BITS)) & ((1 << LOGD_BITS) - 1);
-    double   r = asfloat64(iz - (tmp & ((uint64_t)0xfff << 52))) * logd_tab[i].invc - 1.0;
+    double   r = u64_to_f64(iz - (tmp & ((uint64_t)0xfff << 52))) * logd_tab[i].invc - 1.0;
 
     return logd_tab[i].logc
         + (double)((int64_t)tmp >> 52) * ((double)LOG_LN2_HI + (double)LOG_LN2_LO)
@@ -129,5 +129,5 @@ log1p_core(float_t x)
     if (d > (double)fuint_to_f(LOGD_OFF + (LOGD_ONE << (23 - LOGD_BITS))) - 1.0
         && d < (double)fuint_to_f(LOGD_OFF + ((LOGD_ONE + 1) << (23 - LOGD_BITS))) - 1.0)
         return (float_t)log_dbl_poly(d);
-    return (float_t)log_dbl(asuint64(1.0 + d));
+    return (float_t)log_dbl(f64_to_u64(1.0 + d));
 }

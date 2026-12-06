@@ -82,11 +82,11 @@ static __noinline float_t
 name(rsqrt_round)(float_t x, float_t a, float_t b)
 {
     float_t h = (b - a) * float_f(0.5), h2 = h + h;
-    ff_t    aa = f_mul_f_fast(a, a);
-    ff_t    p = f_mul_f_fast(x, aa.hi), q = f_mul_f_fast(x, aa.lo), s = f_mul_f_fast(x, a);
+    two_t   aa = f_mul_f(a, a);
+    two_t   p = f_mul_f(x, aa.hi), q = f_mul_f(x, aa.lo), s = f_mul_f(x, a);
     float_t terms[] = { p.hi, p.lo, q.hi, q.lo, s.hi * h2, s.lo * h2, x * h * h, float_f(-1.0) };
 
-    return f_sum_sign(terms) > 0 ? a : b;
+    return two_sum_sign(terms) > 0 ? a : b;
 }
 
 #if FLOAT_LEN == 128
@@ -111,7 +111,7 @@ name(rsqrt_estimate)(float_t x)
     p.hi = (uint64_t)(FLOAT_EXP_BIAS - 31 - e / 2) << 48;
     p.lo = 0;
 
-    float_t y = (float_t)__math_rsqrt32(a) * fuint_to_f(p);
+    float_t y = (float_t)u32_rsqrt(a) * fuint_to_f(p);
 
     for (int i = 0; i < 2; i++)
         y += y * (float_f(0.5) - float_f(0.5) * x * y * y);
@@ -150,8 +150,8 @@ name(rsqrt)(float_t x)
 #endif
 
     /* d = 1 - x y², x y = r exactly, r.hi y = q exactly */
-    ff_t    r = f_mul_f_fast(x, y);
-    ff_t    q = f_mul_f_fast(r.hi, y);
+    two_t   r = f_mul_f(x, y);
+    two_t   q = f_mul_f(r.hi, y);
     float_t d = ((float_f(1.0) - q.hi) - q.lo) - r.lo * y;
 
     /* y (1 - d)^-1/2 = y (1 + d/2 + 3d²/8 + ...) */

@@ -49,33 +49,33 @@
 #define CX_B_CROSS float_f(0.6417)
 
 /* sqrt of a non-negative pair */
-static ff_t
-name(cx_sqrt)(ff_t v)
+static two_t
+name(cx_sqrt)(two_t v)
 {
     if (v.hi == 0)
         return v;
-    return ff_sqrt_ff_fast(v);
+    return two_sqrt(v);
 }
 
-static ff_t
-name(cx_half)(ff_t v)
+static two_t
+name(cx_half)(two_t v)
 {
-    return (ff_t) { .hi = v.hi * float_f(0.5), .lo = v.lo * float_f(0.5) };
+    return (two_t) { .hi = v.hi * float_f(0.5), .lo = v.lo * float_f(0.5) };
 }
 
 /* 1 - y² */
-static ff_t
+static two_t
 name(cx_one_m_sq)(float_t y)
 {
-    ff_t yy = f_mul_f_fast(y, y);
-    ff_t d = f_add_f(float_f(1.0), -yy.hi);
+    two_t yy = f_mul_f(y, y);
+    two_t d = f_add_f(float_f(1.0), -yy.hi);
 
-    return f_add_f_fast(d.hi, d.lo - yy.lo);
+    return f_add_f_ord(d.hi, d.lo - yy.lo);
 }
 
 /* log1p(v.hi + v.lo) */
 static float_t
-name(cx_log1p)(ff_t v)
+name(cx_log1p)(two_t v)
 {
     return name(log1p)(v.hi) + v.lo / (float_f(1.0) + v.hi);
 }
@@ -88,10 +88,10 @@ name(cx_log1p)(ff_t v)
 static float_t
 name(cx_asin_kernel)(float_t x, float_t y, float_t *re, bool is_acos, bool neg)
 {
-    ff_t    xx = f_mul_f_fast(x, x);
-    ff_t    yp = f_add_f(y, float_f(1.0));
-    ff_t    c = f_add_f(y, float_f(-1.0));
-    ff_t    R, S, A, P, Q, H, am1, amy, t;
+    two_t   xx = f_mul_f(x, x);
+    two_t   yp = f_add_f(y, float_f(1.0));
+    two_t   c = f_add_f(y, float_f(-1.0));
+    two_t   R, S, A, P, Q, H, am1, amy, t;
     float_t num, den, den_lo, d;
 #ifdef __sh__
     /* keep gcc from loading this with fldi0 in double precision mode */
@@ -102,24 +102,24 @@ name(cx_asin_kernel)(float_t x, float_t y, float_t *re, bool is_acos, bool neg)
 #endif
 
     if (y < 1)
-        c = (ff_t) { .hi = -c.hi, .lo = -c.lo };
-    R = ff_sqrt_ff_fast(ff_add_ff_fast(xx, ff_mul_ff_fast(yp, yp)));
-    S = name(cx_sqrt)(ff_add_ff_fast(xx, ff_mul_ff_fast(c, c)));
-    A = name(cx_half)(ff_add_ff_fast(R, S));
+        c = (two_t) { .hi = -c.hi, .lo = -c.lo };
+    R = two_sqrt(two_add_two_sloppy(xx, two_mul_two(yp, yp)));
+    S = name(cx_sqrt)(two_add_two_sloppy(xx, two_mul_two(c, c)));
+    A = name(cx_half)(two_add_two_sloppy(R, S));
     if (A.hi < 1)
-        A = f_to_ff(float_f(1.0));
+        A = f_to_two(float_f(1.0));
 
     /* A - 1 and A - y: P + Q and P + H, swapped for y >= 1 */
-    P = name(cx_half)(ff_div_ff_fast(xx, ff_add_ff_fast(R, yp)));
-    H = ff_add_ff_fast(S, c);
-    Q = name(cx_half)(H.hi == 0 ? H : ff_div_ff_fast(xx, H));
+    P = name(cx_half)(two_div_two(xx, two_add_two_sloppy(R, yp)));
+    H = two_add_two_sloppy(S, c);
+    Q = name(cx_half)(H.hi == 0 ? H : two_div_two(xx, H));
     H = name(cx_half)(H);
     if (y < 1) {
-        am1 = ff_add_ff_fast(P, Q);
-        amy = ff_add_ff_fast(P, H);
+        am1 = two_add_two_sloppy(P, Q);
+        amy = two_add_two_sloppy(P, H);
     } else {
-        am1 = ff_add_ff_fast(P, H);
-        amy = ff_add_ff_fast(P, Q);
+        am1 = two_add_two_sloppy(P, H);
+        amy = two_add_two_sloppy(P, Q);
     }
 
     if (A.hi < CX_A_CROSS) {
@@ -127,20 +127,20 @@ name(cx_asin_kernel)(float_t x, float_t y, float_t *re, bool is_acos, bool neg)
             *re = name(sqrt)(x);
         } else if (x >= CX_EPS * c.hi) {
             /* log1p(A - 1 + sqrt((A - 1) (A + 1))) */
-            t = name(cx_sqrt)(ff_mul_ff_fast(am1, ff_add_ff_fast(A, f_to_ff(float_f(1.0)))));
-            *re = name(cx_log1p)(ff_add_ff_fast(am1, t));
+            t = name(cx_sqrt)(two_mul_two(am1, two_add_two_sloppy(A, f_to_two(float_f(1.0)))));
+            *re = name(cx_log1p)(two_add_two_sloppy(am1, t));
         } else if (y < 1) {
-            t = ff_sqrt_ff_fast(name(cx_one_m_sq)(y));
+            t = two_sqrt(name(cx_one_m_sq)(y));
             d = x / t.hi;
             *re = d - d * (t.lo / t.hi);
         } else {
-            t = ff_add_ff_fast(c, ff_sqrt_ff_fast(ff_mul_ff_fast(c, yp)));
+            t = two_add_two_sloppy(c, two_sqrt(two_mul_two(c, yp)));
             *re = name(cx_log1p)(t);
         }
     } else {
         /* log(A + sqrt(A² - 1)) */
-        t = ff_add_ff_fast(ff_mul_ff_fast(A, A), f_to_ff(float_f(-1.0)));
-        t = ff_add_ff_fast(A, ff_sqrt_ff_fast(t));
+        t = two_add_two_sloppy(two_mul_two(A, A), f_to_two(float_f(-1.0)));
+        t = two_add_two_sloppy(A, two_sqrt(t));
         *re = name(log)(t.hi) + t.lo / t.hi;
     }
 
@@ -151,7 +151,7 @@ name(cx_asin_kernel)(float_t x, float_t y, float_t *re, bool is_acos, bool neg)
             return CX_PI_2 - ((neg ? -num : num) - CX_PI_2_LO);
         return num;
     }
-    t = ff_div_ff_fast(f_to_ff(y), A);
+    t = two_div_two(f_to_two(y), A);
     if (t.hi <= CX_B_CROSS) {
         d = t.lo / name(sqrt)(float_f(1.0) - t.hi * t.hi);
 
@@ -166,18 +166,18 @@ name(cx_asin_kernel)(float_t x, float_t y, float_t *re, bool is_acos, bool neg)
         /* A - 1 is x / 2, A + 1 is 2 */
         den = name(sqrt)(x);
     } else if (x >= CX_EPS * c.hi) {
-        t = name(cx_sqrt)(ff_mul_ff_fast(amy, ff_add_ff_fast(A, f_to_ff(y))));
+        t = name(cx_sqrt)(two_mul_two(amy, two_add_two_sloppy(A, f_to_two(y))));
         den = t.hi;
         den_lo = t.lo;
     } else if (y > 1) {
         /* A - y is x² / (y² - 1) / 2, scaled out of underflow */
         num = y * (float_f(4.0) / (CX_EPS * CX_EPS));
-        t = ff_div_ff_fast(f_mul_f_fast(x * (float_f(4.0) / (CX_EPS * CX_EPS)), y),
-                           ff_sqrt_ff_fast(ff_mul_ff_fast(c, yp)));
+        t = two_div_two(f_mul_f(x * (float_f(4.0) / (CX_EPS * CX_EPS)), y),
+                        two_sqrt(two_mul_two(c, yp)));
         den = t.hi;
         den_lo = t.lo;
     } else {
-        t = ff_sqrt_ff_fast(name(cx_one_m_sq)(y));
+        t = two_sqrt(name(cx_one_m_sq)(y));
         den = t.hi;
         den_lo = t.lo;
     }

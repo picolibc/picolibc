@@ -44,7 +44,7 @@ llrint64(__float64 x)
 {
 #if defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
     /* soft double: round to nearest even with integer ops */
-    uint64_t ix = asuint64(x);
+    uint64_t ix = f64_to_u64(x);
     int      e = (int)(ix >> 52) & 0x7ff;
     int      neg = (int)(ix >> 63);
     uint64_t q;

@@ -52,13 +52,13 @@ __math_exp2_fixed(int k, uint64_t f)
     int      s;
 
     if (k >= -1022)
-        return asfloat64(((uint64_t)(k + 1022) << 52) + ((m + 0x200) >> 10));
+        return u64_to_f64(((uint64_t)(k + 1022) << 52) + ((m + 0x200) >> 10));
     /* Subnormal result */
     s = 10 - 1022 - k;
     m = s > 63 ? 0 : (m + (1ULL << (s - 1))) >> s;
     if (m == 0)
         return __math_uflow(0);
-    return asfloat64(m);
+    return u64_to_f64(m);
 }
 
 /*
@@ -72,8 +72,8 @@ __math_mul_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, int *k)
     int      e = (int)((ix >> 52) & 0x7ff) - 1023;
     uint64_t m = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
     uint64_t lo = m * c_hi; /* low 64 bits of m c_hi */
-    uint64_t hi = __mulhi64(m, c_hi);
-    uint64_t t = __mulhi64(m, c_lo);
+    uint64_t hi = u64_mulhi_u64(m, c_hi);
+    uint64_t t = u64_mulhi_u64(m, c_lo);
     int      n = 51 - sh - e; /* the product, shifted right by n, is x c as 64.64 */
     uint64_t fi, ff;
 

@@ -205,14 +205,14 @@ const struct exp_data __exp_data = {
 #endif
 },
 // 2^(k/N) ~= H[k]*(1 + T[k]) for int k in [0,N)
-// tab[2*k] = asuint64(T[k])
-// tab[2*k+1] = asuint64(H[k]) - (k << 52)/N
+// tab[2*k] = f64_to_u64(T[k])
+// tab[2*k+1] = f64_to_u64(H[k]) - (k << 52)/N
 /*
  * with the table size as the argument (nickle tab.5c N), from nickle:
  *
  *   # table size, 16, 64, 128 or 256
  *   int N = string_to_integer(argv[1]);
- *   # asuint64 of the double nearest x
+ *   # f64_to_u64 of the double nearest x
  *   int bits(real x) {
  *       if (x == 0)
  *           return 0;

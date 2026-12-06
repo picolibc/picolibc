@@ -60,15 +60,15 @@ __math_atanh_fixed(uint64_t ix)
     if (e < -5) {
         /* x as Q63, s = x^2 as Q64 */
         uint64_t xx = e + 11 >= 0 ? m << (e + 11) : m >> -(e + 11);
-        uint64_t s = __mulhi64(xx, xx) << 2;
+        uint64_t s = u64_mulhi_u64(xx, xx) << 2;
         uint64_t p = atanh_c[0];
 
         for (i = 1; i < 6; i++)
-            p = atanh_c[i] + __mulhi64(p, s);
-        p = __mulhi64(p, s);
+            p = atanh_c[i] + u64_mulhi_u64(p, s);
+        p = u64_mulhi_u64(p, s);
         /* |x| (1 + p), x = m 2^(e - 62) */
         m <<= 10;
-        m += __mulhi64(m, p) * 2;
+        m += u64_mulhi_u64(m, p) * 2;
         return __math_u64_to_double(m, e - 62, sign);
     }
     /* (1 + x) / (1 - x) = a / b, both exact */
@@ -78,7 +78,7 @@ __math_atanh_fixed(uint64_t ix)
     la = (int)stdc_leading_zeros(a);
     lb = (int)stdc_leading_zeros(b);
     /* q = (a / b) 2^(63 + la - lb), in [2^62, 2^64) */
-    q = __mulhi64(a << la, __recip64(b << lb));
+    q = u64_mulhi_u64(a << la, u64_recip(b << lb));
     if (!(q >> 63)) {
         q <<= 1;
         la++;
@@ -88,16 +88,16 @@ __math_atanh_fixed(uint64_t ix)
     r = (int64_t)(q - (um << 11));
     /* c = r / q as Q63, from 2^31 / (q 2^-48) */
     r = r * (int64_t)(0x80000000U / (uint32_t)(q >> 48)) / 65536;
-    q = asuint64(__math_log_c(asfloat64(((uint64_t)(lb - la + 1022) << 52) + um), r));
+    q = f64_to_u64(__math_log_c(u64_to_f64(((uint64_t)(lb - la + 1022) << 52) + um), r));
     /* halve */
-    return asfloat64(q - (1ULL << 52));
+    return u64_to_f64(q - (1ULL << 52));
 }
 
 /* without double hardware, exceptions or rounding modes, in fixed point */
 __float64
 name(atanh)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x3ff0000000000000ULL) {
         if (ax == 0x3ff0000000000000ULL)

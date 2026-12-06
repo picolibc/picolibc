@@ -36,7 +36,7 @@ frexpf(float x, int *eptr)
         uint32_t m = (uint32_t)ix;
         int      s = (int)stdc_leading_zeros(m) - 8;
         *eptr = -125 - s;
-        return asfloat(((uint32_t)hx & 0x80000000) | 0x3f000000 | ((m << s) & 0x007fffff));
+        return u32_to_f32(((uint32_t)hx & 0x80000000) | 0x3f000000 | ((m << s) & 0x007fffff));
 #endif
         x = clang_barrier_float(x) * two25;
         hx = f32_to_u32(x);

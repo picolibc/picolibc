@@ -93,7 +93,7 @@ log2_fixed(uint32_t ix, int64_t *l)
     s = 429502190 + (int32_t)(((int64_t)s * z32) >> 31);
     s = -536870921 + (int32_t)(((int64_t)s * z32) >> 31);
     s = 715827882 + (int32_t)(((int64_t)s * z32) >> 31);
-    d = -(z >> 1) + __math_shl64(__smul64x32s(__smulhi64(z, z) << 2, s), 1);
+    d = -(z >> 1) + __math_shl64(s64_mulhi_s32(s64_mulhi_s64(z, z) << 2, s), 1);
 
     sh = 62;
     if (e == 0 && (j == 0 || j == 31)) {
@@ -109,8 +109,8 @@ log2_fixed(uint32_t ix, int64_t *l)
         sh += lz;
     }
     /* log2(1 + z) = z (1 + d) log2(e) */
-    w = z + __math_shl64(__smulhi64(z, d), 2);
-    w = __math_shl64(__smulhi64(w, 6653256548922161246LL), 2); /* log2(e) as Q62 */
+    w = z + __math_shl64(s64_mulhi_s64(z, d), 2);
+    w = __math_shl64(s64_mulhi_s64(w, 6653256548922161246LL), 2); /* log2(e) as Q62 */
     if (sh == 62 && (e != 0 || j != 0)) {
         w = __math_shl64(e, 55) + __math_logf_fixed_t[j] + (w >> 7);
         sh = 55;
@@ -122,7 +122,7 @@ log2_fixed(uint32_t ix, int64_t *l)
 float
 name(pow)(float x, float y)
 {
-    uint32_t ix = asuint(x), iy = asuint(y), sign = 0;
+    uint32_t ix = f32_to_u32(x), iy = f32_to_u32(y), sign = 0;
     int64_t  l, t;
     uint64_t a, p;
     uint32_t ym;
@@ -142,7 +142,7 @@ name(pow)(float x, float y)
                 return 1.0f;
             if ((2 * ix < 2u * 0x3f800000) == !(iy >> 31))
                 return 0.0f; /* |x| < 1 and y = inf or |x| > 1 and y = -inf */
-            return asfloat(0x7f800000);
+            return u32_to_f32(0x7f800000);
         }
         if (2 * ix - 1 >= 2u * 0x7f800000 - 1) {
             /* x is zero, infinite or NaN */
@@ -151,10 +151,10 @@ name(pow)(float x, float y)
             if ((ix >> 31) && __math_checkint32(iy) == 1)
                 sign = 0x80000000;
             if ((2 * ix == 0) == !(iy >> 31))
-                return asfloat(sign); /* 0^y, y > 0 or inf^y, y < 0 */
+                return u32_to_f32(sign); /* 0^y, y > 0 or inf^y, y < 0 */
             if (2 * ix == 0)
                 return __math_divzerof(sign);
-            return asfloat(sign | 0x7f800000);
+            return u32_to_f32(sign | 0x7f800000);
         }
         if (ix >> 31) {
             /* finite x < 0 */
@@ -170,7 +170,7 @@ name(pow)(float x, float y)
 
     sh = log2_fixed(ix, &l);
     if (l == 0)
-        return asfloat(sign | 0x3f800000);
+        return u32_to_f32(sign | 0x3f800000);
 
     /* t = y log2(x) as Q32 */
     ey = (int)((iy >> 23) & 0xff);
@@ -195,7 +195,7 @@ name(pow)(float x, float y)
     } else if (t >= ((int64_t)128 << 32)) {
         return __math_oflowf(sign);
     }
-    return asfloat(asuint(exp_fixed_result_hp(t)) | sign);
+    return u32_to_f32(f32_to_u32(exp_fixed_result_hp(t)) | sign);
 }
 
 #ifdef __strong_reference

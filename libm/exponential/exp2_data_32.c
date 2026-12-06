@@ -39,7 +39,7 @@ const struct exp2f_data __exp2f_data = {
    * used for computing 2^(k/N) for an int |k| < 150 N as
    * double(tab[k%N] + (k << 52-BITS)), from nickle:
    *
-   *   # asuint64 of the double nearest x
+   *   # f64_to_u64 of the double nearest x
    *   int bits(real x) {
    *       if (x == 0)
    *           return 0;

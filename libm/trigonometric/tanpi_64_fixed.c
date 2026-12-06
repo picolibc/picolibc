@@ -45,7 +45,7 @@
 __float64
 name(tanpi)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL,
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL,
              u;
     int k, e, neg;
 
@@ -59,11 +59,11 @@ name(tanpi)(__float64 x)
     if (u == 0) {
         /* integers: -0 for odd XOR negative */
         if (!(k & 1))
-            return asfloat64((((uint64_t)k << 62) ^ sign) & 0x8000000000000000ULL);
+            return u64_to_f64((((uint64_t)k << 62) ^ sign) & 0x8000000000000000ULL);
         /* half-integers: infinity, negative when x - 1/2 is odd */
         return __math_divzero(sign ? (k & 3) == 1 : (k & 3) == 3);
     }
-    return asfloat64(asuint64(__math_tan_kernel_fixed(u, e, neg, k, NULL)) ^ sign);
+    return u64_to_f64(f64_to_u64(__math_tan_kernel_fixed(u, e, neg, k, NULL)) ^ sign);
 }
 
 _MATH_ALIAS_d_d(tanpi)

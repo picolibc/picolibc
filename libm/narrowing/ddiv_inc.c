@@ -48,8 +48,8 @@ name(ddiv)(float_t x, float_t y)
      * mode changes.
      */
     FENV_SAVE;
-    ff_t    xx = { .hi = opt_barrier_float(x), .lo = 0 };
-    float_t r = opt_barrier_float(round_odd_ff(ff_div_f(xx, y)));
+    two_t   xx = { .hi = opt_barrier_float(x), .lo = 0 };
+    float_t r = opt_barrier_float(two_round_odd(two_div_f_special(xx, y)));
     FENV_RESTORE;
 
     /*

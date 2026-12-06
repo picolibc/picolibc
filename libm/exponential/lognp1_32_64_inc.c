@@ -61,7 +61,7 @@ name(NAME)(float_t x)
         if (fabs(d) < 0x1p-29)
             y = d - d * d * 0.5;
         else
-            y = log_dbl(asuint64(1.0 + d));
+            y = log_dbl(f64_to_u64(1.0 + d));
         return (float_t)(y * ((double)INVLOGN_HI + (double)INVLOGN_LO));
     }
 }

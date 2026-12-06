@@ -41,10 +41,10 @@
 #include "../exponential/log_ff_inc.c"
 
 /* log(2 a) as a pair, for large a */
-static __always_inline ff_t
+static __always_inline two_t
 ah_log2a(float_t a)
 {
-    ff_t y = log_ff(f_to_ff(a)), t = f_add_f(y.hi, LOG_LN2_HI);
+    two_t y = log_ff(f_to_two(a)), t = f_add_f(y.hi, LOG_LN2_HI);
 
     t.lo += y.lo + LOG_LN2_LO;
     return t;

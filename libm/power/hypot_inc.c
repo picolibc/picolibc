@@ -133,7 +133,7 @@ hypot_half_recip(float_t h)
  * of the sum, and ties go to h ± u/2 rounded to even.
  */
 static __noinline float_t
-name(hypot_round)(ff_t aa, ff_t bb, float_t h, float_t d, float_t grid)
+name(hypot_round)(two_t aa, two_t bb, float_t h, float_t d, float_t grid)
 {
     float_t u, p2 = 0;
 
@@ -141,8 +141,8 @@ name(hypot_round)(ff_t aa, ff_t bb, float_t h, float_t d, float_t grid)
         /* subnormal: round h to the grid, uniform spacing */
         u = grid * HYPOT_ULP;
         h = (grid + h) - grid;
-        ff_t hg = f_mul_f_fast(h, h);
-        ff_t s = f_add_f_fast(aa.hi, bb.hi);
+        two_t hg = f_mul_f(h, h);
+        two_t s = f_add_f_ord(aa.hi, bb.hi);
         d = (((s.hi - hg.hi) - hg.lo) + s.lo) + (aa.lo + bb.lo);
     } else {
 #if FLOAT_LEN <= 64
@@ -153,7 +153,7 @@ name(hypot_round)(ff_t aa, ff_t bb, float_t h, float_t d, float_t grid)
         u = p2 * HYPOT_ULP;
     }
 
-    ff_t    hh = f_mul_f_fast(h, h);
+    two_t   hh = f_mul_f(h, h);
     float_t err = hh.hi * HYPOT_ERR;
     float_t hu = h * u, q = float_f(0.25) * u * u;
     float_t m = d - hu - q;
@@ -164,7 +164,7 @@ name(hypot_round)(ff_t aa, ff_t bb, float_t h, float_t d, float_t grid)
     } else if (m >= -err) {
         float_t terms[] = { aa.hi, aa.lo, bb.hi, bb.lo, -hh.hi, -hh.lo, -hu, -q };
 
-        sign = f_sum_sign(terms);
+        sign = two_sum_sign(terms);
     } else {
         sign = -1;
     }
@@ -184,7 +184,7 @@ name(hypot_round)(ff_t aa, ff_t bb, float_t h, float_t d, float_t grid)
     } else if (m <= err) {
         float_t terms[] = { aa.hi, aa.lo, bb.hi, bb.lo, -hh.hi, -hh.lo, hu, -q };
 
-        sign = f_sum_sign(terms);
+        sign = two_sum_sign(terms);
     } else {
         sign = 1;
     }
@@ -237,8 +237,8 @@ name(hypot)(float_t x, float_t y)
     }
 
     /* a² ≥ b², so the high parts sum with fast two-sum */
-    ff_t aa = f_mul_f_fast(a, a), bb = f_mul_f_fast(b, b);
-    ff_t s = f_add_f_fast(aa.hi, bb.hi);
+    two_t aa = f_mul_f(a, a), bb = f_mul_f(b, b);
+    two_t s = f_add_f_ord(aa.hi, bb.hi);
     s.lo += aa.lo + bb.lo;
 
     float_t h = name(sqrt)(s.hi + s.lo), grid = 0;
@@ -256,7 +256,7 @@ name(hypot)(float_t x, float_t y)
      * with d accurate to h² 2^(5-2p) and the reciprocal to 2^-14. When
      * slack, covering both, could change the rounding, settle it exactly.
      */
-    ff_t    hh = f_mul_f_fast(h, h);
+    two_t   hh = f_mul_f(h, h);
     float_t d = ((s.hi - hh.hi) - hh.lo) + s.lo;
     float_t lo = d * hypot_half_recip(h);
     float_t slack = h * HYPOT_SLACK;
@@ -274,7 +274,7 @@ name(hypot)(float_t x, float_t y)
     }
 
     /* subnormal: add at grid to round at its spacing */
-    ff_t v = f_add_f_fast(grid, h);
+    two_t v = f_add_f_ord(grid, h);
 
     t = (v.hi + (v.lo + lo)) - grid;
     if ((v.hi + (v.lo + (lo + slack))) - grid != (v.hi + (v.lo + (lo - slack))) - grid)

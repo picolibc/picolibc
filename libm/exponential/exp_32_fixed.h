@@ -88,11 +88,11 @@ exp2_fixed(int64_t t, int *k)
 {
     uint32_t f = (uint32_t)t, r = f & 0x07ffffff, c = name(_exp2_fixed_tab)[f >> 27], p;
 
-    p = EXP2_B2 + __mulhi32(EXP2_B3, r);
-    p = EXP2_B1 + __mulhi32(p, r);
-    p = __mulhi32(p, r);
+    p = EXP2_B2 + u32_mulhi_u32(EXP2_B3, r);
+    p = EXP2_B1 + u32_mulhi_u32(p, r);
+    p = u32_mulhi_u32(p, r);
     *k = (int)(t >> 32);
-    return c + __mulhi32(c, p);
+    return c + u32_mulhi_u32(c, p);
 }
 
 /*
@@ -105,12 +105,12 @@ exp2_fixed_hp(int64_t t, int *k)
     uint32_t f = (uint32_t)t, r = f & 0x07ffffff, c = name(_exp2_fixed_tab)[f >> 27], p;
 
     /* (ln 2)ⁿ/n! as Q32, rounded to nearest */
-    p = 0x0e35846cU + __mulhi32(0x0276556eU, r);
-    p = 0x3d7f7bffU + __mulhi32(p, r);
-    p = 0xb17217f8U + __mulhi32(p, r);
-    p = __mulhi32(p, r);
+    p = 0x0e35846cU + u32_mulhi_u32(0x0276556eU, r);
+    p = 0x3d7f7bffU + u32_mulhi_u32(p, r);
+    p = 0xb17217f8U + u32_mulhi_u32(p, r);
+    p = u32_mulhi_u32(p, r);
     *k = (int)(t >> 32);
-    return c + __mulhi32(c, p);
+    return c + u32_mulhi_u32(c, p);
 }
 
 /* m 2^(k - 30), m in [2^30, 2^31), as a float, rounded to nearest, with underflow */
@@ -120,13 +120,13 @@ exp_fixed_round(uint32_t m, int k)
     int s;
 
     if (k >= -126)
-        return asfloat(((uint32_t)(k + 126) << 23) + ((m + 0x40) >> 7));
+        return u32_to_f32(((uint32_t)(k + 126) << 23) + ((m + 0x40) >> 7));
     /* Subnormal result */
     s = 7 - 126 - k;
     m = s > 31 ? 0 : (m + (1U << (s - 1))) >> s;
     if (m == 0)
         return __math_uflowf(0);
-    return asfloat(m);
+    return u32_to_f32(m);
 }
 
 /*
@@ -165,11 +165,11 @@ exp_fixed_cosh(uint32_t ax, uint32_t sign, int minus)
     int      k;
     /* 1/ln 2 = log2(e) as Q62 */
     uint32_t mm = exp2_fixed(__math_mulf_q32(ax, 0x5c551d94ae0bf85eULL, 0), &k);
-    uint32_t rr = 2 + 2 * k >= 32 ? 0 : __recip32(mm << 1) >> (2 + 2 * k);
+    uint32_t rr = 2 + 2 * k >= 32 ? 0 : u32_recip(mm << 1) >> (2 + 2 * k);
     uint64_t s = minus ? (uint64_t)mm - rr : (uint64_t)mm + rr;
     float    r = __math_u64_to_float(s, k - 31, sign);
 
-    if ((asuint(r) & 0x7fffffff) >= 0x7f800000)
+    if ((f32_to_u32(r) & 0x7fffffff) >= 0x7f800000)
         return __math_oflowf(sign != 0);
     return r;
 }

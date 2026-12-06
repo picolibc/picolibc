@@ -41,14 +41,14 @@
 #if defined(float_t) && defined(__MATH_FIXED)
 
 /* expm1(x) as hi + lo for 0 <= x <= 84, for ctan and ctanh */
-ff_t
+two_t
 name(_expm1_ff)(__float64 x)
 {
-    ff_t v;
+    two_t v;
 
-    if (asuint64(x) < 0x3c90000000000000ULL) /* x < 2^-54 */
-        return (ff_t) { x, x * x * 0.5 };
-    v.hi = __math_expbm1_fixed(asuint64(x), __MATH_LOG2E_HI, __MATH_LOG2E_LO, 0, 0, 0, &v.lo);
+    if (f64_to_u64(x) < 0x3c90000000000000ULL) /* x < 2^-54 */
+        return (two_t) { x, x * x * 0.5 };
+    v.hi = __math_expbm1_fixed(f64_to_u64(x), __MATH_LOG2E_HI, __MATH_LOG2E_LO, 0, 0, 0, &v.lo);
     return v;
 }
 

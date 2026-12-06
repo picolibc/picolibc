@@ -51,7 +51,7 @@ ulperr_exp: 0.509 ULP (ULP error of exp, 0.511 ULP without fma)
 static inline uint32_t
 top12(double x)
 {
-    return asuint64(x) >> 52;
+    return f64_to_u64(x) >> 52;
 }
 
 /* Compute y+TAIL = log(x) where the rounded result is y and TAIL has about
@@ -72,7 +72,7 @@ log_inline(uint64_t ix, double_t *tail)
     i = (tmp >> (52 - POW_LOG_TABLE_BITS)) % N;
     k = (int64_t)tmp >> 52; /* arithmetic shift */
     iz = ix - (tmp & 0xfffULL << 52);
-    z = asfloat64(iz);
+    z = u64_to_f64(iz);
     kd = (double_t)k;
 
     /* log(x) = k*Ln2 + log(c) + log1p(z/c-1).  */
@@ -86,7 +86,7 @@ log_inline(uint64_t ix, double_t *tail)
     r = fma(z, invc, -1.0);
 #else
     /* Split z such that rhi, rlo and rhi*rhi are exact and |rlo| <= |r|.  */
-    double_t zhi = asfloat64((iz + (1ULL << 31)) & (-1ULL << 32));
+    double_t zhi = u64_to_f64((iz + (1ULL << 31)) & (-1ULL << 32));
     double_t zlo = z - zhi;
     double_t rhi = zhi * invc - 1.0;
     double_t rlo = zlo * invc;
@@ -171,14 +171,14 @@ specialcase(double_t tmp, uint64_t sbits, uint64_t ki)
     if ((ki & 0x80000000) == 0) {
         /* k > 0, the exponent of scale might have overflowed by <= 460.  */
         sbits -= 1009ull << 52;
-        scale = asfloat64(sbits);
+        scale = u64_to_f64(sbits);
         y = 0x1p1009 * (scale + scale * tmp);
         return check_oflow(y);
     }
     /* k < 0, need special care in the subnormal range.  */
     sbits += 1022ull << 52;
     /* Note: sbits is signed scale.  */
-    scale = asfloat64(sbits);
+    scale = u64_to_f64(sbits);
     y = scale + scale * tmp;
 #if FLT_EVAL_METHOD == 2
 #define fabs(x) fabsl(x)
@@ -199,7 +199,7 @@ specialcase(double_t tmp, uint64_t sbits, uint64_t ki)
         y = eval_as_double(hi + lo) - one;
         /* Fix the sign of 0.  */
         if (y == 0.0)
-            y = asfloat64(sbits & 0x8000000000000000);
+            y = u64_to_f64(sbits & 0x8000000000000000);
         /* The underflow exception needs to be signaled explicitly.  */
         (void)opt_barrier_float(opt_barrier_float(0x1p-1022) * 0x1p-1022);
     }
@@ -233,7 +233,7 @@ exp_inline(double x, double xtail, uint32_t sign_bias)
         }
         if (abstop >= top12(1024.0)) {
             /* Note: inf and nan are already handled.  */
-            if (asuint64(x) >> 63)
+            if (f64_to_u64(x) >> 63)
                 return __math_uflow(sign_bias);
             else
                 return __math_oflow(sign_bias);
@@ -251,12 +251,12 @@ exp_inline(double x, double xtail, uint32_t sign_bias)
 #elif EXP_USE_TOINT_NARROW
     /* z - kd is in [-0.5-2^-16, 0.5] in all rounding modes.  */
     kd = eval_as_double(z + Shift);
-    ki = asuint64(kd) >> 16;
+    ki = f64_to_u64(kd) >> 16;
     kd = (double_t)(int32_t)ki;
 #else
     /* z - kd is in [-1, 1] in non-nearest rounding modes.  */
     kd = eval_as_double(z + Shift);
-    ki = asuint64(kd);
+    ki = f64_to_u64(kd);
     kd -= Shift;
 #endif
     r = x + kd * NegLn2hiN + kd * NegLn2loN;
@@ -265,7 +265,7 @@ exp_inline(double x, double xtail, uint32_t sign_bias)
     /* 2^(k/N) ~= scale * (1 + tail).  */
     idx = 2 * (ki % N);
     top = (ki + sign_bias) << (52 - EXP_TABLE_BITS);
-    tail = asfloat64(T[idx]);
+    tail = u64_to_f64(T[idx]);
     /* This is only a valid scale when -1023*N < k < 1024*N.  */
     sbits = T[idx + 1] + top;
     /* exp(x) = 2^(k/N) * exp(r) ~= scale + scale * (tail + exp(r) - 1).  */
@@ -291,7 +291,7 @@ exp_inline(double x, double xtail, uint32_t sign_bias)
 #endif
     if (unlikely(abstop == 0))
         return specialcase(tmp, sbits, ki);
-    scale = asfloat64(sbits);
+    scale = u64_to_f64(sbits);
     /* Note: tmp == 0 or |tmp| > 2^-200 and scale > 2^-739, so there
        is no spurious underflow here even without fma.  */
     return scale + scale * tmp;
@@ -301,7 +301,7 @@ exp_inline(double x, double xtail, uint32_t sign_bias)
 static inline int
 zeroinfnan(uint64_t i)
 {
-    return 2 * i - 1 >= 2 * asuint64((double)INFINITY) - 1;
+    return 2 * i - 1 >= 2 * f64_to_u64((double)INFINITY) - 1;
 }
 
 double
@@ -311,8 +311,8 @@ pow(double x, double y)
     uint64_t ix, iy;
     uint32_t topx, topy;
 
-    ix = asuint64(x);
-    iy = asuint64(y);
+    ix = f64_to_u64(x);
+    iy = f64_to_u64(y);
     topx = top12(x);
     topy = top12(y);
     if (unlikely(topx - 0x001 >= 0x7ff - 0x001 || (topy & 0x7ff) - 0x3be >= 0x43e - 0x3be)) {
@@ -325,15 +325,16 @@ pow(double x, double y)
                 /* y==0 here; literal 0.0 instead of y avoids speculative +inf+(-inf) raising
                  * FE_INVALID. */
                 return issignaling64_inline(x) ? x + 0.0 : 1.0;
-            if (ix == asuint64(1.0))
+            if (ix == f64_to_u64(1.0))
                 /* x==1.0 here; literal 1.0 instead of x, same reason as above. */
                 return issignaling64_inline(y) ? y + 1.0 : 1.0;
-            if (2 * ix > 2 * asuint64((double)INFINITY) || 2 * iy > 2 * asuint64((double)INFINITY))
+            if (2 * ix > 2 * f64_to_u64((double)INFINITY)
+                || 2 * iy > 2 * f64_to_u64((double)INFINITY))
                 /* x or y is NaN; +0.0 propagates it safely; sNaN still raises FE_INVALID. */
-                return (2 * ix > 2 * asuint64((double)INFINITY)) ? x + 0.0 : y + 0.0;
-            if (2 * ix == 2 * asuint64(1.0))
+                return (2 * ix > 2 * f64_to_u64((double)INFINITY)) ? x + 0.0 : y + 0.0;
+            if (2 * ix == 2 * f64_to_u64(1.0))
                 return 1.0;
-            if ((2 * ix < 2 * asuint64(1.0)) == !(iy >> 63))
+            if ((2 * ix < 2 * f64_to_u64(1.0)) == !(iy >> 63))
                 return 0.0; /* |x|<1 && y==inf or |x|>1 && y==-inf.  */
             return clang_barrier_nan(y) * y;
         }
@@ -362,21 +363,21 @@ pow(double x, double y)
         }
         if ((topy & 0x7ff) - 0x3be >= 0x43e - 0x3be) {
             /* Note: sign_bias == 0 here because y is not odd.  */
-            if (ix == asuint64(1.0))
+            if (ix == f64_to_u64(1.0))
                 return 1.0;
             if ((topy & 0x7ff) < 0x3be) {
                 /* |y| < 2^-65, x^y ~= 1 + y*log(x).  */
 #if WANT_ROUNDING
-                return ix > asuint64(1.0) ? 1.0 + y : 1.0 - y;
+                return ix > f64_to_u64(1.0) ? 1.0 + y : 1.0 - y;
 #else
                 return 1.0;
 #endif
             }
-            return (ix > asuint64(1.0)) == (topy < 0x800) ? __math_oflow(0) : __math_uflow(0);
+            return (ix > f64_to_u64(1.0)) == (topy < 0x800) ? __math_oflow(0) : __math_uflow(0);
         }
         if (topx == 0) {
             /* Normalize subnormal x so exponent becomes negative.  */
-            ix = asuint64(clang_barrier_float(x) * 0x1p52);
+            ix = f64_to_u64(clang_barrier_float(x) * 0x1p52);
             ix &= 0x7fffffffffffffff;
             ix -= 52ULL << 52;
         }
@@ -389,9 +390,9 @@ pow(double x, double y)
     ehi = y * hi;
     elo = y * lo + fma(y, hi, -ehi);
 #else
-    double_t yhi = asfloat64(iy & -1ULL << 27);
+    double_t yhi = u64_to_f64(iy & -1ULL << 27);
     double_t ylo = y - yhi;
-    double_t lhi = asfloat64(asuint64(hi) & -1ULL << 27);
+    double_t lhi = u64_to_f64(f64_to_u64(hi) & -1ULL << 27);
     double_t llo = hi - lhi + lo;
     ehi = yhi * lhi;
     elo = ylo * lhi + y * llo; /* |elo| < |ehi| * 2^-25.  */

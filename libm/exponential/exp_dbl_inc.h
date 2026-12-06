@@ -71,7 +71,7 @@ expd_rint(double z, double *kd)
     return (int32_t)*kd;
 #else
     double  k = z + EXPD_SHIFT;
-    int32_t n = (int32_t)asuint64(k);
+    int32_t n = (int32_t)f64_to_u64(k);
 
     *kd = k - EXPD_SHIFT;
     return n;
@@ -82,7 +82,7 @@ expd_rint(double z, double *kd)
 static __always_inline double
 expd_scale(int32_t n)
 {
-    return asfloat64(asuint64(expd_tab[n & 31]) + ((uint64_t)(int64_t)exp_k(n) << 52));
+    return u64_to_f64(f64_to_u64(expd_tab[n & 31]) + ((uint64_t)(int64_t)exp_k(n) << 52));
 }
 
 /* exp(r) - 1 for |r| <= ln(2)/64 from the polynomial */
@@ -122,7 +122,7 @@ expd_tp(int32_t n, double r)
 static __always_inline float_t
 expd_float(int32_t n, double r)
 {
-    return (float_t)expd_tp(n, r) * asfloat((uint32_t)(exp_k(n) + FLOAT_EXP_BIAS) << 23);
+    return (float_t)expd_tp(n, r) * u32_to_f32((uint32_t)(exp_k(n) + FLOAT_EXP_BIAS) << 23);
 }
 
 static __always_inline double

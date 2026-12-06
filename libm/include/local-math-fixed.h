@@ -54,49 +54,49 @@ __math_shl64(int64_t a, int s)
 
 /* (a * b) >> 32 */
 static __always_inline uint32_t
-__mulhi32(uint32_t a, uint32_t b)
+u32_mulhi_u32(uint32_t a, uint32_t b)
 {
     return (uint32_t)(((uint64_t)a * b) >> 32);
 }
 
 /* (a * b) >> 32 for signed a and b */
 static __always_inline int32_t
-__smulhi32(int32_t a, int32_t b)
+s32_mulhi_s32(int32_t a, int32_t b)
 {
     return (int32_t)(((int64_t)a * b) >> 32);
 }
 
 /* (a * b) >> 32 for signed a and unsigned b */
 static __always_inline int32_t
-__sumulhi32(int32_t a, uint32_t b)
+s32_mulhi_u32(int32_t a, uint32_t b)
 {
     return (int32_t)(((int64_t)a * b) >> 32);
 }
 
 /* (a * b) >> 32 for signed 64-bit a and unsigned 32-bit b */
 static __always_inline int64_t
-__smul64x32(int64_t a, uint32_t b)
+s64_mulhi_u32(int64_t a, uint32_t b)
 {
     return (int64_t)(a >> 32) * b + (int64_t)(((uint64_t)(uint32_t)a * b) >> 32);
 }
 
 /* (a * b) >> 32 for signed 64-bit a and signed 32-bit b */
 static __always_inline int64_t
-__smul64x32s(int64_t a, int32_t b)
+s64_mulhi_s32(int64_t a, int32_t b)
 {
     return (a >> 32) * b + (((int64_t)(uint32_t)a * b) >> 32);
 }
 
 /* (a * b) >> 32 for unsigned 64-bit a and 32-bit b */
 static __always_inline uint64_t
-__umul64x32hi(uint64_t a, uint32_t b)
+u64_mulhi_u32(uint64_t a, uint32_t b)
 {
     return (a >> 32) * b + (((a & 0xffffffff) * b) >> 32);
 }
 
 /*
  * Without that multiply, (a * b) >> 64 is a long sequence of calls or
- * partial products, so when optimizing for size keep it and __smulhi64
+ * partial products, so when optimizing for size keep it and s64_mulhi_s64
  * out of line, in support/mulhi64.c
  */
 #if defined(__MATH_NO_MUL32X64) && (defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__))
@@ -104,8 +104,10 @@ __umul64x32hi(uint64_t a, uint32_t b)
 #endif
 
 #ifdef __MATH_MUL_OUT_OF_LINE
-HIDDEN uint64_t __mulhi64(uint64_t a, uint64_t b);
-HIDDEN int64_t  __smulhi64(int64_t a, int64_t b);
+#define u64_mulhi_u64 __math_u64_mulhi_u64
+#define s64_mulhi_s64 __math_s64_mulhi_s64
+HIDDEN uint64_t u64_mulhi_u64(uint64_t a, uint64_t b);
+HIDDEN int64_t  s64_mulhi_s64(int64_t a, int64_t b);
 #define __math_mul_inline HIDDEN
 #else
 #define __math_mul_inline static __always_inline
@@ -115,7 +117,7 @@ HIDDEN int64_t  __smulhi64(int64_t a, int64_t b);
 
 /* (a * b) >> 64 */
 __math_mul_inline uint64_t
-__mulhi64(uint64_t a, uint64_t b)
+u64_mulhi_u64(uint64_t a, uint64_t b)
 {
 #ifdef __SIZEOF_INT128__
     return (uint64_t)(((unsigned __int128)a * b) >> 64);
@@ -130,9 +132,9 @@ __mulhi64(uint64_t a, uint64_t b)
 
 /* (a * b) >> 64 for signed a and b */
 __math_mul_inline int64_t
-__smulhi64(int64_t a, int64_t b)
+s64_mulhi_s64(int64_t a, int64_t b)
 {
-    uint64_t h = __mulhi64((uint64_t)a, (uint64_t)b);
+    uint64_t h = u64_mulhi_u64((uint64_t)a, (uint64_t)b);
 
     if (a < 0)
         h -= (uint64_t)b;
@@ -144,16 +146,16 @@ __smulhi64(int64_t a, int64_t b)
 
 /* (a * b) >> 64 for a signed a below 2^31 in magnitude, within 1 */
 static __always_inline int64_t
-__smulhi32x64(int64_t a, uint64_t b)
+s32_mulhi_u64(int64_t a, uint64_t b)
 {
     return ((int64_t)(int32_t)a * (uint32_t)(b >> 32)) >> 32;
 }
 
 /* (a * b) >> 64 for signed a and unsigned b */
 static __always_inline int64_t
-__smulhi64u(int64_t a, uint64_t b)
+s64_mulhi_u64(int64_t a, uint64_t b)
 {
-    uint64_t h = __mulhi64((uint64_t)a, b);
+    uint64_t h = u64_mulhi_u64((uint64_t)a, b);
 
     if (a < 0)
         h -= b;
@@ -168,7 +170,7 @@ extern const uint16_t __math_rsqrt_tab[24] HIDDEN;
  * value and three Newton steps r = r (3 - a r²) / 2
  */
 static __always_inline uint32_t
-__math_rsqrt32(uint32_t a)
+u32_rsqrt(uint32_t a)
 {
     uint32_t r = (uint32_t)__math_rsqrt_tab[(a >> 27) - 8] << 16;
     int      i;
@@ -184,11 +186,11 @@ __math_rsqrt32(uint32_t a)
 
 /* floor(sqrt(s)) for s in [2^62, 2^64) */
 static __always_inline uint32_t
-__math_isqrt64(uint64_t s)
+u64_isqrt(uint64_t s)
 {
     /* from 1/sqrt(s / 2^62) to 29 bits */
     uint32_t aa = (uint32_t)(s >> 32);
-    uint32_t rr = __math_rsqrt32(aa);
+    uint32_t rr = u32_rsqrt(aa);
     uint32_t q;
 
     q = (uint32_t)(((uint64_t)aa * rr) >> 30); /* about sqrt(s), in [2^31, 2^32) */
@@ -209,9 +211,9 @@ __math_u64_to_float(uint64_t a, int e, uint32_t sign)
     int lz = (int)stdc_leading_zeros(a);
 
     a <<= lz & 63; /* a is non-zero, so lz < 64 */
-    return asfloat(sign
-                   | (((uint32_t)(e - lz + 63 + 126) << 23) + (uint32_t)(a >> 40)
-                      + (uint32_t)((a >> 39) & 1)));
+    return u32_to_f32(sign
+                      | (((uint32_t)(e - lz + 63 + 126) << 23) + (uint32_t)(a >> 40)
+                         + (uint32_t)((a >> 39) & 1)));
 }
 
 /* The float nearest v * 2^e for signed v, zero for zero v */
@@ -236,13 +238,13 @@ __math_u64_to_float_lo(uint64_t a, int e, uint32_t sign, float *lo)
     a <<= lz & 63;
     m = (a >> 40) + ((a >> 39) & 1);
     /* the rest is under 2^39 in magnitude, so the wrap at 2^64 is harmless */
-    *lo = asfloat(asuint(__math_i64_to_float((int64_t)(a - (m << 40)), e - lz)) ^ sign);
-    return asfloat(sign | (((uint32_t)(e - lz + 63 + 126) << 23) + (uint32_t)m));
+    *lo = u32_to_f32(f32_to_u32(__math_i64_to_float((int64_t)(a - (m << 40)), e - lz)) ^ sign);
+    return u32_to_f32(sign | (((uint32_t)(e - lz + 63 + 126) << 23) + (uint32_t)m));
 }
 
 /* 2^63 / d for d in [2^31, 2^32), within 2^-30 relative, as Q31 of 1/d' */
 static __always_inline uint32_t
-__recip32(uint32_t d)
+u32_recip(uint32_t d)
 {
     /* 16-bit estimate from the 32-bit divide, then two Newton steps */
     uint32_t r = (0xffffffffU / (d >> 16)) << 15;
@@ -272,7 +274,7 @@ __math_round_float(uint64_t r, int e, uint32_t sign, int err)
     uint64_t m, rest;
 
     if (top > 127)
-        return err ? __math_oflowf(sign != 0) : asfloat(sign | 0x7f800000);
+        return err ? __math_oflowf(sign != 0) : u32_to_f32(sign | 0x7f800000);
     r <<= lz;
     if (kb <= 0) {
         m = 0;
@@ -284,15 +286,15 @@ __math_round_float(uint64_t r, int e, uint32_t sign, int err)
     if (rest > 0x8000000000000000ULL || (rest == 0x8000000000000000ULL && (m & 1)))
         m++;
     if (m == 0)
-        return err ? __math_uflowf(sign != 0) : asfloat(sign);
+        return err ? __math_uflowf(sign != 0) : u32_to_f32(sign);
     if (top < -126) /* subnormal, or rounded up to the smallest normal */
-        return asfloat(sign | (uint32_t)m);
+        return u32_to_f32(sign | (uint32_t)m);
     if (m >> 24) {
         m >>= 1;
         if (++top > 127)
-            return err ? __math_oflowf(sign != 0) : asfloat(sign | 0x7f800000);
+            return err ? __math_oflowf(sign != 0) : u32_to_f32(sign | 0x7f800000);
     }
-    return asfloat(sign | ((uint32_t)(top + 127) << 23) | ((uint32_t)m & 0x7fffff));
+    return u32_to_f32(sign | ((uint32_t)(top + 127) << 23) | ((uint32_t)m & 0x7fffff));
 }
 
 /* x as m 2^(e - 23), m in [2^23, 2^24), for the bits a of finite non-zero |x| */
@@ -320,7 +322,8 @@ __math_u64_to_double(uint64_t a, int e, uint64_t sign)
     int lz = (int)stdc_leading_zeros(a);
 
     a <<= lz & 63; /* a is non-zero, so lz < 64 */
-    return asfloat64(sign | (((uint64_t)(e - lz + 63 + 1022) << 52) + (a >> 11) + ((a >> 10) & 1)));
+    return u64_to_f64(sign
+                      | (((uint64_t)(e - lz + 63 + 1022) << 52) + (a >> 11) + ((a >> 10) & 1)));
 }
 
 /*
@@ -341,7 +344,7 @@ __math_u64_to_double_lo(uint64_t a, int e, uint64_t sign, __float64 *lo)
     *lo = r == 0 ? 0.0
                  : __math_u64_to_double(r < 0 ? -(uint64_t)r : (uint64_t)r, e - lz,
                                         sign ^ (r < 0 ? 0x8000000000000000ULL : 0));
-    return asfloat64(sign | (((uint64_t)(e - lz + 63 + 1022) << 52) + m));
+    return u64_to_f64(sign | (((uint64_t)(e - lz + 63 + 1022) << 52) + m));
 }
 
 /* The double nearest a 2^e, with sign, for non-zero a, subnormal or not */
@@ -357,12 +360,12 @@ __math_u64_to_double_sub(uint64_t a, int e, uint64_t sign)
     a = s > 64 ? 0 : s == 64 ? a >> 63 : (a >> s) + ((a >> (s - 1)) & 1);
     if (a == 0)
         return __math_uflow(sign != 0);
-    return asfloat64(sign | a);
+    return u64_to_f64(sign | a);
 }
 
 /* 2^127 / b for b in [2^63, 2^64), within 2^-60 relative, from below */
 static __always_inline uint64_t
-__recip64(uint64_t b)
+u64_recip(uint64_t b)
 {
     /* 16-bit estimate from the 32-bit divide, then three Newton steps */
     uint64_t r = (uint64_t)(0xffffffffU / (uint32_t)(b >> 48)) << 47;
@@ -372,23 +375,23 @@ __recip64(uint64_t b)
         return 0xffffffffffffffffULL;
     for (i = 0; i < 3; i++) {
         /* r += r (1 - b r), with b r as Q63 */
-        int64_t e = (int64_t)(0x8000000000000000ULL - __mulhi64(b, r));
+        int64_t e = (int64_t)(0x8000000000000000ULL - u64_mulhi_u64(b, r));
 
-        r += (uint64_t)__smulhi64u(e, r) * 2;
+        r += (uint64_t)s64_mulhi_u64(e, r) * 2;
     }
     return r;
 }
 
 /* about sqrt(h 2^64 + l), at most 1 above its floor, for h in [2^62, 2^64) */
 static __always_inline uint64_t
-__math_isqrt128(uint64_t h, uint64_t l)
+u128_isqrt(uint64_t h, uint64_t l)
 {
-    uint32_t y = __math_isqrt64(h);
+    uint32_t y = u64_isqrt(h);
     uint64_t r = h - (uint64_t)y * y; /* at most 2y */
     /* y 2^32 + (r 2^64 + l) / (2 y 2^32), with 2^127 / (y 2^32) */
     uint64_t num = (r << 31) + (l >> 33);
 
-    return ((uint64_t)y << 32) + (__mulhi64(num, __recip64((uint64_t)y << 32)) >> 31);
+    return ((uint64_t)y << 32) + (u64_mulhi_u64(num, u64_recip((uint64_t)y << 32)) >> 31);
 }
 
 #endif /* __MATH_FIXED */

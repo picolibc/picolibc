@@ -45,7 +45,7 @@
 float
 name(tgamma)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = 0;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff, sign = 0;
     gfx_t    n, d, s;
     int      neg;
 

@@ -60,13 +60,13 @@ static const int32_t tanh_c[4] = { 86053231, -231208329, 572645099, -1431655607 
 float
 name(tanh)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
     uint32_t mx = (ax & 0x7fffff) | 0x800000, r;
     uint64_t d;
     int      e = (int)(ax >> 23) - 127, i, k, lz;
 
     if (ax >= 0x7f800000)
-        return ax > 0x7f800000 ? asfloat(ix | 0x00400000) : sign ? -1.0f : 1.0f;
+        return ax > 0x7f800000 ? u32_to_f32(ix | 0x00400000) : sign ? -1.0f : 1.0f;
     if (ax < 0x39800000) /* |x| < 2^-12 */
         return x;
     if (ax > 0x4111999a) /* |x| > 9.1 */
@@ -77,8 +77,8 @@ name(tanh)(float x)
         int32_t  p = tanh_c[0];
 
         for (i = 1; i < 4; i++)
-            p = tanh_c[i] + __sumulhi32(p, w);
-        p = __sumulhi32(p, w);
+            p = tanh_c[i] + s32_mulhi_u32(p, w);
+        p = s32_mulhi_u32(p, w);
         return __math_u64_to_float(((uint64_t)mx << 32) + (uint64_t)((int64_t)mx * p), e - 55,
                                    sign);
     }
@@ -89,7 +89,7 @@ name(tanh)(float x)
         /* d = e^(2|x|) + 1 as Q30, 2 / d as Q32 */
         d = ((uint64_t)mm << k) + ((uint64_t)1 << 30);
         lz = (int)stdc_leading_zeros(d);
-        r = __recip32((uint32_t)((d << lz) >> 32)) >> (32 - lz);
+        r = u32_recip((uint32_t)((d << lz) >> 32)) >> (32 - lz);
         return __math_u64_to_float(((uint64_t)1 << 32) - r, -32, sign);
     }
 }

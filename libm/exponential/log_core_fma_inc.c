@@ -136,7 +136,7 @@ static __always_inline float_t
 log_tab_finish(fuint_t iz, fuint_t tmp, int k, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {
     if (log_z_near(iz)) {
-        ff_t t = log1p_near(fuint_to_f(iz) - float_f(1.0)); /* exact */
+        two_t t = log1p_near(fuint_to_f(iz) - float_f(1.0)); /* exact */
 
         return log_tab_sum(t.hi, t.lo, k, mhi, mlo, kshi, kslo);
     }
@@ -161,7 +161,7 @@ log_tab_finish(fuint_t iz, fuint_t tmp, int k, float_t mhi, float_t mlo, float_t
  * of log(z)
  */
 static __always_inline int
-log_core(float_t x, ff_t *y, int maybe_subnormal)
+log_core(float_t x, two_t *y, int maybe_subnormal)
 {
     fuint_t iz, tmp;
     int     k = log_reduce(x, &iz, &tmp, maybe_subnormal);
@@ -223,7 +223,7 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 static __noinline __unused float_t
 log1p_near_sum(float_t r, float_t c, int k)
 {
-    ff_t t = log1p_near(r);
+    two_t t = log1p_near(r);
 
     return log_tab_sum(t.hi, t.lo + c, k, float_f(1.0), float_f(0.0), LOG_LN2_HI, LOG_LN2_LO);
 }

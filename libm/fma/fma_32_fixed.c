@@ -46,7 +46,7 @@
 static __always_inline float
 __math_fmaf_fixed(float x, float y, float z)
 {
-    uint32_t ix = asuint(x), iy = asuint(y), iz = asuint(z);
+    uint32_t ix = f32_to_u32(x), iy = f32_to_u32(y), iz = f32_to_u32(z);
     uint32_t ax = ix & 0x7fffffff, ay = iy & 0x7fffffff, az = iz & 0x7fffffff;
     uint32_t sp = (ix ^ iy) & 0x80000000, sz = iz & 0x80000000;
     uint64_t p, q;
@@ -61,12 +61,12 @@ __math_fmaf_fixed(float x, float y, float z)
             return (float)NAN; /* inf times zero */
         if (az == 0x7f800000 && sz != sp)
             return (float)NAN; /* inf - inf */
-        return asfloat(sp | 0x7f800000);
+        return u32_to_f32(sp | 0x7f800000);
     }
     if (az == 0x7f800000)
         return z;
     if (ax == 0 || ay == 0) /* exact zero product */
-        return az == 0 ? asfloat(sp & sz) : z;
+        return az == 0 ? u32_to_f32(sp & sz) : z;
     /* p = mx my 2^14, lsb at 2^ep, top bit at 60 or 61 */
     p = (uint64_t)__math_unpackf(ax, &ex) * __math_unpackf(ay, &ey) << 14;
     ep = ex + ey - 60;

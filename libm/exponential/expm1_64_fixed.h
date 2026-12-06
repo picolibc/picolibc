@@ -85,7 +85,7 @@ __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t 
             m = ax << lz;
             e = -1012 - lz;
         }
-        hi = __mulhi64(m, l);
+        hi = u64_mulhi_u64(m, l);
         lo = m * l;
         e += ls;
         if (!(hi >> 62)) {
@@ -102,10 +102,10 @@ __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t 
         if (sign)
             xx = -xx;
         for (i = 1; i < 13; i++)
-            p = expm1_c[i] + __math_shl64(__smulhi64(p, xx), 1);
-        p = __math_shl64(__smulhi64(p, xx), 1);
+            p = expm1_c[i] + __math_shl64(s64_mulhi_s64(p, xx), 1);
+        p = __math_shl64(s64_mulhi_s64(p, xx), 1);
         /* |y| (1 + p), y = m 2^(e - 62) */
-        m += (uint64_t)__smulhi64u(p, m) * 2;
+        m += (uint64_t)s64_mulhi_u64(p, m) * 2;
         if (l) /* perhaps subnormal */
             return __math_u64_to_double_sub(m, e - 62, sign);
         if (rest)

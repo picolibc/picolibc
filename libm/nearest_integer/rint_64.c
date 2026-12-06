@@ -81,7 +81,7 @@ rint64(__float64 x)
 {
 #if defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
     /* soft double: round to nearest even with integer ops */
-    uint64_t ix = asuint64(x);
+    uint64_t ix = f64_to_u64(x);
     int      e = (int)(ix >> 52) & 0x7ff;
     if (e >= 1075)
         return e == 0x7ff ? __math_quiet64(x) : x;

@@ -39,7 +39,7 @@
 #define _TAN_FF_H_
 
 #ifdef float_t
-ff_t name(_tan_ff)(float_t x);
+two_t name(_tan_ff)(float_t x);
 #endif
 
 #endif /* _TAN_FF_H_ */

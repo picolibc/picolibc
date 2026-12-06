@@ -50,7 +50,7 @@ ecvtf_r(float invalue, int ndigit, int *decpt, int *sign, char *buf, size_t len)
     if ((size_t)ndigit >= len)
         return -1;
 
-    ngot = __ftoa_engine(asuint(invalue), &dtoa, ndigit, false, 0);
+    ngot = __ftoa_engine(f32_to_u32(invalue), &dtoa, ndigit, false, 0);
     *sign = !!(dtoa.flags & DTOA_MINUS);
     *decpt = dtoa.exp + 1;
     memset(buf, '0', ndigit);

@@ -61,11 +61,11 @@ cbrtf_round(__uint32_t hx, float y, float d, __uint32_t sign)
     q = (e + 300) / 3 - 100;
     r = e - 3 * q;
     /* y 2^-q = yy 2^-23 */
-    iy = asuint(y);
+    iy = f32_to_u32(y);
     ey = (int)(iy >> 23) - 127;
     yy = ((iy & 0x7fffff) | 0x800000) << (ey - q);
     if (d < 0 && yy == 0x800000)
-        return asfloat(iy | sign); /* cbrt(x) >= 2^q */
+        return u32_to_f32(iy | sign); /* cbrt(x) >= 2^q */
     /*
      * (mm 2^-24)^3 - a = (mm^3 - mx 2^(49 + r)) 2^-72, less than 2^56
      * in magnitude, so the sign of the difference mod 2^64 decides
@@ -76,7 +76,7 @@ cbrtf_round(__uint32_t hx, float y, float d, __uint32_t sign)
         iy++;
     else if (d < 0 && !lt)
         iy--;
-    return asfloat(iy | sign);
+    return u32_to_f32(iy | sign);
 }
 
 /*
@@ -104,7 +104,7 @@ cbrtf(float x)
             return cbrtf(x * 0x1p48f) * 0x1p-16f;
         return cbrtf(x * 0x1p-24f) * 0x1p8f;
     }
-    x = asfloat(hx);
+    x = u32_to_f32(hx);
 
 #if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
     {
@@ -114,7 +114,7 @@ cbrtf(float x)
          */
         double xd = (double)x, td, rd, u, dd;
 
-        td = (double)asfloat(hx / 3 + B1);
+        td = (double)u32_to_f32(hx / 3 + B1);
         rd = (td * td) * (td / xd);
         td *= (double)P0 + rd * ((double)P1 + rd * (double)P2);
         rd = td * td * td;
@@ -124,13 +124,13 @@ cbrtf(float x)
         /* y is right unless |dd| is over (1/2 - 2^-8) ulp of y */
         if ((float)((double)y + dd * 0x1.02p0) != y)
             return cbrtf_round(hx, y, (float)dd, sign);
-        return asfloat(asuint(y) | sign);
+        return u32_to_f32(f32_to_u32(y) | sign);
     }
 #else
     float t, r, s, c, d;
 
     /* rough cbrt to 5 bits, then to 14 bits: t r^(-1/3) for r = t^3 / x */
-    t = asfloat(hx / 3 + B1);
+    t = u32_to_f32(hx / 3 + B1);
     r = (t * t) * (t / x);
     t *= P0 + r * (P1 + r * P2);
 
@@ -144,9 +144,9 @@ cbrtf(float x)
 
         /* chopped to 12 bits and made larger than cbrt(x): t^2 is exact, = sh + sl, sh with 12 bits
          */
-        t = asfloat((asuint(t) & 0xfffff000) + 0x1000);
+        t = u32_to_f32((f32_to_u32(t) & 0xfffff000) + 0x1000);
         s = t * t;
-        sh = asfloat(asuint(s) & 0xfffff000);
+        sh = u32_to_f32(f32_to_u32(s) & 0xfffff000);
         r = (x - sh * t) - (s - sh) * t;
     }
 #endif
@@ -157,7 +157,7 @@ cbrtf(float x)
     if (y + d * 0x1.02p0f != y)
         return cbrtf_round(hx, y, d, sign);
 
-    return asfloat(asuint(y) | sign);
+    return u32_to_f32(f32_to_u32(y) | sign);
 #endif
 }
 _MATH_ALIAS_f_f(cbrt)

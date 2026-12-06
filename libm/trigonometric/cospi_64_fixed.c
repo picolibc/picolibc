@@ -46,7 +46,7 @@
 __float64
 name(cospi)(__float64 x)
 {
-    uint64_t ax = asuint64(x) & 0x7fffffffffffffffULL, u;
+    uint64_t ax = f64_to_u64(x) & 0x7fffffffffffffffULL, u;
     int      k, e, neg;
 
     if (ax >= 0x7ff0000000000000ULL)

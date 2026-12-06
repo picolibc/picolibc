@@ -43,11 +43,11 @@
 float
 name(asin)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x3f800000) {
         if (ax == 0x3f800000) /* +-pi/2 */
-            return asfloat((ix & 0x80000000) | 0x3fc90fdb);
+            return u32_to_f32((ix & 0x80000000) | 0x3fc90fdb);
         if (ax > 0x7f800000)
             return __math_quietf(x);
         return __math_invalidf(x); /* asin(|x|>1) is NaN */

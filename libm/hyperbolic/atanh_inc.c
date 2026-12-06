@@ -53,10 +53,10 @@ name(atanh)(float_t x)
         return kernel(__math_inexact)(x);
     }
     {
-        ff_t q, y;
+        two_t q, y;
 
         q = f_add_f(float_f(1.0), -a);
-        q = ff_div_ff_fast(f_to_ff(a + a), q);
+        q = two_div_two(f_to_two(a + a), q);
         y = log1p_ff(q);
         r = float_f(0.5) * y.hi + float_f(0.5) * y.lo;
     }

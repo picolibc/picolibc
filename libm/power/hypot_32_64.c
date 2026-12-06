@@ -67,7 +67,7 @@ hypotf(float x, float y)
         return __math_oflowf(0);
 
     /* normal results: the low 29 bits of h are far from the half-ulp pattern */
-    if (r >= 0x1p-126f && (uint32_t)((asuint64(h) & 0x1fffffff) - 0x0ffffffe) > 4)
+    if (r >= 0x1p-126f && (uint32_t)((f64_to_u64(h) & 0x1fffffff) - 0x0ffffffe) > 4)
         return r;
 
     double rd = (double)r, diff = h - rd, uf;
@@ -76,7 +76,7 @@ hypotf(float x, float y)
     if (r < 0x1p-126f) {
         uf = 0x1p-149;
     } else {
-        float p2 = asfloat(asuint(r) & 0x7f800000);
+        float p2 = u32_to_f32(f32_to_u32(r) & 0x7f800000);
 
         uf = (double)p2 * 0x1p-23;
         /* the spacing below a power of two is half, except at the subnormal edge */

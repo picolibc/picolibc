@@ -45,10 +45,10 @@
  * r^2/2 exactly for lgamma and tgamma, which multiply log(x) by x
  */
 static __always_inline int
-log_core(float_t x, ff_t *y, int maybe_subnormal)
+log_core(float_t x, two_t *y, int maybe_subnormal)
 {
     float_t z, c, u, rh, rl, q, invc;
-    ff_t    p, t;
+    two_t   p, t;
     int     k, i, j;
 
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
@@ -88,11 +88,11 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
     for (i = LOG_A_N - 2; i >= 0; i--)
         q = log_a[i] + rh * q;
     /* |log(c)| > |rh| except for c = 1, where log(c) = 0 */
-    t = f_add_f_fast(log_tab[j].logc_hi, rh);
+    t = f_add_f_ord(log_tab[j].logc_hi, rh);
 #ifdef LOG_CORE_EXACT
     {
         /* -r^2/2 exactly, and the cross term, for callers multiplying by large x */
-        ff_t r2 = log_two_prod(rh, rh), u;
+        two_t r2 = log_two_prod(rh, rh), u;
 
         u = f_add_f(t.hi, float_f(-0.5) * r2.hi);
         u.lo += t.lo + LOG_TAB_LO(j) + (rl - rh * rl) + (float_f(-0.5) * r2.lo + r2.hi * rh * q);
@@ -112,8 +112,8 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
 static __always_inline float_t
 log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {
-    ff_t y, p;
-    int  k;
+    two_t y, p;
+    int   k;
 
     /* zero, negative, subnormal, infinite or NaN */
 #if FLOAT_LEN == 32
@@ -144,7 +144,7 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
     if (k != 0) {
         float_t kd = (float_t)k;
 
-        p = f_add_f_fast(kd * kshi, y.hi);
+        p = f_add_f_ord(kd * kshi, y.hi);
         return p.hi + (p.lo + y.lo + kd * kslo);
     }
     return y.hi + y.lo;
@@ -157,7 +157,7 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 static __always_inline float_t
 log1p_core(float_t x)
 {
-    ff_t    y;
+    two_t   y;
     float_t u, e;
     int     k;
 
@@ -197,7 +197,7 @@ e = x > float_f(1.0) ? float_f(1.0) - (u - x) : x - (u - float_f(1.0));
     y.lo += e / u;
     if (k != 0) {
         float_t kd = (float_t)k;
-        ff_t    p = f_add_f_fast(kd * LOG_LN2_HI, y.hi);
+        two_t   p = f_add_f_ord(kd * LOG_LN2_HI, y.hi);
 
         return p.hi + (p.lo + y.lo + kd * LOG_LN2_LO);
     }

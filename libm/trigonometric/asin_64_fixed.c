@@ -43,11 +43,11 @@
 __float64
 name(asin)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x3ff0000000000000ULL) {
         if (ax == 0x3ff0000000000000ULL) /* +-pi/2 */
-            return asfloat64((ix & 0x8000000000000000ULL) | 0x3ff921fb54442d18ULL);
+            return u64_to_f64((ix & 0x8000000000000000ULL) | 0x3ff921fb54442d18ULL);
         if (ax > 0x7ff0000000000000ULL)
             return __math_quiet64(x);
         return __math_invalid(x); /* asin(|x|>1) is NaN */

@@ -60,10 +60,10 @@
 #define BES_SMALL_H float_f(0.25)
 
 /* 2/π and √(2/π) as pairs */
-#define BES_TWO_PI                                                                          \
-    ((ff_t) { .hi = float_f(0x1.45f306dc9c883p-1), .lo = float_f(-0x1.6b01ec5417056p-55) })
-#define BES_SQRT_TWO_PI                                                                     \
-    ((ff_t) { .hi = float_f(0x1.9884533d43651p-1), .lo = float_f(-0x1.cbc0d30ebfd15p-55) })
+#define BES_TWO_PI                                                                           \
+    ((two_t) { .hi = float_f(0x1.45f306dc9c883p-1), .lo = float_f(-0x1.6b01ec5417056p-55) })
+#define BES_SQRT_TWO_PI                                                                      \
+    ((two_t) { .hi = float_f(0x1.9884533d43651p-1), .lo = float_f(-0x1.cbc0d30ebfd15p-55) })
 
 #include "bessel_inc.c"
 

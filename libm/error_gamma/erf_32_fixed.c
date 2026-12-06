@@ -140,11 +140,11 @@ erf_fixed(uint32_t ix, int erfc)
     if (e < 0) {
         /* x as Q32, s = x^2 as Q32 */
         uint32_t xx = e + 9 >= 0 ? m << (e + 9) : -(e + 9) < 32 ? m >> -(e + 9) : 0;
-        uint32_t s = __mulhi32(xx, xx);
+        uint32_t s = u32_mulhi_u32(xx, xx);
 
         p = __math_shl64(erf_small_c[0], 32);
         for (i = 1; i < (int)(sizeof(erf_small_c) / sizeof(erf_small_c[0])); i++)
-            p = __math_shl64(erf_small_c[i], 32) + __smul64x32(p, s);
+            p = __math_shl64(erf_small_c[i], 32) + s64_mulhi_u32(p, s);
         /* erf |x| = r 2^(e - 54) */
         r = (uint64_t)m * (uint32_t)(p >> 31);
         if (!erfc)
@@ -154,7 +154,7 @@ erf_fixed(uint32_t ix, int erfc)
         return __math_round_float(sign ? (1ULL << 60) + v : (1ULL << 60) - v, -60, 0, 1);
     }
     if (e >= 2 && (!erfc || sign)) /* erf(x) rounds to +-1, erfc(x) to 2 */
-        return erfc ? 2.0f : asfloat(sign | 0x3f800000);
+        return erfc ? 2.0f : u32_to_f32(sign | 0x3f800000);
     if (ax >= 0x41219999) /* erfc(x) < 2^-150 */
         return __math_uflowf(0);
     {
@@ -171,7 +171,7 @@ erf_fixed(uint32_t ix, int erfc)
 
         p = __math_shl64(c[0], 31);
         for (i = 1; i <= erfc_deg[e]; i++)
-            p = __math_shl64(c[i], 31) + 2 * __smul64x32s(p, u);
+            p = __math_shl64(c[i], 31) + 2 * s64_mulhi_s32(p, u);
         /* erfc |x| = r 2^(k - 62 - e) */
         r = (uint64_t)em * (uint32_t)(p >> 31);
         if (erfc && !sign)
@@ -187,12 +187,12 @@ erf_fixed(uint32_t ix, int erfc)
 float
 name(erf)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x7f800000) { /* inf or NaN */
         if (ax > 0x7f800000)
             return __math_quietf(x);
-        return asfloat((ix & 0x80000000) | 0x3f800000);
+        return u32_to_f32((ix & 0x80000000) | 0x3f800000);
     }
     if (ax == 0)
         return x;
@@ -202,7 +202,7 @@ name(erf)(float x)
 float
 name(erfc)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x7f800000) { /* inf or NaN */
         if (ax > 0x7f800000)

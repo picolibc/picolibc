@@ -48,11 +48,11 @@ float_t
 name(sin)(float_t x)
 {
 #ifdef TRIG_DOUBLE_32
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
     double   r, v;
     int      n;
 
-    if (ax <= asuint(RP_PIO4_HI)) {
+    if (ax <= f32_to_u32(RP_PIO4_HI)) {
         if (ax == 0)
             return x;
         /* x - x^3/6 rounds to x below 2^-12; in float for the exceptions */

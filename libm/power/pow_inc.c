@@ -34,7 +34,7 @@
  */
 
 #include "local-math.h"
-#include "ff_pown.h"
+#include "two_pown.h"
 
 #ifdef float_t
 
@@ -90,7 +90,7 @@ name(pow)(float_t x, float_t y)
         return kernel(__math_invalid)(x);
     if (ax == float_f(1.0)) /* x = -1, y an integer */
         return neg ? -float_f(1.0) : float_f(1.0);
-    return name(_ff_pown)(x, 0, f_to_ff(y), neg);
+    return name(_two_pown)(x, 0, f_to_two(y), neg);
 }
 
 #endif

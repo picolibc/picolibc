@@ -44,7 +44,7 @@
 __float64
 name(log1p)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ix >= 0xbff0000000000000ULL) { /* x <= -1 or negative NaN */
         if (ix == 0xbff0000000000000ULL)

@@ -63,7 +63,7 @@ sqrtf(float x)
     {
         /* a = ix / 2^23 in [1, 4) as Q30, r ~ 1/sqrt(a) as Q31 */
         uint32_t a = (uint32_t)ix << 7;
-        uint32_t rr = __math_rsqrt32(a);
+        uint32_t rr = u32_rsqrt(a);
         uint32_t sq;
         int64_t  rem;
 

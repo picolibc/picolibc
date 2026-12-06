@@ -79,17 +79,17 @@ trig_fixed_reduce(uint32_t ix, int64_t *r)
  *   p = fpminimax(S, [|1,2,3,4|], [|32,32,32,32|], W, fixed, absolute);
  *   print("    int32_t p = " @ coeff(p, 4) * 2^32 @ ";");
  *   print("");
- *   for i from 3 to 1 by -1 do print("    p = " @ coeff(p, i) * 2^32 @ " + __sumulhi32(p, w);");
+ *   for i from 3 to 1 by -1 do print("    p = " @ coeff(p, i) * 2^32 @ " + s32_mulhi_u32(p, w);");
  */
 static inline int32_t
 trig_fixed_sin_poly(uint32_t w)
 {
     int32_t p = 11683;
 
-    p = -852103 + __sumulhi32(p, w);
-    p = 35791381 + __sumulhi32(p, w);
-    p = -715827882 + __sumulhi32(p, w);
-    return __sumulhi32(p, w);
+    p = -852103 + s32_mulhi_u32(p, w);
+    p = 35791381 + s32_mulhi_u32(p, w);
+    p = -715827882 + s32_mulhi_u32(p, w);
+    return s32_mulhi_u32(p, w);
 }
 
 /*
@@ -102,17 +102,17 @@ trig_fixed_sin_poly(uint32_t w)
  *   p = fpminimax(C, [|1,2,3,4|], [|32,32,32,32|], W, fixed, absolute);
  *   print("    int32_t p = " @ coeff(p, 4) * 2^32 @ ";");
  *   print("");
- *   for i from 3 to 1 by -1 do print("    p = " @ coeff(p, i) * 2^32 @ " + __sumulhi32(p, w);");
+ *   for i from 3 to 1 by -1 do print("    p = " @ coeff(p, i) * 2^32 @ " + s32_mulhi_u32(p, w);");
  */
 static inline int32_t
 trig_fixed_cos_poly(uint32_t w)
 {
     int32_t p = 104759;
 
-    p = -5964321 + __sumulhi32(p, w);
-    p = 178956784 + __sumulhi32(p, w);
-    p = -2147483636 + __sumulhi32(p, w);
-    return __sumulhi32(p, w);
+    p = -5964321 + s32_mulhi_u32(p, w);
+    p = 178956784 + s32_mulhi_u32(p, w);
+    p = -2147483636 + s32_mulhi_u32(p, w);
+    return s32_mulhi_u32(p, w);
 }
 
 /* |r| as 0.32, from r as 2.61 */
@@ -129,7 +129,7 @@ trig_fixed_sin(uint64_t a, uint32_t w, uint32_t sign)
 {
     int32_t p = trig_fixed_sin_poly(w);
 
-    a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
+    a += s64_mulhi_u32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
     return __math_u64_to_float(a, -61, sign);
 }
 
@@ -143,8 +143,8 @@ trig_fixed_cos(uint32_t w, uint32_t sign)
     uint32_t u = (uint32_t)trig_fixed_cos_poly(w);
 
     if (u == 0)
-        return asfloat(sign | 0x3f800000);
-    return asfloat(sign | ((125u << 23) + (u >> 8) + ((u >> 7) & 1)));
+        return u32_to_f32(sign | 0x3f800000);
+    return u32_to_f32(sign | ((125u << 23) + (u >> 8) + ((u >> 7) & 1)));
 }
 
 /*
@@ -163,23 +163,23 @@ trig_fixed_tan(uint32_t ix, float *lo)
     n = trig_fixed_reduce(ix, &r);
     sign = r < 0 ? 0x80000000 : 0;
     w = trig_fixed_abs32(r, &a);
-    w = __mulhi32(w, w);
+    w = u32_mulhi_u32(w, w);
     /* cos(r) as 1.31, in [2^30.5, 2^31] */
     c = 0x80000000U + (uint32_t)(trig_fixed_cos_poly(w) >> 1);
     /* |sin(r)| = a (1 + p) as 2.61, normalized to 32 bits */
     p = trig_fixed_sin_poly(w);
-    a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
+    a += s64_mulhi_u32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
     lz = (int)stdc_leading_zeros(a);
     sn = (uint32_t)((a << lz) >> 32); /* sin = sn 2^(32 - lz - 61) */
     if (n & 1) {
         /* -cos / sin: c 2^-31 / (sn 2^(-29 - lz)), with 2^63 / sn */
-        rc = __recip32(sn);
+        rc = u32_recip(sn);
         a = (uint64_t)c * rc;
         e = lz - 65;
         sign ^= 0x80000000;
     } else {
         /* sin / cos: sn 2^(-29 - lz) / (c 2^-31), with 2^63 / (2 c) */
-        rc = __recip32(c >= 0x80000000U ? 0xffffffffU : c << 1);
+        rc = u32_recip(c >= 0x80000000U ? 0xffffffffU : c << 1);
         a = (uint64_t)sn * rc;
         e = -60 - lz;
     }

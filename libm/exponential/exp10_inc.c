@@ -46,7 +46,7 @@ static __always_inline float_t
 exp10_kernel(float_t x, int32_t n)
 {
     float_t fn = (float_t)n, s, rl;
-    ff_t    t;
+    two_t   t;
 
     /* x - n log10(2)/32 = s + rl, rounding s adds at most 2^-(p+7) */
     s = (x - fn * EXP10_LG2N1) - fn * EXP10_LG2N2;
@@ -67,7 +67,7 @@ exp10_slow(float_t x)
     if (x < (float_t)(3 - FLOAT_MAX_EXP - FLOAT_MANT_DIG - 2) * EXP10_LG2)
         return isinf(x) ? float_f(0.0) : kernel(__math_uflow)(0);
     n = exp_round(x * EXP10_INVLG2N);
-    return exp_scale((ff_t) { .hi = exp10_kernel(x, n), .lo = float_f(0.0) }, exp_k(n), 0);
+    return exp_scale((two_t) { .hi = exp10_kernel(x, n), .lo = float_f(0.0) }, exp_k(n), 0);
 }
 
 /* x = n log10(2)/32 + r, then 2^(n/32) exp(r ln(10)) */

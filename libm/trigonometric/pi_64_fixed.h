@@ -47,7 +47,7 @@
 static __always_inline uint64_t
 pi_fixed64_mul(uint64_t a, int *e)
 {
-    uint64_t h = __mulhi64(a, PI_FIXED64_Q62), l = a * PI_FIXED64_Q62;
+    uint64_t h = u64_mulhi_u64(a, PI_FIXED64_Q62), l = a * PI_FIXED64_Q62;
 
     /* pi a = (h 2^64 + l) 2^-62 */
     *e += 2;

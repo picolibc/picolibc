@@ -43,7 +43,7 @@
 float_t
 name(FUNC)(float_t x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x7ff0000000000000ULL || ((ix >> 63) ? ax >= ENM1_NEG64 : ax > ENM1_OFLOW64)) {
         if (ax > 0x7ff0000000000000ULL)

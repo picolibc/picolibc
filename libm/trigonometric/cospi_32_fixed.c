@@ -45,7 +45,7 @@
 float
 name(cospi)(float x)
 {
-    uint32_t ax = asuint(x) & 0x7fffffff, sign, w;
+    uint32_t ax = f32_to_u32(x) & 0x7fffffff, sign, w;
     uint64_t a;
     int64_t  t;
     int      k;
@@ -59,7 +59,7 @@ name(cospi)(float x)
         return 0.0f;
     sign = ((uint32_t)(k + 1) << 30) & 0x80000000;
     w = trig_fixed_abs32(t, &a);
-    w = __mulhi32(w, w);
+    w = u32_mulhi_u32(w, w);
     if (k & 1)
         return trig_fixed_sin(a, w, sign ^ (t < 0 ? 0x80000000 : 0));
     return trig_fixed_cos(w, sign);

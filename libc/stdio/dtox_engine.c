@@ -51,7 +51,7 @@
 
 #define DTOX_UINT         uint64_t
 #define DTOX_INT          int64_t
-#define DTOX_ASUINT(x)    asuint64(x)
+#define DTOX_ASUINT(x)    f64_to_u64(x)
 
 #define EXP_SHIFT         52
 #define EXP_MASK          0x7ff
@@ -59,7 +59,7 @@
 #define SIG_MASK          0xfffffffffffffLL
 #define SIG_MSB           0x10000000000000LL
 #define EXP_BIAS          1023
-#define ASUINT(x)         asuint64(x)
+#define ASUINT(x)         f64_to_u64(x)
 #define DTOX_NDIGS        14
 
 #define _NEED_IO_FLOAT64
@@ -71,7 +71,7 @@
 
 #define DTOX_UINT      uint32_t
 #define DTOX_INT       int32_t
-#define DTOX_ASUINT(x) asuint(x)
+#define DTOX_ASUINT(x) f32_to_u32(x)
 
 #define EXP_SHIFT      23
 #define EXP_MASK       0xff
@@ -79,7 +79,7 @@
 #define SIG_MASK       0x7fffff
 #define SIG_MSB        0x800000
 #define EXP_BIAS       127
-#define ASUINT(x)      asuint(x)
+#define ASUINT(x)      f32_to_u32(x)
 #define DTOX_NDIGS     7
 #endif
 

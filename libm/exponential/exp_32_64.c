@@ -48,7 +48,7 @@
 static __noinline float_t
 exp_slow(float_t x)
 {
-    uint32_t ix = asuint(x) & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x) & 0x7fffffff;
 
     if (ix > 0x7f800000)
         return clang_barrier_nan(x) + x;
@@ -62,7 +62,7 @@ exp_slow(float_t x)
 float_t
 name(exp)(float_t x)
 {
-    if ((asuint(x) & 0x7fffffff) >= 0x42800000)
+    if ((f32_to_u32(x) & 0x7fffffff) >= 0x42800000)
         return exp_slow(x);
     {
         double  r;

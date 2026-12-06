@@ -44,7 +44,7 @@
 float_t
 name(rootn)(float_t x, long long int y)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
     __u128   l;
     int      sh;
 
@@ -53,7 +53,7 @@ name(rootn)(float_t x, long long int y)
     if (ax > 0x7ff0000000000000ULL)
         return __math_quiet64(x);
     if (ax == 0x7ff0000000000000ULL) /* x or 1/x */
-        return y > 0 ? x : asfloat64(sign);
+        return y > 0 ? x : u64_to_f64(sign);
     if (ax == 0) {
         if (y < 0)
             return __math_divzero((y & 1) != 0 && sign != 0);

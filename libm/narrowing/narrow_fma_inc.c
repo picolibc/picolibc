@@ -73,8 +73,8 @@ func(float_t x, float_t y, float_t z)
      * caller's rounding mode. Rounding to odd first ensures the final
      * rounding is correct in every mode
      */
-    int  e;
-    ff_t rr;
+    int   e;
+    two_t rr;
 
     FENV_SAVE;
 
@@ -90,10 +90,10 @@ func(float_t x, float_t y, float_t z)
             FENV_RESTORE;
             return narrow(opt_barrier_float(x) * y + z);
         }
-        rr = (ff_t) { .hi = rr.lo, .lo = 0 };
+        rr = (two_t) { .hi = rr.lo, .lo = 0 };
     }
 
-    float_t r = opt_barrier_float(round_odd_ff(rr));
+    float_t r = opt_barrier_float(two_round_odd(rr));
 
     FENV_RESTORE;
     return narrow(ldexp_no_errno_f(opt_barrier_float(r), e));

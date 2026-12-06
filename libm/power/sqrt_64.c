@@ -144,7 +144,7 @@ sqrt64(__float64 x)
         /* mantissa in [2^52, 2^54), a = mm / 2^52 in [1, 4) */
         uint64_t mm = (uint64_t)(__uint32_t)ix0 << 32 | ix1;
         uint32_t a = (uint32_t)(mm >> 22); /* a as Q30 */
-        uint32_t rr = __math_rsqrt32(a);
+        uint32_t rr = u32_rsqrt(a);
         uint32_t g;
         int64_t  d, rem;
         uint64_t qq;
@@ -177,7 +177,7 @@ sqrt64(__float64 x)
             if (__is_upward(rnd) || (__is_nearest(rnd) && rem > (int64_t)qq))
                 qq++;
         }
-        return asfloat64(((uint64_t)(m + 1022) << 52) + qq);
+        return u64_to_f64(((uint64_t)(m + 1022) << 52) + qq);
     }
 #else
     /* generate sqrt(x) bit by bit */
@@ -237,7 +237,7 @@ sqrt64(__float64 x)
     if ((q & 1) == 1)
         ix1 |= sign;
     ix0 += lsl(m, 20);
-    return asfloat64((uint64_t)(__uint32_t)ix0 << 32 | ix1);
+    return u64_to_f64((uint64_t)(__uint32_t)ix0 << 32 | ix1);
 #endif
 }
 

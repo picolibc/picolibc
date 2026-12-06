@@ -39,16 +39,16 @@
  */
 
 /* log(a.hi + a.lo) as a pair */
-static __always_inline ff_t
-log_ff(ff_t a)
+static __always_inline two_t
+log_ff(two_t a)
 {
-    ff_t y;
-    int  k = log_core(a.hi, &y, 1);
+    two_t y;
+    int   k = log_core(a.hi, &y, 1);
 
     y.lo += a.lo / a.hi;
     if (k != 0) {
         float_t kd = (float_t)k;
-        ff_t    t = f_add_f_fast(kd * LOG_LN2_HI, y.hi);
+        two_t   t = f_add_f_ord(kd * LOG_LN2_HI, y.hi);
 
         y.hi = t.hi;
         y.lo += t.lo + kd * LOG_LN2_LO;
@@ -57,10 +57,10 @@ log_ff(ff_t a)
 }
 
 /* log(1 + t.hi + t.lo) as a pair */
-static __always_inline ff_t
-log1p_ff(ff_t t)
+static __always_inline two_t
+log1p_ff(two_t t)
 {
-    ff_t    u, y, p, v;
+    two_t   u, y, p, v;
     float_t e, el;
     int     k;
 
@@ -74,7 +74,7 @@ log1p_ff(ff_t t)
     u.lo += t.lo;
     /* log(u.hi) + e - e^2/2, e = u.lo / u.hi with its rounding error */
     e = u.lo / u.hi;
-    p = f_mul_f(e, u.hi);
+    p = f_mul_f_special(e, u.hi);
     el = ((u.lo - p.hi) - p.lo) / u.hi;
     k = log_core(u.hi, &y, 1);
     v = f_add_f(y.hi, e);
@@ -83,7 +83,7 @@ log1p_ff(ff_t t)
     if (k != 0) {
         float_t kd = (float_t)k;
 
-        v = f_add_f_fast(kd * LOG_LN2_HI, y.hi);
+        v = f_add_f_ord(kd * LOG_LN2_HI, y.hi);
         y.hi = v.hi;
         y.lo += v.lo + kd * LOG_LN2_LO;
     }

@@ -136,7 +136,7 @@ name(_atan2_fixed)(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign)
         v = e > 64 ? 0 : e == 64 ? v >> 63 : (v >> e) + ((v >> (e - 1)) & 1);
         if (v == 0)
             return __math_uflowf(ysign != 0);
-        return asfloat(ysign | (uint32_t)v);
+        return u32_to_f32(ysign | (uint32_t)v);
 #endif
     }
     /* As Q62; pi/2 and pi as Q62, rounded to nearest */

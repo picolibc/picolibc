@@ -99,7 +99,7 @@ name(_asin_fixed)(uint32_t ix, int acos)
             k--;
         aa = n << k; /* a in [2^30, 2^32), z = a 2^(5 - k - 30) */
         h = (5 - k) / 2;
-        rr = __math_rsqrt32(aa);
+        rr = u32_rsqrt(aa);
         sq = (uint32_t)(((uint64_t)aa * rr) >> 31); /* sqrt(a / 2^30) as Q30 */
         p = asin_c[6];
         for (i = 5; i >= 0; i--)

@@ -69,10 +69,10 @@ __math_acoshf_fixed(uint32_t ix)
         int32_t  p = acosh_c[0];
 
         sh = (int)stdc_leading_zeros((uint64_t)k) & ~1;
-        q = __math_isqrt64((uint64_t)k << sh);
+        q = u64_isqrt((uint64_t)k << sh);
         for (i = 1; i < 4; i++)
-            p = acosh_c[i] + __sumulhi32(p, d);
-        p = __sumulhi32(p, d);
+            p = acosh_c[i] + s32_mulhi_u32(p, d);
+        p = s32_mulhi_u32(p, d);
         return __math_u64_to_float(((uint64_t)q << 31) + (uint64_t)((int64_t)q * p), -42 - sh / 2,
                                    0);
     }
@@ -80,7 +80,7 @@ __math_acoshf_fixed(uint32_t ix)
         /* x^2 - 1 = n 2^(2e - 46) */
         n = (uint64_t)m * m - (1ULL << (46 - 2 * e));
         sh = (int)stdc_leading_zeros(n) & ~1;
-        return __math_logf_sum(m, __math_isqrt64(n << sh), e, sh);
+        return __math_logf_sum(m, u64_isqrt(n << sh), e, sh);
     }
     return __math_logf_core(m << 8, e + 1, 0xb17217f8, 0); /* ln 2 as Q32 */
 }
@@ -88,7 +88,7 @@ __math_acoshf_fixed(uint32_t ix)
 float
 name(acosh)(float x)
 {
-    uint32_t ix = asuint(x);
+    uint32_t ix = f32_to_u32(x);
 
     if ((ix & 0x7fffffff) > 0x7f800000) /* NaN */
         return __math_quietf(x);

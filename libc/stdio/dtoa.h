@@ -64,14 +64,14 @@
 #define LONG_FLOAT_MAX_DIG         FTOA_MAX_DIG
 #define __lfloat_d_engine          __ftoa_engine
 #define __lfloat_x_engine          __ftox_engine
-#define PRINTF_LONG_DOUBLE_ARG(ap) (asuint(va_arg(ap, long double)))
+#define PRINTF_LONG_DOUBLE_ARG(ap) (f32_to_u32(va_arg(ap, long double)))
 #define PRINTF_LONG_DOUBLE_TYPE    uint32_t
 #elif __SIZEOF_LONG_DOUBLE__ == 8
 #define _NEED_IO_FLOAT64
 #define LONG_FLOAT_MAX_DIG         DTOA_MAX_DIG
 #define __lfloat_d_engine          __dtoa_engine
 #define __lfloat_x_engine          __dtox_engine
-#define PRINTF_LONG_DOUBLE_ARG(ap) (asuint64(va_arg(ap, long double)))
+#define PRINTF_LONG_DOUBLE_ARG(ap) (f64_to_u64(va_arg(ap, long double)))
 #define PRINTF_LONG_DOUBLE_TYPE    uint64_t
 #elif __SIZEOF_LONG_DOUBLE__ > 8
 #define _NEED_IO_FLOAT_LARGE
@@ -89,13 +89,13 @@
 #define FLOAT_MAX_DIG        FTOA_MAX_DIG
 #define __float_d_engine     __ftoa_engine
 #define __float_x_engine     __ftox_engine
-#define PRINTF_FLOAT_ARG(ap) (asuint(va_arg(ap, double)))
+#define PRINTF_FLOAT_ARG(ap) (f32_to_u32(va_arg(ap, double)))
 #elif __SIZEOF_DOUBLE__ == 8
 #define _NEED_IO_FLOAT64
 #define FLOAT_MAX_DIG        DTOA_MAX_DIG
 #define __float_d_engine     __dtoa_engine
 #define __float_x_engine     __dtox_engine
-#define PRINTF_FLOAT_ARG(ap) (asuint64(va_arg(ap, double)))
+#define PRINTF_FLOAT_ARG(ap) (f64_to_u64(va_arg(ap, double)))
 #endif
 #endif
 

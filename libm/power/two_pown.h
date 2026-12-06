@@ -35,12 +35,12 @@
 
 /* x^m for a float pair m, shared by pow, pown, rootn and compoundn; per format */
 
-#ifndef _FF_POWN_H_
-#define _FF_POWN_H_
+#ifndef _TWO_POWN_H_
+#define _TWO_POWN_H_
 
 #ifdef float_t
-float_t name(_ff_pown)(float_t x, int log1p, ff_t m, int neg);
-ff_t    name(_ff_from_ll)(long long int k);
+float_t name(_two_pown)(float_t x, int log1p, two_t m, int neg);
+two_t   name(_two_from_ll)(long long int k);
 #endif
 
-#endif /* _FF_POWN_H_ */
+#endif /* _TWO_POWN_H_ */

@@ -49,7 +49,7 @@ double name(_lgamma_kernel_dbl)(double x);
 static __noinline double
 lg_log(double x)
 {
-    return log_dbl(asuint64(x));
+    return log_dbl(f64_to_u64(x));
 }
 
 /* sin(pi x) for x = ax, 0 < ax < 2^30 */
@@ -79,7 +79,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
 
     *signgamp = 1;
     /* LG_LO <= x < LG_HUGE */
-    if (asuint(x) - asuint(LG_LO) < asuint(LG_HUGE) - asuint(LG_LO)) {
+    if (f32_to_u32(x) - f32_to_u32(LG_LO) < f32_to_u32(LG_HUGE) - f32_to_u32(LG_LO)) {
         xd = (double)x;
         goto positive;
     }

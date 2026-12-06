@@ -81,13 +81,13 @@ __s128_mulq126(__u128 a, __u128 b)
     if (b.hi >> 63)
         b = __u128_neg(b);
     /* top 128 bits of a b, then shift left by 2 */
-    r.hi = __mulhi64(a.hi, b.hi);
+    r.hi = u64_mulhi_u64(a.hi, b.hi);
     r.lo = a.hi * b.hi;
-    m = __mulhi64(a.hi, b.lo);
+    m = u64_mulhi_u64(a.hi, b.lo);
     t.hi = 0;
     t.lo = m;
     r = __u128_add(r, t);
-    t.lo = __mulhi64(a.lo, b.hi);
+    t.lo = u64_mulhi_u64(a.lo, b.hi);
     r = __u128_add(r, t);
     r.hi = (r.hi << 2) | (r.lo >> 62);
     r.lo <<= 2;
@@ -159,7 +159,7 @@ __math_log2p1_q126(__u128 zz, int64_t z)
             q32 = (int32_t)((int64_t)pow_q[i].hi >> 31) + (int32_t)(((int64_t)q32 * z32) >> 31);
         q64 = __math_shl64(q32, 32);
         for (; i < 8; i++)
-            q64 = (int64_t)((pow_q[i].hi << 1) | (pow_q[i].lo >> 63)) + 2 * __smulhi64(q64, z);
+            q64 = (int64_t)((pow_q[i].hi << 1) | (pow_q[i].lo >> 63)) + 2 * s64_mulhi_s64(q64, z);
         q.hi = (uint64_t)(q64 >> 1);
         q.lo = (uint64_t)q64 << 63;
         for (; i < 13; i++)
@@ -287,7 +287,7 @@ __math_pow_l_fixed(__u128 l, int sh, uint64_t my, int ey, int yneg, uint64_t sig
     int      s, neg;
 
     if ((l.hi | l.lo) == 0)
-        return asfloat64(sign | 0x3ff0000000000000ULL);
+        return u64_to_f64(sign | 0x3ff0000000000000ULL);
     neg = (int)(l.hi >> 63) ^ yneg;
     if (l.hi >> 63)
         l = __u128_neg(l);
@@ -308,9 +308,9 @@ __math_pow_l_fixed(__u128 l, int sh, uint64_t my, int ey, int yneg, uint64_t sig
     }
 
     /* |t| = |y log2(x)| = p 2^(ey - 1075 + 64 - sh), p = my |l| >> 64 */
-    ph = __mulhi64(my, lh);
+    ph = u64_mulhi_u64(my, lh);
     pl = my * lh;
-    t = __mulhi64(my, ll);
+    t = u64_mulhi_u64(my, ll);
     pl += t;
     ph += pl < t;
     /* As 64.64 fixed point, shift left by s */
@@ -342,7 +342,7 @@ __math_pow_l_fixed(__u128 l, int sh, uint64_t my, int ey, int yneg, uint64_t sig
     } else if (ph >= 1024) {
         return __math_oflow(sign >> 63);
     }
-    return asfloat64(asuint64(__math_exp2_fixed((int)ph, pl)) | sign);
+    return u64_to_f64(f64_to_u64(__math_exp2_fixed((int)ph, pl)) | sign);
 }
 
 /* l + v 2^sh for signed v, |sh| < 128 */
@@ -396,11 +396,11 @@ __s128_div_u64(__u128 l, uint64_t n)
         uint64_t t, h, m;
 
         z = (int)stdc_leading_zeros(n);
-        rc = __recip64(n << z);
+        rc = u64_recip(n << z);
         /* the top 128 bits of l rc, times 2^(z - 63) */
-        t = __mulhi64(l.lo, rc);
+        t = u64_mulhi_u64(l.lo, rc);
         m = l.hi * rc + t;
-        h = __mulhi64(l.hi, rc) + (m < t);
+        h = u64_mulhi_u64(l.hi, rc) + (m < t);
         q.lo = (m >> (63 - z)) | (h << (z + 1));
         q.hi = h >> (63 - z);
     }
@@ -432,9 +432,9 @@ __math_log2p1_q(uint64_t ix, __u128 *l)
     if (e < -73) {
         /* x log2(e) = (m 2^11) 2^(e - 63) log2(e): the top of the product */
         m <<= 11;
-        t = __mulhi64(m, k_lo);
+        t = u64_mulhi_u64(m, k_lo);
         r.lo = m * k_hi + t;
-        r.hi = __mulhi64(m, k_hi) + (r.lo < t);
+        r.hi = u64_mulhi_u64(m, k_hi) + (r.lo < t);
         *l = (ix >> 63) ? __u128_neg(r) : r;
         return 125 - e;
     }
@@ -483,8 +483,8 @@ __math_log2p1_q(uint64_t ix, __u128 *l)
         int      zm = (int)stdc_leading_zeros(an);
 
         zd = (int)stdc_leading_zeros(den);
-        cm = __mulhi64(an << zm, __recip64(den << zd));
-        cm = __mulhi64(cm, k_hi);
+        cm = u64_mulhi_u64(an << zm, u64_recip(den << zd));
+        cm = u64_mulhi_u64(cm, k_hi);
         *l = __s128_add_shift(*l, cneg ? -(int64_t)cm : (int64_t)cm, sh + zn + zd - zm - 61);
     }
     return sh;
@@ -498,7 +498,7 @@ __math_log2p1_q(uint64_t ix, __u128 *l)
 static __always_inline __float64
 __math_pow_fixed(__float64 x, __float64 y)
 {
-    uint64_t ix = asuint64(x), iy = asuint64(y), sign = 0;
+    uint64_t ix = f64_to_u64(x), iy = f64_to_u64(y), sign = 0;
     uint64_t my;
     int      sh, ey;
     __u128   l;
@@ -518,7 +518,7 @@ __math_pow_fixed(__float64 x, __float64 y)
                 return 1.0;
             if ((2 * ix < 2 * 0x3ff0000000000000ULL) == !(iy >> 63))
                 return 0.0; /* |x| < 1 and y = inf or |x| > 1 and y = -inf */
-            return asfloat64(0x7ff0000000000000ULL);
+            return u64_to_f64(0x7ff0000000000000ULL);
         }
         if (2 * ix - 1 >= 2 * 0x7ff0000000000000ULL - 1) {
             /* x is zero, infinite or NaN */
@@ -527,10 +527,10 @@ __math_pow_fixed(__float64 x, __float64 y)
             if ((ix >> 63) && __math_checkint64(iy) == 1)
                 sign = 0x8000000000000000ULL;
             if ((2 * ix == 0) == !(iy >> 63))
-                return asfloat64(sign); /* 0^y, y > 0 or inf^y, y < 0 */
+                return u64_to_f64(sign); /* 0^y, y > 0 or inf^y, y < 0 */
             if (2 * ix == 0)
                 return __math_divzero(sign >> 63);
-            return asfloat64(sign | 0x7ff0000000000000ULL);
+            return u64_to_f64(sign | 0x7ff0000000000000ULL);
         }
         if (ix >> 63) {
             /* Finite x < 0 */

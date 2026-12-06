@@ -69,7 +69,7 @@ name(sinpi)(float_t x)
     }
 #else
     {
-        ff_t v = (k & 1) ? name(_cospi_ff)(r) : name(_sinpi_ff)(r);
+        two_t v = (k & 1) ? name(_cospi_ff)(r) : name(_sinpi_ff)(r);
 
         return neg ? -v.hi - v.lo : v.hi + v.lo;
     }

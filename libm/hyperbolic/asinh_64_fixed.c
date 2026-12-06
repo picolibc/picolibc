@@ -70,24 +70,24 @@ __math_asinh_fixed(uint64_t ix)
     if (e < -4) {
         /* x as Q63, s = x^2 as Q64 */
         uint64_t xx = e + 11 >= 0 ? m << (e + 11) : m >> -(e + 11);
-        uint64_t s = __mulhi64(xx, xx) << 2;
+        uint64_t s = u64_mulhi_u64(xx, xx) << 2;
         int64_t  p = asinh_c[0];
 
         for (i = 1; i < 6; i++)
-            p = asinh_c[i] + __smulhi64u(p, s);
-        p = __smulhi64u(p, s);
+            p = asinh_c[i] + s64_mulhi_u64(p, s);
+        p = s64_mulhi_u64(p, s);
         /* |x| (1 + p), x = m 2^(e - 62) */
         m <<= 10;
-        m += (uint64_t)__smulhi64u(p, m) * 2;
+        m += (uint64_t)s64_mulhi_u64(p, m) * 2;
         return __math_u64_to_double(m, e - 62, sign);
     }
     if (e >= 27) {
         /* ln(2 |x|), ln 2 as Q63 */
-        y = __math_log_c(asfloat64(ax), 6393154322601327830LL);
+        y = __math_log_c(u64_to_f64(ax), 6393154322601327830LL);
     } else {
         /* x^2 = (h:l) 2^(2e - 124) */
         x = m << 10;
-        h = __mulhi64(x, x);
+        h = u64_mulhi_u64(x, x);
         l = x * x;
         if (e >= 0) {
             /* x^2 + 1 = (h:l + 2^(124 - 2e)) 2^(2e - 124) */
@@ -101,14 +101,14 @@ __math_asinh_fixed(uint64_t ix)
         }
         y = __math_log_xsqrt(x, h, l, e, eh);
     }
-    return asfloat64(asuint64(y) | sign);
+    return u64_to_f64(f64_to_u64(y) | sign);
 }
 
 /* without double hardware, exceptions or rounding modes, in fixed point */
 __float64
 name(asinh)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x7ff0000000000000ULL) /* inf or NaN */
         return __math_quiet64(x);

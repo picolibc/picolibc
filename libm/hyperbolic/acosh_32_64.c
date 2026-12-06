@@ -62,7 +62,7 @@ name(acosh)(float_t x)
         if (d < 2.0)
             y = ah_log1p_dbl((d - 1.0) + sqrt((d - 1.0) * (d + 1.0)));
         else
-            y = log_dbl(asuint64(d + sqrt(d * d - 1.0)));
+            y = log_dbl(f64_to_u64(d + sqrt(d * d - 1.0)));
         return (float_t)y;
     }
 }

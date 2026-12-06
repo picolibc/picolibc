@@ -37,10 +37,10 @@
 #include "expm1_ff.h"
 
 /* expm1(x) as hi + lo for 0 <= x <= 84, for ctan and ctanh */
-ff_t
+two_t
 name(_expm1_ff)(float_t x)
 {
-    ff_t v = expm1_ff(x);
+    two_t v = expm1_ff(x);
 
-    return f_add_f_fast(v.hi, v.lo);
+    return f_add_f_ord(v.hi, v.lo);
 }

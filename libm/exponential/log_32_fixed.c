@@ -58,10 +58,10 @@ log_fixed_d(int64_t z, int q)
      *   for i from 0 to 2 do print(coeff(p, i) * 2^32);
      */
     z32 = (int32_t)(z >> (q - 1));
-    r = -1073906670 + __smulhi32(842845672, z32);
-    r = 1431657655 + __smulhi32(r, z32);
+    r = -1073906670 + s32_mulhi_s32(842845672, z32);
+    r = 1431657655 + s32_mulhi_s32(r, z32);
     /* -z/2 + z (z d), as -1/2 + z d overflows */
-    return -(z32 >> 1) + __smulhi32(z32, __smulhi32(r, z32));
+    return -(z32 >> 1) + s32_mulhi_s32(z32, s32_mulhi_s32(r, z32));
 }
 
 /*
@@ -89,8 +89,8 @@ log_fixed_q48(int64_t z, int e, uint32_t j, int q, int32_t d)
     int64_t y;
 
     z >>= q - 17;
-    y = z + __smul64x32(z, (uint32_t)d) - (d < 0 ? z : 0);
-    y = __smul64x32(y, 0xb8aa3b29) * 2; /* log2(e) as Q31 */
+    y = z + s64_mulhi_u32(z, (uint32_t)d) - (d < 0 ? z : 0);
+    y = s64_mulhi_u32(y, 0xb8aa3b29) * 2; /* log2(e) as Q31 */
     return (int64_t)e * ((int64_t)1 << 48) + ((__math_logf_fixed_t[j] + 64) >> 7) + y;
 }
 
@@ -127,10 +127,10 @@ __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g)
         a = z < 0 ? -(uint64_t)z : (uint64_t)z;
         lz = (int)stdc_leading_zeros(a);
         a = (a << lz) >> 1;
-        a += __smul64x32((int64_t)a, (uint32_t)d) - (d < 0 ? (int64_t)a : 0);
+        a += s64_mulhi_u32((int64_t)a, (uint32_t)d) - (d < 0 ? (int64_t)a : 0);
         e = 1 - lz - (q + 31);
         if (g) {
-            a = (uint64_t)__smul64x32((int64_t)(a >> 1), g);
+            a = (uint64_t)s64_mulhi_u32((int64_t)(a >> 1), g);
             e += 2;
         }
         return __math_u64_to_float(a, e, sign);
@@ -138,7 +138,7 @@ __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g)
 
     v = log_fixed_q48(z, e, j, q, d);
     if (k)
-        v = __smul64x32(v, k);
+        v = s64_mulhi_u32(v, k);
     sign = v < 0 ? 0x80000000 : 0;
     return __math_u64_to_float(v < 0 ? -(uint64_t)v : (uint64_t)v, -48, sign);
 }
@@ -154,15 +154,15 @@ __math_lnf_fixed(uint64_t m, int e, int *re)
     int      q;
     uint32_t j = log_fixed_j((uint32_t)(m >> 32), &e, &q), c = __math_logf_fixed_c[j];
     /* z as Q(q + 31), to 2^-63 */
-    int64_t  z = (int64_t)(__umul64x32hi(m, c) - (1ULL << (q + 31)));
+    int64_t  z = (int64_t)(u64_mulhi_u32(m, c) - (1ULL << (q + 31)));
     int32_t  d = log_fixed_d(z, q);
 
     if (e == 0 && (j == 0 || j == 31)) {
         *re = -(q + 31);
-        return z + __smul64x32(z, (uint32_t)d) - (d < 0 ? z : 0);
+        return z + s64_mulhi_u32(z, (uint32_t)d) - (d < 0 ? z : 0);
     }
     *re = -48;
-    return __smul64x32(log_fixed_q48(z, e, j, q, d), 0xb17217f8); /* ln 2 as Q32 */
+    return s64_mulhi_u32(log_fixed_q48(z, e, j, q, d), 0xb17217f8); /* ln 2 as Q32 */
 }
 
 float

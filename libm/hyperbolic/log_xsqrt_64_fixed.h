@@ -62,7 +62,7 @@ __math_log_xsqrt(uint64_t x, uint64_t h, uint64_t l, int e, int eh)
     }
     /* sqrt(n) = q 2^(eh - sh/2); add x in those units */
     eh -= sh / 2;
-    q = __math_isqrt128(h, l);
+    q = u128_isqrt(h, l);
     xs = e - 62 - eh;
     if (xs > 0) {
         /* in units of x instead, x >= 2^62 */
@@ -84,7 +84,7 @@ __math_log_xsqrt(uint64_t x, uint64_t h, uint64_t l, int e, int eh)
     /* um may be 2^53, wrapping um << 11, but t - (um << 11) is still right */
     r = (int64_t)(t - (um << 11));
     r = r * (int64_t)(0x80000000U / (uint32_t)(t >> 48)) / 65536;
-    return __math_log_c(asfloat64(((uint64_t)(eh + 1085) << 52) + um), r);
+    return __math_log_c(u64_to_f64(((uint64_t)(eh + 1085) << 52) + um), r);
 }
 
 #endif /* __MATH_FIXED */

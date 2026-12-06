@@ -79,8 +79,8 @@ __math_log_series(int64_t z)
         d = __math_shl64(d32, 32);
     }
     for (; i < 9; i++)
-        d = log_d[i] + __math_shl64(__smulhi64(d, z), 1);
-    d = -(z >> 1) + __math_shl64(__smulhi64(z, __math_shl64(__smulhi64(d, z), 1)), 1);
+        d = log_d[i] + __math_shl64(s64_mulhi_s64(d, z), 1);
+    d = -(z >> 1) + __math_shl64(s64_mulhi_s64(z, __math_shl64(s64_mulhi_s64(d, z), 1)), 1);
     return d;
 }
 
@@ -140,7 +140,7 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
                                        -370750033032922910LL,
                                        -222475138022900164LL,
                                        0LL };
-    uint64_t             ix = asuint64(x);
+    uint64_t             ix = f64_to_u64(x);
     uint64_t             m, hi, lo, a, sign;
     int64_t              z, d;
     uint32_t             j;
@@ -182,10 +182,10 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
         a = z < 0 ? -(uint64_t)z : (uint64_t)z;
         lz = (int)stdc_leading_zeros(a) - 1;
         a <<= lz;
-        a += (uint64_t)__smulhi64((int64_t)a, d) << 1;
+        a += (uint64_t)s64_mulhi_s64((int64_t)a, d) << 1;
         e = -63 - lz;
         if (k) {
-            a = __mulhi64(a, k);
+            a = u64_mulhi_u64(a, k);
             e += 2;
         }
         return __math_u64_to_double(a, e, sign);
@@ -194,13 +194,13 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
     /* ln(x) as 64.64: e ln(2) - ln(c) + z (1 + d) */
     {
         uint64_t ae = (uint64_t)(e < 0 ? -e : e);
-        uint64_t x2 = __mulhi64(ae, 0xc9e3b39803f2f6afULL); /* ln(2) bits 65 to 128 */
-        int64_t  w = log_t[j] + z + __math_shl64(__smulhi64(z, d), 1);
+        uint64_t x2 = u64_mulhi_u64(ae, 0xc9e3b39803f2f6afULL); /* ln(2) bits 65 to 128 */
+        int64_t  w = log_t[j] + z + __math_shl64(s64_mulhi_s64(z, d), 1);
         uint64_t wf = (uint64_t)w << 1;
 
         /* ln(2) bits 1 to 64 */
         lo = ae * 0xb17217f7d1cf79abULL + x2;
-        hi = __mulhi64(ae, 0xb17217f7d1cf79abULL) + (lo < x2);
+        hi = u64_mulhi_u64(ae, 0xb17217f7d1cf79abULL) + (lo < x2);
         if (e < 0) {
             hi = ~hi + (lo == 0);
             lo = -lo;
@@ -221,8 +221,8 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
     }
     if (k) {
         /* (hi:lo k) >> 62 */
-        uint64_t l2 = __mulhi64(lo, k) + hi * k;
-        uint64_t h2 = __mulhi64(hi, k) + (l2 < hi * k);
+        uint64_t l2 = u64_mulhi_u64(lo, k) + hi * k;
+        uint64_t h2 = u64_mulhi_u64(hi, k) + (l2 < hi * k);
         hi = h2;
         lo = l2;
         e = -62;
@@ -281,9 +281,9 @@ __math_logbp1_fixed(uint64_t ix, uint64_t k)
             z = -z;
         /* |x| (1 + d), x = m 2^(e - 62) */
         m <<= 10;
-        m += (uint64_t)__smulhi64((int64_t)m, __math_log_series(z)) << 1;
+        m += (uint64_t)s64_mulhi_s64((int64_t)m, __math_log_series(z)) << 1;
         if (k) /* times log_b(e), perhaps subnormal */
-            return __math_u64_to_double_sub(__mulhi64(m, k), e - 60, sign);
+            return __math_u64_to_double_sub(u64_mulhi_u64(m, k), e - 60, sign);
         return __math_u64_to_double(m, e - 62, sign);
     }
     if (e > 52) {
@@ -291,7 +291,7 @@ __math_logbp1_fixed(uint64_t ix, uint64_t k)
         uint32_t t = 0x80000000U / (uint32_t)(m >> 37);
 
         c = e - 47 >= 32 ? 0 : (int64_t)(t >> (e - 47));
-        return __math_log_kc(asfloat64(ax), k, c);
+        return __math_log_kc(u64_to_f64(ax), k, c);
     }
     /* 1 + x = s 2^(e - 52), rounded to q 2^(e - 52 + sh) */
     s = 1ULL << (52 - e);
@@ -314,7 +314,7 @@ __math_logbp1_fixed(uint64_t ix, uint64_t k)
         q = s << -sh;
     }
     s = ((uint64_t)(e + sh + 1022) << 52) + q;
-    return __math_log_kc(asfloat64(s), k, c);
+    return __math_log_kc(u64_to_f64(s), k, c);
 }
 
 /* log1p(x) for finite x > -1, |x| >= 2^-54 */

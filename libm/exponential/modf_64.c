@@ -71,11 +71,11 @@ QUICKREF
 static __float64
 modf_frac(__float64 x, uint64_t mask)
 {
-    uint64_t ix = asuint64(x);
+    uint64_t ix = f64_to_u64(x);
     uint64_t f = ix & mask;
     int      s = (int)stdc_leading_zeros(f) - 11;
     uint64_t e = ((ix >> 52) & 0x7ff) - (uint64_t)s;
-    return asfloat64((ix & 0x8000000000000000ULL) | e << 52 | ((f << s) & 0x000fffffffffffffULL));
+    return u64_to_f64((ix & 0x8000000000000000ULL) | e << 52 | ((f << s) & 0x000fffffffffffffULL));
 }
 #define FRAC(x, mask, ip) modf_frac(x, mask)
 #else

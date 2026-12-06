@@ -47,11 +47,11 @@
  * k as an exact pair, the top FLOAT_MANT_DIG bits of |k| and the rest,
  * using the int64 conversions to avoid soft float 64-bit integer code
  */
-ff_t
-name(_ff_from_ll)(long long int k)
+two_t
+name(_two_from_ll)(long long int k)
 {
     unsigned long long int uk = k < 0 ? -(unsigned long long int)k : (unsigned long long int)k;
-    ff_t                   r = { .lo = float_f(0.0) };
+    two_t                  r = { .lo = float_f(0.0) };
 #if FLOAT_MANT_DIG < 64
     int s = 64 - (int)stdc_leading_zeros(uk) - FLOAT_MANT_DIG;
 

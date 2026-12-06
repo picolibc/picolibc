@@ -109,12 +109,12 @@ rem_pio2_qs(uint64_t ux, int sc, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
     }
 
     /* Multiply by pi/2, h:l = (a:b * PIO2_HI:PIO2_LO) >> 128 */
-    h = __mulhi64(a, PIO2_HI);
+    h = u64_mulhi_u64(a, PIO2_HI);
     l = a * PIO2_HI;
-    mid = __mulhi64(a, PIO2_LO);
+    mid = u64_mulhi_u64(a, PIO2_LO);
     l += mid;
     h += l < mid;
-    mid = __mulhi64(b, PIO2_HI);
+    mid = u64_mulhi_u64(b, PIO2_HI);
     l += mid;
     h += l < mid;
 
@@ -136,7 +136,7 @@ rem_pio2_qs(uint64_t ux, int sc, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
 static __always_inline int
 rem_pio2_q(__float64 x, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
 {
-    return rem_pio2_qs(asuint64(x), 0, rh, rl, re, rneg);
+    return rem_pio2_qs(f64_to_u64(x), 0, rh, rl, re, rneg);
 }
 
 #endif /* _REM_PIO2_64_FIXED_H_ */

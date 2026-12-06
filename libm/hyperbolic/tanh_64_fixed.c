@@ -68,13 +68,13 @@ __math_tanh_fixed(uint64_t ix)
     if (ax < 0x3fd3333333333333ULL) { /* |x| < 0.3 */
         /* x as Q63, w = x^2 as Q64 */
         uint64_t xx = e + 1 >= 0 ? m << (e + 1) : m >> -(e + 1);
-        uint64_t w = __mulhi64(xx, xx) << 2;
+        uint64_t w = u64_mulhi_u64(xx, xx) << 2;
         int64_t  p = tanh_c[0];
 
         for (i = 1; i < 9; i++)
-            p = tanh_c[i] + __smulhi64u(p, w);
-        p = __smulhi64u(p, w);
-        m += (uint64_t)__smulhi64u(p, m) * 2;
+            p = tanh_c[i] + s64_mulhi_u64(p, w);
+        p = s64_mulhi_u64(p, w);
+        m += (uint64_t)s64_mulhi_u64(p, m) * 2;
         return __math_u64_to_double(m, e - 62, sign);
     }
     {
@@ -96,7 +96,7 @@ __math_tanh_fixed(uint64_t ix)
         else if (lz)
             dh = (dh << lz) | (dl >> (64 - lz));
         /* 2 / d as Q64 */
-        q = __recip64(dh) >> (64 - lz);
+        q = u64_recip(dh) >> (64 - lz);
         return __math_u64_to_double(-q, -64, sign);
     }
 }
@@ -105,12 +105,12 @@ __math_tanh_fixed(uint64_t ix)
 __float64
 name(tanh)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x4036000000000000ULL) { /* |x| >= 22, inf or NaN */
         if (ax > 0x7ff0000000000000ULL)
             return __math_quiet64(x);
-        return asfloat64((ix & 0x8000000000000000ULL) | 0x3ff0000000000000ULL); /* +-1 */
+        return u64_to_f64((ix & 0x8000000000000000ULL) | 0x3ff0000000000000ULL); /* +-1 */
     }
     if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
         return x;

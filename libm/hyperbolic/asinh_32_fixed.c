@@ -67,29 +67,29 @@ __math_asinhf_fixed(uint32_t ix)
     if (e < -2) {
         /* x as Q32, s = x^2 as Q32 */
         uint32_t xx = e + 9 >= 0 ? m << (e + 9) : m >> -(e + 9);
-        uint32_t s = __mulhi32(xx, xx);
+        uint32_t s = u32_mulhi_u32(xx, xx);
         int32_t  p = asinh_c[0];
 
         for (i = 1; i < 4; i++)
-            p = asinh_c[i] + __sumulhi32(p, s);
-        p = __sumulhi32(p, s);
+            p = asinh_c[i] + s32_mulhi_u32(p, s);
+        p = s32_mulhi_u32(p, s);
         return __math_u64_to_float(((uint64_t)m << 31) + (uint64_t)((int64_t)m * p), e - 54, sign);
     }
     if (e < 12) {
         /* x^2 + 1 = n 2^(2e - 46) */
         n = (uint64_t)m * m + (1ULL << (46 - 2 * e));
         sh = (int)stdc_leading_zeros(n) & ~1;
-        r = __math_logf_sum(m, __math_isqrt64(n << sh), e, sh);
+        r = __math_logf_sum(m, u64_isqrt(n << sh), e, sh);
     } else {
         r = __math_logf_core(m << 8, e + 1, 0xb17217f8, 0); /* ln 2 as Q32 */
     }
-    return asfloat(asuint(r) | sign);
+    return u32_to_f32(f32_to_u32(r) | sign);
 }
 
 float
 name(asinh)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x7f800000) /* inf or NaN */
         return __math_quietf(x);

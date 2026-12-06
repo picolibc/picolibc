@@ -44,7 +44,7 @@
 float_t
 name(compoundn)(float_t x, long long int k)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
     uint64_t uk;
     __u128   l;
     int      sh, z;

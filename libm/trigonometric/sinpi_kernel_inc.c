@@ -34,16 +34,16 @@
  */
 
 /* sin(pi x) as hi + lo for |x| <= 1/4 */
-TRIG_INLINE ff_t
+TRIG_INLINE two_t
 name(_sinpi_ff)(float_t x)
 {
-    ff_t    pi = { .hi = SINPI_PI_HI, .lo = SINPI_PI_LO };
-    ff_t    p = f_mul_f(pi.hi, x);
+    two_t   pi = { .hi = SINPI_PI_HI, .lo = SINPI_PI_LO };
+    two_t   p = f_mul_f_special(pi.hi, x);
     float_t z = x * x, r = sinpi_coef[SINPI_N - 1];
     int     i;
 
 #pragma GCC unroll 32
     for (i = SINPI_N - 2; i >= 0; i--)
         r = sinpi_coef[i] + z * r;
-    return f_add_f_fast(p.hi, p.lo + (pi.lo * x + x * z * r));
+    return f_add_f_ord(p.hi, p.lo + (pi.lo * x + x * z * r));
 }

@@ -90,34 +90,34 @@ exp_round(float_t x)
 }
 
 /* a + b exactly as hi + lo */
-static __always_inline ff_t
+static __always_inline two_t
 exp_two_sum(float_t a, float_t b)
 {
     float_t s = a + b, bb = s - a;
 
-    return (ff_t) { .hi = s, .lo = (a - (s - bb)) + (b - bb) };
+    return (two_t) { .hi = s, .lo = (a - (s - bb)) + (b - bb) };
 }
 
 /* a b exactly as hi + lo, no overflow or underflow */
-static __always_inline ff_t
+static __always_inline two_t
 exp_two_prod(float_t a, float_t b)
 {
     float_t p = a * b;
 #ifdef __HAVE_FAST_FMA_F
-    return (ff_t) { .hi = p, .lo = fma_f(a, b, -p) };
+    return (two_t) { .hi = p, .lo = fma_f(a, b, -p) };
 #else
     const float_t c = (float_t)SPLIT_VAL + float_f(1.0);
     float_t       ca = c * a, cb = c * b;
     float_t       ah = ca - (ca - a), bh = cb - (cb - b);
     float_t       al = a - ah, bl = b - bh;
 
-    return (ff_t) { .hi = p, .lo = ((ah * bh - p) + ah * bl + al * bh) + al * bl };
+    return (two_t) { .hi = p, .lo = ((ah * bh - p) + ah * bl + al * bh) + al * bl };
 #endif
 }
 
 /* (v.hi + v.lo) 2^k, reporting overflow and underflow */
 static __always_inline float_t
-exp_scale(ff_t v, int k, uint32_t sign)
+exp_scale(two_t v, int k, uint32_t sign)
 {
     float_t y = v.hi + v.lo;
 

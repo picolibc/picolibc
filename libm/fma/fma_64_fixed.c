@@ -75,7 +75,7 @@ __math_round_double(uint64_t h, uint64_t l, int e, uint64_t sign, int err)
     uint64_t m, rest;
 
     if (top > 1023)
-        return err ? __math_oflow(sign != 0) : asfloat64(sign | 0x7ff0000000000000ULL);
+        return err ? __math_oflow(sign != 0) : u64_to_f64(sign | 0x7ff0000000000000ULL);
     /* normalize to h:l with the leading bit at 127 */
     if (lz >= 64) {
         h = l << (lz - 64);
@@ -96,15 +96,15 @@ __math_round_double(uint64_t h, uint64_t l, int e, uint64_t sign, int err)
     if (rest > 0x8000000000000000ULL || (rest == 0x8000000000000000ULL && (m & 1)))
         m++;
     if (m == 0)
-        return err ? __math_uflow(sign != 0) : asfloat64(sign);
+        return err ? __math_uflow(sign != 0) : u64_to_f64(sign);
     if (top < -1022) /* subnormal, or rounded up to the smallest normal */
-        return asfloat64(sign | m);
+        return u64_to_f64(sign | m);
     if (m >> 53) {
         m >>= 1;
         if (++top > 1023)
-            return err ? __math_oflow(sign != 0) : asfloat64(sign | 0x7ff0000000000000ULL);
+            return err ? __math_oflow(sign != 0) : u64_to_f64(sign | 0x7ff0000000000000ULL);
     }
-    return asfloat64(sign | ((uint64_t)(top + 1023) << 52) | (m & 0x000fffffffffffffULL));
+    return u64_to_f64(sign | ((uint64_t)(top + 1023) << 52) | (m & 0x000fffffffffffffULL));
 }
 
 /* x as m 2^(e - 52), m in [2^52, 2^53), for the bits a of finite non-zero |x| */
@@ -125,7 +125,7 @@ __math_unpack64(uint64_t a, int *e)
 static __always_inline __float64
 __math_fma_fixed(__float64 x, __float64 y, __float64 z)
 {
-    uint64_t ix = asuint64(x), iy = asuint64(y), iz = asuint64(z);
+    uint64_t ix = f64_to_u64(x), iy = f64_to_u64(y), iz = f64_to_u64(z);
     uint64_t ax = ix & 0x7fffffffffffffffULL, ay = iy & 0x7fffffffffffffffULL;
     uint64_t az = iz & 0x7fffffffffffffffULL;
     uint64_t sp = (ix ^ iy) & 0x8000000000000000ULL, sz = iz & 0x8000000000000000ULL;
@@ -141,16 +141,16 @@ __math_fma_fixed(__float64 x, __float64 y, __float64 z)
             return (__float64)NAN; /* inf times zero */
         if (az == 0x7ff0000000000000ULL && sz != sp)
             return (__float64)NAN; /* inf - inf */
-        return asfloat64(sp | 0x7ff0000000000000ULL);
+        return u64_to_f64(sp | 0x7ff0000000000000ULL);
     }
     if (az == 0x7ff0000000000000ULL)
         return z;
     if (ax == 0 || ay == 0) /* exact zero product */
-        return az == 0 ? asfloat64(sp & sz) : z;
+        return az == 0 ? u64_to_f64(sp & sz) : z;
     /* p = mx my 2^19, lsb at 2^ep, top bit at 123 or 124 */
     mx = __math_unpack64(ax, &ex);
     my = __math_unpack64(ay, &ey);
-    ph = __mulhi64(mx, my);
+    ph = u64_mulhi_u64(mx, my);
     pl = mx * my;
     ph = (ph << 19) | (pl >> 45);
     pl <<= 19;

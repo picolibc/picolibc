@@ -87,11 +87,11 @@ cbrt_round(uint64_t ix, __float64 y, __float64 d, uint64_t sign)
     q = (e + 3000) / 3 - 1000;
     r = e - 3 * q;
     /* y 2^-q = yy 2^-52 */
-    iy = asuint64(y);
+    iy = f64_to_u64(y);
     ey = (int)(iy >> 52) - 1023;
     yy = ((iy & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << (ey - q);
     if (d < 0 && yy == 0x0010000000000000ULL)
-        return asfloat64(iy | sign); /* cbrt(x) >= 2^q */
+        return u64_to_f64(iy | sign); /* cbrt(x) >= 2^q */
     /*
      * (mm 2^-53)^3 - a = (mm^3 - mx 2^(107 + r)) 2^-159, less than
      * 2^112 in magnitude, so the sign of the high word of the
@@ -99,12 +99,12 @@ cbrt_round(uint64_t ix, __float64 y, __float64 d, uint64_t sign)
      */
     mm = 2 * yy + (d > 0 ? 1 : (uint64_t)-1);
     sq = mm * mm;
-    lt = (int64_t)(__mulhi64(sq, mm) + __mulhi64(mm, mm) * mm - (mx << (43 + r))) < 0;
+    lt = (int64_t)(u64_mulhi_u64(sq, mm) + u64_mulhi_u64(mm, mm) * mm - (mx << (43 + r))) < 0;
     if (d > 0 && lt)
         iy++;
     else if (d < 0 && !lt)
         iy--;
-    return asfloat64(iy | sign);
+    return u64_to_f64(iy | sign);
 }
 
 /*
@@ -122,7 +122,7 @@ cbrt64(__float64 x)
     uint64_t  ix, sign;
     __float64 t, r, s, c, y, d;
 
-    ix = asuint64(x);
+    ix = f64_to_u64(x);
     sign = ix & 0x8000000000000000ULL;
     ix ^= sign;
     if ((__uint32_t)(ix >> 32) - 0x03f00000 >= 0x7fb00000 - 0x03f00000) {
@@ -134,10 +134,10 @@ cbrt64(__float64 x)
             return cbrt64(x * _F_64(0x1p120)) * _F_64(0x1p-40);
         return cbrt64(x * _F_64(0x1p-60)) * _F_64(0x1p20);
     }
-    x = asfloat64(ix);
+    x = u64_to_f64(ix);
 
     /* rough cbrt to 5 bits, then to 24 bits: t r^(-1/3) for r = t^3 / x */
-    t = asfloat64((uint64_t)((__uint32_t)(asuint64(x) >> 32) / 3 + B1) << 32);
+    t = u64_to_f64((uint64_t)((__uint32_t)(f64_to_u64(x) >> 32) / 3 + B1) << 32);
     r = (t * t) * (t / x);
     t *= P0 + r * (P1 + r * (P2 + r * (P3 + r * P4)));
 
@@ -151,9 +151,9 @@ cbrt64(__float64 x)
 
         /* chopped to 26 bits and made larger than cbrt(x): t^2 is exact, = sh + sl, sh with 27 bits
          */
-        t = asfloat64((asuint64(t) & ~(uint64_t)0x7ffffff) + 0x8000000);
+        t = u64_to_f64((f64_to_u64(t) & ~(uint64_t)0x7ffffff) + 0x8000000);
         s = t * t;
-        sh = asfloat64(asuint64(s) & ~(uint64_t)0x3ffffff);
+        sh = u64_to_f64(f64_to_u64(s) & ~(uint64_t)0x3ffffff);
         r = (x - sh * t) - (s - sh) * t;
     }
 #endif
@@ -164,7 +164,7 @@ cbrt64(__float64 x)
     if (y + d * _F_64(0x1.02p0) != y)
         return cbrt_round(ix, y, d, sign);
 
-    return asfloat64(asuint64(y) | sign);
+    return u64_to_f64(f64_to_u64(y) | sign);
 }
 _MATH_ALIAS_d_d(cbrt)
 #endif

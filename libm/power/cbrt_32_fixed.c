@@ -97,7 +97,7 @@ __math_cbrtf_fixed(uint32_t ix)
         ah = (uint64_t)m << (17 + r);
         if (hi < ah)
             yy++;
-        return asfloat(sign | ((((uint32_t)(q + 126)) << 23) + yy));
+        return u32_to_f32(sign | ((((uint32_t)(q + 126)) << 23) + yy));
     }
 }
 
@@ -105,7 +105,7 @@ __math_cbrtf_fixed(uint32_t ix)
 float
 name(cbrt)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x7f800000 || ax == 0) /* cbrt(NaN,INF,0) is itself */
         return __math_quietf(x);

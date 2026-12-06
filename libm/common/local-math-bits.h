@@ -83,13 +83,10 @@ u32_to_f32(uint32_t i)
 #endif
 }
 
-#define asuint(x)  f32_to_u32(x)
-#define asfloat(x) u32_to_f32(x)
-
 static __always_inline int32_t
 _asint32(float f)
 {
-    return (int32_t)asuint(f);
+    return (int32_t)f32_to_u32(f);
 }
 
 /* 0 if the float with bits iy is not an integer, 1 if odd, 2 if even */
@@ -118,13 +115,13 @@ _exponent32(int32_t ix)
 static __always_inline float
 _asfloat(int32_t i)
 {
-    return asfloat((uint32_t)i);
+    return u32_to_f32((uint32_t)i);
 }
 
 static __always_inline int
 issignalingf_inline(float x)
 {
-    uint32_t ix = asuint(x);
+    uint32_t ix = f32_to_u32(x);
     if (!_IEEE_754_2008_SNAN)
         return (ix & 0x7fc00000u) == 0x7fc00000u;
     return 2 * (ix ^ 0x00400000u) > 0xFF800000u;
@@ -137,10 +134,10 @@ __math_quietf(float x)
 #if !defined(__FLOAT_NOEXCEPT) || !_IEEE_754_2008_SNAN
     return clang_barrier_nan(x) + x;
 #else
-    uint32_t ix = asuint(x);
+    uint32_t ix = f32_to_u32(x);
     if ((ix & 0x7fffffff) > 0x7f800000)
         ix |= 0x00400000;
-    return asfloat(ix);
+    return u32_to_f32(ix);
 #endif
 }
 
@@ -167,9 +164,9 @@ static __always_inline float
 __math_exact_utof(uint32_t q, uint32_t sign)
 {
     if (q == 0)
-        return asfloat(sign);
+        return u32_to_f32(sign);
     int lz = (int)stdc_leading_zeros(q);
-    return asfloat(sign | (uint32_t)(127 + 31 - lz) << 23 | ((q << lz) << 1) >> 9);
+    return u32_to_f32(sign | (uint32_t)(127 + 31 - lz) << 23 | ((q << lz) << 1) >> 9);
 }
 #endif
 
@@ -177,7 +174,7 @@ __math_exact_utof(uint32_t q, uint32_t sign)
 static __always_inline int32_t
 __math_orderf(float x)
 {
-    int32_t i = (int32_t)asuint(x);
+    int32_t i = (int32_t)f32_to_u32(x);
     return i ^ (int32_t)((uint32_t)(i >> 31) >> 1);
 }
 
@@ -188,7 +185,7 @@ __math_quiet2f(float x, float y)
 #if !defined(__FLOAT_NOEXCEPT) || !_IEEE_754_2008_SNAN
     return clang_barrier_nan(x) + y;
 #else
-    return __math_quietf((asuint(x) & 0x7fffffff) > 0x7f800000 ? x : y);
+    return __math_quietf((f32_to_u32(x) & 0x7fffffff) > 0x7f800000 ? x : y);
 #endif
 }
 
@@ -204,7 +201,7 @@ __math_exact_itof(int32_t i)
     uint32_t a = i < 0 ? -(uint32_t)i : (uint32_t)i;
     int      lz = (int)stdc_leading_zeros(a);
     uint32_t m = a << lz;
-    return asfloat((i < 0 ? 0x80000000u : 0) | (uint32_t)(127 + 31 - lz) << 23 | (m << 1) >> 9);
+    return u32_to_f32((i < 0 ? 0x80000000u : 0) | (uint32_t)(127 + 31 - lz) << 23 | (m << 1) >> 9);
 #endif
 }
 
@@ -233,7 +230,7 @@ int64_to_float(int64_t i)
     t |= (lo << m) != 0;
 
     /* convert and scale by 2^(32 - m) */
-    return asfloat(asuint((float)(int32_t)t) + ((uint32_t)(32 - m) << 23));
+    return u32_to_f32(f32_to_u32((float)(int32_t)t) + ((uint32_t)(32 - m) << 23));
 }
 #else
 #define int64_to_float(i) ((float)(int64_t)(i))
@@ -318,9 +315,6 @@ u64_to_f64(uint64_t i)
 #endif
 }
 
-#define asuint64(x)  f64_to_u64(x)
-#define asfloat64(x) u64_to_f64(x)
-
 /* a double as two 32-bit words, for the word helpers below */
 typedef union {
     uint64_t bits;
@@ -378,19 +372,19 @@ f64_with_lo_u32(__float64 x, uint32_t lo)
 static __always_inline int64_t
 _asint64(__float64 f)
 {
-    return (int64_t)asuint64(f);
+    return (int64_t)f64_to_u64(f);
 }
 
 static __always_inline __float64
 _asfloat64(int64_t i)
 {
-    return asfloat64((uint64_t)i);
+    return u64_to_f64((uint64_t)i);
 }
 
 static __always_inline int
 issignaling64_inline(__float64 x)
 {
-    uint64_t ix = asuint64(x);
+    uint64_t ix = f64_to_u64(x);
     if (!_IEEE_754_2008_SNAN)
         return (ix & 0x7ff8000000000000ULL) == 0x7ff8000000000000ULL;
     return 2 * (ix ^ 0x0008000000000000ULL) > 2 * 0x7ff8000000000000ULL;
@@ -403,10 +397,10 @@ __math_quiet64(__float64 x)
 #if !defined(__DOUBLE_NOEXCEPT) || !_IEEE_754_2008_SNAN
     return clang_barrier_nan(x) + x;
 #else
-    uint64_t ix = asuint64(x);
+    uint64_t ix = f64_to_u64(x);
     if ((ix & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL)
         ix |= 0x0008000000000000ULL;
-    return asfloat64(ix);
+    return u64_to_f64(ix);
 #endif
 }
 
@@ -433,9 +427,9 @@ static __always_inline __float64
 __math_exact_utod(uint64_t q, uint64_t sign)
 {
     if (q == 0)
-        return asfloat64(sign);
+        return u64_to_f64(sign);
     int lz = (int)stdc_leading_zeros(q);
-    return asfloat64(sign | (uint64_t)(1023 + 63 - lz) << 52 | ((q << lz) << 1) >> 12);
+    return u64_to_f64(sign | (uint64_t)(1023 + 63 - lz) << 52 | ((q << lz) << 1) >> 12);
 }
 #endif
 
@@ -443,7 +437,7 @@ __math_exact_utod(uint64_t q, uint64_t sign)
 static __always_inline int64_t
 __math_order64(__float64 x)
 {
-    int64_t i = (int64_t)asuint64(x);
+    int64_t i = (int64_t)f64_to_u64(x);
     return i ^ (int64_t)((uint64_t)(i >> 63) >> 1);
 }
 
@@ -454,7 +448,7 @@ __math_quiet2_64(__float64 x, __float64 y)
 #if !defined(__DOUBLE_NOEXCEPT) || !_IEEE_754_2008_SNAN
     return clang_barrier_nan(x) + y;
 #else
-    return __math_quiet64((asuint64(x) & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL ? x : y);
+    return __math_quiet64((f64_to_u64(x) & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL ? x : y);
 #endif
 }
 
@@ -470,8 +464,8 @@ __math_exact_itod(int32_t i)
     uint32_t a = i < 0 ? -(uint32_t)i : (uint32_t)i;
     int      lz = (int)stdc_leading_zeros(a);
     uint32_t m = a << lz;
-    return asfloat64((uint64_t)((i < 0 ? 0x800u : 0) | (uint32_t)(1023 + 31 - lz)) << 52
-                     | (uint64_t)(uint32_t)(m << 1) << 20);
+    return u64_to_f64((uint64_t)((i < 0 ? 0x800u : 0) | (uint32_t)(1023 + 31 - lz)) << 52
+                      | (uint64_t)(uint32_t)(m << 1) << 20);
 #endif
 }
 
@@ -575,7 +569,7 @@ u128_to_f128(u128_t i)
 static __always_inline uint32_t
 __absbitsf(float x)
 {
-    return opt_barrier_int(asuint(x)) & 0x7fffffff;
+    return opt_barrier_int(f32_to_u32(x)) & 0x7fffffff;
 }
 
 static __always_inline int
@@ -629,7 +623,7 @@ __fpclassifyf_inline(float x)
 #if __SIZEOF_DOUBLE__ == 8
 /* split |x| into high and low words so 32-bit targets mostly test one */
 #define __absbits(x, hi, lo)                           \
-    uint64_t __ix = opt_barrier_int(asuint64(x));      \
+    uint64_t __ix = opt_barrier_int(f64_to_u64(x));    \
     uint32_t hi = (uint32_t)(__ix >> 32) & 0x7fffffff; \
     uint32_t lo = (uint32_t)__ix
 

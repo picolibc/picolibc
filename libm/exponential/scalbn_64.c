@@ -88,10 +88,10 @@ scalbn64(__float64 x, int n)
             return x; /* +-0 */
 #ifdef SCALBN_INTEGER
         {
-            uint64_t ux = asuint64(x);
+            uint64_t ux = f64_to_u64(x);
             int      s = (int)stdc_leading_zeros(ux << 1) - 10; /* subnormal shift */
 
-            x = asfloat64((ux << s) | (ux & 0x8000000000000000ULL));
+            x = u64_to_f64((ux << s) | (ux & 0x8000000000000000ULL));
             hx = f64_hi_u32(x);
             hx = (hx & 0x800fffff) | 0x00100000;
             x = f64_with_hi_u32(x, hx);
@@ -126,14 +126,14 @@ scalbn64(__float64 x, int n)
 #ifdef SCALBN_INTEGER
     {
         /* subnormal result: shift right by 1 - k, rounding to nearest even */
-        uint64_t m = (asuint64(x) & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+        uint64_t m = (f64_to_u64(x) & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
         int      s = 1 - k;
 
         m = (m >> s)
             + (((m >> (s - 1)) & 1) & (((m & ((1ULL << (s - 1)) - 1)) != 0) | ((m >> s) & 1)));
         if (m == 0)
             return __math_uflow(hx < 0);
-        return asfloat64(((uint64_t)(hx & 0x80000000) << 32) | m);
+        return u64_to_f64(((uint64_t)(hx & 0x80000000) << 32) | m);
     }
 #else
     k += 54; /* subnormal result */

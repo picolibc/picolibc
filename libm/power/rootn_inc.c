@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #include "local-math.h"
-#include "ff_pown.h"
+#include "two_pown.h"
 
 #ifdef float_t
 
@@ -98,7 +98,8 @@ name(rootn)(float_t x, long long int y)
         return kernel(__math_check_oflow)(1 / x);
 
     /* exp(log|x| / y), 1 / y as a pair */
-    return name(_ff_pown)(x, 0, ff_div_ff(f_to_ff(1), name(_ff_from_ll)(y)), signbit(x) != 0);
+    return name(_two_pown)(x, 0, two_div_two_special(f_to_two(1), name(_two_from_ll)(y)),
+                           signbit(x) != 0);
 }
 
 #if defined(WANT_FLOAT32)

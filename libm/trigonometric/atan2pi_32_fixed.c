@@ -48,23 +48,23 @@
 float
 name(atan2pi)(float y, float x)
 {
-    uint32_t iy = asuint(y), ix = asuint(x);
+    uint32_t iy = f32_to_u32(y), ix = f32_to_u32(x);
     uint32_t ay = iy & 0x7fffffff, ax = ix & 0x7fffffff;
     uint32_t ysign = iy & 0x80000000, xneg = ix >> 31;
 
     if (ay > 0x7f800000 || ax > 0x7f800000)
         return __math_quiet2f(x, y);
     if (ay == 0)
-        return asfloat(ysign | (xneg ? 0x3f800000 : 0)); /* +-0 or +-1 */
+        return u32_to_f32(ysign | (xneg ? 0x3f800000 : 0)); /* +-0 or +-1 */
     if (ax == 0)
-        return asfloat(ysign | 0x3f000000); /* +-1/2 */
+        return u32_to_f32(ysign | 0x3f000000); /* +-1/2 */
     if (ax == 0x7f800000) {
         if (ay == 0x7f800000)
-            return asfloat(ysign | (xneg ? 0x3f400000 : 0x3e800000)); /* +-3/4 or +-1/4 */
-        return asfloat(ysign | (xneg ? 0x3f800000 : 0));              /* +-1 or +-0 */
+            return u32_to_f32(ysign | (xneg ? 0x3f400000 : 0x3e800000)); /* +-3/4 or +-1/4 */
+        return u32_to_f32(ysign | (xneg ? 0x3f800000 : 0));              /* +-1 or +-0 */
     }
     if (ay == 0x7f800000)
-        return asfloat(ysign | 0x3f000000); /* +-1/2 */
+        return u32_to_f32(ysign | 0x3f000000); /* +-1/2 */
     return name(_atan2_fixed)(ay, ax, xneg, ysign);
 }
 

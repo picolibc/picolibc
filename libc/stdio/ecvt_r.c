@@ -64,7 +64,7 @@ ecvt_r(double invalue, int ndigit, int *decpt, int *sign, char *buf, size_t len)
             ngot = ndigit;
         ndigit = ngot;
     } else {
-        ngot = __dtoa_engine(asuint64(invalue), &dtoa, ndigit, false, 0);
+        ngot = __dtoa_engine(f64_to_u64(invalue), &dtoa, ndigit, false, 0);
         *sign = !!(dtoa.flags & DTOA_MINUS);
         *decpt = dtoa.exp + 1;
     }

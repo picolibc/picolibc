@@ -63,19 +63,19 @@
 #endif
 
 /* tan(x) as hi + lo for finite x, for ctan and ctanh */
-ff_t
+two_t
 name(_tan_ff)(float_t x)
 {
 #ifdef TRIG_DOUBLE_32
-    uint32_t ax = asuint(x) & 0x7fffffff;
+    uint32_t ax = f32_to_u32(x) & 0x7fffffff;
     double   r, v, s, c;
     float_t  h;
     int      n = 0;
 
     /* x^3/3 is below 2^-50 x */
     if (ax < 0x33000000)
-        return (ff_t) { x, float_f(0.0) };
-    if (ax <= asuint(RP_PIO4_HI))
+        return (two_t) { x, float_f(0.0) };
+    if (ax <= f32_to_u32(RP_PIO4_HI))
         r = (double)x;
     else {
         r = trig_double_rem(x, ax, &n);
@@ -86,21 +86,21 @@ name(_tan_ff)(float_t x)
     c = trig_double_cos(r);
     v = (n & 1) ? -c / s : s / c;
     h = (float)v;
-    return (ff_t) { h, (float)(v - (double)h) };
+    return (two_t) { h, (float)(v - (double)h) };
 #else
     trig_rem_t y;
-    ff_t       t;
+    two_t      t;
 
     /* x^3/3 is below 2^-2p x */
     if (name(fabs)(x) < TAN_TINY)
-        return (ff_t) { x, float_f(0.0) };
+        return (two_t) { x, float_f(0.0) };
     if (name(fabs)(x) <= RP_PIO4_HI)
         t = name(_tan_kernel)(x, float_f(0.0), 1);
     else {
         y = name(_rem_pio2)(x);
         t = name(_tan_kernel)(y.hi, y.lo, 1 - (((int)y.n & 1) << 1));
     }
-    return f_add_f_fast(t.hi, t.lo);
+    return f_add_f_ord(t.hi, t.lo);
 #endif
 }
 

@@ -47,7 +47,7 @@
  * error. When hi is zero, the high parts cancelled exactly and the
  * result is exactly lo. The rounding mode must be round to nearest.
  */
-static libm_inline ff_t
+static libm_inline two_t
 name(_fma_scaled)(float_t x, float_t y, float_t z, int *e)
 {
     float_t xs, ys, zs;
@@ -62,7 +62,7 @@ name(_fma_scaled)(float_t x, float_t y, float_t z, int *e)
      * need the exact product to avoid rounding twice
      */
     if (z == 0)
-        return f_mul_f(xs, ys);
+        return f_mul_f_special(xs, ys);
 
     zs = name(frexp)(z, &ze);
 
@@ -71,7 +71,7 @@ name(_fma_scaled)(float_t x, float_t y, float_t z, int *e)
     /* When x * y is far below z, it only acts as a sticky bit */
     if (spread < -FLOAT_MANT_DIG) {
         *e = ze;
-        return (ff_t) { .hi = zs, .lo = name(copysign)(FLOAT_MIN, xs * ys) };
+        return (two_t) { .hi = zs, .lo = name(copysign)(FLOAT_MIN, xs * ys) };
     }
 
     /* Likewise when z is far below x * y */
@@ -80,12 +80,12 @@ name(_fma_scaled)(float_t x, float_t y, float_t z, int *e)
     else
         zs = name(copysign)(FLOAT_MIN, zs);
 
-    ff_t xy = f_mul_f(xs, ys);
-    ff_t rr = f_add_f(xy.hi, zs);
+    two_t xy = f_mul_f_special(xs, ys);
+    two_t rr = f_add_f(xy.hi, zs);
 
     if (rr.hi == 0)
-        return (ff_t) { .hi = 0, .lo = xy.lo };
+        return (two_t) { .hi = 0, .lo = xy.lo };
 
     /* Renormalize so that a non-zero lo means the result is inexact */
-    return f_add_f(rr.hi, round_odd_ff(f_add_f(xy.lo, rr.lo)));
+    return f_add_f(rr.hi, two_round_odd(f_add_f(xy.lo, rr.lo)));
 }

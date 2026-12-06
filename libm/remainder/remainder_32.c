@@ -22,8 +22,8 @@ static const float zero = 0.0;
 #define GT(a, b) ((a) > (b))
 #define GE(a, b) ((a) >= (b))
 #else
-#define GT(a, b) ((int32_t)asuint(a) > (int32_t)asuint(b))
-#define GE(a, b) ((int32_t)asuint(a) >= (int32_t)asuint(b))
+#define GT(a, b) ((int32_t)f32_to_u32(a) > (int32_t)f32_to_u32(b))
+#define GE(a, b) ((int32_t)f32_to_u32(a) >= (int32_t)f32_to_u32(b))
 #endif
 
 float

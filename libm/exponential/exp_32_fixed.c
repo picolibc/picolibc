@@ -44,11 +44,11 @@
 float
 name(exp)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x42b17218) { /* |x| > log(FLT_MAX), inf or NaN */
         if (ax > 0x7f800000)
-            return asfloat(ix | 0x00400000);
+            return u32_to_f32(ix | 0x00400000);
         if (!(ix >> 31))
             return ax == 0x7f800000 ? x : __math_oflowf(0);
         if (ax >= 0x42d00000) /* x <= -104 */

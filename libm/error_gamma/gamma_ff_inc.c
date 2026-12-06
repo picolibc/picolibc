@@ -145,10 +145,10 @@
  * pairs, tgamma, which needs less, fewer
  */
 #define GAM_Y0F 4
-static __always_inline ff_t
-gam_poly(ff_t s, int m)
+static __always_inline two_t
+gam_poly(two_t s, int m)
 {
-    ff_t    q;
+    two_t   q;
     float_t h;
     int     k;
 
@@ -158,28 +158,28 @@ gam_poly(ff_t s, int m)
         h = lg_gam_d[k - LG_GAM_M] + s.hi * h;
     for (; k >= m; k--)
         h = lg_gam_ff[k].hi + s.hi * h;
-    q = f_to_ff(h);
+    q = f_to_two(h);
     for (k = m - 1; k >= 0; k--)
-        q = ff_add_ff_fast(lg_gam_ff[k], ff_mul_ff_fast(q, s));
+        q = two_add_two_sloppy(lg_gam_ff[k], two_mul_two(q, s));
     return q;
 }
 #endif
 
-ff_t name(_gamma_ff)(float_t x, int *neg, int m);
-ff_t name(_gamma_log_ff)(float_t xh, float_t xl);
-ff_t name(_gamma_stirling_ff)(float_t x);
+two_t name(_gamma_ff)(float_t x, int *neg, int m);
+two_t name(_gamma_log_ff)(float_t xh, float_t xl);
+two_t name(_gamma_stirling_ff)(float_t x);
 
 /* log(xh + xl) for xh positive and finite, xl small */
-ff_t
+two_t
 name(_gamma_log_ff)(float_t xh, float_t xl)
 {
-    ff_t y;
-    int  k = log_core(xh, &y, 1);
+    two_t y;
+    int   k = log_core(xh, &y, 1);
 
     y.lo += xl / xh;
     if (k != 0) {
         float_t kd = (float_t)k;
-        ff_t    p = f_add_f_fast(kd * LOG_LN2_HI, y.hi);
+        two_t   p = f_add_f_ord(kd * LOG_LN2_HI, y.hi);
 
         y.hi = p.hi;
         y.lo += p.lo + kd * LOG_LN2_LO;
@@ -199,10 +199,10 @@ name(_gamma_log_ff)(float_t xh, float_t xl)
 #endif
 
 /* lgamma(x) for x >= 8: (x - 1/2)(log(x) - 1) + W0 + W(1/x) */
-ff_t
+two_t
 name(_gamma_stirling_ff)(float_t x)
 {
-    ff_t    l = name(_gamma_log_ff)(x, float_f(0.0)), p, s, q;
+    two_t   l = name(_gamma_log_ff)(x, float_f(0.0)), p, s, q;
     float_t t, z, w;
     int     k;
 
@@ -210,7 +210,7 @@ name(_gamma_stirling_ff)(float_t x)
     l.hi -= float_f(1.0);
     /* overflow */
     if (isinf((l.hi + l.lo) * x))
-        return f_to_ff((l.hi + l.lo) * x);
+        return f_to_two((l.hi + l.lo) * x);
     t = float_f(1.0) / x;
     w = float_f(0.0);
     /* W(t) is negligible beyond 2^p, where t^2 may underflow */
@@ -223,11 +223,11 @@ name(_gamma_stirling_ff)(float_t x)
     }
     if (x > LG_SPLIT_MAX) {
         /* keep x small enough to split without fma */
-        p = ff_mul_f_fast(l, x * LG_SPLIT_SCALE);
+        p = two_mul_f(l, x * LG_SPLIT_SCALE);
         p.hi /= LG_SPLIT_SCALE;
         p.lo /= LG_SPLIT_SCALE;
     } else {
-        p = ff_mul_f_fast(l, clang_barrier_float(x));
+        p = two_mul_f(l, clang_barrier_float(x));
     }
     /* x l - l / 2 + W0, exactly */
     s = f_add_f(p.hi, float_f(-0.5) * l.hi);
@@ -240,11 +240,11 @@ name(_gamma_stirling_ff)(float_t x)
  * |Gamma(x)| as a float pair, *neg set when negative, by recurrence
  * from Gamma(GAM_Y0F + 1/2 + s); m is how many coefficients are pairs
  */
-ff_t
+two_t
 name(_gamma_ff)(float_t x, int *neg, int m)
 {
     int     n = (int)x, k, j;
-    ff_t    s, q, p, f;
+    two_t   s, q, p, f;
     float_t one = float_f(1.0);
 
     if ((float_t)n > x)
@@ -254,14 +254,14 @@ name(_gamma_ff)(float_t x, int *neg, int m)
     *neg = 0;
     if (n >= GAM_Y0F) {
         for (k = 1; k <= n - GAM_Y0F; k++)
-            q = ff_mul_f_fast(q, x - (float_t)k);
+            q = two_mul_f(q, x - (float_t)k);
         return q;
     }
-    p = f_to_ff(one);
+    p = f_to_two(one);
     if (n < 0) {
-        p = f_to_ff(x);
+        p = f_to_two(x);
         for (k = 1; k < -n; k++)
-            p = ff_mul_f_fast(p, x + (float_t)k);
+            p = two_mul_f(p, x + (float_t)k);
         if (p.hi < 0) {
             *neg = 1;
             p.hi = -p.hi;
@@ -271,7 +271,7 @@ name(_gamma_ff)(float_t x, int *neg, int m)
     for (j = n < 0 ? 0 : n; j < GAM_Y0F; j++) {
         f = f_add_f(s.hi, (float_t)j + float_f(0.5));
         f.lo += s.lo;
-        p = ff_mul_ff_fast(p, f);
+        p = two_mul_two(p, f);
     }
-    return ff_div_ff_fast(q, p);
+    return two_div_two(q, p);
 }

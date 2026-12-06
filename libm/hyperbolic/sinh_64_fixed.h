@@ -73,13 +73,13 @@ __math_sinh_fixed(uint64_t ix, int cosh)
     if (!cosh && e < 0) {
         /* x as Q63, w = x^2 as Q64 */
         uint64_t xx = m >> -(e + 1);
-        uint64_t w = __mulhi64(xx, xx) << 2;
+        uint64_t w = u64_mulhi_u64(xx, xx) << 2;
         uint64_t p = sinh_c[0];
 
         for (i = 1; i < 7; i++)
-            p = sinh_c[i] + __mulhi64(p, w);
-        p = __mulhi64(p, w);
-        m += __mulhi64(m, p) * 2;
+            p = sinh_c[i] + u64_mulhi_u64(p, w);
+        p = u64_mulhi_u64(p, w);
+        m += u64_mulhi_u64(m, p) * 2;
         return __math_u64_to_double(m, e - 62, sign);
     }
     {
@@ -87,10 +87,10 @@ __math_sinh_fixed(uint64_t ix, int cosh)
         uint64_t f = __math_mul_fixed(ax, 0xb8aa3b295c17f0bbULL, 0xbe87fed0691d3e89ULL, 0, &k);
         uint64_t mm = __math_exp2_mant(f); /* e^|x| = mm 2^(k - 62) */
         /* e^-|x| in units of 2^(k - 62), from 2^126 / mm */
-        uint64_t rr = 2 + 2 * k >= 64 ? 0 : __recip64(mm << 1) >> (2 + 2 * k);
+        uint64_t rr = 2 + 2 * k >= 64 ? 0 : u64_recip(mm << 1) >> (2 + 2 * k);
 
         r = __math_u64_to_double(cosh ? mm + rr : mm - rr, k - 63, sign);
-        if ((asuint64(r) & 0x7fffffffffffffffULL) >= 0x7ff0000000000000ULL)
+        if ((f64_to_u64(r) & 0x7fffffffffffffffULL) >= 0x7ff0000000000000ULL)
             return __math_oflow(sign != 0);
         return r;
     }

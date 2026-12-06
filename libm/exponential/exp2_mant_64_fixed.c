@@ -75,16 +75,16 @@ __math_exp2_mant(uint64_t f)
      *   p = fpminimax(2^x - 1, [|1,...,7|], [|64,64,64,64,64,64,64|], I, fixed, absolute);
      *   print("p = " @ coeff(p, 7) * 2^64 @ "ULL;");
      *   for i from 6 to 1 by -1 do
-     *       print("p = " @ coeff(p, i) * 2^64 @ "ULL + __mulhi64(p, r);");
+     *       print("p = " @ coeff(p, i) * 2^64 @ "ULL + u64_mulhi_u64(p, r);");
      */
     p = 284417074821159ULL;
-    p = 2841295239473321ULL + __mulhi64(p, r);
-    p = 24596077533164178ULL + __mulhi64(p, r);
-    p = 177423166057497137ULL + __mulhi64(p, r);
-    p = 1023870087579786707ULL + __mulhi64(p, r);
-    p = 4431396893595735714ULL + __mulhi64(p, r);
-    p = 12786308645202655662ULL + __mulhi64(p, r);
-    p = __mulhi64(p, r);
-    return c + __mulhi64(c, p);
+    p = 2841295239473321ULL + u64_mulhi_u64(p, r);
+    p = 24596077533164178ULL + u64_mulhi_u64(p, r);
+    p = 177423166057497137ULL + u64_mulhi_u64(p, r);
+    p = 1023870087579786707ULL + u64_mulhi_u64(p, r);
+    p = 4431396893595735714ULL + u64_mulhi_u64(p, r);
+    p = 12786308645202655662ULL + u64_mulhi_u64(p, r);
+    p = u64_mulhi_u64(p, r);
+    return c + u64_mulhi_u64(c, p);
 }
 #endif

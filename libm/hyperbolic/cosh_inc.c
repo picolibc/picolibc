@@ -40,7 +40,7 @@ float_t
 name(cosh)(float_t x)
 {
     float_t ax = name(fabs)(x), z, r;
-    ff_t    e, ei, d;
+    two_t   e, ei, d;
     int     k, ki;
 
     if (!islessequal(ax, (float_t)(FLOAT_MANT_DIG + 6) * (EXP_LN2_LOW * float_f(0.5)))) {

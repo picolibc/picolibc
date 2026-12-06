@@ -180,16 +180,16 @@
  *       printf("%s", rows[i]);
  */
 
-ff_t name(_lgamma_kernel_ff)(float_t xh, float_t xl);
-ff_t name(_gamma_ff)(float_t x, int *neg, int m);
-ff_t name(_gamma_log_ff)(float_t xh, float_t xl);
-ff_t name(_gamma_stirling_ff)(float_t x);
+two_t name(_lgamma_kernel_ff)(float_t xh, float_t xl);
+two_t name(_gamma_ff)(float_t x, int *neg, int m);
+two_t name(_gamma_log_ff)(float_t xh, float_t xl);
+two_t name(_gamma_stirling_ff)(float_t x);
 
 /* a - b for float pairs that do not nearly cancel */
-static __always_inline ff_t
-lg_sub(ff_t a, ff_t b)
+static __always_inline two_t
+lg_sub(two_t a, two_t b)
 {
-    return ff_add_ff_fast(a, (ff_t) { .hi = -b.hi, .lo = -b.lo });
+    return two_add_two_sloppy(a, (two_t) { .hi = -b.hi, .lo = -b.lo });
 }
 
 /*
@@ -223,21 +223,21 @@ static const float_t lg_z12[2][4] = {
 
 #ifdef LG_PRODUCT
 /* lgamma(x) for LG_LO <= x < LG_STIR */
-static ff_t
+static two_t
 lg_kernel(float_t x)
 {
     float_t y, z;
-    ff_t    p;
+    two_t   p;
 
     if (x < LG_HI)
         return name(_lgamma_kernel_ff)(x, float_f(0.0));
     /* exact */
     y = x - (float_t)(int)(x - (LG_HI - float_f(1.0)));
-    p = f_to_ff(y);
+    p = f_to_two(y);
     for (z = y + float_f(1.0); z < x; z += float_f(1.0))
-        p = ff_mul_f_fast(p, z);
-    return ff_add_ff_fast(name(_lgamma_kernel_ff)(y, float_f(0.0)),
-                          name(_gamma_log_ff)(p.hi, p.lo));
+        p = two_mul_f(p, z);
+    return two_add_two_sloppy(name(_lgamma_kernel_ff)(y, float_f(0.0)),
+                              name(_gamma_log_ff)(p.hi, p.lo));
 }
 #else
 #define lg_kernel(x) name(_lgamma_kernel_ff)(x, float_f(0.0))
@@ -252,10 +252,10 @@ lg_kernel(float_t x)
  * log |Gamma(x)| as a pair, *neg set when Gamma(x) is negative, from the
  * first m (0 for all) Gamma coefficients as pairs
  */
-static ff_t
+static two_t
 lg_log_gamma(float_t x, int *neg, int m)
 {
-    ff_t    q = name(_gamma_ff)(x, neg, m), r;
+    two_t   q = name(_gamma_ff)(x, neg, m), r;
     float_t sq = q.hi - float_f(1.0);
 
     if (name(fabs)(sq) < LOG_NEAR) {
@@ -272,7 +272,7 @@ float_t
 _name(name(lgamma), _r)(float_t x, int *signgamp)
 {
     float_t ax = name(fabs)(x);
-    ff_t    r, l;
+    two_t   r, l;
 
     *signgamp = 1;
 #ifdef LG_NO_KERNEL
@@ -285,7 +285,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
             const float_t *c = lg_z12[z - 1];
             float_t        d = x - (float_t)z;
 
-            r = ff_mul_f_fast((ff_t) { .hi = c[0], .lo = c[1] }, d);
+            r = two_mul_f((two_t) { .hi = c[0], .lo = c[1] }, d);
             return r.hi + (r.lo + d * d * (c[2] + d * c[3]));
         }
         r = lg_log_gamma(x, &neg, LG_GAM_POS);
@@ -334,8 +334,8 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
             int neg;
 
 #ifdef LG_ZERO_K
-            ff_t q;
-            int  n = (int)-x;
+            two_t q;
+            int   n = (int)-x;
 
             if (n >= LG_ZERO_N0 && n < LG_ZERO_N0 + LG_ZERO_K) {
                 const struct lg_zero_ent *z = lg_zeros[n - LG_ZERO_N0];
@@ -349,7 +349,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
                         if (!(n & 1))
                             *signgamp = -1;
                         q.lo -= z[k].z2;
-                        r = ff_mul_ff_fast((ff_t) { .hi = z[k].c1h, .lo = z[k].c1l }, q);
+                        r = two_mul_two((two_t) { .hi = z[k].c1h, .lo = z[k].c1l }, q);
                         r.lo += z[k].c2 * q.hi * q.hi;
                         return r.hi + r.lo;
                     }
@@ -363,13 +363,13 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
             /* log(pi / |x sin(pi x)|) - lgamma(-x), sin(pi x) = -sin(pi ax) */
             float_t t;
             int     k = pi_reduce(ax, &t);
-            ff_t    s = (k & 1) ? name(_cospi_ff)(t) : name(_sinpi_ff)(t);
+            two_t   s = (k & 1) ? name(_cospi_ff)(t) : name(_sinpi_ff)(t);
 
             if (((k & 2) == 0) == (s.hi > 0))
                 *signgamp = -1;
-            s = ff_mul_f_fast(s, ax);
+            s = two_mul_f(s, ax);
             l = name(_gamma_log_ff)(name(fabs)(s.hi), s.hi < 0 ? -s.lo : s.lo);
-            l = lg_sub((ff_t) { .hi = LG_LNPI_HI, .lo = LG_LNPI_LO }, l);
+            l = lg_sub((two_t) { .hi = LG_LNPI_HI, .lo = LG_LNPI_LO }, l);
             r = lg_sub(l, name(_gamma_stirling_ff)(ax));
         }
     }

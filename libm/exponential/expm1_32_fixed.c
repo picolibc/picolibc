@@ -43,11 +43,11 @@
 float
 name(expm1)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
 
     if (ax >= 0x41900000) { /* |x| >= 18, inf or NaN */
         if (ax > 0x7f800000)
-            return asfloat(ix | 0x00400000);
+            return u32_to_f32(ix | 0x00400000);
         if (sign) /* e^x under 2^-25: rounds to -1 */
             return -1.0f;
         if (ax >= 0x7f800000)

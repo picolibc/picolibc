@@ -31,8 +31,8 @@ static const __float64 zero = _F_64(0.0);
 #define GT(a, b) ((a) > (b))
 #define GE(a, b) ((a) >= (b))
 #else
-#define GT(a, b) ((int64_t)asuint64(a) > (int64_t)asuint64(b))
-#define GE(a, b) ((int64_t)asuint64(a) >= (int64_t)asuint64(b))
+#define GT(a, b) ((int64_t)f64_to_u64(a) > (int64_t)f64_to_u64(b))
+#define GE(a, b) ((int64_t)f64_to_u64(a) >= (int64_t)f64_to_u64(b))
 #endif
 
 __float64

@@ -1729,7 +1729,7 @@ Files: empty-libs/meson.build
  libm/hyperbolic/log_xsqrt_64_fixed.h
  libm/hyperbolic/sinh_64_fixed.h
  libm/power/cbrt_fixed.h
- libm/power/ff_pown.h
+ libm/power/two_pown.h
  libm/power/pow_64_fixed.h
  libm/trigonometric/itrig_64_fixed.h
  libm/trigonometric/rem_half.h

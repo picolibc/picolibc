@@ -262,7 +262,7 @@ narrow_to_double(long double x)
 static inline int
 _isint_float_32(float32_t x)
 {
-    return __math_checkint32(asuint(x));
+    return __math_checkint32(f32_to_u32(x));
 }
 
 #endif /* HAVE_FLOAT32 */
@@ -272,7 +272,7 @@ _isint_float_32(float32_t x)
 static inline int
 _isint_float_64(float64_t x)
 {
-    return __math_checkint64(asuint64(x));
+    return __math_checkint64(f64_to_u64(x));
 }
 
 #endif /* HAVE_FLOAT64 */

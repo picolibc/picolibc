@@ -36,23 +36,23 @@
 /* shared by the log cores: an exact product and log(1 + r), |r| < LOG_NEAR */
 
 /* a * b exactly as a float pair, for finite products away from underflow */
-static inline ff_t
+static inline two_t
 log_two_prod(float_t a, float_t b)
 {
     float_t p = a * b;
 #ifdef __HAVE_FAST_FMA_F
-    return (ff_t) { .hi = p, .lo = fma_f(a, b, -p) };
+    return (two_t) { .hi = p, .lo = fma_f(a, b, -p) };
 #else
     float_t sp = (float_t)SPLIT_VAL + float_f(1.0);
     float_t ca = sp * a, ah = ca - (ca - a), al = a - ah;
     float_t cb = sp * b, bh = cb - (cb - b), bl = b - bh;
 
-    return (ff_t) { .hi = p, .lo = ((ah * bh - p) + ah * bl + al * bh) + al * bl };
+    return (two_t) { .hi = p, .lo = ((ah * bh - p) + ah * bl + al * bh) + al * bl };
 #endif
 }
 
 /* log(1 + r) as a float pair for |r| < LOG_NEAR */
-static inline ff_t
+static inline two_t
 log1p_near(float_t r)
 {
     float_t w, rhi, rlo, hi, lo, q;
@@ -70,5 +70,5 @@ log1p_near(float_t r)
     lo = r - hi + w;
     lo += float_f(-0.5) * rlo * (rhi + r);
     lo += r * r * r * q;
-    return f_add_f_fast(hi, lo);
+    return f_add_f_ord(hi, lo);
 }

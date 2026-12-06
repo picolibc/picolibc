@@ -75,10 +75,10 @@ name(tanpi)(float_t x)
     }
 #else
     {
-        ff_t    num, den;
+        two_t   num, den;
         float_t q;
 #ifndef __HAVE_FAST_FMA_F
-        ff_t p;
+        two_t p;
 #endif
 
         /* sin / cos, or -cos / sin for odd k, divided to twice the precision */
@@ -110,7 +110,7 @@ name(tanpi)(float_t x)
 #ifdef __HAVE_FAST_FMA_F
         return q + over_den(fma_f(-q, den.hi, num.hi) + num.lo - q * den.lo);
 #else
-        p = f_mul_f(q, den.hi);
+        p = f_mul_f_special(q, den.hi);
         return q + over_den(((num.hi - p.hi) - p.lo) + num.lo - q * den.lo);
 #endif
 #undef over_den

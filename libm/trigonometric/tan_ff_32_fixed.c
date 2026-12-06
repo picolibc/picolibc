@@ -42,14 +42,14 @@
 #include "trig_32_fixed.h"
 
 /* tan(x) as hi + lo for finite x, for ctan and ctanh */
-ff_t
+two_t
 name(_tan_ff)(float x)
 {
-    ff_t t;
+    two_t t;
 
-    if ((asuint(x) & 0x7fffffff) < 0x39800000) /* |x| < 2^-12 */
-        return (ff_t) { x, x * x * x * 0x1.555556p-2f };
-    t.hi = trig_fixed_tan(asuint(x), &t.lo);
+    if ((f32_to_u32(x) & 0x7fffffff) < 0x39800000) /* |x| < 2^-12 */
+        return (two_t) { x, x * x * x * 0x1.555556p-2f };
+    t.hi = trig_fixed_tan(f32_to_u32(x), &t.lo);
     return t;
 }
 

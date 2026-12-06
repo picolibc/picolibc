@@ -65,11 +65,11 @@ pi_fixed_tiny(uint32_t ax, uint32_t sign, int tan)
     a = (uint64_t)m * (uint32_t)(PI_FIXED_Q62 >> 32);
     /* pi |x| as 0.32, then squared */
     u = 21 - e >= 64 ? 0 : (uint32_t)(a >> (21 - e));
-    w = __mulhi32(u, u);
+    w = u32_mulhi_u32(u, u);
     p = trig_fixed_sin_poly(w);
     if (tan)
         p -= trig_fixed_cos_poly(w);
-    a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
+    a += s64_mulhi_u32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
     /* the result may be subnormal */
     return __math_round_float(a, e - 53, sign, 0);
 }
@@ -92,7 +92,7 @@ pi_fixed_reduce(uint32_t ax, int64_t *t)
     k = ((int64_t)m + ((int64_t)1 << (s - 1))) >> s;
     f = (int64_t)m - (k << s);
     /* r = f 2^(-s-1) as 1.63, times pi as 2.62 */
-    *t = __smulhi64u(f * ((int64_t)1 << (62 - s)), PI_FIXED_Q62);
+    *t = s64_mulhi_u64(f * ((int64_t)1 << (62 - s)), PI_FIXED_Q62);
     return (int)k;
 }
 

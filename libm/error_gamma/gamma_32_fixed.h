@@ -212,7 +212,7 @@ gfx_mul(gfx_t a, gfx_t b)
 static __always_inline gfx_t
 gfx_div(gfx_t a, gfx_t b)
 {
-    return gfx_norm((uint64_t)a.m * __recip32(b.m), a.e - b.e - 63);
+    return gfx_norm((uint64_t)a.m * u32_recip(b.m), a.e - b.e - 63);
 }
 
 /* The float with bits ax, positive, finite and non-zero */
@@ -247,7 +247,7 @@ gfx_gamma23(int32_t d)
     int     i;
 
     for (i = 1; i < GAMMA23_N; i++)
-        p = gamma23_c[i] + __smulhi32(p, d);
+        p = gamma23_c[i] + s32_mulhi_s32(p, d);
     return gfx_norm((uint64_t)(uint32_t)p, -30);
 }
 
@@ -312,13 +312,13 @@ gfx_sinpi(uint32_t ax, gfx_t *s)
     neg = (k & 2) != 0;
     a = t < 0 ? -(uint64_t)t : (uint64_t)t;
     u = (uint32_t)(a >> 29); /* |pi r| as 0.32 */
-    w = __mulhi32(u, u);
+    w = u32_mulhi_u32(u, u);
     if (k & 1) {
         *s = gfx_norm(((uint64_t)1 << 32) + (int64_t)trig_fixed_cos_poly(w), -32);
     } else {
         int32_t p = trig_fixed_sin_poly(w);
 
-        a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
+        a += s64_mulhi_u32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
         *s = gfx_norm(a, -61);
         neg ^= t < 0;
     }

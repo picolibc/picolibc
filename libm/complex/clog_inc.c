@@ -74,7 +74,7 @@
 #endif
 
 /* the sum of n <= 8 terms as a pair, from their nonoverlapping expansion */
-static ff_t
+static two_t
 name(cx_sum)(const float_t *terms, int n)
 {
     float_t e[8], lo = 0;
@@ -85,7 +85,7 @@ name(cx_sum)(const float_t *terms, int n)
         int     k = 0;
 
         for (int j = 0; j < m; j++) {
-            ff_t r = f_add_f(q, e[j]);
+            two_t r = f_add_f(q, e[j]);
 
             q = r.hi;
             if (r.lo != 0)
@@ -96,7 +96,7 @@ name(cx_sum)(const float_t *terms, int n)
         m = k;
     }
     if (m == 0)
-        return f_to_ff(0);
+        return f_to_two(0);
     for (int j = 0; j < m - 1; j++)
         lo += e[j];
     return f_add_f(e[m - 1], lo);
@@ -106,7 +106,7 @@ static float_t
 name(cx_log_abs)(float_t x, float_t y)
 {
     float_t m = x, n = y, s, scale = 0;
-    ff_t    mm, nn, d;
+    two_t   mm, nn, d;
 
     if (m < n) {
         m = y;
@@ -115,8 +115,8 @@ name(cx_log_abs)(float_t x, float_t y)
     if (m >= float_f(0.5) && m < float_f(1.5)) {
         s = m * m + n * n;
         if (s >= float_f(0.5) && s <= float_f(2.0)) {
-            mm = f_mul_f_fast(m, m);
-            nn = f_mul_f_fast(n, n);
+            mm = f_mul_f(m, m);
+            nn = f_mul_f(n, n);
 
             float_t terms[5] = { float_f(-1.0), mm.hi, nn.hi, mm.lo, nn.lo };
 
@@ -136,9 +136,9 @@ name(cx_log_abs)(float_t x, float_t y)
             scale -= 1;
         }
     }
-    mm = f_mul_f_fast(m, m);
-    nn = f_mul_f_fast(n, n);
-    d = ff_add_ff_fast(mm, nn);
+    mm = f_mul_f(m, m);
+    nn = f_mul_f(n, n);
+    d = two_add_two_sloppy(mm, nn);
     s = (CX_LOG_FN(d.hi) + d.lo / d.hi * CX_LOGE) * float_f(0.5);
     if (scale != 0)
         s = scale * CX_SCALE_LOG + (s + scale * CX_SCALE_LOG_LO);
@@ -151,7 +151,7 @@ name(cx_clog)(cfloat_t z)
     float_t x = cre_f(z), y = cim_f(z);
     float_t ax = name(fabs)(x), ay = name(fabs)(y), rx, ry;
 #ifdef CX_LOG10
-    ff_t t;
+    two_t t;
 #endif
 
     if (isinf(ax) || isinf(ay))
@@ -164,7 +164,7 @@ name(cx_clog)(cfloat_t z)
         rx = name(cx_log_abs)(ax, ay);
     ry = name(atan2)(y, x);
 #ifdef CX_LOG10
-    t = f_mul_f_fast(ry, CX_LOGE);
+    t = f_mul_f(ry, CX_LOGE);
     ry = name(copysign)(t.hi + (t.lo + ry * CX_LOGE_LO), ry);
 #endif
     return cmplx_f(rx, ry);

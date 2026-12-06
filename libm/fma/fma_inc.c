@@ -92,7 +92,7 @@ name(fma)(float_t x, float_t y, float_t z)
     FENV_SAVE;
 
     int                             e;
-    ff_t                            rr = name(_fma_scaled)(x, y, z, &e);
+    two_t                           rr = name(_fma_scaled)(x, y, z, &e);
     float_t                         hi;
     CONST_FORCE_FLOAT_MODIFIER bool inexact = false;
 

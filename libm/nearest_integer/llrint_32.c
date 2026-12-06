@@ -42,7 +42,7 @@ llrintf(float x)
 {
 #if defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
     /* soft float: round to nearest even with integer ops */
-    uint32_t ux = asuint(x);
+    uint32_t ux = f32_to_u32(x);
     int      e = (int)(ux >> 23) & 0xff;
     int      neg = (int)(ux >> 31);
     uint64_t q;

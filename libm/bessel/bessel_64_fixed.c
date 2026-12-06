@@ -115,7 +115,7 @@ xf_mul_p(bes_xf_t *r, const bes_xf_t *a, const bes_xf_t *b)
         return;
     }
     /* the high half alone, normalized, loses at most one more bit */
-    h = __mulhi64(a->m, b->m);
+    h = u64_mulhi_u64(a->m, b->m);
     r->e = a->e + b->e + 64;
     r->s = a->s ^ b->s;
     if (!(h >> 63)) {
@@ -189,7 +189,7 @@ xf_add(bes_xf_t a, bes_xf_t b)
 static bes_xf_t
 xf_recip(bes_xf_t a)
 {
-    return xf_make(__recip64(a.m), -127 - a.e, a.s);
+    return xf_make(u64_recip(a.m), -127 - a.e, a.s);
 }
 
 /* c[k] */
@@ -271,12 +271,12 @@ xd_mul(bes_xd_t a, bes_xd_t b)
 
     if (!a.h || !b.h)
         return xd_norm(0, 0, 0, 0);
-    h = __mulhi64(a.h, b.h);
+    h = u64_mulhi_u64(a.h, b.h);
     l = a.h * b.h;
-    c = __mulhi64(a.h, b.l);
+    c = u64_mulhi_u64(a.h, b.l);
     l += c;
     h += l < c;
-    c = __mulhi64(a.l, b.h);
+    c = u64_mulhi_u64(a.l, b.h);
     l += c;
     h += l < c;
     return xd_norm(h, l, a.e + b.e + 128, a.s ^ b.s);
@@ -354,11 +354,11 @@ static bes_xf_t
 bes_atanh2(bes_xf_t q)
 {
     int      sh = -(q.e + 63);
-    uint64_t a = sh >= 64 ? 0 : q.m >> sh, w = __mulhi64(a, a) << 2, p = 0;
+    uint64_t a = sh >= 64 ? 0 : q.m >> sh, w = u64_mulhi_u64(a, a) << 2, p = 0;
     int      j;
 
     for (j = 12; j >= 0; j--)
-        p = (0x4000000000000000ULL / (uint64_t)(2 * j + 1)) + __mulhi64(p, w);
+        p = (0x4000000000000000ULL / (uint64_t)(2 * j + 1)) + u64_mulhi_u64(p, w);
     return xf_mul(q, xf_make(p, -61, 0));
 }
 
@@ -411,13 +411,13 @@ static bes_xf_t
 bes_rsqrt(bes_xf_t x)
 {
     int      k = x.e + 63, odd = k & 1, i;
-    uint64_t a = odd ? x.m : x.m >> 1, r = (uint64_t)__math_rsqrt32((uint32_t)(a >> 32)) << 32;
+    uint64_t a = odd ? x.m : x.m >> 1, r = (uint64_t)u32_rsqrt((uint32_t)(a >> 32)) << 32;
 
     /* 1/√(a / 2^62) as Q63, by r += r (1 - a r²)/2 */
     for (i = 0; i < 2; i++) {
-        int64_t e = (int64_t)(0x1000000000000000ULL - __mulhi64(a, __mulhi64(r, r)));
+        int64_t e = (int64_t)(0x1000000000000000ULL - u64_mulhi_u64(a, u64_mulhi_u64(r, r)));
 
-        r += (uint64_t)__smulhi64u(e, r) << 3;
+        r += (uint64_t)s64_mulhi_u64(e, r) << 3;
     }
     return xf_make(r, -63 - (k - odd) / 2, 0);
 }

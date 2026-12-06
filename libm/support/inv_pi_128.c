@@ -38,7 +38,7 @@
 
 #ifdef float_t
 
-const ff_t name(_inv_pi_ff_) = {
+const two_t name(_inv_pi_two_) = {
     .hi = float_128(0x1.45f306dc9c882a53f84eafa3ea6ap-2),
     .lo = float_128(-0x1.11f924eb53361de37df00d74e2a1p-116),
 };

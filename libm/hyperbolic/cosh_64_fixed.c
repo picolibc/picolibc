@@ -43,10 +43,10 @@
 __float64
 name(cosh)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x7ff0000000000000ULL) /* inf or NaN */
-        return __math_quiet64(asfloat64(ax));
+        return __math_quiet64(u64_to_f64(ax));
     if (ax > 0x408633ce8fb9f87dULL) /* overflow */
         return __math_oflow(0);
     if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */

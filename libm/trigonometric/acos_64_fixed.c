@@ -43,19 +43,19 @@
 __float64
 name(acos)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x3ff0000000000000ULL) {
         if (ix == 0x3ff0000000000000ULL)
             return 0.0;
         if (ix == 0xbff0000000000000ULL) /* pi */
-            return asfloat64(0x400921fb54442d18ULL);
+            return u64_to_f64(0x400921fb54442d18ULL);
         if (ax > 0x7ff0000000000000ULL)
             return __math_quiet64(x);
         return __math_invalid(x); /* acos(|x|>1) is NaN */
     }
     if (ax < 0x3c80000000000000ULL) /* |x| < 2^-55: pi/2 */
-        return asfloat64(0x3ff921fb54442d18ULL);
+        return u64_to_f64(0x3ff921fb54442d18ULL);
     return __math_asin_fixed(ix, 1);
 }
 

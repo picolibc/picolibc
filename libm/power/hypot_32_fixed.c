@@ -71,7 +71,7 @@ __math_hypotf_fixed(uint32_t ax, uint32_t ay)
     }
     d = ea - eb;
     if (d > 13) /* |y| / |x| < 2^-13 */
-        return asfloat(ax);
+        return u32_to_f32(ax);
     /* s = (ma^2 + mb^2 2^(-2d)) 2^14, the low bits of mb's part sticky */
     s = ((uint64_t)ma * ma) << 14;
     sb = ((uint64_t)mb * mb) << 14;
@@ -83,7 +83,7 @@ __math_hypotf_fixed(uint32_t ax, uint32_t ay)
      * covers the bit shifted back in
      */
     sh = (int)stdc_leading_zeros(s) & ~1;
-    q = __math_isqrt64(s << sh) >> (sh / 2);
+    q = u64_isqrt(s << sh) >> (sh / 2);
     rem = s - (uint64_t)q * q;
     sticky |= rem != 0;
     q <<= sh / 2;
@@ -93,7 +93,7 @@ __math_hypotf_fixed(uint32_t ax, uint32_t ay)
         return __math_oflowf(0);
     if (e >= -126) {
         r = (q >> 8) + ((q >> 7) & 1 & (((q & 0x7f) != 0) | sticky | ((q >> 8) & 1)));
-        return asfloat(((uint32_t)(e + 126) << 23) + r);
+        return u32_to_f32(((uint32_t)(e + 126) << 23) + r);
     }
     /* subnormal result, in units of 2^-149 */
     sh = 8 + (-126 - e);
@@ -106,19 +106,19 @@ __math_hypotf_fixed(uint32_t ax, uint32_t ay)
         r = sh == 32 ? 0 : q >> sh;
         r += (low > half) || (low == half && (sticky || (r & 1)));
     }
-    return asfloat(r);
+    return u32_to_f32(r);
 }
 
 /* hypotf in fixed point, correctly rounded */
 float
 name(hypot)(float x, float y)
 {
-    uint32_t ax = asuint(x) & 0x7fffffff, ay = asuint(y) & 0x7fffffff;
+    uint32_t ax = f32_to_u32(x) & 0x7fffffff, ay = f32_to_u32(y) & 0x7fffffff;
 
     if (issignalingf_inline(x) || issignalingf_inline(y))
         return __math_quiet2f(x, y);
     if (ax == 0x7f800000 || ay == 0x7f800000)
-        return asfloat(0x7f800000); /* hypot(+-inf, qNaN) is +inf */
+        return u32_to_f32(0x7f800000); /* hypot(+-inf, qNaN) is +inf */
     if (ax > 0x7f800000 || ay > 0x7f800000)
         return __math_quiet2f(x, y);
     if (ax < ay) {
@@ -128,7 +128,7 @@ name(hypot)(float x, float y)
         ay = t;
     }
     if (ay == 0)
-        return asfloat(ax);
+        return u32_to_f32(ax);
     return __math_hypotf_fixed(ax, ay);
 }
 

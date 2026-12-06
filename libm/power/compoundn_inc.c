@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #include "local-math.h"
-#include "ff_pown.h"
+#include "two_pown.h"
 
 #ifdef float_t
 
@@ -67,7 +67,7 @@ name(compoundn)(float_t x, long long int k)
     if (k == 1)
         return kernel(__math_check_oflow)(x + 1);
 
-    return name(_ff_pown)(x, 1, name(_ff_from_ll)(k), 0);
+    return name(_two_pown)(x, 1, name(_two_from_ll)(k), 0);
 }
 
 #endif

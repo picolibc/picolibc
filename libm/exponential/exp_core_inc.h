@@ -44,12 +44,12 @@
 #define exp_poly name(_exp_poly)
 #define exp_tab  name(_exp_tab)
 extern const float_t exp_poly[EXP_POLY_N];
-extern const ff_t    exp_tab[EXP_N];
+extern const two_t   exp_tab[EXP_N];
 #ifdef EXP_CORE_DEFINE
 #define EXP_POLY_C(c)   c,
 #define EXP_TAB_C(h, l) { h, l },
 const float_t exp_poly[EXP_POLY_N] = { EXP_POLY(EXP_POLY_C) };
-const ff_t    exp_tab[EXP_N] = { EXP_TAB(EXP_TAB_C) };
+const two_t   exp_tab[EXP_N] = { EXP_TAB(EXP_TAB_C) };
 #endif
 
 /* th^2 p(th) for the polynomial exp_poly */
@@ -69,7 +69,7 @@ exp_poly_eval(float_t th)
 static __always_inline float_t
 exp_kernel(float_t th, float_t tl, int j)
 {
-    ff_t t = exp_tab[j];
+    two_t t = exp_tab[j];
 
     return t.hi + (t.lo + t.hi * (th + (tl + exp_poly_eval(th))));
 }
@@ -80,7 +80,7 @@ exp_reduce_exact(float_t x, float_t *th, float_t *tl)
 {
     int32_t n = exp_round(x * EXP_INVLN2N);
     float_t fn = (float_t)n;
-    ff_t    s = exp_two_sum(x - fn * EXP_LN2N1, -(fn * EXP_LN2N2));
+    two_t   s = exp_two_sum(x - fn * EXP_LN2N1, -(fn * EXP_LN2N2));
 
     *th = s.hi;
     *tl = s.lo - fn * EXP_LN2N3;
@@ -100,17 +100,17 @@ exp_reduce(float_t x, float_t *th, float_t *tl)
 }
 
 /* 2^(j/32) exp(th + tl) as hi + lo */
-static __always_inline ff_t
+static __always_inline two_t
 exp_kernel_ff(float_t th, float_t tl, int j)
 {
-    ff_t    t = exp_tab[j];
+    two_t   t = exp_tab[j];
     float_t q = tl + exp_poly_eval(th);
 
-    return (ff_t) { .hi = t.hi, .lo = t.lo + t.hi * th + t.hi * q };
+    return (two_t) { .hi = t.hi, .lo = t.lo + t.hi * th + t.hi * q };
 }
 
 /* exp(x) = (hi + lo) 2^*k */
-static __always_inline ff_t
+static __always_inline two_t
 exp_ff(float_t x, int *k)
 {
     float_t th, tl;
@@ -122,7 +122,7 @@ exp_ff(float_t x, int *k)
 
 /* exp(x) = (e.hi + e.lo) 2^*k and exp(-x) = (ei.hi + ei.lo) 2^*ki */
 static __always_inline void
-exp_pm_ff(float_t x, ff_t *e, int *k, ff_t *ei, int *ki)
+exp_pm_ff(float_t x, two_t *e, int *k, two_t *ei, int *ki)
 {
     float_t th, tl;
     int32_t n = exp_reduce(x, &th, &tl);
@@ -134,29 +134,29 @@ exp_pm_ff(float_t x, ff_t *e, int *k, ff_t *ei, int *ki)
 }
 
 /* 1 / (e.hi + e.lo) as hi + lo */
-static __always_inline ff_t
-exp_recip_ff(ff_t e)
+static __always_inline two_t
+exp_recip_ff(two_t e)
 {
     float_t q;
 
-    e = f_add_f_fast(e.hi, e.lo);
+    e = f_add_f_ord(e.hi, e.lo);
     q = float_f(1.0) / e.hi;
-    ff_t p = exp_two_prod(e.hi, q);
+    two_t p = exp_two_prod(e.hi, q);
 
-    return (ff_t) { .hi = q, .lo = q * (((float_f(1.0) - p.hi) - p.lo) - e.lo * q) };
+    return (two_t) { .hi = q, .lo = q * (((float_f(1.0) - p.hi) - p.lo) - e.lo * q) };
 }
 
 /* expm1_ff for |x| <= 1/4, summing exactly to survive cancellation */
-static __noinline __unused ff_t
+static __noinline __unused two_t
 expm1_ff_small(float_t x)
 {
-    ff_t    t, b, s, u;
+    two_t   t, b, s, u;
     float_t th, tl, p2, rest;
     int32_t n;
 
     if (name(fabs)(x) <= float_f(0.0108)) {
         if (x == 0)
-            return (ff_t) { .hi = x, .lo = float_f(0.0) };
+            return (two_t) { .hi = x, .lo = float_f(0.0) };
         return exp_two_sum(x, exp_poly_eval(x));
     }
     n = exp_reduce_exact(x, &th, &tl);
@@ -170,10 +170,10 @@ expm1_ff_small(float_t x)
 }
 
 /* exp(x) - 1 as hi + lo */
-static __always_inline ff_t
+static __always_inline two_t
 expm1_ff(float_t x)
 {
-    ff_t    t, s;
+    two_t   t, s;
     float_t th, tl, p2, q;
     int32_t n;
 
@@ -184,7 +184,7 @@ expm1_ff(float_t x)
     p2 = exp_pow2(exp_k(n));
     q = th + (tl + exp_poly_eval(th));
     s = exp_two_sum(t.hi * p2, float_f(-1.0));
-    return (ff_t) { .hi = s.hi, .lo = s.lo + p2 * (t.hi * q + (t.lo + t.lo * q)) };
+    return (two_t) { .hi = s.hi, .lo = s.lo + p2 * (t.hi * q + (t.lo + t.lo * q)) };
 }
 
 #endif /* _EXP_CORE_INC_H_ */

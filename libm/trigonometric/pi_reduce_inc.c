@@ -80,10 +80,10 @@ pi_reduce(float_t ax, float_t *r)
 TRIG_INLINE float_t
 pi_times_tiny(float_t x)
 {
-    ff_t    pi = name(_pi_ff_), p;
+    two_t   pi = name(_pi_two_), p;
     float_t xs = x * PI_TINY_SCALE;
 
-    p = f_mul_f(xs, pi.hi);
+    p = f_mul_f_special(xs, pi.hi);
     return f_scale_tiny(p.hi, p.lo + xs * pi.lo, PI_TINY_SCALE);
 }
 #endif

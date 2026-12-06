@@ -73,7 +73,7 @@ static const float_t lg_stir_coef[LG_STIR_N + 1] = {
  */
 #define LG_GAM_N 20
 #define LG_GAM_M 14
-static const ff_t lg_gam_ff[LG_GAM_M] = {
+static const two_t lg_gam_ff[LG_GAM_M] = {
     { float_f(-0x1.d203b8p-3), float_f(0x1.b4ef6cp-28)  },
     { float_f(0x1.0a1f2cp-1),  float_f(0x1.611dccp-26)  },
     { float_f(-0x1.ade5f6p-3), float_f(-0x1.d7e9p-28)   },
@@ -101,10 +101,10 @@ static const float_t lg_gam_f[LG_GAM_N + 1 - LG_GAM_M] = {
  * LG_GAM_M, tgamma fewer
  */
 #define GAM_Y0F 1
-static __always_inline ff_t
-gam_poly(ff_t s, int m)
+static __always_inline two_t
+gam_poly(two_t s, int m)
 {
-    ff_t    q, t, l;
+    two_t   q, t, l;
     float_t sq = s.hi;
     int     k;
 
@@ -118,9 +118,9 @@ gam_poly(ff_t s, int m)
         q.hi = lg_gam_ff[k].hi + sq * q.hi;
     q.lo = float_f(0.0);
     for (k = m - 1; k >= 0; k--)
-        q = ff_add_ff_fast(lg_gam_ff[k], ff_mul_f_fast(q, sq));
-    q = ff_mul_ff_fast(q, t);
-    l = f_add_f_fast(float_f(1.0), q.hi);
+        q = two_add_two_sloppy(lg_gam_ff[k], two_mul_f(q, sq));
+    q = two_mul_two(q, t);
+    l = f_add_f_ord(float_f(1.0), q.hi);
     l.lo += q.lo;
     return l;
 }

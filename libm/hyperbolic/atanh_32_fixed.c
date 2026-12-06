@@ -66,12 +66,12 @@ __math_atanhf_fixed(uint32_t ix)
     if (e < -2) {
         /* x as Q32, s = x^2 as Q32 */
         uint32_t xx = e + 9 >= 0 ? m << (e + 9) : m >> -(e + 9);
-        uint32_t s = __mulhi32(xx, xx);
+        uint32_t s = u32_mulhi_u32(xx, xx);
         uint32_t p = atanh_c[0];
 
         for (i = 1; i < 5; i++)
-            p = atanh_c[i] + __mulhi32(p, s);
-        p = __mulhi32(p, s);
+            p = atanh_c[i] + u32_mulhi_u32(p, s);
+        p = u32_mulhi_u32(p, s);
         return __math_u64_to_float(((uint64_t)m << 32) + (uint64_t)m * p, e - 55, sign);
     }
     /* (1 + x) / (1 - x) = a / b, both exact */
@@ -81,7 +81,7 @@ __math_atanhf_fixed(uint32_t ix)
     la = (int)stdc_leading_zeros(a);
     lb = (int)stdc_leading_zeros(b);
     /* q = (a / b) 2^(31 + la - lb), in [2^30, 2^32) */
-    q = __mulhi32(a << la, __recip32(b << lb));
+    q = u32_mulhi_u32(a << la, u32_recip(b << lb));
     if (!(q >> 31)) {
         q <<= 1;
         la++;
@@ -93,7 +93,7 @@ __math_atanhf_fixed(uint32_t ix)
 float
 name(atanh)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x3f800000) {
         if (ax == 0x3f800000)

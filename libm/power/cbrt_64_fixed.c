@@ -75,15 +75,15 @@ __math_cbrt_fixed(uint64_t ix)
     }
     /* one 64-bit step: y += y (1 - a y^3) / 3, y as Q63 */
     y = (uint64_t)y32 << 32;
-    y2 = __mulhi64(y, y) << 1;
-    d = (1ULL << 63) - (__mulhi64(a, __mulhi64(y2, y) << 1) << 4);
+    y2 = u64_mulhi_u64(y, y) << 1;
+    d = (1ULL << 63) - (u64_mulhi_u64(a, u64_mulhi_u64(y2, y) << 1) << 4);
     {
-        uint64_t t = __mulhi64(y, (int64_t)d < 0 ? -d : d) << 1;
+        uint64_t t = u64_mulhi_u64(y, (int64_t)d < 0 ? -d : d) << 1;
 
-        t = __mulhi64(t, 0x5555555555555556ULL); /* 1/3, rounded up */
+        t = u64_mulhi_u64(t, 0x5555555555555556ULL); /* 1/3, rounded up */
         y = (int64_t)d < 0 ? y - t : y + t;
     }
-    y2 = __mulhi64(y, y) << 1;
+    y2 = u64_mulhi_u64(y, y) << 1;
     /*
      * cbrt(a) = a y^2, as Q60 * Q63 >> 64 = Q59, within 20 units. Take
      * its floor as yy, Q52 in [1, 2), and round up when the cube of
@@ -92,7 +92,7 @@ __math_cbrt_fixed(uint64_t ix)
      * than 2^112, so the sign of the difference mod 2^128 decides.
      */
     {
-        uint64_t p = __mulhi64(a, y2), yy = p >> 7, rem = p & 0x7f;
+        uint64_t p = u64_mulhi_u64(a, y2), yy = p >> 7, rem = p & 0x7f;
         int      up = rem >= 0x40;
 
         if (yy < 0x0010000000000000ULL) {
@@ -107,13 +107,13 @@ __math_cbrt_fixed(uint64_t ix)
 
             /* the high word of mm^3 mod 2^128 */
             sl = mm * mm;
-            sh = __mulhi64(mm, mm);
-            ch = __mulhi64(sl, mm) + sh * mm;
+            sh = u64_mulhi_u64(mm, mm);
+            ch = u64_mulhi_u64(sl, mm) + sh * mm;
             /* m 2^(107 + r) mod 2^128 is (m << (43 + r)) 2^64 */
             ch -= m << (43 + r);
             up = (int64_t)ch < 0;
         }
-        return asfloat64(sign | (((uint64_t)(q + 1022) << 52) + yy + up));
+        return u64_to_f64(sign | (((uint64_t)(q + 1022) << 52) + yy + up));
     }
 }
 
@@ -121,7 +121,7 @@ __math_cbrt_fixed(uint64_t ix)
 __float64
 name(cbrt)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x7ff0000000000000ULL || ax == 0) /* cbrt(NaN,INF,0) is itself */
         return __math_quiet64(x);

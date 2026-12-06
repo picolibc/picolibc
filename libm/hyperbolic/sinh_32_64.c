@@ -46,7 +46,7 @@
 float_t
 name(sinh)(float_t x)
 {
-    uint32_t ix = asuint(x), sign = ix >> 31;
+    uint32_t ix = f32_to_u32(x), sign = ix >> 31;
     double   t;
 
     ix &= 0x7fffffff;

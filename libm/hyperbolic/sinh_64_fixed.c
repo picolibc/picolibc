@@ -43,7 +43,7 @@
 __float64
 name(sinh)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x7ff0000000000000ULL) /* inf or NaN */
         return __math_quiet64(x);

@@ -23,11 +23,11 @@
 static float
 modff_frac(float x, uint32_t mask)
 {
-    uint32_t ix = asuint(x);
+    uint32_t ix = f32_to_u32(x);
     uint32_t f = ix & mask;
     int      s = (int)stdc_leading_zeros(f) - 8;
     uint32_t e = ((ix >> 23) & 0xff) - (uint32_t)s;
-    return asfloat((ix & 0x80000000) | e << 23 | ((f << s) & 0x007fffff));
+    return u32_to_f32((ix & 0x80000000) | e << 23 | ((f << s) & 0x007fffff));
 }
 #define FRAC(x, mask, ip) modff_frac(x, mask)
 #else

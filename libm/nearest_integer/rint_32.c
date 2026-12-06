@@ -27,7 +27,7 @@ rintf(float x)
 {
 #if defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
     /* soft float: round to nearest even with integer ops */
-    uint32_t ux = asuint(x);
+    uint32_t ux = f32_to_u32(x);
     int      e = (int)(ux >> 23) & 0xff;
     if (e >= 150)
         return e == 0xff ? __math_quietf(x) : x;

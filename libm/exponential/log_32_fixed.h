@@ -54,7 +54,7 @@ HIDDEN int64_t        __math_lnf_fixed(uint64_t m, int e, int *re);
 static __always_inline float
 __math_logf_fixed(float x, uint32_t k, uint32_t g)
 {
-    uint32_t ix = asuint(x);
+    uint32_t ix = f32_to_u32(x);
     int      e;
 
     if (ix - 1 >= 0x7f7fffff) { /* zero, negative, infinite or NaN */
@@ -142,7 +142,7 @@ __math_logbp1f_fixed(uint32_t ix, uint32_t k, uint32_t g)
             /* times log_b(e), as __math_logf_core does near 1 */
             int lz = (int)stdc_leading_zeros(a);
 
-            a = (uint64_t)__smul64x32((int64_t)(((a << lz) >> 1) >> 1), g);
+            a = (uint64_t)s64_mulhi_u32((int64_t)(((a << lz) >> 1) >> 1), g);
             e += 2 + 1 - lz;
         }
         return __math_u64_to_float(a, e, sign);
