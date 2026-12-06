@@ -36,7 +36,7 @@
 #define WANT_FLOAT64
 #include "math_two.h"
 
-#if defined(float_t)
+#if defined(float_t) && !defined(__DOUBLE_MATH_FIXED)
 
 /* ln(2) as hi + lo */
 #define EXP2_LN2_HI float_f(0x1.62e42fefa39efp-1)

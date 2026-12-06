@@ -36,7 +36,7 @@
 #define WANT_FLOAT64
 #include "math_two.h"
 
-#if defined(float_t)
+#if defined(float_t) && !defined(__DOUBLE_MATH_FIXED)
 
 #include "exp_core_64.h"
 #include "tanh_inc.c"

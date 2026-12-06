@@ -557,6 +557,100 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      },
 };
 
+/* erfc(x) for 0 <= x < ERF_TAIL_LO: e^-x^2 H(x - c) in ERFC_H_K intervals of width 1/ERFC_H_INVW */
+#define ERFC_H_INVW float_f(2.0)
+#define ERFC_H_K    4
+#define ERFC_H_N    15
+
+/*
+ * e^(x^2) erfc(x) = H(x - c) for each interval, H with its constant term
+ * to twice the precision, split in two, from
+ *
+ *   h_fit(53, 15);
+ */
+static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
+    /* c = 1/4, error 2^-60.5 */
+    {
+     float_f(0x1.8a6adcda2ea92p-1),
+     float_f(-0x1.b84386c42db6p-57),
+     float_f(-0x1.7c857b9b3c191p-1),
+     float_f(0x1.2b497df35fa2fp-1),
+     float_f(-0x1.97997ad3304a2p-2),
+     float_f(0x1.f0ac9d31f2d43p-3),
+     float_f(-0x1.146985bd83ed7p-3),
+     float_f(0x1.1d0c27d7613c9p-4),
+     float_f(-0x1.132db7c484a48p-5),
+     float_f(0x1.f54ce121e1164p-7),
+     float_f(-0x1.b18193a06a259p-8),
+     float_f(0x1.65b0da83ad62ep-9),
+     float_f(-0x1.1ac62a48350bdp-10),
+     float_f(0x1.ad9e108c5568fp-12),
+     float_f(-0x1.39c9fcbd6e115p-13),
+     float_f(0x1.cb7eda83646a4p-15),
+     float_f(-0x1.5c9680b0506f7p-16),
+     },
+    /* c = 3/4, error 2^-60.4 */
+    {
+     float_f(0x1.038d54ea3d834p-1),
+     float_f(-0x1.ebeaf2776373cp-55),
+     float_f(-0x1.78cdd551ee51ap-2),
+     float_f(0x1.d90093ae10927p-3),
+     float_f(-0x1.09e77d40e0156p-3),
+     float_f(0x1.1192f5bd687f7p-4),
+     float_f(-0x1.054d6829798f1p-5),
+     float_f(0x1.d43a7c7a61987p-7),
+     float_f(-0x1.8c97dd10b6c2fp-8),
+     float_f(0x1.3f818972036ebp-9),
+     float_f(-0x1.ec0d386253d29p-11),
+     float_f(0x1.6b9842a15c294p-12),
+     float_f(-0x1.029d29c9b9233p-13),
+     float_f(0x1.6360519faced3p-15),
+     float_f(-0x1.e541eab241b05p-17),
+     float_f(0x1.377897cfb553bp-18),
+     float_f(0x1.0e30306ec0e83p-24),
+     },
+    /* c = 5/4, error 2^-60.3 */
+    {
+     float_f(0x1.78a692138767ap-2),
+     float_f(0x1.67075516929p-63),
+     float_f(-0x1.abaacdbfa8b07p-3),
+     float_f(0x1.b56f45eef7e57p-4),
+     float_f(-0x1.9b635ac6247efp-5),
+     float_f(0x1.68a25a66420f5p-6),
+     float_f(-0x1.299636d728da6p-7),
+     float_f(0x1.d1b695aa79c2p-9),
+     float_f(-0x1.5b8bc88218a81p-10),
+     float_f(0x1.f0fe6ffedccbep-12),
+     float_f(-0x1.55c159c72d0fbp-13),
+     float_f(0x1.c570100e7f542p-15),
+     float_f(-0x1.2277e56def95p-16),
+     float_f(0x1.6a1e15c9ebc8ep-18),
+     float_f(-0x1.040712448487fp-19),
+     float_f(0x1.03b3e9313ac97p-21),
+     float_f(0x1.26b70769bdd4bp-20),
+     },
+    /* c = 7/4, error 2^-59.9 */
+    {
+     float_f(0x1.23cfc2f1dc7ep-2),
+     float_f(0x1.3aa9a9e99d68cp-57),
+     float_f(-0x1.0c3d538446447p-3),
+     float_f(0x1.c8d0cef0f810ep-5),
+     float_f(-0x1.6cb52fe489a5dp-6),
+     float_f(0x1.13648a11ffb48p-7),
+     float_f(-0x1.8bf716a74fecep-9),
+     float_f(0x1.106bd5c0c0ed3p-10),
+     float_f(-0x1.68388b8f840c7p-12),
+     float_f(0x1.cb4c6740c146p-14),
+     float_f(-0x1.1b2581f5ce92p-15),
+     float_f(0x1.5274ca85e6681p-17),
+     float_f(-0x1.8d42947ce0f22p-19),
+     float_f(0x1.bb7902fcf2d4ap-21),
+     float_f(0x1.80f19433f587ap-24),
+     float_f(0x1.1dc1d69d84289p-24),
+     float_f(-0x1.5c029b8e5463dp-20),
+     },
+};
+
 #include "erf_inc.c"
 
 _MATH_ALIAS_d_d(erf) _MATH_ALIAS_d_d(erfc)

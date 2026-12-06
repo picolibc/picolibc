@@ -35,6 +35,8 @@
 
 #define WANT_FLOAT80
 
-#define NAME    log10p1
-#define INVLOGN float_f(0x1.bcb7b1526e50e32ap-2)
+/* log10p1, with 1/ln(10) = log10(e) as a pair */
+#define NAME       log10p1
+#define INVLOGN_HI float_f(0x1.bcb7b1526e50e32ap-2)
+#define INVLOGN_LO float_f(0x1.aadd557d699ee192p-68)
 #include "lognp1_inc.c"

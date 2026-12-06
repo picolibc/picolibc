@@ -36,11 +36,44 @@
 /*
  * The 32-bit lgamma_r evaluated in double, for targets with double in
  * hardware: the same per-format constants, stored as double, and steps as
- * lgamma_r_inc.c, with no double-word arithmetic. float's log is
- * accurate enough for the float result where its argument is exact or
- * the term is not the whole result.
+ * lgamma_r_inc.c, with no double-word arithmetic. The logs come from
+ * the double evaluation in the 32-bit log core and sin(pi x) from the
+ * 32-bit sinpi kernels, both accurate to about 2^-33, so neither the
+ * double log nor the double sinpi is linked.
  */
 double name(_lgamma_kernel_dbl)(double x);
+
+/* x in (-LG_NEG_N - 1, 0) uses Gamma(y) for y in (1, 2) and the product */
+#define LG_NEG_N 9
+
+/* log(2 pi) / 2 - 1/2 to double; LG_W0 is only float */
+#define LG_W0_DBL 0.4189385332046727417803297364056176398614
+
+/* log(x) for finite x > 0, x normal as a double, out of line for size */
+static __noinline double
+lg_log(double x)
+{
+    return log_dbl(asuint64(x));
+}
+
+/* sin(pi x) for x = ax, 0 < ax < 2^30 */
+static __always_inline double
+lg_sinpi(float_t ax)
+{
+    float_t r;
+    int     k = pi_reduce(ax, &r);
+    double  v = (k & 1) ? pi_double_cos((double)r) : pi_double_sin((double)r);
+
+    return (k & 2) ? -v : v;
+}
+
+/* the per-format file defines LG_KHI as LG_STIR where the kernel reaches it */
+#ifdef LG_KHI
+#define LG_PRODUCT 0
+#else
+#define LG_KHI     LG_HI
+#define LG_PRODUCT 1
+#endif
 
 float_t
 _name(name(lgamma), _r)(float_t x, int *signgamp)
@@ -65,33 +98,60 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
     if (ax < (double)LG_TINY) {
         if (x < 0)
             *signgamp = -1;
-        return (float_t)-log(ax);
+        return (float_t)-lg_log(ax);
     }
     xd = (double)x;
     if (x < 0) {
         if (ax >= (double)LG_INT) /* an integer */
             return kernel(__math_divzero)(0);
-        t = sinpi(xd);
+        if (x > -LG_NEG_N - 1) {
+            /*
+             * x in (-n - 1, -n): Gamma(x) = Gamma(y) / (x (x + 1) ... (x + n
+             * + 1)) with y = x + n + 2 in (1, 2), the factors exact in
+             * double. Near the zeros of lgamma, G = |Gamma(x)| is near 1,
+             * where log keeps the relative precision of G - 1, so Gamma(y)
+             * and the product are carried to double precision.
+             */
+            double p = xd, g;
+            int    n = (int)-x, k;
+
+            if ((double)-n == xd)
+                return kernel(__math_divzero)(0);
+            for (k = 1; k <= n + 1; k++)
+                p *= xd + (double)k;
+            t = (xd + (double)(n + 2)) - 1.5;
+            g = lg_gam[LG_GAM_N];
+            for (k = LG_GAM_N - 1; k >= 0; k--)
+                g = lg_gam[k] + t * g;
+            if (p < 0)
+                *signgamp = -1;
+            return (float_t)lg_log(g / fabs(p));
+        }
+        /* sin(pi x) = -sin(pi ax) */
+        t = lg_sinpi(name(fabs)(x));
         if (t == 0)
             return kernel(__math_divzero)(0);
-        if (t < 0)
+        if (t > 0)
             *signgamp = -1;
-        nadj = log(0x1.921fb54442d18p1 / fabs(t * xd));
+        /* pi / |x sin(pi x)| */
+        nadj = lg_log(0x1.921fb54442d18p1 / fabs(t * xd));
         xd = ax;
         neg = 1;
     }
 positive:
     if (xd < (double)LG_LO) {
-        r = name(_lgamma_kernel_dbl)(xd + 1.0) - (double)name(log)((float_t)xd);
-    } else if (xd < (double)LG_HI) {
+        r = name(_lgamma_kernel_dbl)(xd + 1.0) - lg_log(xd);
+    } else if (xd < (double)LG_KHI) {
         r = name(_lgamma_kernel_dbl)(xd);
+#if LG_PRODUCT
     } else if (xd < (double)LG_STIR) {
         double y = xd - (double)(int)(xd - ((double)LG_HI - 1.0)), p = y;
 
         r = name(_lgamma_kernel_dbl)(y);
         for (y += 1.0; y < xd; y += 1.0)
             p *= y;
-        r += (double)name(log)((float_t)p);
+        r += lg_log(p);
+#endif
     } else if (xd < (double)LG_HUGE) {
         double w, z;
         int    k;
@@ -102,9 +162,9 @@ positive:
 #pragma GCC unroll 32
         for (k = LG_STIR_N - 1; k >= 0; k--)
             w = lg_stir_coef[k] + z * w;
-        r = (xd - 0.5) * ((double)name(log)((float_t)xd) - 1.0) + ((double)LG_W0 + t * w);
+        r = (xd - 0.5) * (lg_log(xd) - 1.0) + (LG_W0_DBL + t * w);
     } else {
-        r = xd * (log(xd) - 1.0);
+        r = xd * (lg_log(xd) - 1.0);
     }
     if (neg)
         r = nadj - r;

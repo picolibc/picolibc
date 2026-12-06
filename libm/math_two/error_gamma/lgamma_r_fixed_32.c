@@ -42,14 +42,11 @@
 
 #include "gamma_fixed_32.h"
 
-/* ln 2 as Q32, for the log core */
-#define LG_LN2 0xb17217f8
-
-/* log(m 2^e) */
-static __always_inline float
-lg_log(gfx_t v)
+/* log(m 2^e) as v 2^*re */
+static __always_inline int64_t
+lg_log(gfx_t v, int *re)
 {
-    return __math_logf_core(v.m, v.e + 31, LG_LN2, 0);
+    return __math_lnf_fixed((uint64_t)v.m << 32, v.e + 31, re);
 }
 
 /*
@@ -78,22 +75,23 @@ lg_kernel(uint32_t ax)
 }
 
 /*
- * lgamma(x) for x >= 35, Stirling: (x - 1/2) log(x / e) + C + W(1/x),
- * C = log(2 pi) / 2 - 1/2 and W(t) = t (w0 + w1 t^2) from the
- * polynomial, with log(x / e) rounded to float and the rest in fixed
- * point, rounded once
+ * lgamma(x) for |x| >= 35, Stirling: (|x| - 1/2) log(|x| / e) + C +
+ * W(1/|x|), C = log(2 pi) / 2 - 1/2 and W(t) = t (w0 + w1 t^2) from
+ * the polynomial, less a 2^ra for negative x (sign set), all in fixed
+ * point and rounded once
  */
 static float
-lg_stirling(uint32_t ax)
+lg_stirling(uint32_t ax, int64_t a0, int ra, uint32_t sign)
 {
     gfx_t    xx = gfx_from_bits(ax), le;
     uint64_t a, h;
     int64_t  cw;
     uint32_t t, u, r;
-    int      ea, eh, sh;
+    int      ea, eh, sh, re;
 
     /* log(x / e) */
-    le = gfx_from_bits(asuint(lg_log(gfx_norm((uint64_t)xx.m * LG_INVE, xx.e - 32))));
+    cw = lg_log(gfx_norm((uint64_t)xx.m * LG_INVE, xx.e - 32), &re);
+    le = gfx_norm((uint64_t)cw, re);
     /* x - 1/2 as a 2^ea: as Q18 below 2^45, where it is exact */
     if (ax < 0x56000000) {
         sh = xx.e + 18;
@@ -107,7 +105,7 @@ lg_stirling(uint32_t ax)
     a <<= sh;
     ea -= sh;
     /* the high 64 bits of (x - 1/2) log(x / e), with the top bit at 62 */
-    h = (a >> 32) * le.m + (((uint64_t)(uint32_t)a * le.m) >> 32);
+    h = __umul64x32hi(a, le.m);
     eh = ea + le.e + 32;
     sh = (int)stdc_leading_zeros(h) - 1;
     h = sh >= 0 ? h << sh : h >> -sh;
@@ -118,10 +116,67 @@ lg_stirling(uint32_t ax)
     t = sh >= 32 ? 0 : r >> sh;
     u = (uint32_t)(((uint64_t)t * t) >> 40); /* t^2 as Q32 */
     cw = LG_C36 + (((int64_t)(LG_SW0 + (int32_t)(((int64_t)LG_SW1 * u) >> 32)) * t) >> 32);
-    /* add C + W, aligned to 2^eh */
+    /* add C + W and subtract a, aligned to 2^eh */
     sh = -36 - eh;
     h += sh >= 0 ? (uint64_t)cw << sh : -sh >= 64 ? 0 : (uint64_t)cw >> -sh;
-    return __math_round_float(h, eh, 0, 1);
+    sh = ra - eh;
+    h -= (uint64_t)(sh >= 0 ? __math_shl64(a0, sh) : -sh >= 64 ? (a0 < 0 ? -1 : 0) : a0 >> -sh);
+    return __math_round_float(h, eh, sign, 1);
+}
+
+/*
+ * lgamma(x) for 2 < |x| < 10, x not an integer: with n = floor(|x|),
+ * y = x + n + 1 in (0, 1) and P = |x (x + 1) ... (x + n + 1)|,
+ * |Gamma(x)| = Gamma(1 + y) / P. Each factor is exact as Q22 and P
+ * keeps a 64-bit mantissa, R = 1/Gamma(1 + y) comes from the
+ * polynomial in 64 bits, and lgamma(x) = -log(R P). Where lgamma(x)
+ * is near zero, R P is near 1 and the log core takes R P - 1 to
+ * 2^-63, so the error relative to lgamma(x) stays small.
+ */
+static float
+lg_neg_reduce(uint32_t ax, int *signgamp)
+{
+    int      e = (int)(ax >> 23) - 127;
+    uint32_t q = ((ax & 0x7fffff) | 0x800000) << (e - 1); /* |x| as Q22 */
+    uint32_t g = q & 0x3fffff, f;
+    int      n = (int)(q >> 22), j, sh, re;
+    uint64_t pm = (uint64_t)1 << 63, h;
+    int      pe = -63;
+    int32_t  u, r32;
+    int64_t  r;
+
+    if (g == 0)
+        return __math_divzerof(0);
+    /* Gamma(x) < 0 for n even */
+    if (!(n & 1))
+        *signgamp = -1;
+    /* P = pm 2^pe, from the factors |x| - j for j <= n, then 1 - g */
+    for (j = 0; j <= n + 1; j++) {
+        f = j <= n ? q - ((uint32_t)j << 22) : 0x400000 - g;
+        /* f > 0; the mask tells the analyzer sh < 32 */
+        sh = (int)stdc_leading_zeros(f) & 31;
+        f <<= sh;
+        h = __umul64x32hi(pm, f);
+        pe += 10 - sh;
+        if (!(h >> 63)) {
+            h <<= 1;
+            pe--;
+        }
+        pm = h;
+    }
+    /* R = 1/Gamma(1.5 + u) for u = y - 1/2 = 1/2 - g as Q32 */
+    u = (int32_t)(0x80000000U - (g << 10));
+    r32 = lgr_c32[0];
+    for (j = 1; j < LGR_N32; j++)
+        r32 = lgr_c32[j] + __smulhi32(r32, u);
+    r = __math_shl64(r32, 13); /* Q49 to Q62 */
+    for (j = 0; j < LGR_N64; j++)
+        r = lgr_c64[j] + __smul64x32(r, (uint32_t)u) - (u < 0 ? r : 0);
+    /* R P = h 2^(pe + 2) */
+    h = (uint64_t)pi_fixed_mulhi(r, pm);
+    sh = (int)stdc_leading_zeros(h);
+    r = __math_lnf_fixed(h << sh, pe + 65 - sh, &re);
+    return __math_i64_to_float(-r, re);
 }
 
 /*
@@ -130,19 +185,21 @@ lg_stirling(uint32_t ax)
  * 0.75 <= x < 2.25: lg_kernel
  * 0 < x < 35 otherwise: log(Gamma(x)) with Gamma(x) from gfx_gamma
  * 35 <= x: lg_stirling
- * x < 0: log(pi / |x sin(pi x) Gamma(-x)|) the same way below 35, and
- *   log(pi / |x sin(pi x)|) - lgamma(-x) above
+ * -10 < x < -2: lg_neg_reduce
+ * x < 0 otherwise: log(pi / |x sin(pi x) Gamma(-x)|) the same way below
+ *   35, and log(pi / |x sin(pi x)|) - lgamma(-x) above, in lg_stirling
  */
 float
 _name(name(lgamma), _r)(float x, int *signgamp)
 {
     uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
     gfx_t    n, d, s;
-    int      neg;
+    int      neg, re;
+    int64_t  v;
 
     *signgamp = 1;
     if (ax >= 0x7f800000)
-        return x * x;
+        return ax > 0x7f800000 ? __math_quietf(x) : asfloat(ax);
     if (ax == 0) {
         if (ix >> 31)
             *signgamp = -1;
@@ -151,19 +208,23 @@ _name(name(lgamma), _r)(float x, int *signgamp)
     if (ax < 0x2b000000) { /* |x| < 2^-41: -log|x| */
         if (ix >> 31)
             *signgamp = -1;
-        return -name(log)(asfloat(ax));
+        v = lg_log(gfx_from_bits(ax), &re);
+        return __math_i64_to_float(-v, re);
     }
     if (!(ix >> 31)) {
         if (ax >= 0x3f400000 && ax < 0x40100000)
             return lg_kernel(ax);
         if (ax >= 0x420c0000)
-            return lg_stirling(ax);
+            return lg_stirling(ax, 0, 0, 0);
         if (gfx_gamma(ax, &n, &d))
             n = gfx_div(n, d);
-        return lg_log(n);
+        v = lg_log(n, &re);
+        return __math_i64_to_float(v, re);
     }
     if (ax >= 0x4b000000) /* an integer */
         return __math_divzerof(0);
+    if (ax >= 0x40000000 && ax < 0x41200000)
+        return lg_neg_reduce(ax, signgamp);
     neg = gfx_sinpi(ax, &s);
     if (neg < 0)
         return __math_divzerof(0);
@@ -171,14 +232,16 @@ _name(name(lgamma), _r)(float x, int *signgamp)
     if (!neg)
         *signgamp = -1;
     s = gfx_mul(s, gfx_from_bits(ax));
-    if (ax >= 0x420c0000)
-        return lg_log(gfx_div((gfx_t) { (uint32_t)(PI_FIXED_Q62 >> 32), -30 }, s))
-            - lg_stirling(ax);
+    if (ax >= 0x420c0000) {
+        v = lg_log(gfx_div((gfx_t) { (uint32_t)(PI_FIXED_Q62 >> 32), -30 }, s), &re);
+        return lg_stirling(ax, v, re, 0x80000000);
+    }
     if (gfx_gamma(ax, &n, &d))
         n = gfx_div(gfx_mul(s, n), d);
     else
         n = gfx_mul(s, n);
-    return lg_log(gfx_div((gfx_t) { (uint32_t)(PI_FIXED_Q62 >> 32), -30 }, n));
+    v = lg_log(gfx_div((gfx_t) { (uint32_t)(PI_FIXED_Q62 >> 32), -30 }, n), &re);
+    return __math_i64_to_float(v, re);
 }
 
 _MATH_ALIAS_f_fI(lgamma)

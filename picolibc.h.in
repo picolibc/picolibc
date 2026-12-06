@@ -137,6 +137,15 @@
 /* math library sets errno */
 #cmakedefine __MATH_ERRNO
 
+/* math library computes float functions in double (math-float-path) */
+#cmakedefine __MATH_FLOAT_PATH_DOUBLE
+
+/* math library computes float functions in float (math-float-path) */
+#cmakedefine __MATH_FLOAT_PATH_FLOAT
+
+/* math library computes float functions in fixed point (math-float-path) */
+#cmakedefine __MATH_FLOAT_PATH_FIXED
+
 #cmakedefine _WANT_REGISTER_FINI
 
 #cmakedefine __WIDE_ORIENT

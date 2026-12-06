@@ -36,6 +36,11 @@
 #ifndef _ATAN_KERNEL_FIXED_32_H_
 #define _ATAN_KERNEL_FIXED_32_H_
 
+/* the rounding of the result; asinpi and friends divide by pi first */
+#ifndef ITRIG_FIXED_ROUND
+#define ITRIG_FIXED_ROUND(v, e, sign) __math_u64_to_float(v, e, sign)
+#endif
+
 /*
  * atan(t) / t - 1 = s (c0 + c1 s + ...) for s = t^2 in [0, 1], as Q32
  *
@@ -121,14 +126,19 @@ name(_atan2_fixed)(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign)
     if (!sw && !xneg) {
         int e = -62 - d;
 
+#ifdef ITRIG_PI_SCALE
+        /* the scaled result may be subnormal even when this is not */
+        return ITRIG_FIXED_ROUND(v, e, ysign);
+#else
         if (e + 63 - (int)stdc_leading_zeros(v) >= -126)
-            return __math_u64_to_float(v, e, ysign);
+            return ITRIG_FIXED_ROUND(v, e, ysign);
         /* Subnormal result, in units of 2^-149 */
         e = -149 - e;
         v = e > 64 ? 0 : e == 64 ? v >> 63 : (v >> e) + ((v >> (e - 1)) & 1);
         if (v == 0)
             return __math_uflowf(ysign != 0);
         return asfloat(ysign | (uint32_t)v);
+#endif
     }
     /* As Q62; pi/2 and pi as Q62, rounded to nearest */
     v = d >= 64 ? 0 : v >> d;
@@ -136,7 +146,7 @@ name(_atan2_fixed)(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign)
         v = 0x6487ed5110b4611aULL - v;
     if (xneg)
         v = 0xc90fdaa22168c235ULL - v;
-    return __math_u64_to_float(v, -62, ysign);
+    return ITRIG_FIXED_ROUND(v, -62, ysign);
 }
 
 #endif /* _ATAN_KERNEL_FIXED_32_H_ */

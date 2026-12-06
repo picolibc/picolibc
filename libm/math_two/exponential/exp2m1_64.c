@@ -39,6 +39,14 @@
 #define LOG_N_LO float_f(0x1.abc9e3b39803fp-56)
 #define FUNC     exp2m1
 
+/* the fixed point code: log2(2) as Q127, ln(2) as Q64 and the |x| limits */
+#define ENM1_C_HI    0x8000000000000000ULL
+#define ENM1_C_LO    0
+#define ENM1_C_SH    0
+#define ENM1_L       0xb17217f7d1cf79acULL
+#define ENM1_LS      0
+#define ENM1_NEG64   0x404c000000000000ULL /* 56 */
+#define ENM1_OFLOW64 0x408fffffffffffffULL /* below 1024 */
 #include "expnm1_inc.c"
 
 #ifdef float_t

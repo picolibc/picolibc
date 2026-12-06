@@ -37,6 +37,8 @@
 
 #ifdef float_t
 
+#include "itrig_pi.h"
+
 #if FLOAT_LEN == 32 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
 #include "asin_kernel_double_inc.h"
 
@@ -45,7 +47,7 @@
  * s = sqrt((1 - |x|) / 2), and pi minus that for negative x.
  */
 float_t
-name(acos)(float_t x)
+ITRIG_NAME(acos)(float_t x)
 {
     float_t a = name(fabs)(x);
     double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, xd = x, z, s, r;
@@ -57,12 +59,12 @@ name(acos)(float_t x)
     }
     if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */
         z = xd * xd;
-        return (float_t)(0.5 * pi - (xd + xd * z * asin_poly_double(z)));
+        return ITRIG_RET_D(0.5 * pi - (xd + xd * z * asin_poly_double(z)));
     }
     z = (1.0 - (double)a) * 0.5;
     s = sqrt(z);
     r = 2.0 * (s + s * z * asin_poly_double(z));
-    return (float_t)(signbit(x) ? pi - r : r);
+    return ITRIG_RET_D(signbit(x) ? pi - r : r);
 }
 
 #else
@@ -75,7 +77,7 @@ name(acos)(float_t x)
  * |x|) / 2), and acos(x) = pi - acos(|x|) for negative x.
  */
 float_t
-name(acos)(float_t x)
+ITRIG_NAME(acos)(float_t x)
 {
     float_t a = name(fabs)(x), z, s, ss, c, r, h;
     ff_t    pi = { .hi = ITRIG_PI_HI, .lo = ITRIG_PI_LO };
@@ -87,7 +89,7 @@ name(acos)(float_t x)
             return x + x;
         if (a > float_f(1.0))
             return kernel(__math_invalid)(x);
-        return x > 0 ? float_f(0.0) : pi.hi + pi.lo;
+        return x > 0 ? float_f(0.0) : ITRIG_PI_TIMES(1, pi.hi, pi.lo);
     }
     /*
      * One polynomial evaluation for both ranges keeps the compiler from
@@ -96,8 +98,17 @@ name(acos)(float_t x)
     z = small ? x * x : (float_f(1.0) - a) * float_f(0.5);
     r = asin_poly(z);
     if (small)
-        /* |x| is under 0.48 of the result, so it needs no exact sum */
+    /* |x| is under 0.48 of the result, so it needs no exact sum */
+#ifdef ITRIG_PI_SCALE
+    {
+        /* pi/2 - x exactly as hi + lo */
+        ff_t d = f_add_f(float_f(0.5) * pi.hi, -x);
+
+        return ITRIG_RET(d.hi, d.lo + (float_f(0.5) * pi.lo - x * z * r));
+    }
+#else
         return float_f(0.5) * pi.hi - (x - (float_f(0.5) * pi.lo - x * z * r));
+#endif
     s = name(sqrt)(z);
     ss = s + s;
 #ifdef __FAST_FMA_F
@@ -108,10 +119,10 @@ name(acos)(float_t x)
     c = ((z - p.hi) - p.lo) / ss;
 #endif
     if (!signbit(x))
-        return ss + float_f(2.0) * (c + s * z * r);
+        return ITRIG_RET(ss, float_f(2.0) * (c + s * z * r));
     /* pi.hi - ss exactly as h + lo */
     h = pi.hi - ss;
-    return h + (((pi.hi - h) - ss) + (pi.lo - float_f(2.0) * (c + s * z * r)));
+    return ITRIG_RET(h, ((pi.hi - h) - ss) + (pi.lo - float_f(2.0) * (c + s * z * r)));
 }
 
 #endif

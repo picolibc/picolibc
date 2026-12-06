@@ -278,6 +278,72 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
      },
 };
 
+/* erfc(x) for 0 <= x < ERF_TAIL_LO: e^-x^2 H(x - c) in ERFC_H_K intervals of width 1/ERFC_H_INVW */
+#define ERFC_H_INVW float_f(2.0)
+#define ERFC_H_K    4
+#define ERFC_H_N    8
+
+/*
+ * e^(x^2) erfc(x) = H(x - c) for each interval, H with its constant term
+ * to twice the precision, split in two, from
+ *
+ *   h_fit(24, 8);
+ */
+static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
+    /* c = 1/4, error 2^-30.1 */
+    {
+     float_f(0x1.8a6adcp-1),
+     float_f(0x1.b2f514p-26),
+     float_f(-0x1.7c857cp-1),
+     float_f(0x1.2b498p-1),
+     float_f(-0x1.97994ap-2),
+     float_f(0x1.f0aa0cp-3),
+     float_f(-0x1.146808p-3),
+     float_f(0x1.1d86ap-4),
+     float_f(-0x1.181088p-5),
+     float_f(0x1.de7576p-7),
+     },
+    /* c = 3/4, error 2^-30.1 */
+    {
+     float_f(0x1.038d54p-1),
+     float_f(0x1.d468ccp-26),
+     float_f(-0x1.78cdd6p-2),
+     float_f(0x1.d90096p-3),
+     float_f(-0x1.09e702p-3),
+     float_f(0x1.119148p-4),
+     float_f(-0x1.057b8ep-5),
+     float_f(0x1.d59ddap-7),
+     float_f(-0x1.85ed0ap-8),
+     float_f(0x1.158f7p-9),
+     },
+    /* c = 5/4, error 2^-32.1 */
+    {
+     float_f(0x1.78a692p-2),
+     float_f(0x1.39e96p-30),
+     float_f(-0x1.abaacep-3),
+     float_f(0x1.b56f46p-4),
+     float_f(-0x1.9b63p-5),
+     float_f(0x1.68a20ap-6),
+     float_f(-0x1.29b852p-7),
+     float_f(0x1.d2084ap-9),
+     float_f(-0x1.5667e2p-10),
+     float_f(0x1.de060cp-12),
+     },
+    /* c = 7/4, error 2^-30.8 */
+    {
+     float_f(0x1.23cfc2p-2),
+     float_f(0x1.e3d9c4p-27),
+     float_f(-0x1.0c3d54p-3),
+     float_f(0x1.c8d0dp-5),
+     float_f(-0x1.6cb3bep-6),
+     float_f(0x1.1362ap-7),
+     float_f(-0x1.8d30c4p-9),
+     float_f(0x1.122992p-10),
+     float_f(-0x1.19da6ep-12),
+     float_f(0x1.bfc5ccp-15),
+     },
+};
+
 #include "erf_inc.c"
 
 _MATH_ALIAS_f_f(erf) _MATH_ALIAS_f_f(erfc)

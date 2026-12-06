@@ -37,11 +37,13 @@
 
 #ifdef float_t
 
+#include "itrig_pi.h"
+
 #if FLOAT_LEN == 32 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
 #include "atan_kernel_double_inc.h"
 
 float_t
-name(atan)(float_t x)
+ITRIG_NAME(atan)(float_t x)
 {
     float_t  a = name(fabs)(x);
     uint32_t ia = asuint(a);
@@ -52,13 +54,17 @@ name(atan)(float_t x)
         if (ia > 0x7f800000) /* NaN */
             return x + x;
         if (ia < 0x39800000)
-            /* in float, so that tiny results raise underflow as they should */
+        /* in float, so that tiny results raise underflow as they should */
+#ifdef ITRIG_PI_SCALE
+            return ITRIG_RET_D((double)x);
+#else
             return x + x * (x * x) * atan_coef[0];
+#endif
         r = 0.5 * ((double)ITRIG_PI_HI + (double)ITRIG_PI_LO);
     } else {
         r = atan_double((double)a);
     }
-    return (float_t)(signbit(x) ? -r : r);
+    return ITRIG_RET_D(signbit(x) ? -r : r);
 }
 
 #else
@@ -66,7 +72,7 @@ name(atan)(float_t x)
 #include "atan_kernel_inc.h"
 
 float_t
-name(atan)(float_t x)
+ITRIG_NAME(atan)(float_t x)
 {
     float_t a = name(fabs)(x);
     ff_t    r;
@@ -83,8 +89,8 @@ name(atan)(float_t x)
         r = atan_f(a);
     }
     if (signbit(x))
-        return -r.hi - r.lo;
-    return r.hi + r.lo;
+        return ITRIG_RET(-r.hi, -r.lo);
+    return ITRIG_RET(r.hi, r.lo);
 }
 
 #endif

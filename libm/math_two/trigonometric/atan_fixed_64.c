@@ -38,14 +38,21 @@
 
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 
-/*
- * ln(x) + c for the fixed point double functions (log1p, asinh, acosh,
- * atanh) that share the legacy fixed point log core
- */
-HIDDEN __float64
-__math_log_c(__float64 x, int64_t c)
+/* without double hardware, exceptions or rounding modes, in fixed point */
+__float64
+name(atan)(__float64 x)
 {
-    return __math_log_fixed(x, 0, c);
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax > 0x7ff0000000000000ULL)
+        return __math_quiet64(x);
+    if (ax == 0x7ff0000000000000ULL) /* +-pi/2 */
+        return asfloat64((ix & 0x8000000000000000ULL) | 0x3ff921fb54442d18ULL);
+    if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return x;
+    return __math_atan2_fixed(ax, 0x3ff0000000000000ULL, 0, ix & 0x8000000000000000ULL);
 }
+
+_MATH_ALIAS_d_d(atan)
 
 #endif

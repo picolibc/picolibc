@@ -52,6 +52,11 @@
 #define LG_STIR   float_f(8.0)
 #define LG_W0     float_f(0.4189385332046727417803297364056176398614) /* log(2 pi) / 2 - 1/2 */
 #define LG_STIR_N 4
+/* the kernel covers [LG_LO, LG_STIR) */
+#define LG_KHI LG_STIR
+
+/* With double in hardware, evaluate in double */
+#if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
 
 /*
  * W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2) = t
@@ -61,21 +66,51 @@
  *
  * relative error 2^-25.0
  */
-/* the double table, with double in hardware, holds the same values */
-#define LG_STIR_COEF_LIST                                                     \
-    float_f(0x1.555556p-4), float_f(-0x1.6c5deap-9), float_f(0x1.50313ap-10), \
-        float_f(-0x1.5ab0dap-5), float_f(0x1.301c8ap+0),
-#if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
-static const double lg_stir_coef[LG_STIR_N + 1] = { LG_STIR_COEF_LIST };
-#else
-static const float_t lg_stir_coef[LG_STIR_N + 1] = { LG_STIR_COEF_LIST };
-#endif
+static const double lg_stir_coef[LG_STIR_N + 1] = {
+    float_f(0x1.555556p-4),  float_f(-0x1.6c5deap-9), float_f(0x1.50313ap-10),
+    float_f(-0x1.5ab0dap-5), float_f(0x1.301c8ap+0),
+};
 
-/* With double in hardware, evaluate in double */
-#if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
+/*
+ * For -LG_NEG_N - 1 < x < 0, Gamma(y) for y in [1, 2] = P(y - 1.5), P
+ * from (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c g 64 20 0 1.5 0 0 d | sollya
+ *
+ * relative error 2^-52.8
+ */
+#define LG_GAM_N 20
+static const double lg_gam[LG_GAM_N + 1] = {
+    0x1.c5bf891b4ef6bp-1,  0x1.08ea88ee56441p-5,   0x1.a8c4dba620ae9p-2,  -0x1.b77ac1ca464d2p-4,
+    0x1.283bd37517f3fp-3,  -0x1.3d88cfdd0f09bp-4,  0x1.e022b71aeca17p-5,  -0x1.374fd8425a57bp-5,
+    0x1.a752d00bac65cp-6,  -0x1.1a2bbef37a195p-6,  0x1.799098ce5c495p-7,  -0x1.f811e6369c9a7p-8,
+    0x1.506a15c8dd6a9p-8,  -0x1.bf4675fdd47e6p-9,  0x1.29b4272611f15p-9,  -0x1.9ca96d6e56fb4p-10,
+    0x1.170e3fe8ea688p-10, -0x1.1022e4d8c505ep-11, 0x1.4d494d9a43feep-12, -0x1.21ad1fa12864bp-11,
+    0x1.99f6589753152p-12,
+};
+
+#include "../exponential/log_core_32.h"
+#include "../trigonometric/trig.h"
+#include "../trigonometric/sinpi_kernel_32.h"
+#include "../trigonometric/cospi_kernel_32.h"
+#include "../trigonometric/pi_reduce_inc.c"
+#include "../trigonometric/pi_double_inc.c"
 #include "lgamma_r_dbl_inc.c"
 #else
-#include "lgamma_r_inc.c"
+
+/* x in (-LG_NEG_N - 1, 0) uses the product */
+#define LG_NEG_N   9
+
+/* log(pi) as a pair */
+#define LG_LNPI_HI float_f(0x1.250d04p+0)
+#define LG_LNPI_LO float_f(0x1.1cf438p-25)
+
+#include "../exponential/log_core_32.h"
+#include "../trigonometric/trig.h"
+#include "../trigonometric/sinpi_kernel_32.h"
+#include "../trigonometric/cospi_kernel_32.h"
+#include "../trigonometric/pi_reduce_inc.c"
+#include "lgamma_r_ff_inc.c"
 #endif
 
 _MATH_ALIAS_f_fI(lgamma)

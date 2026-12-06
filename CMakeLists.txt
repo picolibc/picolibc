@@ -286,6 +286,22 @@ set(__WIDE_ORIENT OFF)
 # Use the math_two elementary functions instead of the fdlibm ones
 option(MATH_TWO "Use the math_two elementary functions instead of the fdlibm ones" OFF)
 
+# How the math_two float functions compute: auto (from the target
+# hardware), double, float (with double as software) or fixed (in fixed
+# point, without float exceptions or rounding modes)
+set(MATH_FLOAT_PATH auto CACHE STRING "How the math_two float functions compute (auto, double, float, fixed)")
+foreach(path double float fixed)
+  string(TOUPPER ${path} upath)
+  if(MATH_FLOAT_PATH STREQUAL path)
+    set(__MATH_FLOAT_PATH_${upath} ON)
+  else()
+    set(__MATH_FLOAT_PATH_${upath} OFF)
+  endif()
+endforeach()
+if(NOT MATH_FLOAT_PATH MATCHES "^(auto|double|float|fixed)$")
+  message(FATAL_ERROR "MATH_FLOAT_PATH must be auto, double, float or fixed")
+endif()
+
 # Use old math code (auto chooses based on platform, as with meson)
 set(__OBSOLETE_MATH auto CACHE STRING "Use old math code (auto, true, false)")
 set(__OBSOLETE_MATH_FLOAT auto CACHE STRING "Use old math code for float funcs (auto, true, false)")

@@ -36,15 +36,56 @@
 #define _ISOC23_SOURCE
 #include "math_two.h"
 
-#ifdef float_t
+#if defined(float_t) && FLOAT_LEN == 64 && defined(__DOUBLE_MATH_FIXED)
 
-#if defined(WANT_FLOAT32)
-#define y_to_float(y) int64_to_float(y)
-#elif defined(WANT_FLOAT64)
-#define y_to_float(y) int64_to_float64(y)
-#else
-#define y_to_float(y) ((float_t)(y))
-#endif
+/* 2^(log2|x| / n) with the fixed point pow code */
+float_t
+name(rootn)(float_t x, long long int y)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
+    __u128   l;
+    int      sh;
+
+    if (y == 0 || (sign && ax <= 0x7ff0000000000000ULL && ax != 0 && (y & 1) == 0))
+        return __math_invalid(0);
+    if (ax > 0x7ff0000000000000ULL)
+        return __math_quiet64(x);
+    if (ax == 0x7ff0000000000000ULL) /* x or 1/x */
+        return y > 0 ? x : asfloat64(sign);
+    if (ax == 0) {
+        if (y < 0)
+            return __math_divzero((y & 1) != 0 && sign != 0);
+        return (y & 1) ? x : 0.0;
+    }
+    if (y == 1)
+        return x;
+    sh = __math_log2_l(ax, &l);
+    if (y != -1)
+        l = __s128_div_u64(l, y < 0 ? -(uint64_t)y : (uint64_t)y);
+    return __math_pow_l(l, sh, 0x0010000000000000ULL, 1023, y < 0, sign);
+}
+
+_MATH_ALIAS_d_dk(rootn)
+
+#elif defined(float_t) && FLOAT_LEN == 32 && defined(__FLOAT_MATH_FIXED)
+
+/* in double, which has no float tables to share, rounded once more */
+float
+name(rootn)(float x, long long int k)
+{
+    double r = rootn((double)x, k);
+    float  f = (float)r;
+
+    if (isinf(f) && !isinf(r))
+        return __math_oflowf(f < 0);
+    if (f == 0 && r != 0)
+        return __math_uflowf(r < 0);
+    return f;
+}
+
+_MATH_ALIAS_f_fk(rootn)
+
+#elif defined(float_t)
 
 float_t
 name(rootn)(float_t x, long long int y)
@@ -104,19 +145,8 @@ name(rootn)(float_t x, long long int y)
     if (y == -1)
         return kernel(__math_check_oflow)(1 / x);
 
-    float_t ret;
-    float_t abs_x = name(fabs)(x);
-
-    if (y >= 4 * FLOAT_MAX_EXP || y <= -4 * FLOAT_MAX_EXP) {
-        ret = name(pow)(abs_x, float_f(1.0) / y_to_float(y));
-    } else {
-        /* y fits in 32 bits here */
-        ff_t    quo = ff_div_f(f_to_ff(1), (float_t)(int32_t)y);
-        float_t ret_h = name(pow)(abs_x, quo.hi);
-        float_t ret_l = name(pow)(abs_x, quo.lo);
-        ret = ret_h * ret_l;
-    }
-    return name(copysign)(ret, x);
+    /* exp(log|x| / y), 1 / y as a pair */
+    return name(_ff_pown)(x, 0, ff_div_ff(f_to_ff(1), name(_ff_from_ll)(y)), signbit(x) != 0);
 }
 
 #if defined(WANT_FLOAT32)

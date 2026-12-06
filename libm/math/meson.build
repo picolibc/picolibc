@@ -53,7 +53,6 @@ srcs_math = [
     's_erf.c',
     's_exp.c',
     's_exp2.c',
-    's_exp2_mant.c',
     's_fabs.c',
     's_floor.c',
     's_fmod.c',

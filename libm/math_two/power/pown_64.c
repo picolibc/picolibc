@@ -35,6 +35,6 @@
 #define WANT_FLOAT64
 #include "pown_inc.c"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__DOUBLE_MATH_FIXED)
 _MATH_ALIAS_d_dk(pown)
 #endif

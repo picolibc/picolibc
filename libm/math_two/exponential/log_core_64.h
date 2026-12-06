@@ -90,6 +90,8 @@ static const float_t log_t[4] = {
 extern const struct log_entry {
     float_t invc, logc;
 } name(_log_tab)[1 << LOG_TBITS];
+/* the rest of -log(invc) for each interval, for log_core, in log_tab_lo_64.c */
+extern const float_t name(_log_tab_lo)[1 << LOG_TBITS];
 
 #else
 

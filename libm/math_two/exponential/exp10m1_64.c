@@ -39,6 +39,14 @@
 #define LOG_N_LO float_f(-0x1.f48ad494ea3e9p-53)
 #define FUNC     exp10m1
 
+/* the fixed point code: log2(10) as Q126, ln(10) as Q62 and the |x| limits */
+#define ENM1_C_HI    0xd49a784bcd1b8afeULL
+#define ENM1_C_LO    0x492bf6ff4dafdb4dULL
+#define ENM1_C_SH    1
+#define ENM1_L       0x935d8dddaaa8ac17ULL
+#define ENM1_LS      2
+#define ENM1_NEG64   0x4031000000000000ULL /* 17 */
+#define ENM1_OFLOW64 0x40734413509f79feULL /* log10(DBL_MAX) */
 #include "expnm1_inc.c"
 
 #ifdef float_t

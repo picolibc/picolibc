@@ -36,7 +36,27 @@
 #define _ISOC23_SOURCE
 #include "math_two.h"
 
-#ifdef float_t
+#if defined(float_t) && FLOAT_LEN == 64 && defined(__DOUBLE_MATH_FIXED)
+
+float_t
+name(rsqrt)(float_t x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax > 0x7ff0000000000000ULL)
+        return __math_quiet64(x);
+    if (ax == 0)
+        return __math_divzero(ix >> 63);
+    if (ix >> 63)
+        return __math_invalid(x);
+    if (ix == 0x7ff0000000000000ULL)
+        return 0.0;
+    return __math_rsqrt_fixed(ix);
+}
+
+_MATH_ALIAS_d_d(rsqrt)
+
+#elif defined(float_t)
 
 /*
  * Compute 1/sqrt(x) using Newton's method

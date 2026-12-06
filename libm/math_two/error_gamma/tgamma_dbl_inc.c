@@ -35,7 +35,7 @@
 
 /*
  * The 32-bit tgamma evaluated in double, for targets with double in
- * hardware: the same per-format constants, stored as double, as tgamma_inc.c, with no
+ * hardware, from the per-format constants in tgamma_32.c, stored as double, with no
  * double-word arithmetic. Gamma(y) / (x (x + 1) ... (y - 1)) below 2
  * and Gamma(y) y (y + 1) ... (x - 1) above, y in [2, 3), covers all of
  * float's range; for large negative x, the reflection divides by

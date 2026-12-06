@@ -317,6 +317,91 @@ ff_mul_ff(ff_t x, ff_t y)
 }
 
 /*
+ * Lean variants of the float pair operations above, without their
+ * special cases: for finite operands whose products and quotients
+ * neither overflow nor underflow. Without fma, the operands of a
+ * product are split by multiplying them by SPLIT, which must not
+ * overflow either.
+ */
+
+#define f_mul_f_fast name(f_mul_f_fast_)
+
+/* x y exactly as a float pair */
+static math_two_inline ff_t
+f_mul_f_fast(float_t x, float_t y)
+{
+    float_t hi = x * y;
+#ifdef __FAST_FMA_F
+    return (ff_t) { .hi = hi, .lo = fma_f(x, y, -hi) };
+#else
+    ff_t xs = split_f(x);
+    ff_t ys = split_f(y);
+
+    return (ff_t) { .hi = hi,
+                    .lo = ((xs.hi * ys.hi - hi) + xs.hi * ys.lo + xs.lo * ys.hi) + xs.lo * ys.lo };
+#endif
+}
+
+#define ff_mul_f_fast name(ff_mul_f_fast_)
+
+static math_two_inline ff_t
+ff_mul_f_fast(ff_t x, float_t y)
+{
+    ff_t c = f_mul_f_fast(x.hi, y);
+#ifdef __FAST_FMA_F
+    return f_add_f_fast(c.hi, fma_f(x.lo, y, c.lo));
+#else
+    return f_add_f_fast(c.hi, c.lo + x.lo * y);
+#endif
+}
+
+#define ff_mul_ff_fast name(ff_mul_ff_fast_)
+
+static math_two_inline ff_t
+ff_mul_ff_fast(ff_t x, ff_t y)
+{
+    ff_t c = f_mul_f_fast(x.hi, y.hi);
+
+    return f_add_f_fast(c.hi, c.lo + (x.hi * y.lo + x.lo * y.hi));
+}
+
+#define ff_add_ff_fast name(ff_add_ff_fast_)
+
+/* x + y, accurate unless x and y nearly cancel */
+static math_two_inline ff_t
+ff_add_ff_fast(ff_t x, ff_t y)
+{
+    float_t s = x.hi + y.hi;
+    float_t v = s - x.hi;
+    float_t e = (x.hi - (s - v)) + (y.hi - v);
+
+    return f_add_f_fast(s, e + x.lo + y.lo);
+}
+
+#define ff_div_ff_fast name(ff_div_ff_fast_)
+
+static math_two_inline ff_t
+ff_div_ff_fast(ff_t x, ff_t y)
+{
+    float_t th = x.hi / y.hi;
+    ff_t    r = ff_mul_f_fast(y, th);
+
+    return f_add_f_fast(th, ((x.hi - r.hi) + (x.lo - r.lo)) / y.hi);
+}
+
+#define ff_sqrt_ff_fast name(ff_sqrt_ff_fast_)
+
+/* sqrt(x) for x.hi positive and finite, as hi + lo */
+static math_two_inline ff_t
+ff_sqrt_ff_fast(ff_t x)
+{
+    float_t s = name(sqrt)(x.hi);
+    ff_t    p = f_mul_f_fast(s, s);
+
+    return (ff_t) { .hi = s, .lo = (((x.hi - p.hi) - p.lo) + x.lo) / (s + s) };
+}
+
+/*
  * Floating point environment handling for float_t. FENV_SAVE saves the
  * environment and selects round to nearest; FENV_RESTORE puts it back,
  * discarding any exceptions raised in between.
@@ -469,7 +554,8 @@ round_odd_ff(ff_t x)
 float_t           name(_ff_scalbn)(ff_t x, int expo);
 int               name(_rem_half)(float_t x, float_t *y);
 float_t           name(_lgamma_kernel)(float_t x);
-float_t           name(_ff_pown)(float_t hi, float_t lo, long long int k);
+float_t           name(_ff_pown)(float_t x, int log1p, ff_t m, int neg);
+ff_t              name(_ff_from_ll)(long long int k);
 
 extern const ff_t name(_pi_ff_);
 extern const ff_t name(_inv_pi_ff_);

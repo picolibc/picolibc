@@ -156,6 +156,57 @@ log_tab_finish(fuint_t iz, fuint_t tmp, int k, float_t mhi, float_t mlo, float_t
     return log_tab_far(iz, tmp, k, 0, float_f(0.0), mhi, mlo, kshi, kslo);
 }
 
+/*
+ * For positive finite x, return k and set *y so that log(x) = k log(2)
+ * + y with y a float pair, not renormalized, as log_core_inc.c does.
+ * Away from 1, r = z invc - 1 is carried as the exact pair (z invc - 1)
+ * + the rounding error of z invc, r^2/2 exactly, and log(1 + r) - r +
+ * r^2/2 from a longer polynomial than log_tab_poly, relative error
+ * 2^-73.4, from Sollya:
+ *
+ *   prec = 300!;
+ *   display = hexadecimal!;
+ *   p = fpminimax(log(1+x), [|3,...,8|], [|double...|],
+ *                 [-0x1.fe01fe01fep-9; 0x1.fe01fe01fep-9], floating, relative, x - x^2/2);
+ *   for i from 3 to 8 do print("    float_f(" @ coeff(p, i) @ "),");
+ *
+ * and logc + _log_tab_lo[i] for -log(invc), so y is within about 2^-66
+ * of log(z)
+ */
+static __always_inline int
+log_core(float_t x, ff_t *y, int maybe_subnormal)
+{
+    fuint_t iz, tmp;
+    int     k = log_reduce(x, &iz, &tmp, maybe_subnormal);
+
+    if (log_z_near(iz)) {
+        *y = log1p_near(f_tofloat(iz) - float_f(1.0)); /* exact */
+    } else {
+        float_t              z = f_tofloat(iz);
+        int                  i = (int)(tmp >> (52 - LOG_TBITS)) & ((1 << LOG_TBITS) - 1);
+        float_t              invc = name(_log_tab)[i].invc, logc = name(_log_tab)[i].logc;
+        float_t              p = z * invc, pl = __builtin_fma(z, invc, -p);
+        /* p is within 2^-8 of 1, so p - 1 is exact */
+        float_t              r = p - float_f(1.0), hi = logc + r;
+        float_t              r2 = r * r, r2l = __builtin_fma(r, r, -r2);
+        float_t              q;
+
+        static const float_t log_tf[6] = {
+            float_f(0x1.5555555555557p-2), float_f(-0x1.0000000000002p-2),
+            float_f(0x1.999999987c277p-3), float_f(-0x1.5555555426c2dp-3),
+            float_f(0x1.249412f9edc63p-3), float_f(-0x1.0001ba904972bp-3),
+        };
+        q = log_tf[0]
+            + r * (log_tf[1] + r * (log_tf[2] + r * (log_tf[3] + r * (log_tf[4] + r * log_tf[5]))));
+        /* |logc| > |r| away from 1 */
+        y->hi = hi;
+        y->lo = (logc - hi + r)
+            + ((name(_log_tab_lo)[i] + pl - pl * r)
+               + (float_f(-0.5) * r2 + (float_f(-0.5) * r2l + r * r2 * q)));
+    }
+    return k;
+}
+
 static __always_inline float_t
 log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {

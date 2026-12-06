@@ -36,14 +36,23 @@
 /*
  * lgamma(x), with Gamma's sign in *signgamp:
  *
- * LG_LO <= x < LG_HI: the piecewise polynomials of _lgamma_kernel
+ * LG_LO <= x < LG_KHI: the piecewise polynomials of _lgamma_kernel
  * 0 < x < LG_LO: lgamma(x + 1) - log(x)
- * LG_HI <= x < LG_STIR: lgamma(y) + log(y (y + 1) ... (x - 1)) with
- *   y = x - k in [LG_HI - 1, LG_HI), the product in two parts
+ * LG_KHI <= x < LG_STIR: lgamma(y) + log(y (y + 1) ... (x - 1)) with
+ *   y = x - k in [LG_HI - 1, LG_HI), the product in two parts; when the
+ *   kernel reaches LG_STIR, LG_KHI is LG_STIR and this is not needed
  * LG_STIR <= x: Stirling, (x - 1/2)(log(x) - 1) + W(1/x), with W the
  *   minimax polynomial lg_stir_coef in t = 1/x
  * x < 0: log(pi / |x sin(pi x)|) - lgamma(-x)
  */
+/* the per-format file defines LG_KHI as LG_STIR where the kernel reaches it */
+#ifdef LG_KHI
+#define LG_PRODUCT 0
+#else
+#define LG_KHI     LG_HI
+#define LG_PRODUCT 1
+#endif
+
 float_t
 _name(name(lgamma), _r)(float_t x, int *signgamp)
 {
@@ -81,8 +90,9 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
 positive:
     if (x < LG_LO) {
         r = name(_lgamma_kernel)(x + float_f(1.0)) - name(log)(x);
-    } else if (x < LG_HI) {
+    } else if (x < LG_KHI) {
         r = name(_lgamma_kernel)(x);
+#if LG_PRODUCT
     } else if (x < LG_STIR) {
         float_t y = x - (float_t)(int)(x - (LG_HI - float_f(1.0)));
         ff_t    p = f_to_ff(y);
@@ -99,6 +109,7 @@ positive:
 #endif
         }
         r += name(log)(p.hi) + p.lo / p.hi;
+#endif
     } else if (x < LG_HUGE) {
         float_t w, z;
         int     k;

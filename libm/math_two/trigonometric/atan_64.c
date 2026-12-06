@@ -36,7 +36,7 @@
 #define WANT_FLOAT64
 #include "math_two.h"
 
-#ifdef float_t
+#if defined(float_t) && !defined(__DOUBLE_MATH_FIXED)
 #include "atan_kernel_64.h"
 #include "atan_inc.c"
 

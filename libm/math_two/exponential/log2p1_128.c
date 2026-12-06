@@ -35,6 +35,8 @@
 
 #define WANT_FLOAT128
 
-#define NAME    log2p1
-#define INVLOGN float_f(0x1.71547652b82fe1777d0ffda0d23ap0)
+/* log2p1, with 1/ln(2) = log2(e) as a pair */
+#define NAME       log2p1
+#define INVLOGN_HI float_f(0x1.71547652b82fe1777d0ffda0d23ap+0)
+#define INVLOGN_LO float_f(0x1.f4475abbd546eb4ad2c45928b367p-114)
 #include "lognp1_inc.c"

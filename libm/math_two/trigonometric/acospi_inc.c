@@ -36,19 +36,68 @@
 #define _ISOC23_SOURCE
 #include "math_two.h"
 
-#ifdef float_t
+/*
+ * acospi(x): acos divided by pi before it is rounded, from acos_inc.c with
+ * ITRIG_PI_SCALE, or from the fixed point kernel with its result scaled
+ */
+#define ITRIG_PI_SCALE
 
-float_t
-name(acospi)(float_t x)
+#if defined(float_t) && FLOAT_LEN == 32 && defined(__FLOAT_MATH_FIXED)
+
+#include "itrig_pi.h"
+#include "asin_kernel_fixed_32.h"
+
+float
+name(acospi)(float x)
 {
-    float_t y;
+    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
 
-    y = name(acos)(x);
-    if (isfinite(y)) {
-        ff_t prod = ff_mul_f(name(_inv_pi_ff_), y);
-        y = prod.hi;
+    if (ax >= 0x3f800000) {
+        if (ix == 0x3f800000)
+            return 0.0f;
+        if (ix == 0xbf800000)
+            return 1.0f;
+        if (ax > 0x7f800000)
+            return __math_quietf(x);
+        return __math_invalidf(x); /* acospi(|x|>1) is NaN */
     }
-    return y;
+    if (ax < 0x32800000) /* |x| < 2^-26: 1/2 */
+        return 0.5f;
+    return name(_asin_fixed)(ix, 1);
 }
+
+#elif defined(float_t) && FLOAT_LEN == 64 && defined(__DOUBLE_MATH_FIXED)
+
+__float64
+name(acospi)(__float64 x)
+{
+    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x3ff0000000000000ULL) {
+        if (ix == 0x3ff0000000000000ULL)
+            return 0.0;
+        if (ix == 0xbff0000000000000ULL)
+            return 1.0;
+        if (ax > 0x7ff0000000000000ULL)
+            return __math_quiet64(x);
+        return __math_invalid(x); /* acospi(|x|>1) is NaN */
+    }
+    if (ax < 0x3c80000000000000ULL) /* |x| < 2^-55: 1/2 */
+        return 0.5;
+    return __math_asin_pi_fixed(ix, 1, 1);
+}
+
+#elif defined(float_t)
+
+#if FLOAT_LEN == 32
+#include "asin_kernel_32.h"
+#elif FLOAT_LEN == 64
+#include "asin_kernel_64.h"
+#elif FLOAT_LEN == 80
+#include "asin_kernel_80.h"
+#else
+#include "asin_kernel_128.h"
+#endif
+#include "acos_inc.c"
 
 #endif

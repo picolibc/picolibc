@@ -19,17 +19,7 @@
 /* cbrtf(x)
  * Return cube root of x
  */
-#ifdef __FLOAT_MATH_FIXED
-float
-cbrtf(float x)
-{
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
-
-    if (ax >= 0x7f800000 || ax == 0) /* cbrt(NaN,INF,0) is itself */
-        return __math_quietf(x);
-    return __math_cbrtf_fixed(ix);
-}
-#else
+#ifndef __FLOAT_MATH_FIXED
 /* (84+2/3-0.03306235651)*2**23, rounded to fit two Thumb-2 immediates */
 static const __uint32_t B1 = 0x2a510000;
 
@@ -170,6 +160,5 @@ cbrtf(float x)
     return asfloat(asuint(y) | sign);
 #endif
 }
-#endif
-
 _MATH_ALIAS_f_f(cbrt)
+#endif

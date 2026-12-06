@@ -1154,6 +1154,49 @@ int(isnan)(double __x) __picolibc_export;
 
 #include <machine/math.h>
 
+/*
+ * The math-float-path build option picks how the float functions
+ * compute regardless of the target hardware, so that each path can be
+ * tested anywhere: in double (float and double as hardware), in float
+ * (double as software) or in fixed point (neither as hardware). The
+ * fixed point code needs float and double operations to have neither
+ * exceptions nor rounding modes, as on soft float targets.
+ */
+#if defined(__MATH_FLOAT_PATH_DOUBLE)
+#ifndef __FLOAT_HW
+#define __FLOAT_HW 1
+#endif
+#ifndef __DOUBLE_HW
+#define __DOUBLE_HW 1
+#endif
+#elif defined(__MATH_FLOAT_PATH_FLOAT) || defined(__MATH_FLOAT_PATH_FIXED)
+#undef __DOUBLE_HW
+#undef __LONG_DOUBLE_HW
+#undef __DOUBLE_FAST_FMA
+#undef __LONG_DOUBLE_FAST_FMA
+#if defined(__MATH_FLOAT_PATH_FLOAT)
+#ifndef __FLOAT_HW
+#define __FLOAT_HW 1
+#endif
+#else
+#undef __FLOAT_HW
+#undef __FLOAT_FAST_FMA
+#ifndef __FLOAT_NOEXCEPT
+#define __FLOAT_NOEXCEPT
+#endif
+#ifndef __FLOAT_NOROUND
+#define __FLOAT_NOROUND
+#endif
+/* and so do double operations, selecting the 64-bit fixed point code */
+#ifndef __DOUBLE_NOEXCEPT
+#define __DOUBLE_NOEXCEPT
+#endif
+#ifndef __DOUBLE_NOROUND
+#define __DOUBLE_NOROUND
+#endif
+#endif
+#endif
+
 /* machine/math.h sets __*_FAST_FMA for targets with fast fma */
 #if !defined(FP_FAST_FMA) && (defined(__DOUBLE_FAST_FMA) || defined(__FP_FAST_FMA))
 #define FP_FAST_FMA 1

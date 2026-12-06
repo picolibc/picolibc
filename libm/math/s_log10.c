@@ -53,7 +53,7 @@ __float64
 log1064(__float64 x)
 {
     /* log10(e) as Q62 */
-    return __math_log_fixed(x, 0x1bcb7b1526e50e33ULL, 0);
+    return __math_log_kc(x, 0x1bcb7b1526e50e33ULL, 0);
 }
 #else
 static const __float64 two54 = _F_64(1.80143985094819840000e+16), /* 0x43500000, 0x00000000 */

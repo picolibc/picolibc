@@ -52,7 +52,9 @@
 
 /*
  * For positive finite x, return k and set *y so that log(x) = k log(2)
- * + y with y a float pair, not renormalized
+ * + y with y a float pair, not renormalized. With LOG_CORE_EXACT, y
+ * carries r^2/2 and the rounding of r exactly, for lgamma and tgamma,
+ * whose Stirling's series multiplies log(x) by x.
  */
 static __always_inline int
 log_core(float_t x, ff_t *y, int maybe_subnormal)
@@ -99,7 +101,23 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
         q = log_a[i] + rh * q;
     /* |log(c)| > |rh| except for c = 1, where log(c) = 0 */
     t = f_add_f_fast(log_tab[j].logc_hi, rh);
+#ifdef LOG_CORE_EXACT
+    {
+        /*
+         * -r^2/2 exactly and into the high part, and the cross term
+         * -rh rl, keeping y within a few ulp of its low part, for
+         * callers that multiply log(x) by large x
+         */
+        ff_t r2 = log_two_prod(rh, rh), u;
+
+        u = f_add_f(t.hi, float_f(-0.5) * r2.hi);
+        u.lo += t.lo + log_tab[j].logc_lo + (rl - rh * rl)
+            + (float_f(-0.5) * r2.lo + r2.hi * rh * q);
+        t = u;
+    }
+#else
     t.lo += log_tab[j].logc_lo + rl + rh * rh * (float_f(-0.5) + rh * q);
+#endif
     *y = t;
     return k;
 }

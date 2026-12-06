@@ -178,7 +178,6 @@ hdrs_common = [
     'fdlibm.h',
     'local.h',
     'math_config.h',
-    'math_fixed.h',
     'sincosf.h',
 ]
 

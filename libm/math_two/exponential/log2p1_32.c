@@ -35,8 +35,11 @@
 
 #define WANT_FLOAT32
 
-#define NAME    log2p1
-#define INVLOGN float_f(0x1.715476p0)
+#define NAME         log2p1
+#define INVLOGN_HI   float_f(0x1.715476p+0)
+#define INVLOGN_LO   float_f(0x1.4ae0cp-26)
+#define LOGN_FIXED_K 0          /* log_N(2) as Q32, or 0 for N = 2 */
+#define LOGN_FIXED_G 0xb8aa3b29 /* log_N(e) as Q31 */
 #include "lognp1_inc.c"
 
 #ifdef float_t

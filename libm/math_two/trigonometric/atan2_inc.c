@@ -37,6 +37,8 @@
 
 #ifdef float_t
 
+#include "itrig_pi.h"
+
 #if FLOAT_LEN == 32 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
 #include "atan_kernel_double_inc.h"
 
@@ -46,7 +48,7 @@
  * enough and cannot overflow or underflow for float arguments.
  */
 float_t
-name(atan2)(float_t y, float_t x)
+ITRIG_NAME(atan2)(float_t y, float_t x)
 {
     float_t ax = name(fabs)(x), ay = name(fabs)(y);
     double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, r;
@@ -71,7 +73,7 @@ name(atan2)(float_t y, float_t x)
         r = atan_double((double)ay / (double)ax);
         if (xneg) {
             r = pi - r;
-        } else if (r < (double)FLOAT_MIN) {
+        } else if (r < (double)FLOAT_MIN && !ITRIG_PI_DEFINED) {
             /* q - q^2 in float raises underflow for the tiny result */
             float_t q = (float_t)r;
 
@@ -79,7 +81,7 @@ name(atan2)(float_t y, float_t x)
             return signbit(y) ? -q : q;
         }
     }
-    return (float_t)(signbit(y) ? -r : r);
+    return ITRIG_RET_D(signbit(y) ? -r : r);
 }
 
 #else
@@ -91,7 +93,7 @@ name(atan2)(float_t y, float_t x)
  * precision, then pi minus that for negative x, with the sign of y.
  */
 float_t
-name(atan2)(float_t y, float_t x)
+ITRIG_NAME(atan2)(float_t y, float_t x)
 {
     float_t ax = name(fabs)(x), ay = name(fabs)(y), q;
     ff_t    pi = { .hi = ITRIG_PI_HI, .lo = ITRIG_PI_LO }, z, p;
@@ -165,6 +167,14 @@ name(atan2)(float_t y, float_t x)
     tiny:
         /* |y / x| < 2^-(p+2): y / x, or pi for negative x */
         q = ay / ax;
+#ifdef ITRIG_PI_SCALE
+        if (!xneg) {
+            /* y / x as a pair, then / pi */
+            p = f_mul_f(q, ax);
+            q = ITRIG_RET(q, ((ay - p.hi) - p.lo) / ax);
+            return signbit(y) ? -q : q;
+        }
+#endif
         if (!xneg) {
             if (q < FLOAT_MIN)
                 q = kernel(check_uflow)(q - q * q);
@@ -191,8 +201,8 @@ quadrant:
     }
 done:
     if (signbit(y))
-        return -z.hi - z.lo;
-    return z.hi + z.lo;
+        return ITRIG_RET(-z.hi, -z.lo);
+    return ITRIG_RET(z.hi, z.lo);
 }
 
 #endif

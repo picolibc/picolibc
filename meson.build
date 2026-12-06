@@ -1589,6 +1589,10 @@ if internal_heap != 0
 endif
 conf_data.set('__IEEE_LIBM', not get_option('want-math-errno'), description: 'math library does not set errno (offering only ieee semantics)')
 conf_data.set('__MATH_ERRNO', get_option('want-math-errno'), description: 'math library sets errno')
+foreach p : ['double', 'float', 'fixed']
+  conf_data.set('__MATH_FLOAT_PATH_' + p.to_upper(), get_option('math-float-path') == p,
+                description: 'math library computes float functions in ' + p + ' (math-float-path)')
+endforeach
 conf_data.set('__PREFER_SIZE_OVER_SPEED', get_option('optimization') == 's', description: 'Optimize for space over speed')
 conf_data.set('__FAST_STRCMP', fast_strcmp, description: 'Always optimize strcmp for performance')
 conf_data.set('__FAST_MEMFUNCS', fast_memfuncs, description: 'Always optimize memcpy, memmove and memset for performance')
