@@ -37,4 +37,14 @@
 #define TEST_VECTORS "test-fma-special.h"
 #define TEST_FUNC    fma
 
+/*
+ * gcc uses fmac for fmaf, and the GDB simulator's fmac rounds the
+ * product before the add (test-fma.c skips everything there)
+ */
+#ifdef __sh__
+#if !(defined(__SH4__) || defined(__SH4_SINGLE__) || defined(__SH4_SINGLE_ONLY__))
+#define SKIP_BINARY32
+#endif
+#endif
+
 #include "test-real-real-real.h"
