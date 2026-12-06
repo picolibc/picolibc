@@ -498,6 +498,8 @@
 { .x = REAL(FN32(-0x1.fffffep14), FN64(-0x1.fffffep14), FN80(-0x1.fffffep14), FN80M(-0x1.fffffep14), FN128(-0x1.fffffep14)), .y = REAL(FN32(-0x1.fffcp14), FN64(-0x1.fffcp14), FN80(-0x1.fffcp14), FN80M(-0x1.fffcp14), FN128(-0x1.fffcp14)) },
 { .x = REAL(FN32(0x1.04p15), FN64(0x1.04p15), FN80(0x1.04p15), FN80M(0x1.04p15), FN128(0x1.04p15)), .y = REAL(FN32(0x1.04p15), FN64(0x1.04p15), FN80(0x1.04p15), FN80M(0x1.04p15), FN128(0x1.04p15)) },
 { .x = REAL(FN32(-0x1.04p15), FN64(-0x1.04p15), FN80(-0x1.04p15), FN80M(-0x1.04p15), FN128(-0x1.04p15)), .y = REAL(FN32(-0x1.04p15), FN64(-0x1.04p15), FN80(-0x1.04p15), FN80M(-0x1.04p15), FN128(-0x1.04p15)) },
+#define TEST_VEC_PART 1
+#include "test-vec-split.h"
 { .x = REAL(FN32(0x1p15), FN64(0x1.ffffffp14), FN80(0x1.ffffffp14), FN80M(0x1.ffffffp14), FN128(0x1.ffffffp14)), .y = REAL(FN32(0x1p15), FN64(0x1p15), FN80(0x1p15), FN80M(0x1p15), FN128(0x1p15)) },
 { .x = REAL(FN32(-0x1p15), FN64(-0x1.ffffffp14), FN80(-0x1.ffffffp14), FN80M(-0x1.ffffffp14), FN128(-0x1.ffffffp14)), .y = REAL(FN32(-0x1p15), FN64(-0x1.fffcp14), FN80(-0x1.fffcp14), FN80M(-0x1.fffcp14), FN128(-0x1.fffcp14)) },
 { .x = REAL(FN32(0x1.08p15), FN64(0x1.08p15), FN80(0x1.08p15), FN80M(0x1.08p15), FN128(0x1.08p15)), .y = REAL(FN32(0x1.08p15), FN64(0x1.08p15), FN80(0x1.08p15), FN80M(0x1.08p15), FN128(0x1.08p15)) },
@@ -998,6 +1000,8 @@
 { .x = REAL(FN32(-0x1p33), FN64(-0x1.fffffffffffffp32), FN80(-0x1.fffffffffffffp32), FN80M(-0x1.fffffffffffffp32), FN128(-0x1.fffffffffffffp32)), .y = REAL(FN32(-0x1p33), FN64(-0x1.ffffffffp32), FN80(-0x1.ffffffffp32), FN80M(-0x1.ffffffffp32), FN128(-0x1.ffffffffp32)) },
 { .x = REAL(FN32(0x1.0008p33), FN64(0x1.0008p33), FN80(0x1.0008p33), FN80M(0x1.0008p33), FN128(0x1.0008p33)), .y = REAL(FN32(0x1.0008p33), FN64(0x1.0008p33), FN80(0x1.0008p33), FN80M(0x1.0008p33), FN128(0x1.0008p33)) },
 { .x = REAL(FN32(-0x1.0008p33), FN64(-0x1.0008p33), FN80(-0x1.0008p33), FN80M(-0x1.0008p33), FN128(-0x1.0008p33)), .y = REAL(FN32(-0x1.0008p33), FN64(-0x1.0008p33), FN80(-0x1.0008p33), FN80M(-0x1.0008p33), FN128(-0x1.0008p33)) },
+#define TEST_VEC_PART 2
+#include "test-vec-split.h"
 { .x = REAL(FN32(0x1p33), FN64(0x1p33), FN80(0x1.fffffffffffff8p32), FN80M(0x1.fffffffffffff8p32), FN128(0x1.fffffffffffff8p32)), .y = REAL(FN32(0x1p33), FN64(0x1p33), FN80(0x1p33), FN80M(0x1p33), FN128(0x1p33)) },
 { .x = REAL(FN32(-0x1p33), FN64(-0x1p33), FN80(-0x1.fffffffffffff8p32), FN80M(-0x1.fffffffffffff8p32), FN128(-0x1.fffffffffffff8p32)), .y = REAL(FN32(-0x1p33), FN64(-0x1p33), FN80(-0x1.ffffffffp32), FN80M(-0x1.ffffffffp32), FN128(-0x1.ffffffffp32)) },
 { .x = REAL(FN32(0x1.001p33), FN64(0x1.001p33), FN80(0x1.001p33), FN80M(0x1.001p33), FN128(0x1.001p33)), .y = REAL(FN32(0x1.001p33), FN64(0x1.001p33), FN80(0x1.001p33), FN80M(0x1.001p33), FN128(0x1.001p33)) },
@@ -1498,6 +1502,8 @@
 { .x = REAL(FN32(-0x1p54), FN64(-0x1p54), FN80(-0x1p54), FN80M(-0x1p54), FN128(-0x1.ffffffffffffffffffffffffffffp53)), .y = REAL(FN32(-0x1p54), FN64(-0x1p54), FN80(-0x1p54), FN80M(-0x1p54), FN128(-0x1.fffffffffffff8p53)) },
 { .x = REAL(FN32(0x1.08p59), FN64(0x1.08p59), FN80(0x1.08p59), FN80M(0x1.08p59), FN128(0x1.08p59)), .y = REAL(FN32(0x1.08p59), FN64(0x1.08p59), FN80(0x1.08p59), FN80M(0x1.08p59), FN128(0x1.08p59)) },
 { .x = REAL(FN32(-0x1.08p59), FN64(-0x1.08p59), FN80(-0x1.08p59), FN80M(-0x1.08p59), FN128(-0x1.08p59)), .y = REAL(FN32(-0x1.08p59), FN64(-0x1.08p59), FN80(-0x1.08p59), FN80M(-0x1.08p59), FN128(-0x1.08p59)) },
+#define TEST_VEC_PART 3
+#include "test-vec-split.h"
 { .x = REAL(FN32(0x1p55), FN64(0x1p55), FN80(0x1.fffffffffffffep54), FN80M(0x1.fffffffffffffep54), FN128(0x1.fffffffffffffep54)), .y = REAL(FN32(0x1p55), FN64(0x1p55), FN80(0x1p55), FN80M(0x1p55), FN128(0x1p55)) },
 { .x = REAL(FN32(-0x1p55), FN64(-0x1p55), FN80(-0x1.fffffffffffffep54), FN80M(-0x1.fffffffffffffep54), FN128(-0x1.fffffffffffffep54)), .y = REAL(FN32(-0x1p55), FN64(-0x1p55), FN80(-0x1.fffffffffffffcp54), FN80M(-0x1.fffffffffffffcp54), FN128(-0x1.fffffffffffffcp54)) },
 { .x = REAL(FN32(0x1p55), FN64(0x1p55), FN80(0x1.00000000000004p55), FN80M(0x1.00000000000004p55), FN128(0x1.00000000000004p55)), .y = REAL(FN32(0x1p55), FN64(0x1p55), FN80(0x1.00000000000004p55), FN80M(0x1.00000000000004p55), FN128(0x1.00000000000004p55)) },
@@ -1998,6 +2004,8 @@
 { .x = REAL(FN32(-0x1p108), FN64(-0x1p108), FN80(-0x1p108), FN80M(-0x1p108), FN128(-0x1.ffffffffffffffffffffffffffffp107)), .y = REAL(FN32(-0x1p108), FN64(-0x1p108), FN80(-0x1p108), FN80M(-0x1p108), FN128(-0x1.ffffffffffffffffffffffffffep107)) },
 { .x = REAL(FN32(0x1p108), FN64(0x1p108), FN80(0x1p108), FN80M(0x1p108), FN128(0x1.00000000000000000000000002p108)), .y = REAL(FN32(0x1p108), FN64(0x1p108), FN80(0x1p108), FN80M(0x1p108), FN128(0x1.00000000000000000000000002p108)) },
 { .x = REAL(FN32(-0x1p108), FN64(-0x1p108), FN80(-0x1p108), FN80M(-0x1p108), FN128(-0x1.00000000000000000000000002p108)), .y = REAL(FN32(-0x1p108), FN64(-0x1p108), FN80(-0x1p108), FN80M(-0x1p108), FN128(-0x1.00000000000000000000000002p108)) },
+#define TEST_VEC_PART 4
+#include "test-vec-split.h"
 { .x = REAL(FN32(0x1p109), FN64(0x1p109), FN80(0x1p109), FN80M(0x1p109), FN128(0x1.fffffffffffffffffffffffffff8p108)), .y = REAL(FN32(0x1p109), FN64(0x1p109), FN80(0x1p109), FN80M(0x1p109), FN128(0x1p109)) },
 { .x = REAL(FN32(-0x1p109), FN64(-0x1p109), FN80(-0x1p109), FN80M(-0x1p109), FN128(-0x1.fffffffffffffffffffffffffff8p108)), .y = REAL(FN32(-0x1p109), FN64(-0x1p109), FN80(-0x1p109), FN80M(-0x1p109), FN128(-0x1.fffffffffffffffffffffffffffp108)) },
 { .x = REAL(FN32(0x1p109), FN64(0x1p109), FN80(0x1p109), FN80M(0x1p109), FN128(0x1.000000000000000000000000001p109)), .y = REAL(FN32(0x1p109), FN64(0x1p109), FN80(0x1p109), FN80M(0x1p109), FN128(0x1.000000000000000000000000001p109)) },
@@ -2026,6 +2034,7 @@
 { .x = REAL(FN32(-0x1p112), FN64(-0x1p112), FN80(-0x1p112), FN80M(-0x1p112), FN128(-0x1.ffffffffffffffffffffffffffffp111)), .y = REAL(FN32(-0x1p112), FN64(-0x1p112), FN80(-0x1p112), FN80M(-0x1p112), FN128(-0x1.fffffffffffffffffffffffffffep111)) },
 { .x = REAL(FN32(0x1p112), FN64(0x1p112), FN80(0x1p112), FN80M(0x1p112), FN128(0x1.0000000000000000000000000002p112)), .y = REAL(FN32(0x1p112), FN64(0x1p112), FN80(0x1p112), FN80M(0x1p112), FN128(0x1.0000000000000000000000000002p112)) },
 { .x = REAL(FN32(-0x1p112), FN64(-0x1p112), FN80(-0x1p112), FN80M(-0x1p112), FN128(-0x1.0000000000000000000000000002p112)), .y = REAL(FN32(-0x1p112), FN64(-0x1p112), FN80(-0x1p112), FN80M(-0x1p112), FN128(-0x1.0000000000000000000000000002p112)) },
+#define TEST_VEC_PARTS 5
 /*
  * SPDX-License-Identifier: BSD-3-Clause
  *

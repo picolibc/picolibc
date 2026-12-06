@@ -226,6 +226,14 @@ require.
 | want-math-errno             | false   | Set errno when exceptions occur                         |
 | math-float-path             | auto    | How the float math functions compute (see below)        |
 
+On avr, avr-gcc's binary64 type (double with `-mdouble=64`, long
+double otherwise) is implemented by libgcc's libf7, which is not IEEE
+754: it flushes subnormals to zero, has a single NaN for which `x !=
+NaN` is false, truncates when converting to float and rounds 64-bit
+integer conversions within 1 ulp. Picolibc's binary64 functions and
+printf/strtod of doubles inherit these limits there, and the tests skip
+them.
+
 math-float-path selects how the float math
 functions compute, overriding the choice made from the target's
 floating point hardware: `double` evaluates them in binary64 (double,

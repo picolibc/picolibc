@@ -325,6 +325,28 @@ test_skip_native = [
   'test-math_h',
 ]
 
+# Vectors too big for avr's 64 KB data space (.rodata lives in RAM)
+test_skip_avr = [
+  'test-atan2',
+  'test-atan2pi',
+  'test-cexp',
+  'test-compoundn',
+  'test-cpow',
+  'test-csqrt',
+  'test-fma',
+  'test-fromfp',
+  'test-fromfpx',
+  'test-hypot',
+  'test-ldexp',
+  'test-nearbyint',
+  'test-pown',
+  'test-rint-vec',
+  'test-scalb',
+  'test-tgmath-0',
+  'test-ufromfp',
+  'test-ufromfpx',
+]
+
 foreach params : targets
   target = params['name']
   target_dir = params['dir']
@@ -395,6 +417,9 @@ foreach params : targets
         if part != ''
           t1_name = t1 + '-' + part
           part_arg = ['-DTEST_PART=' + part]
+        endif
+        if host_cpu_family == 'avr' and t1_name in test_skip_avr
+          continue
         endif
         test(t1_name + target,
              executable(t1_name + target, [t1_src] + test_extra_src.get(t1, []) + test_lock_valid,

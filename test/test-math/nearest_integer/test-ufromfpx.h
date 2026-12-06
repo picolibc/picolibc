@@ -548,6 +548,8 @@
 { .x = REAL(FN32(-0x1.6p1), FN64(-0x1.6p1), FN80(-0x1.6p1), FN80M(-0x1.6p1), FN128(-0x1.6p1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(-0x1.6p1), FN64(-0x1.6p1), FN80(-0x1.6p1), FN80M(-0x1.6p1), FN128(-0x1.6p1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 32767, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(-0x1.6p1), FN64(-0x1.6p1), FN80(-0x1.6p1), FN80M(-0x1.6p1), FN128(-0x1.6p1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2147483647, .except=FE_INVALID, .err=EDOM },
+#define TEST_VEC_PART 1
+#include "test-vec-split.h"
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(-0x1.6p1), FN64(-0x1.6p1), FN80(-0x1.6p1), FN80M(-0x1.6p1), FN128(-0x1.6p1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2147483648, .except=FE_INVALID, .err=EDOM },
 #endif
@@ -1106,6 +1108,8 @@
 { .x = REAL(FN32(-0x1.8p0), FN64(-0x1.8p0), FN80(-0x1.8p0), FN80M(-0x1.8p0), FN128(-0x1.8p0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4294967295, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(-0x1.8p0), FN64(-0x1.8p0), FN80(-0x1.8p0), FN80M(-0x1.8p0), FN128(-0x1.8p0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(-0x1.8p0), FN64(-0x1.8p0), FN80(-0x1.8p0), FN80M(-0x1.8p0), FN128(-0x1.8p0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except=FE_INVALID, .err=EDOM },
+#define TEST_VEC_PART 2
+#include "test-vec-split.h"
 { .x = REAL(FN32(-0x1.8p0), FN64(-0x1.8p0), FN80(-0x1.8p0), FN80M(-0x1.8p0), FN128(-0x1.8p0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(-0x1.8p0), FN64(-0x1.8p0), FN80(-0x1.8p0), FN80M(-0x1.8p0), FN128(-0x1.8p0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 32767, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(-0x1.8p0), FN64(-0x1.8p0), FN80(-0x1.8p0), FN80M(-0x1.8p0), FN128(-0x1.8p0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2147483647, .except=FE_INVALID, .err=EDOM },
@@ -1658,6 +1662,8 @@
 { .x = REAL(FN32(-0x1.dp2), FN64(-0x1.dp2), FN80(-0x1.dp2), FN80M(-0x1.dp2), FN128(-0x1.dp2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(-0x1.dp2), FN64(-0x1.dp2), FN80(-0x1.dp2), FN80M(-0x1.dp2), FN128(-0x1.dp2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(-0x1.dp2), FN64(-0x1.dp2), FN80(-0x1.dp2), FN80M(-0x1.dp2), FN128(-0x1.dp2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except=FE_INVALID, .err=EDOM },
+#define TEST_VEC_PART 3
+#include "test-vec-split.h"
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_UPWARD, .width = 1, .except=0, .err=0 },
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_UPWARD, .width = 32767, .except=0, .err=0 },
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_UPWARD, .width = 2147483647, .except=0, .err=0 },
@@ -2232,6 +2238,8 @@
 #endif
 { .x = REAL(FN32(0x1.cp0), FN64(0x1.cp0), FN80(0x1.cp0), FN80M(0x1.cp0), FN128(0x1.cp0)), .y = REAL(FN32(0x1p0), FN64(0x1p0), FN80(0x1p0), FN80M(0x1p0), FN128(0x1p0)), .mode = FP_INT_DOWNWARD, .width = 4294967295, .except=FE_INEXACT, .err=0 },
 { .x = REAL(FN32(0x1.cp0), FN64(0x1.cp0), FN80(0x1.cp0), FN80M(0x1.cp0), FN128(0x1.cp0)), .y = REAL(FN32(0x1p0), FN64(0x1p0), FN80(0x1p0), FN80M(0x1p0), FN128(0x1p0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except=FE_INEXACT, .err=0 },
+#define TEST_VEC_PART 4
+#include "test-vec-split.h"
 { .x = REAL(FN32(0x1.cp0), FN64(0x1.cp0), FN80(0x1.cp0), FN80M(0x1.cp0), FN128(0x1.cp0)), .y = REAL(FN32(0x1p0), FN64(0x1p0), FN80(0x1p0), FN80M(0x1p0), FN128(0x1p0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except=FE_INEXACT, .err=0 },
 { .x = REAL(FN32(0x1.cp0), FN64(0x1.cp0), FN80(0x1.cp0), FN80M(0x1.cp0), FN128(0x1.cp0)), .y = REAL(FN32(0x1p0), FN64(0x1p0), FN80(0x1p0), FN80M(0x1p0), FN128(0x1p0)), .mode = FP_INT_TOWARDZERO, .width = 3, .except=FE_INEXACT, .err=0 },
 { .x = REAL(FN32(0x1.cp0), FN64(0x1.cp0), FN80(0x1.cp0), FN80M(0x1.cp0), FN128(0x1.cp0)), .y = REAL(FN32(0x1p0), FN64(0x1p0), FN80(0x1p0), FN80M(0x1p0), FN128(0x1p0)), .mode = FP_INT_TOWARDZERO, .width = 32767, .except=FE_INEXACT, .err=0 },
@@ -2788,6 +2796,8 @@
 { .x = REAL(FN32(0x1.8p2), FN64(0x1.8p2), FN80(0x1.8p2), FN80M(0x1.8p2), FN128(0x1.8p2)), .y = REAL(FN32(0x1.8p2), FN64(0x1.8p2), FN80(0x1.8p2), FN80M(0x1.8p2), FN128(0x1.8p2)), .mode = FP_INT_DOWNWARD, .width = 4, .except=0, .err=0 },
 { .x = REAL(FN32(0x1.8p2), FN64(0x1.8p2), FN80(0x1.8p2), FN80M(0x1.8p2), FN128(0x1.8p2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(0x1.8p2), FN64(0x1.8p2), FN80(0x1.8p2), FN80M(0x1.8p2), FN128(0x1.8p2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except=FE_INVALID, .err=EDOM },
+#define TEST_VEC_PART 5
+#include "test-vec-split.h"
 { .x = REAL(FN32(0x1.8p2), FN64(0x1.8p2), FN80(0x1.8p2), FN80M(0x1.8p2), FN128(0x1.8p2)), .y = REAL(FN32(0x1.8p2), FN64(0x1.8p2), FN80(0x1.8p2), FN80M(0x1.8p2), FN128(0x1.8p2)), .mode = FP_INT_TOWARDZERO, .width = 3, .except=0, .err=0 },
 { .x = REAL(FN32(0x1.8p2), FN64(0x1.8p2), FN80(0x1.8p2), FN80M(0x1.8p2), FN128(0x1.8p2)), .y = REAL(FN32(0x1.8p2), FN64(0x1.8p2), FN80(0x1.8p2), FN80M(0x1.8p2), FN128(0x1.8p2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except=0, .err=0 },
 { .x = REAL(FN32(0x1.8p2), FN64(0x1.8p2), FN80(0x1.8p2), FN80M(0x1.8p2), FN128(0x1.8p2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except=FE_INVALID, .err=EDOM },
@@ -3338,6 +3348,8 @@
 { .x = REAL(FN32(0x1.08p3), FN64(0x1.08p3), FN80(0x1.08p3), FN80M(0x1.08p3), FN128(0x1.08p3)), .y = REAL(FN32(0x1p3), FN64(0x1p3), FN80(0x1p3), FN80M(0x1p3), FN128(0x1p3)), .mode = FP_INT_DOWNWARD, .width = 5, .except=FE_INEXACT, .err=0 },
 { .x = REAL(FN32(0x1.08p3), FN64(0x1.08p3), FN80(0x1.08p3), FN80M(0x1.08p3), FN128(0x1.08p3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(0x1.08p3), FN64(0x1.08p3), FN80(0x1.08p3), FN80M(0x1.08p3), FN128(0x1.08p3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except=FE_INVALID, .err=EDOM },
+#define TEST_VEC_PART 6
+#include "test-vec-split.h"
 { .x = REAL(FN32(0x1.08p3), FN64(0x1.08p3), FN80(0x1.08p3), FN80M(0x1.08p3), FN128(0x1.08p3)), .y = REAL(FN32(0x1p3), FN64(0x1p3), FN80(0x1p3), FN80M(0x1p3), FN128(0x1p3)), .mode = FP_INT_TOWARDZERO, .width = 4, .except=FE_INEXACT, .err=0 },
 { .x = REAL(FN32(0x1.08p3), FN64(0x1.08p3), FN80(0x1.08p3), FN80M(0x1.08p3), FN128(0x1.08p3)), .y = REAL(FN32(0x1p3), FN64(0x1p3), FN80(0x1p3), FN80M(0x1p3), FN128(0x1p3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except=FE_INEXACT, .err=0 },
 { .x = REAL(FN32(0x1.08p3), FN64(0x1.08p3), FN80(0x1.08p3), FN80M(0x1.08p3), FN128(0x1.08p3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except=FE_INVALID, .err=EDOM },
@@ -3608,6 +3620,7 @@
 { .x = REAL(FN32(0x1.06p5), FN64(0x1.06p5), FN80(0x1.06p5), FN80M(0x1.06p5), FN128(0x1.06p5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(0x1.06p5), FN64(0x1.06p5), FN80(0x1.06p5), FN80M(0x1.06p5), FN128(0x1.06p5)), .y = REAL(FN32(0x1.08p5), FN64(0x1.08p5), FN80(0x1.08p5), FN80M(0x1.08p5), FN128(0x1.08p5)), .mode = FP_INT_TONEAREST, .width = 6, .except=FE_INEXACT, .err=0 },
 { .x = REAL(FN32(0x1.06p5), FN64(0x1.06p5), FN80(0x1.06p5), FN80M(0x1.06p5), FN128(0x1.06p5)), .y = REAL(FN32(0x1.08p5), FN64(0x1.08p5), FN80(0x1.08p5), FN80M(0x1.08p5), FN128(0x1.08p5)), .mode = FP_INT_TONEAREST, .width = 7, .except=FE_INEXACT, .err=0 },
+#define TEST_VEC_PARTS 7
 /*
  * SPDX-License-Identifier: BSD-3-Clause
  *

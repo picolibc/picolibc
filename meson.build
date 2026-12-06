@@ -937,7 +937,32 @@ init_section_template = '''
 	} >@2@ AT>@2@ :@3@
 '''
 
-foreach params : [default_target] + targets
+# avr's separate program and data spaces, numbered .init/.fini
+# sections and per-architecture memory need their own script; crt0
+# tells it the architecture, so one script serves every multilib.
+# Code can't run from RAM, so there are no noflash variants.
+ld_targets = [default_target] + targets
+if host_cpu_family == 'avr'
+  ld_targets = []
+
+  avr_ld_data = configuration_data()
+  avr_ld_data.set('STACK', stack_symbol)
+  avr_ld_data.set('DEFAULT_STACK_SIZE', meson.get_external_property('default_stack_size', '0x200'))
+  avr_ld_data.set('INITFINI', get_option('initfini-array') ? '' : ld_comment)
+  avr_ld_data.set('NOINITFINI', get_option('initfini-array') ? ld_comment : '')
+
+  foreach ld_file : ['picolibc.ld', 'picolibcpp.ld']
+    set_variable(ld_file.underscorify(),
+                 configure_file(input: 'picolibc-avr.ld.in',
+                                output: ld_file,
+                                configuration: avr_ld_data,
+                                install: really_install,
+                                install_dir: lib_dir))
+  endforeach
+  picolibc_noflash_ld = picolibc_ld
+endif
+
+foreach params : ld_targets
 
   target = params['name']
   target_dir = params['dir']
@@ -1919,6 +1944,8 @@ endif
 # parameters. Otherwise, we're using the native C library for OS
 # functions so we don't need this.
 
+test_link_args_property = meson.get_external_property('test_link_args', [])
+
 if oslib_test != ''
   foreach params : [default_target] + targets
 
@@ -1978,7 +2005,7 @@ if oslib_test != ''
     set_variable(test_link_args_variable,
                  additional_libs_list +
 		 test_link_args_base +
-                 ['-nostdlib', '-T', picolibc_ld_string])
+                 test_link_args_property + ['-nostdlib', '-T', picolibc_ld_string])
 
     set_variable(test_linker_files_variable, [picolibc_ld_value])
 
@@ -1989,7 +2016,7 @@ if oslib_test != ''
       set_variable(test_inittls_link_args_variable,
                    additional_libs_list +
 		   test_link_args_base +
-                   ['-nostdlib', '-T', picolibc_inittls_ld_string])
+                   test_link_args_property + ['-nostdlib', '-T', picolibc_inittls_ld_string])
 
       set_variable(test_inittls_linker_files_variable, [picolibc_ld_value])
 
@@ -2010,10 +2037,10 @@ if oslib_test != ''
     set_variable(test_link_args_noflash_variable,
                  additional_libs_list +
                  test_link_args_base +
-                 ['-nostdlib', '-T', picolibc_noflash_ld_string])
+                 test_link_args_property + ['-nostdlib', '-T', picolibc_noflash_ld_string])
     set_variable(test_link_depends_noflash_variable, [picolibc_noflash_ld_value])
   endforeach
-  test_noflash = linkerscript_test_variant == '' and crt0_test_variant != 'semihost_smrnmi' and crt0_test_variant != 'semihost_cfi'
+  test_noflash = host_cpu_family != 'avr' and linkerscript_test_variant == '' and crt0_test_variant != 'semihost_smrnmi' and crt0_test_variant != 'semihost_cfi'
 else
   test_link_args = test_link_args_base
   test_link_depends = []
@@ -2177,7 +2204,34 @@ elif host_cpu_family == 'avr'
   endforeach
 endif
 
+# avr-gcc swaps bytes 2 and 3 when it loads a 4-byte __flash value into
+# r28..r31 (lpm r0,Z+; lpm r30,Z; mov r31,r0). libm's tables are in
+# __flash on avr, so fail the build if any library object has that
+# sequence rather than return wrong results.
+if host_cpu_family == 'avr'
+  avr_objdump = find_program('objdump', required: false)
+  if not avr_objdump.found()
+    message('no objdump found, skipping avr lpm check')
+  else
+    foreach params : targets
+      target = params['name']
+      _lib = get_variable('lib_c_link' + target)
+      custom_target('check-avr-lpm' + target,
+                    output: 'check-avr-lpm' + target,
+                    input: _lib,
+                    command: [find_program('scripts/check-avr-lpm'), avr_objdump,
+                              '@OUTPUT@', '@INPUT@'],
+                    build_by_default: true)
+    endforeach
+  endif
+endif
+
 if enable_tests
+  # slow targets (simulators) scale every test timeout
+  test_timeout_multiplier = meson.get_external_property('test_timeout_multiplier', 1)
+  if test_timeout_multiplier != 1
+    add_test_setup('target', timeout_multiplier: test_timeout_multiplier, is_default: true)
+  endif
   subdir('test')
 endif
 

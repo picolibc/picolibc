@@ -50,6 +50,17 @@
 #include "../../test-denorm.h"
 #include "test-math-group.h"
 
+/*
+ * avr's binary64 (double with -mdouble=64, long double otherwise)
+ * comes from libgcc's libf7, which isn't IEEE: it flushes subnormals,
+ * has a single NaN for which x != NaN is false, truncates double to
+ * float and rounds int64 to double within 1 ulp. Test only binary32
+ * there.
+ */
+#if defined(__AVR__) && !defined(SKIP_BINARY64)
+#define SKIP_BINARY64
+#endif
+
 #if ((__GNUC__ == 4 && __GNUC_MINOR__ >= 2) || __GNUC__ > 4)
 #pragma GCC diagnostic ignored "-Wpragmas"
 #pragma GCC diagnostic ignored "-Wunknown-warning-option"
@@ -90,6 +101,18 @@
 #define MATH_CONCAT(a, b)  _MATH_CONCAT(a, b)
 #define _MATH_STRING(a)    #a
 #define MATH_STRING(a)     _MATH_STRING(a)
+
+/*
+ * Objects are limited to PTRDIFF_MAX bytes, 32767 where size_t is 16
+ * bits. The generator splits long vector lists every 500 rows with
+ * test-vec-split.h and sets TEST_VEC_PARTS; there, each part becomes
+ * its own table (see test-vec-parts.h). Elsewhere the splits vanish.
+ */
+#if __SIZEOF_SIZE_T__ < 4
+#define TEST_VEC_SPLIT_TABLES 1
+#else
+#define TEST_VEC_SPLIT_TABLES 0
+#endif
 
 #define MY_ABS(x)                         \
     ({                                    \

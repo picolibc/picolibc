@@ -199,12 +199,14 @@ want_special_int(bool nan, int inf, bool in_range, int sign, test_int_t value, t
 static TEST_CONST struct {
     binary32 x, y;
 } test_32_vec[] = {
+#define TEST_VEC                            test_32_vec
 #define REAL(r32, r64, r80, r80m, r128)     r32
 #define REAL_ULP(r32, r64, r80, r80m, r128) r32
 #include TEST_VECTORS
 #undef REAL
 #undef REAL_ULP
 };
+#include "test-vec-parts.h"
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
@@ -233,7 +235,8 @@ test_binary32(void)
 
     max_ulp = 0;
     printf("test %s\n", MATH_STRING(TEST_FUNC_32));
-    for (i = 0; i < count(test_32_vec); i++) {
+    TEST_VEC_BEGIN(32)
+    for (i = 0; i < TEST_VEC_COUNT(32); i++) {
         binary32   x = test_32_vec[i].x;
         binary32   y = test_32_vec[i].y;
         bool       in_range = y >= (binary32)TEST_INT_MIN && y < -(binary32)TEST_INT_MIN;
@@ -256,6 +259,7 @@ test_binary32(void)
                    (long long)want);
         }
     }
+    TEST_VEC_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS_INT(32, 32, test_32_special, TEST_FUNC_32)
 #ifdef TEST_ALIAS32
@@ -275,12 +279,14 @@ test_binary32(void)
 static TEST_CONST struct {
     binary64 x, y;
 } test_64_vec[] = {
+#define TEST_VEC                            test_64_vec
 #define REAL(r32, r64, r80, r80m, r128)     r64
 #define REAL_ULP(r32, r64, r80, r80m, r128) r64
 #include TEST_VECTORS
 #undef REAL
 #undef REAL_ULP
 };
+#include "test-vec-parts.h"
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
@@ -309,7 +315,8 @@ test_binary64(void)
 
     max_ulp = 0;
     printf("test %s\n", MATH_STRING(TEST_FUNC_64));
-    for (i = 0; i < count(test_64_vec); i++) {
+    TEST_VEC_BEGIN(64)
+    for (i = 0; i < TEST_VEC_COUNT(64); i++) {
         binary64   x = test_64_vec[i].x;
         binary64   y = test_64_vec[i].y;
         bool       in_range = y >= (binary64)TEST_INT_MIN && y < -(binary64)TEST_INT_MIN;
@@ -332,6 +339,7 @@ test_binary64(void)
                    (long long)want);
         }
     }
+    TEST_VEC_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS_INT(64, 64, test_64_special, TEST_FUNC_64)
 #ifdef TEST_ALIAS64
@@ -351,12 +359,14 @@ test_binary64(void)
 static TEST_CONST struct {
     binary80 x, y;
 } test_80_vec[] = {
+#define TEST_VEC                            test_80_vec
 #define REAL(r32, r64, r80, r80m, r128)     REAL80(r80, r80m)
 #define REAL_ULP(r32, r64, r80, r80m, r128) REAL80(r80, r80m)
 #include TEST_VECTORS
 #undef REAL
 #undef REAL_ULP
 };
+#include "test-vec-parts.h"
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
@@ -387,7 +397,8 @@ test_binary80(void)
     if (skip_binary80())
         return ret;
     printf("test %s\n", MATH_STRING(TEST_FUNC_80));
-    for (i = 0; i < count(test_80_vec); i++) {
+    TEST_VEC_BEGIN(80)
+    for (i = 0; i < TEST_VEC_COUNT(80); i++) {
         binary80   x = test_80_vec[i].x;
         binary80   y = test_80_vec[i].y;
         bool       in_range = y >= (binary80)TEST_INT_MIN && y < -(binary80)TEST_INT_MIN;
@@ -410,6 +421,7 @@ test_binary80(void)
                    (long long)want);
         }
     }
+    TEST_VEC_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS_INT(80, 80, test_80_special, TEST_FUNC_80)
 #endif
@@ -426,12 +438,14 @@ test_binary80(void)
 static TEST_CONST struct {
     binary128 x, y;
 } test_128_vec[] = {
+#define TEST_VEC                            test_128_vec
 #define REAL(r32, r64, r80, r80m, r128)     r128
 #define REAL_ULP(r32, r64, r80, r80m, r128) r128
 #include TEST_VECTORS
 #undef REAL
 #undef REAL_ULP
 };
+#include "test-vec-parts.h"
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
@@ -460,7 +474,8 @@ test_binary128(void)
 
     max_ulp = 0;
     printf("test %s\n", MATH_STRING(TEST_FUNC_128));
-    for (i = 0; i < count(test_128_vec); i++) {
+    TEST_VEC_BEGIN(128)
+    for (i = 0; i < TEST_VEC_COUNT(128); i++) {
         binary128  x = test_128_vec[i].x;
         binary128  y = test_128_vec[i].y;
         bool       in_range = y >= (binary128)TEST_INT_MIN && y < -(binary128)TEST_INT_MIN;
@@ -483,6 +498,7 @@ test_binary128(void)
                    (long long)want);
         }
     }
+    TEST_VEC_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS_INT(128, 128, test_128_special, TEST_FUNC_128)
 #endif

@@ -4755,6 +4755,8 @@
                    FN80(-0x1.32b0cd8a8b0c6c6ep-43), FN80M(-0x1.6a4e750497977fa4p-44),
                    FN80M(-0x1.32b0cd8a8b0c6c6ep-43), FN128(-0x1.6a4e750497977face3ecb97900bap-44),
                    FN128(-0x1.32b0cd8a8b0c6c7c4cf66aa3046fp-43)) },
+#define TEST_VEC_PART 1
+#include "test-vec-split.h"
     { .x = COMPLEX(FN32(-0x1.26b04ep5), FN32(0x1.9fb14ap2), FN64(-0x1.26b04e9a058dp5),
                    FN64(0x1.9fb14ae1e54fbp2), FN80(-0x1.26b04e9a058cfb66p5),
                    FN80(0x1.9fb14ae1e54fb58ep2), FN80M(-0x1.26b04e9a058cfb66p5),
@@ -8370,6 +8372,8 @@
                    FN80(-0x1.10a75497c3eea152p-16), FN80M(-0x1.0281337788d1d2cep-18),
                    FN80M(-0x1.10a75497c3eea152p-16), FN128(-0x1.0281337788d1d2cd3dc10783874ep-18),
                    FN128(-0x1.10a75497c3eea151f08f54b18556p-16)) },
+#define TEST_VEC_PART 2
+#include "test-vec-split.h"
     { .x = COMPLEX(FN32(0x1.c90192p127), FN32(0x1.3p-20), FN64(0x1.c90192p127), FN64(0x1.3p-20),
                    FN80(0x1.c90192p127), FN80(0x1.3p-20), FN80M(0x1.c90192p127), FN80M(0x1.3p-20),
                    FN128(0x1.c90192p127), FN128(0x1.3p-20)),
@@ -11941,6 +11945,8 @@
                    FN80M(0x1.78b56362cef37c6ap-2), FN80M(-0x1.f86e5a13f09b849p-16318),
                    FN128(0x1.78b56362cef37c6aeb7b1e0a4154p-2),
                    FN128(-0x1.f86e5a13f09b848f22f10e4c29a3p-16318)) },
+#define TEST_VEC_PART 3
+#include "test-vec-split.h"
     { .x = COMPLEX(FN32(0x1p-149), FN32(0x1.8p-1), FN64(0x1p-1074), FN64(0x1.8p-1),
                    FN80(0x1.56cbe3f9990e91a8p-16316), FN80(0x1.8p-1),
                    FN80M(0x1.56cbe3f9990e91a8p-16316), FN80M(0x1.8p-1),
@@ -14223,6 +14229,7 @@
                    FN80(-0x1.ac7edcf7ff52361p-16383), FN80M(0x1p0),
                    FN80M(-0x1.ac7edcf7ff523612p-16383), FN128(0x1p0),
                    FN128(-0x1.ac7edcf7ff5236117879fc62c8dp-16383)) },
+#define TEST_VEC_PARTS 4
     /*
      * SPDX-License-Identifier: BSD-3-Clause
      *

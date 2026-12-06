@@ -4,7 +4,9 @@ cpp = ['avr-gcc', '-nostdlib', '-D__COMPILING_AVR_LIBC__']
 ar = 'avr-ar'
 as = 'avr-as'
 nm = 'avr-nm'
+objdump = 'avr-objdump'
 strip = 'avr-strip'
+exe_wrapper = ['env', 'run-avr']
 
 [host_machine]
 system = 'none'
@@ -16,3 +18,10 @@ endian = 'little'
 # too little memory for grouped math tests
 test_math_group = false
 skip_sanity_check = true
+# qemu's avr runs long tests (test-memmem, test-long-long) slowly
+test_timeout_multiplier = 4
+# Tests run on qemu's mega2560 with sram-size 0xfe00, so link them for
+# that much RAM; the heap takes what .data, .bss and 1 KB of stack
+# (enough for printf with floating point) leave. scripts/run-avr skips
+# them when qemu has less.
+test_link_args = ['-Wl,--defsym=__DATA_REGION_LENGTH__=0xfe00', '-Wl,--defsym=__stack_size=0x400']

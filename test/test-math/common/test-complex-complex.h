@@ -40,10 +40,12 @@
 static TEST_CONST struct {
     cbinary32 x1, x2, y;
 } test_32_vec[] = {
+#define TEST_VEC                                                      test_32_vec
 #define COMPLEX(r32, i32, r64, i64, r80, i80, r80m, i80m, r128, i128) CMPLX32(r32, i32)
 #include TEST_VECTORS
 #undef COMPLEX
 };
+#include "test-vec-parts.h"
 
 static int
 test_binary32(void)
@@ -54,7 +56,8 @@ test_binary32(void)
 
     max_ulp = 0;
     printf("test %s\n", MATH_STRING(TEST_FUNC_32));
-    for (i = 0; i < count(test_32_vec); i++) {
+    TEST_VEC_BEGIN(32)
+    for (i = 0; i < TEST_VEC_COUNT(32); i++) {
         if (SKIP_CDENORM32(test_32_vec[i].x1) || SKIP_CDENORM32(test_32_vec[i].x2)) {
             printf("Skipping denorm value\n");
             continue;
@@ -73,6 +76,7 @@ test_binary32(void)
                    P32(cimag32(test_32_vec[i].y)), ulp);
         }
     }
+    TEST_VEC_END()
     printf("max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -84,10 +88,12 @@ test_binary32(void)
 static TEST_CONST struct {
     cbinary64 x1, x2, y;
 } test_64_vec[] = {
+#define TEST_VEC                                                      test_64_vec
 #define COMPLEX(r32, i32, r64, i64, r80, i80, r80m, i80m, r128, i128) CMPLX64(r64, i64)
 #include TEST_VECTORS
 #undef COMPLEX
 };
+#include "test-vec-parts.h"
 
 static int
 test_binary64(void)
@@ -98,7 +104,8 @@ test_binary64(void)
 
     max_ulp = 0;
     printf("test %s\n", MATH_STRING(TEST_FUNC_64));
-    for (i = 0; i < count(test_64_vec); i++) {
+    TEST_VEC_BEGIN(64)
+    for (i = 0; i < TEST_VEC_COUNT(64); i++) {
         if (SKIP_CDENORM64(test_64_vec[i].x1) || SKIP_CDENORM64(test_64_vec[i].x2)) {
             printf("Skipping denorm value\n");
             continue;
@@ -117,6 +124,7 @@ test_binary64(void)
                    P64(cimag64(test_64_vec[i].y)), ulp);
         }
     }
+    TEST_VEC_END()
     printf("max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -129,11 +137,13 @@ test_binary64(void)
 static TEST_CONST struct {
     cbinary80 x1, x2, y;
 } test_80_vec[] = {
+#define TEST_VEC test_80_vec
 #define COMPLEX(r32, i32, r64, i64, r80, i80, r80m, i80m, r128, i128) \
     COMPLEX80(r80, i80, r80m, i80m)
 #include TEST_VECTORS
 #undef COMPLEX
 };
+#include "test-vec-parts.h"
 
 static int
 test_binary80(void)
@@ -146,7 +156,8 @@ test_binary80(void)
     if (skip_binary80())
         return ret;
     printf("test %s\n", MATH_STRING(TEST_FUNC_80));
-    for (i = 0; i < count(test_80_vec); i++) {
+    TEST_VEC_BEGIN(80)
+    for (i = 0; i < TEST_VEC_COUNT(80); i++) {
         if (SKIP_CDENORM80(test_80_vec[i].x1) || SKIP_CDENORM80(test_80_vec[i].x2)) {
             printf("Skipping denorm value\n");
             continue;
@@ -165,6 +176,7 @@ test_binary80(void)
                    P80(cimag80(test_80_vec[i].y)), ulp);
         }
     }
+    TEST_VEC_END()
     printf("max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -177,10 +189,12 @@ test_binary80(void)
 static TEST_CONST struct {
     cbinary128 x1, x2, y;
 } test_128_vec[] = {
+#define TEST_VEC                                                      test_128_vec
 #define COMPLEX(r32, i32, r64, i64, r80, i80, r80m, i80m, r128, i128) CMPLX128(r128, i128)
 #include TEST_VECTORS
 #undef COMPLEX
 };
+#include "test-vec-parts.h"
 
 static int
 test_binary128(void)
@@ -191,7 +205,8 @@ test_binary128(void)
 
     max_ulp = 0;
     printf("test %s\n", MATH_STRING(TEST_FUNC_128));
-    for (i = 0; i < count(test_128_vec); i++) {
+    TEST_VEC_BEGIN(128)
+    for (i = 0; i < TEST_VEC_COUNT(128); i++) {
         if (SKIP_CDENORM128(test_128_vec[i].x1) || SKIP_CDENORM128(test_128_vec[i].x2)) {
             printf("Skipping denorm value\n");
             continue;
@@ -210,6 +225,7 @@ test_binary128(void)
                    P128(cimag128(test_128_vec[i].y)), ulp);
         }
     }
+    TEST_VEC_END()
     printf("max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }

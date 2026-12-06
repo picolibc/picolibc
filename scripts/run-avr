@@ -1,0 +1,202 @@
+#!/bin/sh
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Copyright © 2026 Keith Packard
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above
+#    copyright notice, this list of conditions and the following
+#    disclaimer in the documentation and/or other materials provided
+#    with the distribution.
+#
+# 3. Neither the name of the copyright holder nor the names of its
+#    contributors may be used to endorse or promote products derived
+#    from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+# FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+# COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+# INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+# (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+# HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+# STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+# OF THE POSSIBILITY OF SUCH DAMAGE.
+
+dir="$(dirname "$0")"
+
+# select the program
+elf="$1"
+shift
+
+# there's no way to pass arguments or input to the program; tests
+# needing arguments check argc themselves
+done=0
+while [ $# -gt 0 -a $done -eq 0 ]; do
+  case "$1" in
+    --stdin)
+      echo "Skipping $elf: no input on avr"
+      exit 77
+      ;;
+    --args)
+      if [ $# -lt 2 ]; then
+        echo "Error: --args requires a quoted string"
+        exit 1
+      fi
+      shift 2
+      ;;
+    *)
+      done=1
+      ;;
+  esac
+done
+
+# Boards qemu can run: the ELF arch (e_flags & 0x7f), flash and RAM
+# sizes in bytes, where RAM starts in the data space and extra qemu
+# options. A qemu with the sram-size property can give the ATmega2560
+# up to 0xfe00 bytes of RAM.
+qemu=qemu-system-avr
+machine=mega2560
+case "$machine" in
+    mega2560)
+        arch=6
+        flash_size=262144
+        ram_start=512
+        ram_size=8192
+        ram_note=" (needs a qemu with ATmega2560.sram-size)"
+        qemu_opts=""
+        if "$qemu" -device ATmega2560,help 2>/dev/null | grep -q sram-size; then
+            ram_size=65024
+            ram_note=""
+            qemu_opts="-global ATmega2560.sram-size=$ram_size"
+        fi
+        ;;
+esac
+
+# Does $qemu's ELPM read flash above 64 KB? Build a probe whose byte
+# at 0x10000 must come back through ELPM with RAMPZ = 1.
+elpm_ok() {
+    tmp=$(mktemp -d) || return 1
+    cat > "$tmp/p.S" <<'EOS'
+        .text
+        .global _start
+_start: ldi r16, 0x08
+        sts 0xc1, r16           ; UCSR0B = TXEN0
+        ldi r16, 1
+        out 0x3b, r16           ; RAMPZ = 1
+        clr r30
+        clr r31
+        elpm r24, Z             ; 0x5a only if 0x10000 is read
+        ldi r16, 0xe9
+        sts 0xc6, r16
+        ldi r16, 'e'
+        sts 0xc6, r16
+        ldi r16, 'x'
+        sts 0xc6, r16
+        ldi r16, 'i'
+        sts 0xc6, r16
+        ldi r16, 't'
+        sts 0xc6, r16
+        ldi r16, ' '
+        sts 0xc6, r16
+        ldi r16, '1'
+        cpi r24, 0x5a
+        brne 2f
+        ldi r16, '0'
+2:      sts 0xc6, r16
+        ldi r16, '\n'
+        sts 0xc6, r16
+1:      rjmp 1b
+        .fill 0x10000 - (. - _start), 1, 0xff
+        .byte 0x5a
+EOS
+    avr-gcc -mmcu=atmega2560 -nostartfiles -nostdlib -o "$tmp/p.elf" "$tmp/p.S" &&
+        timeout 10 "$dir"/monitor-e9 "$qemu" -machine mega2560 -nographic \
+            -monitor none -serial stdio -bios "$tmp/p.elf" > /dev/null 2>&1
+    status=$?
+    rm -rf "$tmp"
+    return $status
+}
+
+flags=$(avr-readelf -h "$elf" | awk '/Flags/ { sub(",", "", $2); print $2 }')
+
+if [ $((flags & 0x7f)) -ne $arch ]; then
+    echo "Skipping $elf: arch avr$((flags & 0x7f)), $machine is avr$arch"
+    exit 77
+fi
+
+# avr-gcc's binary64 (double with -mdouble=64, long double otherwise)
+# is libgcc's libf7, which isn't IEEE (no subnormals, a single NaN,
+# truncating conversion to float), so tests of it, or of converting it
+# to float with __truncdfsf2, can't pass. Widening float to double is
+# exact and fine.
+f7=$(avr-nm "$elf" | awk '$2 ~ /^[TW]$/ && ($3 ~ /^__[a-z]+df[0-9]?$/ && $3 != "__extendsfdf2" || $3 == "__truncdfsf2") { print $3; exit }')
+if [ -n "$f7" ]; then
+    echo "Skipping $elf: uses libgcc's libf7 binary64 ($f7), which isn't IEEE"
+    exit 77
+fi
+
+# flash holds .text and the .data and .rodata load images
+eval $(avr-size -A "$elf" | awk '
+    $1 == ".text" || $1 == ".data" || $1 == ".rodata" { flash += $2 }
+    END { printf "flash=%d\n", flash }')
+
+if [ "$flash" -gt "$flash_size" ]; then
+    echo "Skipping $elf: needs $flash bytes of flash, $qemu provides $flash_size"
+    exit 77
+fi
+
+# qemu's ELPM may not read flash above 64 KB, which breaks copying
+# .data when its load image lies there. Ask each qemu binary once.
+data_end=$(avr-objdump -h "$elf" | awk '
+    $2 == ".data" || $2 == ".rodata" { end = "0x" $5 " + 0x" $3 }
+    END { print end }')
+data_end=$((${data_end:-0}))
+if [ "$data_end" -gt 65536 ]; then
+    qemu_path=$(command -v "$qemu")
+    cache="${TMPDIR:-/tmp}/run-avr-elpm-$(stat -c %Y-%i "$qemu_path" | tr -c '0-9a-z\n' -)-$(echo "$qemu_path" | cksum | cut -d' ' -f1)"
+    if [ ! -f "$cache" ]; then
+        if elpm_ok; then echo ok; else echo bad; fi > "$cache.$$"
+        mv "$cache.$$" "$cache"
+    fi
+    if [ "$(cat "$cache")" != ok ]; then
+        echo "Skipping $elf: .data loads from flash above 64 KB, which $qemu can't read"
+        exit 77
+    fi
+fi
+
+# picolibc.ld puts the stack at the end of the RAM the program was
+# linked for (__stack) with the heap below it, so that RAM must exist.
+# Without __stack, it's the end of the heap plus 1 KB of stack.
+stack=0
+heap_end=0
+eval $(avr-nm "$elf" | awk '
+    $3 == "__stack" { print "stack=0x" $1 }
+    $3 == "__heap_end" { print "heap_end=0x" $1 }')
+if [ $((stack)) -ne 0 ]; then
+    ram_end=$(((stack & 0xffff) + 1))
+else
+    ram_end=$(((heap_end & 0xffff) + 1024))
+fi
+if [ "$ram_end" -gt $((ram_start + ram_size)) ]; then
+    echo "Skipping $elf: needs $((ram_end - ram_start)) bytes of RAM, $qemu provides $ram_size$ram_note"
+    exit 77
+fi
+
+"$dir"/monitor-e9 "$qemu" \
+  -machine "$machine" \
+  $qemu_opts \
+  -nographic \
+  -monitor none \
+  -serial stdio \
+  -bios "$elf" "$@"

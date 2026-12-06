@@ -2119,6 +2119,8 @@
                 FN80M(-0x1.b86168f13c6675dep73), FN128(-0x1.b86168f13c6675de0692d810f7e4p73)),
       .y = REAL(FN32(0x1.b86168p73), FN64(0x1.b86168f13c667p73), FN80(0x1.b86168f13c6675dep73),
                 FN80M(0x1.b86168f13c6675dep73), FN128(0x1.b86168f13c6675de0692d810f7e4p73)) },
+#define TEST_VEC_PART 1
+#include "test-vec-split.h"
     { .x = REAL(FN32(0x1.a25c8ap74), FN64(0x1.a25c8a185fc7cp74), FN80(0x1.a25c8a185fc7bcc6p74),
                 FN80M(0x1.a25c8a185fc7bcc6p74), FN128(0x1.a25c8a185fc7bcc61fd84d4351e5p74)),
       .y = REAL(FN32(0x1.a25c8ap74), FN64(0x1.a25c8a185fc7cp74), FN80(0x1.a25c8a185fc7bcc6p74),
@@ -2590,6 +2592,7 @@
              FN80M(-0x1.8e89c82ace618434p125), FN128(-0x1.8e89c82ace618433310eda204208p125)),
       .y = REAL(FN32(0x1.8e89c8p125), FN64(0x1.8e89c82ace618p125), FN80(0x1.8e89c82ace618434p125),
                 FN80M(0x1.8e89c82ace618434p125), FN128(0x1.8e89c82ace618433310eda204208p125)) },
+#define TEST_VEC_PARTS 2
 #define TEST_HAS_SPECIAL
 #else
 { .x = REAL(NAN, NAN, NAN, NAN, NAN),
