@@ -93,7 +93,7 @@ static const double logd_a[LOGD_N] = {
 #endif
 
 /* invc and logc for each interval, in log_tab_32.c */
-extern const struct log_dentry {
+extern const __rodata struct log_dentry {
     double invc, logc;
 } name(_log_dtab)[1 << LOGD_BITS];
 #define logd_tab name(_log_dtab)
@@ -157,14 +157,14 @@ static const float_t log_b[LOG_B_N] = {
 #define LOG_ONE       14
 #define LOG_HALFW     float_f(0x1.6p-7)
 #define LOG_TAB_C(j)  ((j) == LOG_ONE ? float_f(1.0) : LOG_OFF + (float_t)(2 * (j) + 1) * LOG_HALFW)
-extern const struct log_entry {
+extern const __rodata struct log_entry {
     float_t invc, logc_hi, logc_lo;
 } name(_log_tab)[LOG_N + 1];
 #define LOG_TAB_LO(j) (log_tab[j].logc_lo)
 #else
 #define LOG_TAB_C(j)  (log_tab[j].c)
 #define LOG_TAB_LO(j) (log_tab[j].logc_lo)
-extern const struct log_entry {
+extern const __rodata struct log_entry {
     float_t c, invc, logc_hi, logc_lo;
 } name(_log_tab)[LOG_N + 1];
 #endif

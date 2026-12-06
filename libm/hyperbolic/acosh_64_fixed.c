@@ -58,13 +58,13 @@ __math_acosh_fixed(uint64_t ix)
      *   for i from 8 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
      *   print(round(coeff(p, 1) * 2^63, 300, RN) @ "LL");
      */
-    static const int64_t acosh_c[8] = { 370391434474068LL,    -1001079972638013LL,
-                                        2500476630870404LL,   -6448324316857768LL,
-                                        17513998309089164LL,  -51469710024277098LL,
-                                        172938225691011178LL, -768614336404564620LL };
-    uint64_t             m = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
-    int                  e = (int)(ix >> 52) - 1023, i, sh;
-    uint64_t             x, h, l;
+    static const __rodata int64_t acosh_c[8] = { 370391434474068LL,    -1001079972638013LL,
+                                                 2500476630870404LL,   -6448324316857768LL,
+                                                 17513998309089164LL,  -51469710024277098LL,
+                                                 172938225691011178LL, -768614336404564620LL };
+    uint64_t                      m = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    int                           e = (int)(ix >> 52) - 1023, i, sh;
+    uint64_t                      x, h, l;
 
     if (ix < 0x3ff1000000000000ULL) {
         /* d = k 2^-52, d as Q64; sqrt(2d) = sqrt(2k 2^sh) 2^(-26 - sh/2) */

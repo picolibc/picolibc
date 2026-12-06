@@ -62,7 +62,7 @@ __math_sinh_fixed(uint64_t ix, int cosh)
      *   for i from 7 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ ",");
      *   print(round(coeff(p, 1) * 2^63, 300, RN));
      */
-    static const uint64_t sinh_c[7]
+    static const __rodata uint64_t sinh_c[7]
         = { 7157639,          1481016009,        231065058166,       25417140688522,
             1830034134312757, 76861433640454575, 1537228672809129376 };
     uint64_t  ax = ix & 0x7fffffffffffffffULL, sign = cosh ? 0 : ix & 0x8000000000000000ULL;

@@ -98,10 +98,10 @@
  *   interp(Math::gamma, 2, 3, 2.5, 60);
  *   fit(10, q30, "[-0.5;0.5]");
  *   printf("write(\"#define GAMMA23_N 11\\n\");\n");
- *   printf("write(\"static const int32_t gamma23_c[GAMMA23_N] = {\");\n");
+ *   printf("write(\"static const __rodata int32_t gamma23_c[GAMMA23_N] = {\");\n");
  *   coefs(10, 0, q30, "");
  *   printf("write(\" };\\n#define LGK_N 8\\n\");\n");
- *   printf("write(\"static const int32_t lgk_c[6][LGK_N] = {\\n\");\n");
+ *   printf("write(\"static const __rodata int32_t lgk_c[6][LGK_N] = {\\n\");\n");
  *   # lgamma(x) / ((x - 1) (x - 2)) on [0.75 + k/4, 1 + k/4], Q31
  *   for (int k = 0; k < 6; k++) {
  *       real a = 3 / 4 + k / 4;
@@ -118,7 +118,7 @@
  *   printf("write(\"static const int32_t lgr_c32[LGR_N32] = {\");\n");
  *   coefs(15, 12, qr, "");
  *   printf("write(\" };\\n#define LGR_N64 12\\n\");\n");
- *   printf("write(\"static const int64_t lgr_c64[LGR_N64] = {\");\n");
+ *   printf("write(\"static const __rodata int64_t lgr_c64[LGR_N64] = {\");\n");
  *   coefs(11, 0, qr, "LL");
  *   # W(t) / t, W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2),
  *   # in x = t^2 for t <= 1/35, Q32
@@ -137,7 +137,7 @@
 
 /* Gamma(2.5 + d) for d in [-1/2, 1/2] as Q30, highest degree first, absolute error 2^-33.0 */
 #define GAMMA23_N 11
-static const int32_t gamma23_c[GAMMA23_N]
+static const __rodata int32_t gamma23_c[GAMMA23_N]
     = { 83150,     -6164,     800743,    1728634,    11160882,  30451851,
         117760518, 272592190, 702826931, 1003663550, 1427368373 };
 
@@ -147,7 +147,7 @@ static const int32_t gamma23_c[GAMMA23_N]
  * 2^-34.4, 2^-32.2, 2^-32.7, 2^-32.5 and 2^-34.1
  */
 #define LGK_N 8
-static const int32_t lgk_c[6][LGK_N] = {
+static const __rodata int32_t lgk_c[6][LGK_N] = {
     { -342115755, 336944593, -331127821, 346378907, -379169300, 448954038, -623492771, 1311147874 },
     { -55244060,  70383996,  -90178842,  120859059, -169494019, 256845918, -453448118, 1178503373 },
     { -12836477,  21331838,  -31824001,  51986161,  -88956653,  164139140, -350682267, 1078944078 },
@@ -164,7 +164,7 @@ static const int32_t lgk_c[6][LGK_N] = {
 #define LGR_N32 4
 static const int32_t lgr_c32[LGR_N32] = { 9455385, -50678731, 32699780, 1214034607 };
 #define LGR_N64 12
-static const int64_t lgr_c64[LGR_N64] = {
+static const __rodata int64_t lgr_c64[LGR_N64] = {
     -64087869660593LL,    116929899338788LL,      702625532985780LL,     -5122339145000776LL,
     9780147540643922LL,   30496608446675992LL,    -194406405181231168LL, 235043156807570208LL,
     807515565305119744LL, -2428764896855922688LL, -189883987923080800LL, 5203730428379116544LL

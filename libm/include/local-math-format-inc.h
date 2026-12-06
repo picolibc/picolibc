@@ -1182,5 +1182,5 @@ two_round_odd(two_t x)
     return two_round_odd_hl(x.hi, x.lo);
 }
 
-extern const two_t name(_pi_two_);
-extern const two_t name(_inv_pi_two_);
+extern const __rodata two_t name(_pi_two_);
+extern const __rodata two_t name(_inv_pi_two_);

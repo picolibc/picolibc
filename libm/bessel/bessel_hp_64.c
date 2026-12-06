@@ -104,7 +104,7 @@
 
 /* 1/k! as pairs, from: python3 fact.py 53 27 */
 #define BES_HP_K 27
-static const float_t bes_hp_fact[2 * (BES_HP_K + 1)] = {
+static const __rodata float_t bes_hp_fact[2 * (BES_HP_K + 1)] = {
     float_f(0x1.0p+0),
     float_f(0.0),
     float_f(0x1.0p+0),
@@ -165,7 +165,7 @@ static const float_t bes_hp_fact[2 * (BES_HP_K + 1)] = {
 
 /* 1/(2k + 1) as pairs, from: python3 fact.py 53 19 odd */
 #define BES_HP_J 19
-static const float_t bes_hp_inv[2 * (BES_HP_J + 1)] = {
+static const __rodata float_t bes_hp_inv[2 * (BES_HP_J + 1)] = {
     float_f(0x1.0p+0),
     float_f(0.0),
     float_f(0x1.5555555555555p-2),

@@ -61,7 +61,7 @@
 #endif
 #include "exp_core_inc.h"
 
-static const two_t _log_n = { .hi = LOG_N_HI, .lo = LOG_N_LO };
+static const __rodata two_t _log_n = { .hi = LOG_N_HI, .lo = LOG_N_LO };
 
 float_t
 name(FUNC)(float_t x)

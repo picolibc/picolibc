@@ -48,7 +48,7 @@ static __always_inline __float64
 __math_atanh_fixed(uint64_t ix)
 {
     /* 1/(2n + 1) as Q63, n from 6 down to 1 */
-    static const uint64_t atanh_c[6]
+    static const __rodata uint64_t atanh_c[6]
         = { 709490156681136601ULL,  838488366986797801ULL,  1024819115206086201ULL,
             1317624576693539401ULL, 1844674407370955162ULL, 3074457345618258603ULL };
     uint64_t ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;

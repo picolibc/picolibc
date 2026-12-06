@@ -53,7 +53,7 @@ __math_exp2_mant(uint64_t f)
      *       printf("0x%016xULL%s", v, j == 31 ? "\n" : j % 4 == 3 ? ",\n" : ", ");
      *   }
      */
-    static const uint64_t exp2_q62[32] = {
+    static const __rodata uint64_t exp2_q62[32] = {
         0x4000000000000000ULL, 0x4166c34c5615d0ecULL, 0x42d561b3e6243d8aULL, 0x444c0740496d4294ULL,
         0x45cae0f1f545eb73ULL, 0x47521cc5a2e6a9e0ULL, 0x48e1e9b9d588e19bULL, 0x4a7a77d47f7b84b1ULL,
         0x4c1bf828c6dc54b8ULL, 0x4dc69cdceaa72a9cULL, 0x4f7a993048d088d7ULL, 0x513821818624b40cULL,

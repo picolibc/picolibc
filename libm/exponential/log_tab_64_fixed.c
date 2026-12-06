@@ -43,7 +43,7 @@
  * c ≈ 1/v at the middle of each interval, as Q10, and 1 next to 1: nickle
  * fixed.5c 10, fixed.5c in log_tab_32_fixed.c
  */
-const uint16_t __math_log_fixed_c[32] = {
+const __rodata uint16_t __math_log_fixed_c[32] = {
     1024, 978,  950,  923,  898,  874,  851,  830,  809,  790,  771,  753,  736,  720,  705,  690,
     1351, 1324, 1298, 1273, 1248, 1225, 1202, 1181, 1160, 1140, 1120, 1101, 1083, 1066, 1049, 1024,
 };

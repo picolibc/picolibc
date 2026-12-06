@@ -57,7 +57,7 @@ __math_atanhf_fixed(uint32_t ix)
      *   for i from 5 to 2 by -1 do print(round(coeff(p, i) * 2^32, 300, RN) @ "U,");
      *   print(round(coeff(p, 1) * 2^32, 300, RN) @ "U");
      */
-    static const uint32_t atanh_c[5]
+    static const __rodata uint32_t atanh_c[5]
         = { 458335748U, 472379734U, 613720981U, 858991321U, 1431655775U };
     uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
     uint32_t m = (ax & 0x7fffff) | 0x800000, a, b, q;

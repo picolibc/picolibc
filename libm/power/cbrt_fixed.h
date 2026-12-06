@@ -56,8 +56,8 @@ static __always_inline uint32_t
 __math_cbrt_rsqrt3(uint32_t u, int r)
 {
     /* 2^(-r/3) as Q31 */
-    static const uint32_t cbrt2_tab[3] = { 0x80000000U, 1704458901, 1352829926 };
-    int32_t               p = -18600210;
+    static const __rodata uint32_t cbrt2_tab[3] = { 0x80000000U, 1704458901, 1352829926 };
+    int32_t                        p = -18600210;
 
     p = 77024783 + (int32_t)(((int64_t)p * u) >> 32);
     p = -155090797 + (int32_t)(((int64_t)p * u) >> 32);

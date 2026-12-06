@@ -16,7 +16,7 @@
 #include "local-math.h"
 
 #if !(defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND))
-static const float TWO23[2] = {
+static const __rodata float TWO23[2] = {
     8.3886080000e+06,  /* 0x4b000000 */
     -8.3886080000e+06, /* 0xcb000000 */
 };

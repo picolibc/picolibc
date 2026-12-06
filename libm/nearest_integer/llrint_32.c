@@ -25,7 +25,7 @@
 #include <limits.h>
 
 #if !(defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND))
-static const float
+static const __rodata float
     /* Adding a float, x, to 2^23 will cause the result to be rounded based on
        the fractional part of x, according to the implementation's current rounding
        mode.  2^23 is the smallest float that can be represented using all 23 significant

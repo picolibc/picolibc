@@ -62,9 +62,9 @@
 static float_t
 erf_mid(float_t ax, float_t *e)
 {
-    int            i = (int)((ax - ERF_MID_LO) * ERF_MID_INVW), k;
-    const float_t *c;
-    float_t        d, q;
+    int                     i = (int)((ax - ERF_MID_LO) * ERF_MID_INVW), k;
+    const __rodata float_t *c;
+    float_t                 d, q;
 
     if (i >= ERF_MID_K)
         i = ERF_MID_K - 1;
@@ -80,11 +80,11 @@ erf_mid(float_t ax, float_t *e)
 
 /* G(t) without c[0] and c[1] */
 static float_t
-erf_tail_poly(float_t ax, float_t *t, const float_t **cp)
+erf_tail_poly(float_t ax, float_t *t, const __rodata float_t **cp)
 {
-    int            i, k;
-    const float_t *c;
-    float_t        d, q;
+    int                     i, k;
+    const __rodata float_t *c;
+    float_t                 d, q;
 
     *t = float_f(1.0) / ax;
     i = (int)(*t * ERF_TAIL_INVW);
@@ -104,8 +104,8 @@ erf_tail_poly(float_t ax, float_t *t, const float_t **cp)
 static float_t
 erf_tail(float_t ax)
 {
-    float_t        t, dq;
-    const float_t *c;
+    float_t                 t, dq;
+    const __rodata float_t *c;
 
     dq = erf_tail_poly(ax, &t, &c);
     return name(exp)(-(ax * ax)) * ((c[0] + (c[1] + dq)) * t);
@@ -130,8 +130,8 @@ erfc_exp_mul(float_t ax, two_t g)
 static float_t
 erfc_tail(float_t ax)
 {
-    float_t        t, q;
-    const float_t *c;
+    float_t                 t, q;
+    const __rodata float_t *c;
 
     q = erf_tail_poly(ax, &t, &c);
 #if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
@@ -153,9 +153,9 @@ erfc_tail(float_t ax)
 static float_t
 erfc_h(float_t ax)
 {
-    int            i = (int)(ax * ERFC_H_INVW), k;
-    const float_t *c;
-    float_t        d, q;
+    int                     i = (int)(ax * ERFC_H_INVW), k;
+    const __rodata float_t *c;
+    float_t                 d, q;
 
     if (i >= ERFC_H_K)
         i = ERFC_H_K - 1;

@@ -198,14 +198,14 @@ xf_recip(bes_xf_t a)
 
 /* c[k] */
 static __always_inline bes_xf_t
-xp_coef(const bes_xp_t *p, int k)
+xp_coef(const __rodata bes_xp_t *p, int k)
 {
     return xf_make(p->m[k], p->es[k] >> 1, p->es[k] & 1);
 }
 
 /* the polynomial at v, in 64-bit mantissas */
 static bes_xf_t
-xp_eval(const bes_xp_t *p, bes_xf_t v)
+xp_eval(const __rodata bes_xp_t *p, bes_xf_t v)
 {
     bes_xf_t r = xp_coef(p, p->n), c;
     int      k;
@@ -329,7 +329,7 @@ xd_add(bes_xd_t a, bes_xd_t b)
 
 /* the polynomial at v, with its first np terms and v in 128-bit mantissas */
 static bes_xd_t
-xp_eval2(const bes_xp_t *p, bes_xd_t v)
+xp_eval2(const __rodata bes_xp_t *p, bes_xd_t v)
 {
     bes_xf_t vf = xf_xd(v), rf = xp_coef(p, p->n);
     bes_xd_t r;
@@ -428,7 +428,7 @@ bes_rsqrt(bes_xf_t x)
 
 /* J(x) for 0 < x < B */
 static bes_xf_t
-bes_j_xf(uint64_t ux, bes_xf_t x, const bes_xtab_t *t)
+bes_j_xf(uint64_t ux, bes_xf_t x, const __rodata bes_xtab_t *t)
 {
     bes_xf_t r;
     int      i;
@@ -460,14 +460,14 @@ bes_sincos(bes_xf_t h, int sine)
 
 /* J(x) (y = 0) or Y(x) (y = 1) for x ≥ B */
 static bes_xf_t
-bes_asym(uint64_t ux, bes_xf_t x, int y, const bes_xtab_t *t)
+bes_asym(uint64_t ux, bes_xf_t x, int y, const __rodata bes_xtab_t *t)
 {
-    uint64_t        rh, rl;
-    int             re, rneg, n, q, w = 0;
-    bes_xd_t        r;
-    bes_xf_t        h, xi = xf_zero, s = xf_zero, v, mu;
-    const bes_xp_t *ap = &t->a;
-    uint64_t        ac = t->a_c;
+    uint64_t                 rh, rl;
+    int                      re, rneg, n, q, w = 0;
+    bes_xd_t                 r;
+    bes_xf_t                 h, xi = xf_zero, s = xf_zero, v, mu;
+    const __rodata bes_xp_t *ap = &t->a;
+    uint64_t                 ac = t->a_c;
 
     /* x - n π/4 = r, from 2x - n π/2 */
     n = rem_pio2_qs(ux, 1, &rh, &rl, &re, &rneg);
@@ -518,7 +518,7 @@ bes_asym(uint64_t ux, bes_xf_t x, int y, const bes_xtab_t *t)
 }
 
 bes_xf_t
-__bes_j_fixed(uint64_t ux, const bes_xtab_t *t)
+__bes_j_fixed(uint64_t ux, const __rodata bes_xtab_t *t)
 {
     bes_xf_t x = xf_double(ux);
 
@@ -528,7 +528,7 @@ __bes_j_fixed(uint64_t ux, const bes_xtab_t *t)
 }
 
 bes_xf_t
-__bes_y_fixed(uint64_t ux, const bes_xtab_t *t)
+__bes_y_fixed(uint64_t ux, const __rodata bes_xtab_t *t)
 {
     bes_xf_t x = xf_double(ux), c, d, l, g;
     int      i;

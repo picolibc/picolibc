@@ -51,7 +51,7 @@
  */
 #define BES_S_N  14
 #define BES_S_NP 9
-static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
+static const __rodata float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
     float_f(0x1p0),
     float_f(0.0),
     float_f(-0x1p-2),
@@ -92,10 +92,10 @@ static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
 #define BES_J_K  2
 #define BES_J_N  24
 #define BES_J_NP 18
-static const float_t bes_j_bnd[BES_J_K - 1] = { float_f(0x1.ea75575af6f09p+1) };
-static const float_t bes_j_ctr[BES_J_K]
+static const __rodata float_t bes_j_bnd[BES_J_K - 1] = { float_f(0x1.ea75575af6f09p+1) };
+static const __rodata float_t bes_j_ctr[BES_J_K]
     = { float_f(0x1.33d152e971b4p+1), float_f(0x1.6148f5b2c2e45p+2) };
-static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
+static const __rodata float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
     float_f(-0x1.19b7921f03c8ep-54),
     float_f(-0x1.ece5cfc3b5051p-111),
     float_f(-0x1.09cdb3655128p-1),
@@ -203,12 +203,12 @@ static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
 #define BES_Y_K  3
 #define BES_Y_N  26
 #define BES_Y_NP 20
-static const float_t bes_y_bnd[BES_Y_K - 1]
+static const __rodata float_t bes_y_bnd[BES_Y_K - 1]
     = { float_f(0x1.193bed4dff243p+1), float_f(0x1.5b7fe4e87b02ep+2) };
-static const float_t bes_y_ctr[BES_Y_K]
+static const __rodata float_t bes_y_ctr[BES_Y_K]
     = { float_f(0x1.c982eb8d417eap-1), float_f(0x1.fa9534d98569cp+1),
         float_f(0x1.c581dc4e72103p+2) };
-static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
+static const __rodata float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
     float_f(-0x1.af74bfa0f1304p-56),  float_f(-0x1.11721bf3251bdp-110),
     float_f(0x1.3582afcd83afcp-2),    float_f(0x1.c8c30c553a86fp-57),
     float_f(0x1.e52db13e9c881p-4),    float_f(-0x1.f7e99681485acp-58),
@@ -293,11 +293,11 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
  *       sollya | nickle bgen.5c
  *   (relative error 2^-106)
  */
-static const float_t     bes_a_bnd[] = { float_f(16.0) };
-static const float_t     bes_a_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
-static const signed char bes_a_n[] = { 32, 24 };
-static const signed char bes_a_np[] = { 16, 10 };
-static const float_t     bes_a_coef[] = {
+static const __rodata float_t     bes_a_bnd[] = { float_f(16.0) };
+static const __rodata float_t     bes_a_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
+static const __rodata signed char bes_a_n[] = { 32, 24 };
+static const __rodata signed char bes_a_np[] = { 16, 10 };
+static const __rodata float_t     bes_a_coef[] = {
     float_f(-0x1.fcdcb91cdb92ap-4),  float_f(0x1.1d827c347af54p-58),
     float_f(0x1.f05b41c43f314p-5),   float_f(-0x1.bb19b4ceb02dp-62),
     float_f(-0x1.507ed9076e01bp-3),  float_f(0x1.241b7c796cd1p-57),
@@ -353,10 +353,10 @@ static const float_t     bes_a_coef[] = {
  *       sollya | nickle bgen.5c
  *   (error 2^-97)
  */
-static const float_t     bes_m_bnd[] = { float_f(16.0) };
-static const float_t     bes_m_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
-static const signed char bes_m_n[] = { 24, 18 };
-static const float_t     bes_m_coef[] = {
+static const __rodata float_t     bes_m_bnd[] = { float_f(16.0) };
+static const __rodata float_t     bes_m_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
+static const __rodata signed char bes_m_n[] = { 24, 18 };
+static const __rodata float_t     bes_m_coef[] = {
     float_f(-0x1.885fc1fad7bebp-11), float_f(0x1.f1a65f52a15a8p-68),
     float_f(-0x1.ed01d6f43f883p-5),  float_f(-0x1.c1c1ccf8c8ap-62),
     float_f(0x1.668bf84893b2cp-4),   float_f(-0x1.8132c83456847p-58),
@@ -402,7 +402,7 @@ static const float_t     bes_m_coef[] = {
     float_f(-0x1.f233db1e18d7cp23),  float_f(0x1.578bef5e9ce66p85),
 };
 
-const BES(_bes_tab_t) BES(_bes_hp0) = {
+const __rodata BES(_bes_tab_t) BES(_bes_hp0) = {
     .s = bes_s_coef,
     .jb = bes_j_bnd,
     .jc = bes_j_ctr,

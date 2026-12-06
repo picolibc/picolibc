@@ -57,12 +57,12 @@ __math_asinhf_fixed(uint32_t ix)
      *   for i from 4 to 2 by -1 do print(round(coeff(p, i) * 2^31, 300, RN) @ ",");
      *   print(round(coeff(p, 1) * 2^31, 300, RN));
      */
-    static const int32_t asinh_c[4] = { 58464942, -95522875, 161054183, -357913896 };
-    uint32_t             ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    uint32_t             m = (ax & 0x7fffff) | 0x800000;
-    int                  e = (int)(ax >> 23) - 127, i, sh;
-    uint64_t             n;
-    float                r;
+    static const __rodata int32_t asinh_c[4] = { 58464942, -95522875, 161054183, -357913896 };
+    uint32_t                      ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t                      m = (ax & 0x7fffff) | 0x800000;
+    int                           e = (int)(ax >> 23) - 127, i, sh;
+    uint64_t                      n;
+    float                         r;
 
     if (e < -2) {
         /* x as Q32, s = x^2 as Q32 */

@@ -39,10 +39,10 @@ two_t name(_lgamma_kernel_ff)(float_t xh, float_t xl);
 two_t
 name(_lgamma_kernel_ff)(float_t xh, float_t xl)
 {
-    int            i, k;
-    const float_t *c;
-    float_t        d, q, s, b, lo;
-    two_t          p;
+    int                     i, k;
+    const __rodata float_t *c;
+    float_t                 d, q, s, b, lo;
+    two_t                   p;
 
 #ifdef LG_MID_K
     if (xh >= LG_HI) {

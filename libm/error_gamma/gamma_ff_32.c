@@ -73,7 +73,7 @@ static const float_t lg_stir_coef[LG_STIR_N + 1] = {
  */
 #define LG_GAM_N 20
 #define LG_GAM_M 14
-static const two_t lg_gam_ff[LG_GAM_M] = {
+static const __rodata two_t lg_gam_ff[LG_GAM_M] = {
     { float_f(-0x1.d203b8p-3), float_f(0x1.b4ef6cp-28)  },
     { float_f(0x1.0a1f2cp-1),  float_f(0x1.611dccp-26)  },
     { float_f(-0x1.ade5f6p-3), float_f(-0x1.d7e9p-28)   },

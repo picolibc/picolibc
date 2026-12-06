@@ -45,7 +45,7 @@
 #define EXP_USE_TOINT_NARROW 0
 #define EXP2_POLY_ORDER      5
 #define EXP2_POLY_WIDE       0
-extern const struct exp_data {
+extern const __rodata struct exp_data {
     double   invln2N;
     double   shift;
     double   negln2hiN;

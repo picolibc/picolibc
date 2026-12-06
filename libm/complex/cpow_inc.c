@@ -67,12 +67,12 @@
 #define CPOW_K  2
 #define CPOW_M  4
 #define CPOW_KM 1
-static const float_t cpow_atan[3][2] = {
+static const __rodata float_t cpow_atan[3][2] = {
     { float_f(0x1.f5b76p-3),  float_f(-0x1.b4dfc8p-29) },
     { float_f(0x1.dac67p-2),  float_f(0x1.586ed4p-28)  },
     { float_f(0x1.4978fap-1), float_f(0x1.934f7p-28)   },
 };
-static const float_t cpow_log[3][2] = {
+static const __rodata float_t cpow_log[3][2] = {
     { float_f(0x1.c8ff7cp-3), float_f(0x1.e6a688p-29) },
     { float_f(0x1.9f323ep-2), float_f(0x1.97f30ap-27) },
     { float_f(0x1.1e85f6p-1), float_f(-0x1.8fbf3p-29) },
@@ -82,12 +82,12 @@ static const float_t cpow_log[3][2] = {
 #define CPOW_K  7
 #define CPOW_M  11
 #define CPOW_KM 5
-static const float_t cpow_atan[3][2] = {
+static const __rodata float_t cpow_atan[3][2] = {
     { float_f(0x1.f5b75f92c80ddp-3), float_f(0x1.8ab6e3cf7afbdp-57) },
     { float_f(0x1.dac670561bb4fp-2), float_f(0x1.a2b7f222f65e2p-56) },
     { float_f(0x1.4978fa3269ee1p-1), float_f(0x1.2419a87f2a458p-56) },
 };
-static const float_t cpow_log[3][2] = {
+static const __rodata float_t cpow_log[3][2] = {
     { float_f(0x1.c8ff7c79a9a22p-3), float_f(-0x1.4f689f8434012p-57) },
     { float_f(0x1.9f323ecbf984cp-2), float_f(-0x1.a92e513217f5cp-59) },
     { float_f(0x1.1e85f5e7040dp-1),  float_f(0x1.ef62cd2f9f1e3p-56)  },
@@ -97,12 +97,12 @@ static const float_t cpow_log[3][2] = {
 #define CPOW_K  9
 #define CPOW_M  14
 #define CPOW_KM 6
-static const float_t cpow_atan[3][2] = {
+static const __rodata float_t cpow_atan[3][2] = {
     { float_f(0x1.f5b75f92c80dd62ap-3), float_f(0x1.b71e7bd7de885f96p-68) },
     { float_f(0x1.dac670561bb4f68ap-2), float_f(0x1.bf9117b2f0ea340ep-67) },
     { float_f(0x1.4978fa3269ee1248p-1), float_f(0x1.9a87f2a457dac9eep-68) },
 };
-static const float_t cpow_log[3][2] = {
+static const __rodata float_t cpow_log[3][2] = {
     { float_f(0x1.c8ff7c79a9a21ac2p-3), float_f(0x1.7607bcbfee6892b8p-69)  },
     { float_f(0x1.9f323ecbf984bf2cp-2), float_f(-0x1.2e513217f5bbcfccp-67) },
     { float_f(0x1.1e85f5e7040d03dep-1), float_f(0x1.8b34be7c78d7cbap-66)   },
@@ -112,7 +112,7 @@ static const float_t cpow_log[3][2] = {
 #define CPOW_K  17
 #define CPOW_M  26
 #define CPOW_KM 12
-static const float_t cpow_atan[3][2] = {
+static const __rodata float_t cpow_atan[3][2] = {
     { float_f(0x1.f5b75f92c80dd62adb8f3debef44p-3),
      float_f(0x1.7e5aa7fa90388b3836b7a3a767c9p-118) },
     { float_f(0x1.dac670561bb4f68adfc88bd97875p-2),
@@ -120,7 +120,7 @@ static const float_t cpow_atan[3][2] = {
     { float_f(0x1.4978fa3269ee12483350fe548afbp-1),
      float_f(0x1.64f71f84344f7595cf390a43332cp-115) },
 };
-static const float_t cpow_log[3][2] = {
+static const __rodata float_t cpow_log[3][2] = {
     { float_f(0x1.c8ff7c79a9a21ac25d81ef2ffb9ap-3),
      float_f(0x1.2571d97a9d046b706c5c3c4cfd59p-118)  },
     { float_f(0x1.9f323ecbf984bf2b68d766f40522p-2),
@@ -132,7 +132,7 @@ static const float_t cpow_log[3][2] = {
 
 #ifndef CPOW_DOUBLE_32
 /* 1 / (2i + 5) */
-static const float_t cpow_inv[CPOW_N] = {
+static const __rodata float_t cpow_inv[CPOW_N] = {
     float_f(1.0) / 5,  float_f(1.0) / 7,  float_f(1.0) / 9,  float_f(1.0) / 11, float_f(1.0) / 13,
     float_f(1.0) / 15,
 #if CPOW_N > 6

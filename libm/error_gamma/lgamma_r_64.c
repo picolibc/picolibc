@@ -73,7 +73,7 @@
  */
 #define LG_ZERO_N0 2
 #define LG_ZERO_K  5
-static const struct lg_zero_ent {
+static const __rodata struct lg_zero_ent {
     float_t z0, z1, z2, w, c1h, c1l, c2;
 } lg_zeros[LG_ZERO_K][2] = {
     {

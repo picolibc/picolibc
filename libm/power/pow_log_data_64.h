@@ -38,7 +38,7 @@
 #define POW_LOG_POLY_ORDER 8
 #define POW_LOG_PAD
 #endif
-extern const struct pow_log_data {
+extern const __rodata struct pow_log_data {
     double ln2hi;
     double ln2lo;
     double poly[POW_LOG_POLY_ORDER - 1]; /* First coefficient is 1.  */

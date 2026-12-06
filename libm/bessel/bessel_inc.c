@@ -72,7 +72,7 @@
 #ifndef BES_HP
 /* the polynomial at v with only its constant term as a pair */
 static two_t
-bes_poly1(const float_t *c, int n, int np, float_t v)
+bes_poly1(const __rodata float_t *c, int n, int np, float_t v)
 {
     float_t r = c[n + np];
     two_t   a;
@@ -87,7 +87,7 @@ bes_poly1(const float_t *c, int n, int np, float_t v)
 
 /* the polynomial at v, in pairs for the first np terms */
 static two_t
-bes_poly(const float_t *c, int n, int np, two_t v)
+bes_poly(const __rodata float_t *c, int n, int np, two_t v)
 {
     float_t r = c[n + np];
     two_t   a;
@@ -103,7 +103,7 @@ bes_poly(const float_t *c, int n, int np, two_t v)
 
 /* J(x) for 0 ≤ x < BES_B */
 static two_t
-bes_j_ff(float_t x, const BES(_bes_tab_t) * t)
+bes_j_ff(float_t x, const __rodata BES(_bes_tab_t) * t)
 {
     two_t r;
     int   i;
@@ -159,7 +159,7 @@ bes_log_hp(two_t q)
 
 /* Y(x) for 0 < x < BES_B */
 static __noinline two_t
-bes_y_ff(float_t x, const BES(_bes_tab_t) * t)
+bes_y_ff(float_t x, const __rodata BES(_bes_tab_t) * t)
 {
     float_t c;
     two_t   l, d, e, g;
@@ -227,9 +227,9 @@ bes_rem(float_t x, int *n)
 
 /* the piece of x among k, its polynomial in *c, its center in *cc, its degree in *n */
 static int
-bes_piece(float_t x, const float_t *b, const float_t *ctr, const float_t *coef,
-          const signed char *pn, const signed char *pnp, int k, const float_t **c, float_t *cc,
-          int *n)
+bes_piece(float_t x, const __rodata float_t *b, const __rodata float_t *ctr,
+          const __rodata float_t *coef, const __rodata signed char *pn,
+          const __rodata signed char *pnp, int k, const __rodata float_t **c, float_t *cc, int *n)
 {
     int i;
 
@@ -244,12 +244,12 @@ bes_piece(float_t x, const float_t *b, const float_t *ctr, const float_t *coef,
 #ifndef BES_HP
 /* J(x) (y = 0) or Y(x) (y = 1) for finite x ≥ BES_B */
 static two_t
-bes_asym(float_t x, int y, const BES(_bes_tab_t) * t)
+bes_asym(float_t x, int y, const __rodata BES(_bes_tab_t) * t)
 {
-    two_t          r, xi, h, sn, cs, v, p;
-    const float_t *ac;
-    float_t        ab, z = float_f(0.0), q, mu, w = float_f(0.0);
-    int            n, an, anp, i;
+    two_t                   r, xi, h, sn, cs, v, p;
+    const __rodata float_t *ac;
+    float_t                 ab, z = float_f(0.0), q, mu, w = float_f(0.0);
+    int                     n, an, anp, i;
 
     /*
      * θ = n π/4 + h - (2ν + 1) π/4 with h = x - n π/4 + α, α = A(z - c)/x,
@@ -316,9 +316,9 @@ bes_asym(float_t x, int y, const BES(_bes_tab_t) * t)
 
     /* M = √(2/π) (1 + μ) / √x, μ = U(1/x² - c) */
     {
-        const float_t *mc;
-        float_t        mcc;
-        int            mn;
+        const __rodata float_t *mc;
+        float_t                 mcc;
+        int                     mn;
 
         (void)bes_piece(x, t->mb, t->mc, t->m, t->m_n, 0, t->m_k, &mc, &mcc, &mn);
         z = mu - mcc;
@@ -369,12 +369,12 @@ bes_sincos_hp(two_t h, int sine)
  * with α, μ and sin or cos in pairs throughout
  */
 static two_t
-bes_asym(float_t x, int y, const BES(_bes_tab_t) * t)
+bes_asym(float_t x, int y, const __rodata BES(_bes_tab_t) * t)
 {
-    two_t          r, xi, h, v, p, z, mu;
-    const float_t *ac, *mc;
-    float_t        ab, mcc;
-    int            n, an, anp, mn;
+    two_t                   r, xi, h, v, p, z, mu;
+    const __rodata float_t *ac, *mc;
+    float_t                 ab, mcc;
+    int                     n, an, anp, mn;
 
     r = bes_rem(x, &n);
     h = r;
@@ -419,7 +419,7 @@ bes_asym(float_t x, int y, const BES(_bes_tab_t) * t)
 
 #ifndef BES_HP
 float_t
-BES(_bes_j)(float_t x, const BES(_bes_tab_t) * t)
+BES(_bes_j)(float_t x, const __rodata BES(_bes_tab_t) * t)
 {
     float_t ax = name(fabs)(x), r;
 
@@ -450,7 +450,7 @@ BES(_bes_j)(float_t x, const BES(_bes_tab_t) * t)
 }
 
 float_t
-BES(_bes_y)(float_t x, const BES(_bes_tab_t) * t)
+BES(_bes_y)(float_t x, const __rodata BES(_bes_tab_t) * t)
 {
     if (isnan(x))
         return clang_barrier_nan(x) + x;
@@ -483,7 +483,7 @@ BES(_bes_y)(float_t x, const BES(_bes_tab_t) * t)
  * of the format, for jn and yn, for finite x > 0 (x ≥ BES_Y_TINY for Y1)
  */
 two_t
-BES(_bes_jy_hp)(float_t x, int y, const BES(_bes_tab_t) * t)
+BES(_bes_jy_hp)(float_t x, int y, const __rodata BES(_bes_tab_t) * t)
 {
     if (x >= BES_B)
         return bes_asym(x, y, t);

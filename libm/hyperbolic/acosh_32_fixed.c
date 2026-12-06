@@ -57,10 +57,10 @@ __math_acoshf_fixed(uint32_t ix)
      *   for i from 4 to 2 by -1 do print(round(coeff(p, i) * 2^31, 300, RN) @ ",");
      *   print(round(coeff(p, 1) * 2^31, 300, RN));
      */
-    static const int32_t acosh_c[4] = { 4020272, -11984322, 40265359, -178956971 };
-    uint32_t             m = (ix & 0x7fffff) | 0x800000;
-    int                  e = (int)(ix >> 23) - 127, i, sh;
-    uint64_t             n;
+    static const __rodata int32_t acosh_c[4] = { 4020272, -11984322, 40265359, -178956971 };
+    uint32_t                      m = (ix & 0x7fffff) | 0x800000;
+    int                           e = (int)(ix >> 23) - 127, i, sh;
+    uint64_t                      n;
 
     if (e == 0 && m < 0x840000) {
         /* d = k 2^-23, d as Q32, sqrt(2d) = sqrt(k 2^sh) 2^(-11 - sh/2) */
