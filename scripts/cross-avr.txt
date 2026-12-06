@@ -18,8 +18,8 @@ endian = 'little'
 # too little memory for grouped math tests
 test_math_group = false
 skip_sanity_check = true
-# tests use the toolchain's linker scripts and run on qemu's mega2560
-picolibc_ld_tests = false
-# 1 KB heap after .bss; the stack starts at the end of RAM.
-# scripts/run-avr checks that both fit.
-test_link_args = ['-Wl,--defsym=__heap_end=__heap_start+0x400']
+# Tests run on qemu's mega2560 with sram-size 0xfe00, so link them for
+# that much RAM; the heap takes what .data, .bss and 1 KB of stack
+# (enough for printf with floating point) leave. scripts/run-avr skips
+# them when qemu has less.
+test_link_args = ['-Wl,--defsym=__DATA_REGION_LENGTH__=0xfe00', '-Wl,--defsym=__stack_size=0x400']

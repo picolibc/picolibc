@@ -62,14 +62,16 @@ while [ $# -gt 0 -a $done -eq 0 ]; do
 done
 
 # Boards qemu can run: the ELF arch (e_flags & 0x7f), flash and RAM
-# sizes in bytes and extra qemu options. A qemu with the sram-size
-# property can give the ATmega2560 up to 0xfe00 bytes of RAM.
+# sizes in bytes, where RAM starts in the data space and extra qemu
+# options. A qemu with the sram-size property can give the ATmega2560
+# up to 0xfe00 bytes of RAM.
 qemu=qemu-system-avr
 machine=mega2560
 case "$machine" in
     mega2560)
         arch=6
         flash_size=262144
+        ram_start=512
         ram_size=8192
         ram_note=" (needs a qemu with ATmega2560.sram-size)"
         qemu_opts=""
@@ -81,12 +83,6 @@ case "$machine" in
         ;;
 esac
 
-# RAM beyond .data and .bss: the heap, as set by __heap_end in
-# cross-avr.txt, and room for the stack. 1 KB of stack covers printf
-# with floating point and the deepest tests we run.
-heap_size=1024
-stack_size=1024
-
 flags=$(avr-readelf -h "$elf" | awk '/Flags/ { sub(",", "", $2); print $2 }')
 
 if [ $((flags & 0x7f)) -ne $arch ]; then
@@ -94,13 +90,10 @@ if [ $((flags & 0x7f)) -ne $arch ]; then
     exit 77
 fi
 
-# flash holds .text and the .data load image; RAM holds .data, .bss
-# and .noinit, then the heap and stack
+# flash holds .text and the .data and .rodata load images
 eval $(avr-size -A "$elf" | awk '
-    $1 == ".text" { text += $2 }
-    $1 == ".data" { data += $2 }
-    $1 == ".bss" || $1 == ".noinit" { bss += $2 }
-    END { printf "flash=%d ram=%d\n", text + data, data + bss }')
+    $1 == ".text" || $1 == ".data" || $1 == ".rodata" { flash += $2 }
+    END { printf "flash=%d\n", flash }')
 
 if [ "$flash" -gt "$flash_size" ]; then
     echo "Skipping $elf: needs $flash bytes of flash, $qemu provides $flash_size"
@@ -109,16 +102,30 @@ fi
 
 # qemu's ELPM doesn't read flash above 64 KB, which breaks copying
 # .data when its load image lies there
-data_end=$(avr-objdump -h "$elf" | awk '$2 == ".data" { print "0x" $3 " + 0x" $5 }')
+data_end=$(avr-objdump -h "$elf" | awk '
+    $2 == ".data" || $2 == ".rodata" { end = "0x" $5 " + 0x" $3 }
+    END { print end }')
 data_end=$((${data_end:-0}))
 if [ "$data_end" -gt 65536 ]; then
     echo "Skipping $elf: .data loads from flash above 64 KB, which $qemu can't read"
     exit 77
 fi
 
-ram=$((ram + heap_size + stack_size))
-if [ "$ram" -gt "$ram_size" ]; then
-    echo "Skipping $elf: needs $ram bytes of RAM, $qemu provides $ram_size$ram_note"
+# picolibc.ld puts the stack at the end of the RAM the program was
+# linked for (__stack) with the heap below it, so that RAM must exist.
+# Without __stack, it's the end of the heap plus 1 KB of stack.
+stack=0
+heap_end=0
+eval $(avr-nm "$elf" | awk '
+    $3 == "__stack" { print "stack=0x" $1 }
+    $3 == "__heap_end" { print "heap_end=0x" $1 }')
+if [ $((stack)) -ne 0 ]; then
+    ram_end=$(((stack & 0xffff) + 1))
+else
+    ram_end=$(((heap_end & 0xffff) + 1024))
+fi
+if [ "$ram_end" -gt $((ram_start + ram_size)) ]; then
+    echo "Skipping $elf: needs $((ram_end - ram_start)) bytes of RAM, $qemu provides $ram_size$ram_note"
     exit 77
 fi
 
