@@ -129,24 +129,24 @@ name(pow)(float x, float y)
     int      sh, ey, s;
 
     /* x is zero, subnormal, negative, infinite or NaN or y is zero, infinite or NaN */
-    if (ix - 0x00800000 >= 0x7f800000 - 0x00800000 || 2 * iy - 1 >= 2u * 0x7f800000 - 1) {
-        if (2 * iy - 1 >= 2u * 0x7f800000 - 1) {
+    if (ix - 0x00800000 >= 0x7f800000 - 0x00800000 || 2 * iy - 1 >= 2 * 0x7f800000U - 1) {
+        if (2 * iy - 1 >= 2 * 0x7f800000U - 1) {
             /* x^0 and 1^y are 1, unless the other is a signaling NaN */
             if (2 * iy == 0)
                 return issignalingf_inline(x) ? __math_quietf(x) : 1.0f;
             if (ix == 0x3f800000)
                 return issignalingf_inline(y) ? __math_quietf(y) : 1.0f;
-            if (2 * ix > 2u * 0x7f800000 || 2 * iy > 2u * 0x7f800000)
-                return __math_quietf(2 * ix > 2u * 0x7f800000 ? x : y);
-            if (2 * ix == 2u * 0x3f800000)
+            if (2 * ix > 2 * 0x7f800000U || 2 * iy > 2 * 0x7f800000U)
+                return __math_quietf(2 * ix > 2 * 0x7f800000U ? x : y);
+            if (2 * ix == 2 * 0x3f800000U)
                 return 1.0f;
-            if ((2 * ix < 2u * 0x3f800000) == !(iy >> 31))
+            if ((2 * ix < 2 * 0x3f800000U) == !(iy >> 31))
                 return 0.0f; /* |x| < 1 and y = inf or |x| > 1 and y = -inf */
             return u32_to_f32(0x7f800000);
         }
-        if (2 * ix - 1 >= 2u * 0x7f800000 - 1) {
+        if (2 * ix - 1 >= 2 * 0x7f800000U - 1) {
             /* x is zero, infinite or NaN */
-            if (2 * ix > 2u * 0x7f800000)
+            if (2 * ix > 2 * 0x7f800000U)
                 return __math_quietf(x);
             if ((ix >> 31) && __math_checkint32(iy) == 1)
                 sign = 0x80000000;
