@@ -34,11 +34,11 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__DOUBLE_MATH_FIXED)
 
-#include "exp_core_64.h"
+#include "../exponential/exp_core_64.h"
 #include "tanh_inc.c"
 
 _MATH_ALIAS_d_d(tanh)

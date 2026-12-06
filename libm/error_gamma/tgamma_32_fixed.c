@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
@@ -45,7 +45,7 @@
 float
 name(tgamma)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = 0;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff, sign = 0;
     gfx_t    n, d, s;
     int      neg;
 

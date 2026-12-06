@@ -39,18 +39,18 @@
  * TG_PROD <= x: exp(lgamma(x)) using stirling
  * x <= -TG_NEG_N - 1: -pi / (x sin(pi x) Gamma(-x))
  */
-ff_t name(_gamma_ff)(float_t x, int *neg, int m);
-ff_t name(_gamma_stirling_ff)(float_t x);
+two_t name(_gamma_ff)(float_t x, int *neg, int m);
+two_t name(_gamma_stirling_ff)(float_t x);
 
 /* exp(l.hi + l.lo) as (hi + lo) 2^*k; l isn't normalized */
-static ff_t
-tg_exp(ff_t l, int *k)
+static two_t
+tg_exp(two_t l, int *k)
 {
     float_t th, tl;
     int32_t n;
-    ff_t    t;
+    two_t   t;
 
-    l = f_add_f_fast(l.hi, l.lo);
+    l = f_add_f_ord(l.hi, l.lo);
     n = exp_reduce_exact(l.hi, &th, &tl);
     t = f_add_f(th, tl + l.lo);
     *k = exp_k(n);
@@ -61,7 +61,7 @@ float_t
 name(tgamma)(float_t x)
 {
     float_t ax = name(fabs)(x), r;
-    ff_t    g, s;
+    two_t   g, s;
     int     neg, k;
 
     /* TG_TINY <= x < TG_PROD */
@@ -79,7 +79,7 @@ name(tgamma)(float_t x)
         if (isinf(r))
             return kernel(__math_oflow)(x < 0);
         if (ax > TG_TINY * TG_TINY) {
-            g = ff_div_ff_fast(f_to_ff(float_f(1.0)), f_to_ff(clang_barrier_float(x)));
+            g = two_div_two(f_to_two(float_f(1.0)), f_to_two(clang_barrier_float(x)));
             r = g.hi + (g.lo - TG_EULER);
         }
         return r;
@@ -107,10 +107,10 @@ name(tgamma)(float_t x)
             s.lo = -s.lo;
         }
         /* pi / (|x| sin(pi |x|)) exp(-lgamma(|x|)) */
-        s = ff_div_ff_fast(name(_pi_ff_), ff_mul_f_fast(s, ax));
+        s = two_div_two(name(_pi_two_), two_mul_f(s, ax));
         g = name(_gamma_stirling_ff)(ax);
-        g = tg_exp((ff_t) { .hi = -g.hi, .lo = -g.lo }, &k);
-        return exp_scale(ff_mul_ff_fast(g, s), k, neg);
+        g = tg_exp((two_t) { .hi = -g.hi, .lo = -g.lo }, &k);
+        return exp_scale(two_mul_two(g, s), k, neg);
     }
     if (isinf(x))
         return x;

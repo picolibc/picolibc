@@ -34,20 +34,20 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
-#include "exp_32_fixed.h"
+#include "../exponential/exp_32_fixed.h"
 
 /* cosh(x) = (e^|x| + e^-|x|) / 2 from the exp2 code */
 float
 name(cosh)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x7f800000)
-        return asfloat(ax | (ax > 0x7f800000 ? 0x00400000 : 0));
+        return u32_to_f32(ax | (ax > 0x7f800000 ? 0x00400000 : 0));
     if (ax < 0x39800000) /* |x| < 2^-12 */
         return 1.0f;
     if (ax > 0x42b2d4fc) /* |x| > 89.415985 */

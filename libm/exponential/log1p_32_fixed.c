@@ -35,14 +35,15 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
+#include "log_32_fixed.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
 float
 name(log1p)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ix >= 0xbf800000) { /* x <= -1 or negative NaN */
         if (ix == 0xbf800000)

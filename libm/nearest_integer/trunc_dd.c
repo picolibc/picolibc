@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if defined(_DOUBLE_DOUBLE_FLOAT)
 

@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -43,13 +43,15 @@ name(ddiv)(float_t x, float_t y)
 {
     /*
      * Compute the quotient in round to nearest mode and round it to
-     * odd, which doesn't depend on the rounding mode. The barriers keep
+     * odd, which doesn't depend on the rounding mode. The quotient's
+     * low part has the sign of the exact remainder, which is all
+     * rounding to odd needs. The barriers keep
      * the compiler from moving the computation across the rounding
      * mode changes.
      */
     FENV_SAVE;
-    ff_t    xx = { .hi = opt_barrier_float(x), .lo = 0 };
-    float_t r = opt_barrier_float(round_odd_ff(ff_div_f(xx, y)));
+    two_t   xx = { .hi = opt_barrier_float(x), .lo = 0 };
+    float_t r = opt_barrier_float(two_round_odd(two_div_f_special(xx, y)));
     FENV_RESTORE;
 
     /*

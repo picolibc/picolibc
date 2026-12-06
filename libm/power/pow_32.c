@@ -13,8 +13,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
-#include "math_config.h"
+#include "local-math.h"
 
 /*
  * powf without double hardware; with it, pow_32_64.c, and without
@@ -183,7 +182,7 @@ log2_int(uint32_t ix, int64_t *l)
 float
 powf(float x, float y)
 {
-    uint32_t ix = asuint(x), iy = asuint(y), sign = 0;
+    uint32_t ix = f32_to_u32(x), iy = f32_to_u32(y), sign = 0;
     int64_t  l, t;
     uint64_t a, p, m;
     uint32_t ym, f, r, c, q, mo;
@@ -204,7 +203,7 @@ powf(float x, float y)
                 return 1.0f;
             if ((2 * ix < 0x7f000000u) == !(iy >> 31))
                 return 0.0f; /* |x| < 1 and y = inf or |x| > 1 and y = -inf */
-            return asfloat(0x7f800000);
+            return u32_to_f32(0x7f800000);
         }
         if (2 * ix - 1 >= 0xff000000u - 1) {
             /* x is zero, infinite or NaN */
@@ -213,10 +212,10 @@ powf(float x, float y)
             if ((ix >> 31) && __math_checkint32(iy) == 1)
                 sign = 0x80000000;
             if ((2 * ix == 0) == !(iy >> 31))
-                return asfloat(sign); /* 0^y, y > 0 or inf^y, y < 0 */
+                return u32_to_f32(sign); /* 0^y, y > 0 or inf^y, y < 0 */
             if (2 * ix == 0)
                 return __math_divzerof(sign);
-            return asfloat(sign | 0x7f800000);
+            return u32_to_f32(sign | 0x7f800000);
         }
         if (ix >> 31) {
             /* Finite x < 0 */
@@ -232,7 +231,7 @@ powf(float x, float y)
 
     sh = log2_int(ix, &l);
     if (l == 0)
-        return asfloat(sign | 0x3f800000);
+        return u32_to_f32(sign | 0x3f800000);
 
     /* t = y log2(x) as Q32, rounded */
     ey = (int)((iy >> 23) & 0xff);
@@ -286,7 +285,7 @@ powf(float x, float y)
     mo = (uint32_t)(m >> 7) | ((m & 0x7f) != 0);
     if (k >= -126) {
         float res
-            = (float)(int32_t)(sign ? -mo : mo) * 0x1p-29f * asfloat((uint32_t)(k + 127) << 23);
+            = (float)(int32_t)(sign ? -mo : mo) * 0x1p-29f * u32_to_f32((uint32_t)(k + 127) << 23);
 
         if (k == 127 && isinf(res))
             return __math_oflowf(sign);
@@ -315,7 +314,7 @@ powf(float x, float y)
 
             tiny = tiny * tiny;
         }
-        return asfloat(sign | qq);
+        return u32_to_f32(sign | qq);
     }
 }
 

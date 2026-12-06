@@ -35,7 +35,8 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
+#include "two_pown.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -43,11 +44,11 @@
 /* base^m = exp(m log(base)) for float pown, rootn and compoundn, in double */
 
 #include "../exponential/log_core_32.h"
-#include "exp_core_32.h"
-#include "exp_dbl_inc.h"
+#include "../exponential/exp_core_32.h"
+#include "../exponential/exp_dbl_inc.h"
 
 float_t
-name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
+name(_two_pown)(float_t x, int log1p, two_t m, int neg)
 {
     double l, t, d = (double)x;
     float  r;
@@ -55,7 +56,7 @@ name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
     if (log1p && fabs(d) < 0x1p-29)
         l = d - d * d * 0.5;
     else
-        l = log_dbl(asuint64(log1p ? 1.0 + d : fabs(d)));
+        l = log_dbl(f64_to_u64(log1p ? 1.0 + d : fabs(d)));
     t = l * ((double)m.hi + (double)m.lo);
     /* beyond the range of float results */
     if (t > 128.0)

@@ -94,7 +94,7 @@
         FLOAT_UINT fval; /* value to print */
 #ifdef _NEED_IO_LONG_DOUBLE_CAST
         if (IS_LONG_DOUBLE_ARG(flags))
-            fval = asuint64((double)va_arg(ap, long double));
+            fval = f64_to_u64((double)va_arg(ap, long double));
         else
 #endif
             fval = PRINTF_FLOAT_ARG(ap);

@@ -10,7 +10,7 @@
  * ====================================================
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 113
 
@@ -57,14 +57,16 @@ remquol(long double x, long double y, int *quo)
     int      ix, iy, n;
     unsigned q;
 
-    GET_LDOUBLE_WORDS64(hx, lx, x);
-    GET_LDOUBLE_WORDS64(hy, ly, y);
+    hx = f128_to_u128(x).hi;
+    lx = f128_to_u128(x).lo;
+    hy = f128_to_u128(y).hi;
+    ly = f128_to_u128(y).lo;
     sx = (hx >> 48) & 0x8000;
     sxy = sx ^ ((hy >> 48) & 0x8000);
     hx &= 0x7fffffffffffffffLL; /* |x| */
     hy &= 0x7fffffffffffffffLL; /* |y| */
-    SET_LDOUBLE_WORDS64(x, hx, lx);
-    SET_LDOUBLE_WORDS64(y, hy, ly);
+    x = u128_to_f128((u128_t) { .hi = hx, .lo = lx });
+    y = u128_to_f128((u128_t) { .hi = hy, .lo = ly });
 
     /* purge off exception values */
     if ((hy | ly) == 0 ||                      /* y=0 */
@@ -92,7 +94,8 @@ remquol(long double x, long double y, int *quo)
     /* determine ix = ilogb(x) */
     if ((hx >> 48) == 0) { /* subnormal x */
         x = clang_barrier_float(x) * 0x1.0p512L;
-        GET_LDOUBLE_WORDS64(hx, lx, x);
+        hx = f128_to_u128(x).hi;
+        lx = f128_to_u128(x).lo;
         ix = (hx >> 48) - (BIAS + 512);
     } else {
         ix = (hx >> 48) - BIAS;
@@ -101,7 +104,8 @@ remquol(long double x, long double y, int *quo)
     /* determine iy = ilogb(y) */
     if ((hy >> 48) == 0) { /* subnormal y */
         y = clang_barrier_float(y) * 0x1.0p512L;
-        GET_LDOUBLE_WORDS64(hy, ly, y);
+        hy = f128_to_u128(y).hi;
+        ly = f128_to_u128(y).lo;
         iy = (hy >> 48) - (BIAS + 512);
     } else {
         iy = (hy >> 48) - BIAS;
@@ -154,14 +158,15 @@ remquol(long double x, long double y, int *quo)
     hx = (hx & 0xffff000000000000LL) | (_hx & 0x0000ffffffffffffLL);
     if (iy < LDBL_MIN_EXP) {
         hx = (hx & 0x0000ffffffffffffLL) | (uint64_t)(iy + BIAS + 512) << 48;
-        SET_LDOUBLE_WORDS64(x, hx, lx);
+        x = u128_to_f128((u128_t) { .hi = hx, .lo = lx });
         x = clang_barrier_float(x) * 0x1p-512L;
-        GET_LDOUBLE_WORDS64(hx, lx, x);
+        hx = f128_to_u128(x).hi;
+        lx = f128_to_u128(x).lo;
     } else {
         hx = (hx & 0x0000ffffffffffffLL) | (uint64_t)(iy + BIAS) << 48;
     }
     hx &= 0x7fffffffffffffffLL;
-    SET_LDOUBLE_WORDS64(x, hx, lx);
+    x = u128_to_f128((u128_t) { .hi = hx, .lo = lx });
 fixup:
     y = fabsl(y);
     /* round the quotient to nearest even; for tiny y, 0.5 y may round, compare 2x */
@@ -176,9 +181,9 @@ fixup:
         x = clang_barrier_float(x) - y;
     }
 
-    GET_LDOUBLE_MSW64(hx, x);
+    hx = f128_to_u128(x).hi;
     hx ^= (sx << 48);
-    SET_LDOUBLE_MSW64(x, hx);
+    x = u128_to_f128((u128_t) { .hi = hx, .lo = f128_to_u128(x).lo });
 
     q &= 0x7fffffff;
     *quo = (sxy ? -(int)q : (int)q);

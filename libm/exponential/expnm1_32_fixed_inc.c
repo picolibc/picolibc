@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -49,7 +49,7 @@
 float_t
 name(FUNC)(float_t x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
     uint32_t mx = (ax & 0x7fffff) | 0x800000;
     int      e = (int)(ax >> 23) - 127, k, i;
     uint64_t y;

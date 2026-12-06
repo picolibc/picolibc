@@ -49,15 +49,15 @@ log_tab_poly(float_t r)
     return r2 * float_f(-0.5) + r * r2 * (log_t[0] + r * log_t[1] + r2 * (log_t[2] + r * log_t[3]));
 }
 
-/* x = 2^k z, z in [LOG_TOFF, 2 LOG_TOFF), for positive finite x */
+/* x = 2^k z, z in [0.6875, 1.375) from LOG_TOFF_BITS, for positive finite x */
 static __always_inline int
 log_reduce(float_t x, fuint_t *iz, fuint_t *tmp, int maybe_subnormal)
 {
-    fuint_t ix = f_touint(x);
+    fuint_t ix = f_to_fuint(x);
     int     k = 0;
 
     if (maybe_subnormal && ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) {
-        ix = f_touint(clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG));
+        ix = f_to_fuint(clang_barrier_float(x) * float_f(MANT_SCALE));
         k = -FLOAT_MANT_DIG;
     }
     *tmp = ix - LOG_TOFF_BITS;
@@ -69,9 +69,9 @@ log_reduce(float_t x, fuint_t *iz, fuint_t *tmp, int maybe_subnormal)
 static __always_inline int
 log_z_near(fuint_t iz)
 {
-    return (__uint32_t)(iz >> 32) - (__uint32_t)(f_touint(float_f(1.0) - LOG_NEAR) >> 32)
-        < (__uint32_t)(f_touint(float_f(1.0) + LOG_NEAR) >> 32)
-        - (__uint32_t)(f_touint(float_f(1.0) - LOG_NEAR) >> 32);
+    return (__uint32_t)(iz >> 32) - (__uint32_t)(f_to_fuint(float_f(1.0) - LOG_NEAR) >> 32)
+        < (__uint32_t)(f_to_fuint(float_f(1.0) + LOG_NEAR) >> 32)
+        - (__uint32_t)(f_to_fuint(float_f(1.0) - LOG_NEAR) >> 32);
 }
 
 /*
@@ -104,7 +104,7 @@ static __always_inline float_t
 log_tab_far(fuint_t iz, fuint_t tmp, int k, int has_c, float_t c, float_t mhi, float_t mlo,
             float_t kshi, float_t kslo)
 {
-    float_t z = f_tofloat(iz), kd = (float_t)k, hi, lo, w;
+    float_t z = fuint_to_f(iz), kd = (float_t)k, hi, lo, w;
     int     i = (int)(tmp >> (52 - LOG_TBITS)) & ((1 << LOG_TBITS) - 1);
     float_t invc = name(_log_tab)[i].invc, logc = name(_log_tab)[i].logc;
     float_t r = fma_f(z, invc, float_f(-1.0));
@@ -136,7 +136,7 @@ static __always_inline float_t
 log_tab_finish(fuint_t iz, fuint_t tmp, int k, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {
     if (log_z_near(iz)) {
-        ff_t t = log1p_near(f_tofloat(iz) - float_f(1.0)); /* exact */
+        two_t t = log1p_near(fuint_to_f(iz) - float_f(1.0)); /* exact */
 
         return log_tab_sum(t.hi, t.lo, k, mhi, mlo, kshi, kslo);
     }
@@ -161,15 +161,15 @@ log_tab_finish(fuint_t iz, fuint_t tmp, int k, float_t mhi, float_t mlo, float_t
  * of log(z)
  */
 static __always_inline int
-log_core(float_t x, ff_t *y, int maybe_subnormal)
+log_core(float_t x, two_t *y, int maybe_subnormal)
 {
     fuint_t iz, tmp;
     int     k = log_reduce(x, &iz, &tmp, maybe_subnormal);
 
     if (log_z_near(iz)) {
-        *y = log1p_near(f_tofloat(iz) - float_f(1.0)); /* exact */
+        *y = log1p_near(fuint_to_f(iz) - float_f(1.0)); /* exact */
     } else {
-        float_t              z = f_tofloat(iz);
+        float_t              z = fuint_to_f(iz);
         int                  i = (int)(tmp >> (52 - LOG_TBITS)) & ((1 << LOG_TBITS) - 1);
         float_t              invc = name(_log_tab)[i].invc, logc = name(_log_tab)[i].logc;
         float_t              p = z * invc, pl = fma_f(z, invc, -p);
@@ -204,8 +204,8 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
      * zero, negative, subnormal, infinite or NaN; FLOAT_MIN and infinity
      * have zero low words
      */
-    if ((__uint32_t)(f_touint(x) >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)
-        >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)) {
+    if ((__uint32_t)(f_to_fuint(x) >> 32) - (__uint32_t)(f_to_fuint(FLOAT_MIN) >> 32)
+        >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - (__uint32_t)(f_to_fuint(FLOAT_MIN) >> 32)) {
         if (isnan(x))
             return clang_barrier_nan(x) + x;
         if (x == 0)
@@ -223,7 +223,7 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 static __noinline __unused float_t
 log1p_near_sum(float_t r, float_t c, int k)
 {
-    ff_t t = log1p_near(r);
+    two_t t = log1p_near(r);
 
     return log_tab_sum(t.hi, t.lo + c, k, float_f(1.0), float_f(0.0), LOG_LN2_HI, LOG_LN2_LO);
 }
@@ -233,7 +233,7 @@ log1p_near_sum(float_t r, float_t c, int k)
 static __always_inline float_t
 log1p_tiny(float_t x)
 {
-    if ((f_touint(x) >> 32 & 0x7fffffff) < (f_touint(FLOAT_MIN) >> 32))
+    if ((f_to_fuint(x) >> 32 & 0x7fffffff) < (f_to_fuint(FLOAT_MIN) >> 32))
         return fma_f(x, -x, x);
     return fma_f(x, x * float_f(-0.5), x);
 }
@@ -254,11 +254,12 @@ log1p_core(float_t x)
     /* u >= 2^-FLOAT_MANT_DIG is not subnormal */
     k = log_reduce(u, &iz, &tmp, 0);
     /* e 2^-k exactly; 2^-k is zero for k >= 1023, far below the result ulp */
-    sh = (__int32_t)((__uint32_t)(f_touint(float_f(1.0)) >> 32) - ((__uint32_t)k << 20));
+    sh = (__int32_t)((__uint32_t)(f_to_fuint(float_f(1.0)) >> 32) - ((__uint32_t)k << 20));
     sh &= ~(sh >> 31);
-    c = e * f_tofloat((fuint_t)(__uint32_t)sh << 32);
+    c = e * fuint_to_f((fuint_t)(__uint32_t)sh << 32);
     if (log_z_near(iz)) {
-        r = f_tofloat(iz) - float_f(1.0); /* exact */
+        r = fuint_to_f(iz) - float_f(1.0); /* exact */
+        /* c / z = c (1 - r + r^2) */
         return log1p_near_sum(r, c * fma_f(r, r - float_f(1.0), float_f(1.0)), k);
     }
     return log_tab_far(iz, tmp, k, 1, c, float_f(1.0), float_f(0.0), LOG_LN2_HI, LOG_LN2_LO);

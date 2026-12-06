@@ -34,20 +34,22 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
+#include "tan_ff.h"
+#include "trig_64_fixed.h"
 
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 
 /* tan(x) as hi + lo for finite x, for ctan and ctanh */
-ff_t
+two_t
 name(_tan_ff)(__float64 x)
 {
     uint64_t u;
     int      n, e, neg;
-    ff_t     t;
+    two_t    t;
 
-    if ((asuint64(x) & 0x7fffffffffffffffULL) < 0x3e40000000000000ULL) /* |x| < 2^-27 */
-        return (ff_t) { x, x * x * x * 0x1.5555555555555p-2 };
+    if ((f64_to_u64(x) & 0x7fffffffffffffffULL) < 0x3e40000000000000ULL) /* |x| < 2^-27 */
+        return (two_t) { x, x * x * x * 0x1.5555555555555p-2 };
     n = __math_sin_reduce_fixed(x, &u, &e, &neg);
     t.hi = __math_tan_kernel_fixed(u, e, neg, n, &t.lo);
     return t;

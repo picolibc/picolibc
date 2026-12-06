@@ -24,11 +24,9 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if defined(_NEED_FLOAT_HUGE)
-
-#include "math_ld.h"
 
 long double
 roundl(long double x)

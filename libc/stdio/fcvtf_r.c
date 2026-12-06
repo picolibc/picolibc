@@ -62,7 +62,7 @@ fcvtf_r(float invalue, int ndecimal, int *decpt, int *sign, char *buf, size_t le
          */
         if (ndecimal < 0)
             dtoa_decimal = 0;
-        ndigit = __ftoa_engine(asuint(invalue), &dtoa, FTOA_MAX_DIG, true, ndecimal);
+        ndigit = __ftoa_engine(f32_to_u32(invalue), &dtoa, FTOA_MAX_DIG, true, ndecimal);
         *sign = !!(dtoa.flags & DTOA_MINUS);
 
         /*

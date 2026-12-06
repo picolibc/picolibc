@@ -45,26 +45,26 @@
  * r^2/2 exactly for lgamma and tgamma, which multiply log(x) by x
  */
 static __always_inline int
-log_core(float_t x, ff_t *y, int maybe_subnormal)
+log_core(float_t x, two_t *y, int maybe_subnormal)
 {
     float_t z, c, u, rh, rl, q, invc;
-    ff_t    p, t;
+    two_t   p, t;
     int     k, i, j;
 
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
     {
-        fuint_t ix = f_touint(x), tmp;
+        fuint_t ix = f_to_fuint(x), tmp;
 
         k = 0;
         if (maybe_subnormal && ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) {
             /* subnormal */
-            x = clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
-            ix = f_touint(x);
+            x = clang_barrier_float(x) * float_f(MANT_SCALE);
+            ix = f_to_fuint(x);
             k = -FLOAT_MANT_DIG;
         }
-        tmp = ix - f_touint(LOG_OFF);
+        tmp = ix - f_to_fuint(LOG_OFF);
         k += (int)((fint_t)tmp >> FLOAT_PAYLOAD_DIG);
-        z = f_tofloat(ix - (tmp & ((fuint_t)-1 << FLOAT_PAYLOAD_DIG)));
+        z = fuint_to_f(ix - (tmp & ((fuint_t)-1 << FLOAT_PAYLOAD_DIG)));
     }
 #else
     (void)maybe_subnormal;
@@ -88,11 +88,11 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
     for (i = LOG_A_N - 2; i >= 0; i--)
         q = log_a[i] + rh * q;
     /* |log(c)| > |rh| except for c = 1, where log(c) = 0 */
-    t = f_add_f_fast(log_tab[j].logc_hi, rh);
+    t = f_add_f_ord(log_tab[j].logc_hi, rh);
 #ifdef LOG_CORE_EXACT
     {
         /* -r^2/2 exactly, and the cross term, for callers multiplying by large x */
-        ff_t r2 = log_two_prod(rh, rh), u;
+        two_t r2 = log_two_prod(rh, rh), u;
 
         u = f_add_f(t.hi, float_f(-0.5) * r2.hi);
         u.lo += t.lo + LOG_TAB_LO(j) + (rl - rh * rl) + (float_f(-0.5) * r2.lo + r2.hi * rh * q);
@@ -112,16 +112,16 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
 static __always_inline float_t
 log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {
-    ff_t y, p;
-    int  k;
+    two_t y, p;
+    int   k;
 
     /* zero, negative, subnormal, infinite or NaN */
 #if FLOAT_LEN == 32
-    if (f_touint(x) - f_touint(FLOAT_MIN) >= (fuint_t)FLOAT_EXP_MASK - f_touint(FLOAT_MIN)) {
+    if (f_to_fuint(x) - f_to_fuint(FLOAT_MIN) >= (fuint_t)FLOAT_EXP_MASK - f_to_fuint(FLOAT_MIN)) {
 #elif FLOAT_LEN == 64
     /* the low words of FLOAT_MIN and infinity are zero */
-    if ((__uint32_t)(f_touint(x) >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)
-        >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - (__uint32_t)(f_touint(FLOAT_MIN) >> 32)) {
+    if ((__uint32_t)(f_to_fuint(x) >> 32) - (__uint32_t)(f_to_fuint(FLOAT_MIN) >> 32)
+        >= (__uint32_t)(FLOAT_EXP_MASK >> 32) - (__uint32_t)(f_to_fuint(FLOAT_MIN) >> 32)) {
 #else
     if (isnan(x) || x < FLOAT_MIN || isinf(x)) {
 #endif
@@ -144,7 +144,7 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
     if (k != 0) {
         float_t kd = (float_t)k;
 
-        p = f_add_f_fast(kd * kshi, y.hi);
+        p = f_add_f_ord(kd * kshi, y.hi);
         return p.hi + (p.lo + y.lo + kd * kslo);
     }
     return y.hi + y.lo;
@@ -157,15 +157,16 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 static __always_inline float_t
 log1p_core(float_t x)
 {
-    ff_t    y;
+    two_t   y;
     float_t u, e;
     int     k;
 
 #if FLOAT_LEN == 32
-    if ((f_touint(x) & 0x7fffffff) < f_touint(LOG_NEAR)) {
+    if ((f_to_fuint(x) & 0x7fffffff) < f_to_fuint(LOG_NEAR)) {
 #elif FLOAT_LEN == 64
     /* LOG_NEAR has a zero low word */
-    if (((__uint32_t)(f_touint(x) >> 32) & 0x7fffffff) < (__uint32_t)(f_touint(LOG_NEAR) >> 32)) {
+    if (((__uint32_t)(f_to_fuint(x) >> 32) & 0x7fffffff)
+        < (__uint32_t)(f_to_fuint(LOG_NEAR) >> 32)) {
 #else
     if (name(fabs)(x) < LOG_NEAR) {
 #endif
@@ -181,11 +182,11 @@ log1p_core(float_t x)
         e = (x - (u - b)) + (float_f(1.0) - b);
     }
 #elif FLOAT_LEN == 32
-    e = (fint_t)f_touint(x) > (fint_t)f_touint(float_f(1.0)) ? float_f(1.0) - (u - x)
-                                                             : x - (u - float_f(1.0));
+    e = (fint_t)f_to_fuint(x) > (fint_t)f_to_fuint(float_f(1.0)) ? float_f(1.0) - (u - x)
+                                                                 : x - (u - float_f(1.0));
 #elif FLOAT_LEN == 64
-    /* x > 1 or x in (1, 1 + 2^-20), where either form is exact */
-    e = (__int32_t)(f_touint(x) >> 32) >= (__int32_t)(f_touint(float_f(1.0)) >> 32)
+    /* x >= 1 from the high word; at x = 1 either form is exact */
+    e = (__int32_t)(f_to_fuint(x) >> 32) >= (__int32_t)(f_to_fuint(float_f(1.0)) >> 32)
         ? float_f(1.0) - (u - x)
         : x - (u - float_f(1.0));
 #else
@@ -196,7 +197,7 @@ e = x > float_f(1.0) ? float_f(1.0) - (u - x) : x - (u - float_f(1.0));
     y.lo += e / u;
     if (k != 0) {
         float_t kd = (float_t)k;
-        ff_t    p = f_add_f_fast(kd * LOG_LN2_HI, y.hi);
+        two_t   p = f_add_f_ord(kd * LOG_LN2_HI, y.hi);
 
         return p.hi + (p.lo + y.lo + kd * LOG_LN2_LO);
     }

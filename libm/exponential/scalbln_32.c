@@ -13,7 +13,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 static const float two25 = 3.355443200e+07, /* 0x4c000000 */
     twom25 = 2.9802322388e-08;              /* 0x33000000 */
@@ -25,14 +25,14 @@ scalblnf(float x, long int n)
     uint32_t  hx;
     long int  k;
 
-    GET_FLOAT_WORD(ix, x);
+    ix = f32_to_u32(x);
     hx = ix & 0x7fffffff;
     k = hx >> 23; /* extract exponent */
     if (k == 0) { /* 0 or subnormal x */
         if (hx == 0)
             return x; /* +-0 */
         x = clang_barrier_float(x) * two25;
-        GET_FLOAT_WORD(ix, x);
+        ix = f32_to_u32(x);
         k = ((ix & 0x7f800000) >> 23) - 25;
         if (n < -50000)
             return __math_uflowf(ix < 0); /*underflow*/
@@ -46,13 +46,13 @@ scalblnf(float x, long int n)
         return __math_oflowf(ix < 0); /* overflow  */
     if (k > 0)                        /* normal result */
     {
-        SET_FLOAT_WORD(x, (ix & 0x807fffff) | (k << 23));
+        x = u32_to_f32((ix & 0x807fffff) | (k << 23));
         return x;
     }
     if (k <= -25)
         return __math_uflowf(ix < 0); /*underflow*/
     k += 25;                          /* subnormal result */
-    SET_FLOAT_WORD(x, (ix & 0x807fffff) | (k << 23));
+    x = u32_to_f32((ix & 0x807fffff) | (k << 23));
     return check_uflowf(x * twom25);
 }
 

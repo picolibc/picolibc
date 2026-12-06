@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -48,14 +48,11 @@
 float_t
 name(cospi)(float_t x)
 {
-    float_t   ax = name(fabs)(x), r;
-    __int32_t ix;
-    int       k, neg;
-    double    v;
+    float_t ax = name(fabs)(x), r;
+    int     k, neg;
+    double  v;
 
-    GET_EXP(ix, x);
-
-    if (EXP_IS_NONFINITE(ix))
+    if (!f_is_finite(x))
         return kernel(__math_invalid)(x);
 
     /*

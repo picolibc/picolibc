@@ -23,7 +23,7 @@
  * for scalbn(), so we don't use this routine.
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if defined(_NEED_FLOAT_HUGE)
 

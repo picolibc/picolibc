@@ -61,7 +61,7 @@ log_dbl(uint64_t iz)
     /* LOGD_OFF as double bits */
     uint64_t tmp = iz - (((uint64_t)LOGD_OFF + ((uint64_t)(0x3ff - 0x7f) << 23)) << 29);
     int      i = (int)(tmp >> (52 - LOGD_BITS)) & ((1 << LOGD_BITS) - 1);
-    double   r = asfloat64(iz - (tmp & ((uint64_t)0xfff << 52))) * logd_tab[i].invc - 1.0;
+    double   r = u64_to_f64(iz - (tmp & ((uint64_t)0xfff << 52))) * logd_tab[i].invc - 1.0;
 
     return logd_tab[i].logc
         + (double)((int64_t)tmp >> 52) * ((double)LOG_LN2_HI + (double)LOG_LN2_LO)
@@ -78,7 +78,7 @@ log_dbl_scaled(__uint32_t ix, int k, float_t mhi, float_t mlo, float_t kshi, flo
 
     k += (__int32_t)tmp >> FLOAT_PAYLOAD_DIG;
     y = logd_tab[i].logc
-        + log_dbl_poly((double)f_tofloat(ix - (tmp & ((__uint32_t)-1 << FLOAT_PAYLOAD_DIG)))
+        + log_dbl_poly((double)fuint_to_f(ix - (tmp & ((__uint32_t)-1 << FLOAT_PAYLOAD_DIG)))
                            * logd_tab[i].invc
                        - 1.0);
     if (mhi != float_f(1.0))
@@ -102,17 +102,17 @@ log_dbl_special(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
     if (isinf(x))
         return x;
     /* subnormal */
-    return log_dbl_scaled(f_touint(x * (float_t)((__uint32_t)1 << FLOAT_MANT_DIG)), -FLOAT_MANT_DIG,
-                          mhi, mlo, kshi, kslo);
+    return log_dbl_scaled(f_to_fuint(x * (float_t)((__uint32_t)1 << FLOAT_MANT_DIG)),
+                          -FLOAT_MANT_DIG, mhi, mlo, kshi, kslo);
 }
 
 /* k ks + y m as for log_core_inc.c, with the pairs summed in double */
 static __always_inline float_t
 log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {
-    __uint32_t ix = f_touint(x);
+    __uint32_t ix = f_to_fuint(x);
 
-    if (unlikely(ix - f_touint(FLOAT_MIN) >= (__uint32_t)FLOAT_EXP_MASK - f_touint(FLOAT_MIN)))
+    if (unlikely(ix - f_to_fuint(FLOAT_MIN) >= (__uint32_t)FLOAT_EXP_MASK - f_to_fuint(FLOAT_MIN)))
         return log_dbl_special(x, mhi, mlo, kshi, kslo);
     return log_dbl_scaled(ix, 0, mhi, mlo, kshi, kslo);
 }
@@ -124,10 +124,10 @@ log1p_core(float_t x)
     double d = (double)x;
 
     /* subnormal: log1p(x) rounds to x; x * x raises underflow and inexact */
-    if (unlikely((f_touint(x) & 0x7fffffff) < f_touint(FLOAT_MIN)))
+    if (unlikely((f_to_fuint(x) & 0x7fffffff) < f_to_fuint(FLOAT_MIN)))
         return x - clang_barrier_float(x) * x;
-    if (d > (double)f_tofloat(LOGD_OFF + (LOGD_ONE << (23 - LOGD_BITS))) - 1.0
-        && d < (double)f_tofloat(LOGD_OFF + ((LOGD_ONE + 1) << (23 - LOGD_BITS))) - 1.0)
+    if (d > (double)fuint_to_f(LOGD_OFF + (LOGD_ONE << (23 - LOGD_BITS))) - 1.0
+        && d < (double)fuint_to_f(LOGD_OFF + ((LOGD_ONE + 1) << (23 - LOGD_BITS))) - 1.0)
         return (float_t)log_dbl_poly(d);
-    return (float_t)log_dbl(asuint64(1.0 + d));
+    return (float_t)log_dbl(f64_to_u64(1.0 + d));
 }

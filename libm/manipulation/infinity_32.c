@@ -11,14 +11,14 @@ is preserved.
  * Added by Cygnus Support.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 infinityf(void)
 {
     float x;
 
-    SET_FLOAT_WORD(x, 0x7f800000);
+    x = u32_to_f32(0x7f800000);
     return x;
 }
 

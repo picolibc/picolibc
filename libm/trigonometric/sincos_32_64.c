@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -48,11 +48,11 @@
 void
 name(sincos)(float_t x, float_t *s, float_t *c)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
     double   r, sv, cv, t;
     int      n = 0;
 
-    if (ax <= asuint(RP_PIO4_HI)) {
+    if (ax <= f32_to_u32(RP_PIO4_HI)) {
         if (ax == 0) {
             *s = x;
             *c = 1.0f;

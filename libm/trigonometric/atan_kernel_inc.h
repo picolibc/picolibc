@@ -64,7 +64,7 @@ itrig_recip(float_t d)
 }
 
 /* n / d as hi + lo, with the low parts nl and dl optional */
-static __always_inline ff_t
+static __always_inline two_t
 atan_div(float_t n, float_t nl, float_t d, float_t dl, bool use_nl, bool use_dl)
 {
     float_t r = itrig_recip(d);
@@ -72,7 +72,7 @@ atan_div(float_t n, float_t nl, float_t d, float_t dl, bool use_nl, bool use_dl)
 #ifdef __FAST_FMA_F
     float_t e = itrig_fma(-t, d, n);
 #else
-    ff_t    p = f_mul_f(t, d);
+    two_t   p = f_mul_f_special(t, d);
     float_t e = (n - p.hi) - p.lo;
 #endif
 
@@ -80,7 +80,7 @@ atan_div(float_t n, float_t nl, float_t d, float_t dl, bool use_nl, bool use_dl)
         e += nl;
     if (use_dl)
         e -= t * dl;
-    return (ff_t) { .hi = t, .lo = e * r };
+    return (two_t) { .hi = t, .lo = e * r };
 }
 
 /*
@@ -88,7 +88,7 @@ atan_div(float_t n, float_t nl, float_t d, float_t dl, bool use_nl, bool use_dl)
  * cheaper than a float compare on most targets
  */
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
-#define ATAN_KEY(a)   ((uint32_t)(f_touint(a) >> (FLOAT_LEN - 32)))
+#define ATAN_KEY(a)   ((uint32_t)(f_to_fuint(a) >> (FLOAT_LEN - 32)))
 #define ATAN_KEY_EXP  (FLOAT_LEN == 32 ? 23 : 20)
 #define ATAN_LT(a, c) (ATAN_KEY(a) < ATAN_KEY(c))
 #else
@@ -100,10 +100,10 @@ atan_div(float_t n, float_t nl, float_t d, float_t dl, bool use_nl, bool use_dl)
  * atan(a) = atan(c) + atan((a - c) / (1 + a c)) for c = 1/2, 1, 3/2, inf
  * from a = 7/16, 11/16, 19/16 and 39/16 up, which keeps |t| <= 7/16
  */
-static __always_inline ff_t
+static __always_inline two_t
 atan_ff_b(float_t a, float_t b, bool has_b)
 {
-    ff_t    t, e;
+    two_t   t, e;
     float_t z, r, lo;
     int     i, k;
 
@@ -116,8 +116,8 @@ atan_ff_b(float_t a, float_t b, bool has_b)
         } else {
             k = 2;
             if (has_b) {
-                e = f_mul_f(float_f(1.5), a);
-                t = f_add_f_fast(e.hi, float_f(1.0));
+                e = f_mul_f_special(float_f(1.5), a);
+                t = f_add_f_ord(e.hi, float_f(1.0));
                 t.lo += e.lo + float_f(1.5) * b;
                 t = atan_div(a - float_f(1.5), b, t.hi, t.lo, true, true);
             } else {
@@ -134,13 +134,13 @@ atan_ff_b(float_t a, float_t b, bool has_b)
         t = atan_div(a - float_f(1.0), b, e.hi, e.lo, has_b, true);
     } else if (!ATAN_LT(a, float_f(0.4375))) {
         k = 0;
-        e = f_add_f_fast(float_f(2.0), a);
+        e = f_add_f_ord(float_f(2.0), a);
         if (has_b)
             e.lo += b;
         t = atan_div(float_f(2.0) * a - float_f(1.0), float_f(2.0) * b, e.hi, e.lo, has_b, true);
     } else {
         k = -1;
-        t = (ff_t) { .hi = a, .lo = b };
+        t = (two_t) { .hi = a, .lo = b };
     }
 
     z = t.hi * t.hi;
@@ -157,17 +157,17 @@ atan_ff_b(float_t a, float_t b, bool has_b)
     if (k >= 2) {
         if (has_b)
             lo += t.lo - t.lo * z;
-        return (ff_t) { .hi = atan_hi[k], .lo = t.hi + (lo + atan_lo[k]) };
+        return (two_t) { .hi = atan_hi[k], .lo = t.hi + (lo + atan_lo[k]) };
     }
 #endif
     lo += t.lo - t.lo * z;
     /* lo is not normalized; callers add the two or subtract them exactly from pi */
     if (k < 0)
-        return (ff_t) { .hi = t.hi, .lo = lo };
+        return (two_t) { .hi = t.hi, .lo = lo };
     /* below, sum atan(c) + t exactly */
-    e = f_add_f_fast(atan_hi[k], t.hi);
+    e = f_add_f_ord(atan_hi[k], t.hi);
     lo += e.lo + atan_lo[k];
-    return (ff_t) { .hi = e.hi, .lo = lo };
+    return (two_t) { .hi = e.hi, .lo = lo };
 }
 
 #define atan_ff(a, b) atan_ff_b(a, b, true)

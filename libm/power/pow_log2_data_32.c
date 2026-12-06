@@ -26,11 +26,50 @@
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #if !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
 
-#include "math_config.h"
+#include "pow_log2_data_32.h"
 
+/*
+ * log2(x) = k + log2(c) + log2(z/c), log2(z/c) = poly(z/c - 1), with z in
+ * [0x1.66p-1, 0x1.66p+0) split into 16 subintervals: invc is 1/c rounded for
+ * c the midpoint of the first and last float in the subinterval and logc is
+ * log2(c) rounded, except that the subinterval holding 1 uses c = 1 and ARM
+ * tweaked invc for the one above it to avoid cancellation, from nickle:
+ *
+ *   int n = 16;
+ *   int off = 0x3f330000;
+ *   rational exact(real x) { return x == 0 ? 0 : mantissa(x) * 2**exponent(x); }
+ *   rational dbl(real x) { return exact(imprecise(x, 53)); }
+ *   string hex(rational x) {
+ *           if (x == 0)
+ *                   return "0x0p+0";
+ *           string s = x < 0 ? "-" : "";
+ *           x = abs(x);
+ *           int e = 0;
+ *           while (x >= 2**(e + 1)) e++;
+ *           while (x < 2**e) e--;
+ *           string m = sprintf("%013x", x / 2**e * 2**52 - 2**52);
+ *           while (String::length(m) > 0 && m[String::length(m) - 1] == '0')
+ *                   m = String::substr(m, 0, String::length(m) - 1);
+ *           return sprintf("%s0x1%s%sp%s%d", s, m == "" ? "" : ".", m,
+ *                          e < 0 ? "-" : "+", abs(e));
+ *   }
+ *   rational fromf(int b) { return ((b & 0x7fffff) | 0x800000) * 2**((b >> 23) - 150); }
+ *   printf("  .tab = {\n");
+ *   for (int i = 0; i < n; i++) {
+ *           rational lo = fromf(off + (i << 19)), hi = fromf(off + ((i + 1) << 19) - 1);
+ *           rational invc = dbl(2 / (lo + hi));
+ *           if (lo <= 1 && 1 <= hi)
+ *                   invc = 1;
+ *           if (i == 10)
+ *                   invc = 0x1.e608cfd9a47acp-1;
+ *           real l = -Math::log(imprecise(invc, 256)) / Math::log(imprecise(2, 256));
+ *           printf("  { %s, %s * POWF_SCALE },\n", hex(invc), hex(dbl(l)));
+ *   }
+ *   printf("  },\n");
+ */
 const struct powf_log2_data __powf_log2_data = {
   .tab = {
   { 0x1.661ec79f8f3bep+0, -0x1.efec65b963019p-2 * POWF_SCALE },
@@ -50,9 +89,37 @@ const struct powf_log2_data __powf_log2_data = {
   { 0x1.886e6037841edp-1, 0x1.88e9c2c1b9ff8p-2 * POWF_SCALE },
   { 0x1.767dcf5534862p-1, 0x1.ce0a44eb17bccp-2 * POWF_SCALE },
   },
+  /*
+   * log2(1 + r) = A[4] r + A[3] r² + ... + A[0] r⁵ for r in [-0x1.d63cep-6, 0x1.df562p-6],
+   * relative error 0x1.d3f9bcp-33, from Sollya (ARM's greedy fit: remez, round the lowest
+   * coefficient to double, fix it, repeat):
+   *
+   *   prec = 165!;
+   *   display = hexadecimal!;
+   *   deg = 4;
+   *   a = -0x1.d63cep-6;
+   *   b = 0x1.df562p-6;
+   *   ln2 = evaluate(log(2), 0);
+   *   f = 0;
+   *   for i from 0 to 60 do f = f + (-x)^i / (i + 1);
+   *   f = f / ln2;
+   *   approx = proc(poly, d) {
+   *       return remez(1 - poly(x) / f(x), deg - d, [a; b], x^d / f(x), 1e-10);
+   *   };
+   *   poly = 0;
+   *   for i from 0 to deg do {
+   *       p = roundcoefficients(approx(poly, i), [|D...|]);
+   *       poly = poly + x^i * coeff(p, 0);
+   *   };
+   *   print("  .poly = {");
+   *   for i from deg to 0 by -1 do print("  " @ coeff(poly, i) @ " * POWF_SCALE,");
+   *   print("  }");
+   */
   .poly = {
-  0x1.27616c9496e0bp-2 * POWF_SCALE, -0x1.71969a075c67ap-2 * POWF_SCALE,
-  0x1.ec70a6ca7baddp-2 * POWF_SCALE, -0x1.7154748bef6c8p-1 * POWF_SCALE,
+  0x1.27616c9589c4dp-2 * POWF_SCALE,
+  -0x1.71969a074563cp-2 * POWF_SCALE,
+  0x1.ec70a6ca7b8b9p-2 * POWF_SCALE,
+  -0x1.7154748bef6e6p-1 * POWF_SCALE,
   0x1.71547652ab82bp0 * POWF_SCALE,
   }
 };

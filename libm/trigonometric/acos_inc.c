@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -49,7 +49,7 @@ float_t
 ITRIG_NAME(acos)(float_t x)
 {
     float_t a = name(fabs)(x), z, s, ss, c, r, h;
-    ff_t    pi = { .hi = ITRIG_PI_HI, .lo = ITRIG_PI_LO };
+    two_t   pi = { .hi = ITRIG_PI_HI, .lo = ITRIG_PI_LO };
     /* testing |x| < 1/2 first leaves the common small case one test */
     int     small = ITRIG_LT_KEEP(a, float_f(0.5));
 
@@ -68,7 +68,7 @@ ITRIG_NAME(acos)(float_t x)
 #ifdef ITRIG_PI_SCALE
     {
         /* pi/2 - x exactly as hi + lo */
-        ff_t d = f_add_f(float_f(0.5) * pi.hi, -x);
+        two_t d = f_add_f(float_f(0.5) * pi.hi, -x);
 
         return ITRIG_RET(d.hi, d.lo + (float_f(0.5) * pi.lo - x * z * r));
     }
@@ -80,7 +80,7 @@ ITRIG_NAME(acos)(float_t x)
 #ifdef __FAST_FMA_F
     c = itrig_fma(-s, s, z) / ss;
 #else
-    ff_t p = f_mul_f(s, s);
+    two_t p = f_mul_f_special(s, s);
 
     c = ((z - p.hi) - p.lo) / ss;
 #endif

@@ -34,14 +34,61 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
+#include "../exponential/log_32_fixed.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
+
+/*
+ * acoshf(x) for finite x > 1. Below 1 + 2^-5, sqrt(2d) (1 + p) from a
+ * polynomial in d = x - 1; up to 2^12, ln(x + sqrt(x^2 - 1)) with x^2 - 1
+ * exact and its square root to 32 bits; beyond, ln(2x)
+ */
+static __always_inline float
+__math_acoshf_fixed(uint32_t ix)
+{
+    /*
+     * acosh(1 + d)/√(2d) − 1 for d ≤ 2^-5, as Q31, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-5];
+     *   f = acosh(1 + x) / sqrt(2 * x) - 1;
+     *   p = fpminimax(f, [|1,...,4|], [|31,31,31,31|], I, fixed, absolute);
+     *   for i from 4 to 2 by -1 do print(round(coeff(p, i) * 2^31, 300, RN) @ ",");
+     *   print(round(coeff(p, 1) * 2^31, 300, RN));
+     */
+    static const int32_t acosh_c[4] = { 4020272, -11984322, 40265359, -178956971 };
+    uint32_t             m = (ix & 0x7fffff) | 0x800000;
+    int                  e = (int)(ix >> 23) - 127, i, sh;
+    uint64_t             n;
+
+    if (e == 0 && m < 0x840000) {
+        /* d = k 2^-23, d as Q32, sqrt(2d) = sqrt(k 2^sh) 2^(-11 - sh/2) */
+        uint32_t k = m - 0x800000, q;
+        uint32_t d = k << 9;
+        int32_t  p = acosh_c[0];
+
+        sh = (int)stdc_leading_zeros((uint64_t)k) & ~1;
+        q = u64_isqrt((uint64_t)k << sh);
+        for (i = 1; i < 4; i++)
+            p = acosh_c[i] + s32_mulhi_u32(p, d);
+        p = s32_mulhi_u32(p, d);
+        return __math_u64_to_float(((uint64_t)q << 31) + (uint64_t)((int64_t)q * p), -42 - sh / 2,
+                                   0);
+    }
+    if (e < 12) {
+        /* x^2 - 1 = n 2^(2e - 46) */
+        n = (uint64_t)m * m - (1ULL << (46 - 2 * e));
+        sh = (int)stdc_leading_zeros(n) & ~1;
+        return __math_logf_sum(m, u64_isqrt(n << sh), e, sh);
+    }
+    return __math_logf_core(m << 8, e + 1, 0xb17217f8, 0); /* ln 2 as Q32 */
+}
 
 float
 name(acosh)(float x)
 {
-    uint32_t ix = asuint(x);
+    uint32_t ix = f32_to_u32(x);
 
     if ((ix & 0x7fffffff) > 0x7f800000) /* NaN */
         return __math_quietf(x);

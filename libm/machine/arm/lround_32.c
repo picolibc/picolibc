@@ -36,7 +36,7 @@
 /* Armv8 and M-profile double precision FPUs (FPv5) have VCVTA */
 #if (__ARM_ARCH >= 8 || (__ARM_ARCH_PROFILE == 'M' && (__ARM_FP & 0x8))) && (__ARM_FP & 0x4) \
     && __SIZEOF_LONG__ == 4
-#include "math_config.h"
+#include "local-math.h"
 
 long
 lroundf(float x)

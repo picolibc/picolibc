@@ -33,7 +33,8 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
+#include "rem_half.h"
 
 #ifdef float_t
 

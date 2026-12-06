@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
@@ -43,7 +43,7 @@
 float
 name(cos)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, w, sign;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff, w, sign;
     uint64_t a;
     int64_t  r;
     int      n;
@@ -54,7 +54,7 @@ name(cos)(float x)
         return 1.0f;
     n = trig_fixed_reduce(ix, &r) + 1;
     w = trig_fixed_abs32(r, &a);
-    w = __mulhi32(w, w);
+    w = u32_mulhi_u32(w, w);
     sign = (uint32_t)(n & 2) << 30;
     if (n & 1)
         return trig_fixed_cos(w, sign);

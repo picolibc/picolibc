@@ -13,7 +13,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 static const float zero = 0.0;
 
@@ -22,8 +22,8 @@ static const float zero = 0.0;
 #define GT(a, b) ((a) > (b))
 #define GE(a, b) ((a) >= (b))
 #else
-#define GT(a, b) ((int32_t)asuint(a) > (int32_t)asuint(b))
-#define GE(a, b) ((int32_t)asuint(a) >= (int32_t)asuint(b))
+#define GT(a, b) ((int32_t)f32_to_u32(a) > (int32_t)f32_to_u32(b))
+#define GE(a, b) ((int32_t)f32_to_u32(a) >= (int32_t)f32_to_u32(b))
 #endif
 
 float
@@ -33,26 +33,27 @@ remainderf(float x, float p)
     __uint32_t sx;
     float      p_half;
 
-    GET_FLOAT_WORD(hx, x);
-    GET_FLOAT_WORD(hp, p);
+    hx = f32_to_u32(x);
+    hp = f32_to_u32(p);
     sx = hx & 0x80000000;
     hp &= 0x7fffffff;
     hx &= 0x7fffffff;
 
     /* purge off exception values */
-    if (FLT_UWORD_IS_NAN(hx) || FLT_UWORD_IS_NAN(hp))
+    if ((hx > 0x7f800000) || (hp > 0x7f800000))
         return x + p;
 
     if (isinf(x) || hp == 0)
         return __math_invalidf(x);
 
-    if (hp <= FLT_UWORD_HALF_MAX)
+    if (hp <= 0x7effffff)
         x = fmodf(x, p + p); /* now x < 2p */
     /* |x| == |p| (hx still holds the original |x|) */
     if ((hx - hp) == 0)
         return zero * x;
     x = fabsf(x);
     p = fabsf(p);
+    /* p below 2^-125: 0.5 p may round, compare 2x */
     if (hp < 0x01000000) {
         if (GT(clang_barrier_float(x) + x, p)) {
             x = clang_barrier_float(x) - p;
@@ -60,15 +61,15 @@ remainderf(float x, float p)
                 x = clang_barrier_float(x) - p;
         }
     } else {
-        p_half = (float)0.5 * clang_barrier_float(p);
+        p_half = 0.5f * clang_barrier_float(p);
         if (GT(x, p_half)) {
             x = clang_barrier_float(x) - p;
             if (GE(x, p_half))
                 x = clang_barrier_float(x) - p;
         }
     }
-    GET_FLOAT_WORD(hx, x);
-    SET_FLOAT_WORD(x, hx ^ sx);
+    hx = f32_to_u32(x);
+    x = u32_to_f32(hx ^ sx);
     return x;
 }
 

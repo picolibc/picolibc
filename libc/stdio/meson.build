@@ -33,7 +33,7 @@
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
-# math_config.h and local-int128.h
+# local-math-bits.h and local-int128.h
 inc = [inc, include_directories('../../libm/common')]
 
 srcs_stdio = [

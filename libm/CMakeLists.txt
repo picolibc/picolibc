@@ -55,6 +55,74 @@ picolibc_sources(
   support/inv_pi_128.c
   support/rsqrt_tab.c
   support/mulhi64.c
+  support/pair_f_add_f_32.c
+  support/pair_f_add_f_64.c
+  support/pair_f_add_f_80.c
+  support/pair_f_add_f_128.c
+  support/pair_f_mul_f_32.c
+  support/pair_f_mul_f_64.c
+  support/pair_f_mul_f_80.c
+  support/pair_f_mul_f_128.c
+  support/pair_f_mul_f_big_32.c
+  support/pair_f_mul_f_big_64.c
+  support/pair_f_mul_f_big_80.c
+  support/pair_f_mul_f_big_128.c
+  support/pair_f_mul_f_err_32.c
+  support/pair_f_mul_f_err_64.c
+  support/pair_f_mul_f_err_80.c
+  support/pair_f_mul_f_err_128.c
+  support/pair_f_mul_f_scaled_32.c
+  support/pair_f_mul_f_scaled_64.c
+  support/pair_f_mul_f_scaled_80.c
+  support/pair_f_mul_f_scaled_128.c
+  support/pair_f_mul_f_special_32.c
+  support/pair_f_mul_f_special_64.c
+  support/pair_f_mul_f_special_80.c
+  support/pair_f_mul_f_special_128.c
+  support/pair_f_scale_tiny_32.c
+  support/pair_f_scale_tiny_64.c
+  support/pair_f_scale_tiny_80.c
+  support/pair_f_scale_tiny_128.c
+  support/pair_f_split_big_32.c
+  support/pair_f_split_big_64.c
+  support/pair_f_split_big_80.c
+  support/pair_f_split_big_128.c
+  support/pair_two_add_two_32.c
+  support/pair_two_add_two_64.c
+  support/pair_two_add_two_80.c
+  support/pair_two_add_two_128.c
+  support/pair_two_div_f_special_32.c
+  support/pair_two_div_f_special_64.c
+  support/pair_two_div_f_special_80.c
+  support/pair_two_div_f_special_128.c
+  support/pair_two_div_two_32.c
+  support/pair_two_div_two_64.c
+  support/pair_two_div_two_80.c
+  support/pair_two_div_two_128.c
+  support/pair_two_div_two_special_32.c
+  support/pair_two_div_two_special_64.c
+  support/pair_two_div_two_special_80.c
+  support/pair_two_div_two_special_128.c
+  support/pair_two_mul_f_32.c
+  support/pair_two_mul_f_64.c
+  support/pair_two_mul_f_80.c
+  support/pair_two_mul_f_128.c
+  support/pair_two_mul_f_special_32.c
+  support/pair_two_mul_f_special_64.c
+  support/pair_two_mul_f_special_80.c
+  support/pair_two_mul_f_special_128.c
+  support/pair_two_mul_two_32.c
+  support/pair_two_mul_two_64.c
+  support/pair_two_mul_two_80.c
+  support/pair_two_mul_two_128.c
+  support/pair_two_mul_two_special_32.c
+  support/pair_two_mul_two_special_64.c
+  support/pair_two_mul_two_special_80.c
+  support/pair_two_mul_two_special_128.c
+  support/pair_two_sqrt_32.c
+  support/pair_two_sqrt_64.c
+  support/pair_two_sqrt_80.c
+  support/pair_two_sqrt_128.c
   support/two_over_pi_32.c
   support/two_over_pi_64.c
   support/two_over_pi_ld.c

@@ -34,7 +34,7 @@ POSSIBILITY OF SUCH DAMAGE.
  */
 
 #include "local-complex.h"
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 cimagf(float complex z)

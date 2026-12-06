@@ -47,21 +47,21 @@ name(asinh)(float_t x)
         return kernel(__math_inexact)(x);
     }
     {
-        ff_t y, w, s;
+        two_t y, w, s;
 
         if (a > AH_BIG) {
             y = ah_log2a(a);
         } else {
-            ff_t x2 = f_mul_f(a, a);
+            two_t x2 = f_mul_f_special(a, a);
 
             s = f_add_f(float_f(1.0), x2.hi);
             s.lo += x2.lo;
-            w = ff_sqrt_ff_fast(s);
+            w = two_sqrt(s);
             if (a < float_f(2.0)) {
                 /* x^2 / (1 + w) + a */
                 s = f_add_f(float_f(1.0), w.hi);
                 s.lo += w.lo;
-                s = ff_div_ff_fast(x2, s);
+                s = two_div_two(x2, s);
                 w = f_add_f(a, s.hi);
                 w.lo += s.lo;
                 y = log1p_ff(w);

@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT128
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -52,12 +52,12 @@
 #define BES_SMALL_H float_f(0.25)
 
 /* 2/π and √(2/π) as pairs */
-#define BES_TWO_PI                                                     \
-    ((ff_t) { .hi = float_f(0x1.45f306dc9c882a53f84eafa3ea6ap-1),      \
-              .lo = float_f(-0x1.11f924eb53361de37df00d74e2a1p-115) })
-#define BES_SQRT_TWO_PI                                                \
-    ((ff_t) { .hi = float_f(0x1.9884533d436508d0fcb3c500bab9p-1),      \
-              .lo = float_f(-0x1.d00b1f5833ebb63e49cfee392dffp-117) })
+#define BES_TWO_PI                                                      \
+    ((two_t) { .hi = float_f(0x1.45f306dc9c882a53f84eafa3ea6ap-1),      \
+               .lo = float_f(-0x1.11f924eb53361de37df00d74e2a1p-115) })
+#define BES_SQRT_TWO_PI                                                 \
+    ((two_t) { .hi = float_f(0x1.9884533d436508d0fcb3c500bab9p-1),      \
+               .lo = float_f(-0x1.d00b1f5833ebb63e49cfee392dffp-117) })
 
 #include "bessel_inc.c"
 

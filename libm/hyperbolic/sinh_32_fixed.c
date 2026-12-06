@@ -34,11 +34,11 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
-#include "exp_32_fixed.h"
+#include "../exponential/exp_32_fixed.h"
 
 /*
  * sinh(x) / x - 1 = c1 w + c2 w^2 + ... for w = x^2 <= 1, coefficients scaled by 2^32,
@@ -59,12 +59,12 @@ static const uint32_t sinh_c[4] = { 12110, 851937, 35791476, 715827874 };
 float
 name(sinh)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff, sign = ix & 0x80000000;
     uint32_t mx = (ax & 0x7fffff) | 0x800000;
     int      e = (int)(ax >> 23) - 127, i;
 
     if (ax >= 0x7f800000)
-        return ax > 0x7f800000 ? asfloat(ix | 0x00400000) : x;
+        return ax > 0x7f800000 ? u32_to_f32(ix | 0x00400000) : x;
     if (ax < 0x39800000) /* |x| < 2^-12 */
         return x;
     if (ax < 0x3f800000) {
@@ -73,8 +73,8 @@ name(sinh)(float x)
         uint32_t p = sinh_c[0];
 
         for (i = 1; i < 4; i++)
-            p = sinh_c[i] + __mulhi32(p, w);
-        p = __mulhi32(p, w);
+            p = sinh_c[i] + u32_mulhi_u32(p, w);
+        p = u32_mulhi_u32(p, w);
         return __math_u64_to_float(((uint64_t)mx << 32) + (uint64_t)mx * p, e - 55, sign);
     }
     if (ax > 0x42b2d4fc) /* |x| > 89.415985 */

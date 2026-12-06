@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
@@ -43,19 +43,19 @@
 float
 name(acos)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x3f800000) {
         if (ix == 0x3f800000)
             return 0.0f;
         if (ix == 0xbf800000) /* pi */
-            return asfloat(0x40490fdb);
+            return u32_to_f32(0x40490fdb);
         if (ax > 0x7f800000)
             return __math_quietf(x);
         return __math_invalidf(x); /* acos(|x|>1) is NaN */
     }
     if (ax < 0x32800000) /* |x| < 2^-26: pi/2 */
-        return asfloat(0x3fc90fdb);
+        return u32_to_f32(0x3fc90fdb);
     return name(_asin_fixed)(ix, 1);
 }
 

@@ -34,11 +34,11 @@
  */
 
 #define WANT_FLOAT128
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t)
 
-#include "exp_core_128.h"
+#include "../exponential/exp_core_128.h"
 #include "cosh_inc.c"
 
 #endif

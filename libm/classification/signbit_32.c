@@ -35,14 +35,14 @@ C99, POSIX.
 
 #define _ADD_D_TO_DOUBLE_FUNCS
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 int
 __signbitf(float x)
 {
     __uint32_t w;
 
-    GET_FLOAT_WORD(w, x);
+    w = f32_to_u32(x);
 
     return (w & 0x80000000) != 0;
 }

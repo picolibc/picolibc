@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef HAVE_FLOAT64
 

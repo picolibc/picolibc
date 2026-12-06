@@ -25,7 +25,7 @@
  */
 
 #if (__ARM_FP & 0x8)
-#include "fdlibm.h"
+#include "local-math.h"
 
 double
 sqrt(double x)

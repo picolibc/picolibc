@@ -129,11 +129,11 @@ static const float_t cpow_inv[CPOW_N] = {
 };
 
 /* t + c t³ / 3 + t⁵ (1/5 + c t²/7 + c² t⁴/9 ...) for c = ±1 and pair t */
-static ff_t
-name(cpow_series)(ff_t t, float_t c, int n)
+static two_t
+name(cpow_series)(two_t t, float_t c, int n)
 {
-    ff_t    t2 = ff_mul_ff_fast(t, t);
-    ff_t    t3 = ff_div_ff_fast(ff_mul_ff_fast(t2, t), f_to_ff(float_f(3.0)));
+    two_t   t2 = two_mul_two(t, t);
+    two_t   t3 = two_div_two(two_mul_two(t2, t), f_to_two(float_f(3.0)));
     float_t q = 0;
 
     for (int i = n - 1; i >= 0; i--)
@@ -141,24 +141,24 @@ name(cpow_series)(ff_t t, float_t c, int n)
     t3.hi *= c;
     t3.lo *= c;
     t3.lo += t3.hi * t2.hi * c * q * float_f(3.0);
-    return ff_add_ff_fast(t, t3);
+    return two_add_two_sloppy(t, t3);
 }
 
 /* p.hi - a with |p| > |a|, as a pair */
-static ff_t
-name(cpow_sub)(ff_t p, ff_t a)
+static two_t
+name(cpow_sub)(two_t p, two_t a)
 {
-    ff_t s = f_add_f(p.hi, -a.hi);
+    two_t s = f_add_f(p.hi, -a.hi);
 
-    return f_add_f_fast(s.hi, s.lo + (p.lo - a.lo));
+    return f_add_f_ord(s.hi, s.lo + (p.lo - a.lo));
 }
 
 /* arg(x + iy) as a pair for finite x, y, not both zero */
-static ff_t
+static two_t
 name(cpow_arg)(float_t x, float_t y)
 {
     float_t ax = name(fabs)(x), ay = name(fabs)(y), m, n, c;
-    ff_t    q, r, e;
+    two_t   q, r, e;
     int     j;
 
     if (ay > ax) {
@@ -175,7 +175,7 @@ name(cpow_arg)(float_t x, float_t y)
     }
     /* q = n / m <= 1 */
     q.hi = n / m;
-    e = f_mul_f(q.hi, m);
+    e = f_mul_f_special(q.hi, m);
     q.lo = ((n - e.hi) - e.lo) / m;
     j = (int)(q.hi * float_f(4.0) + float_f(0.5));
     if (j == 0) {
@@ -183,21 +183,22 @@ name(cpow_arg)(float_t x, float_t y)
     } else {
         /* atan(q) = atan(c) + atan((q - c) / (1 + q c)) */
         c = (float_t)j * float_f(0.25);
-        e = f_mul_f(q.hi, c);
-        e = ff_add_ff_fast(f_to_ff(float_f(1.0)), (ff_t) { .hi = e.hi, .lo = e.lo + q.lo * c });
+        e = f_mul_f_special(q.hi, c);
+        e = two_add_two_sloppy(f_to_two(float_f(1.0)),
+                               (two_t) { .hi = e.hi, .lo = e.lo + q.lo * c });
         r = f_add_f(q.hi - c, q.lo);
-        r = name(cpow_series)(ff_div_ff_fast(r, e), float_f(-1.0), CPOW_N);
+        r = name(cpow_series)(two_div_two(r, e), float_f(-1.0), CPOW_N);
         if (j == 4)
-            e = (ff_t) { .hi = CX_PI_2 * float_f(0.5), .lo = CX_PI_2_LO * float_f(0.5) };
+            e = (two_t) { .hi = CX_PI_2 * float_f(0.5), .lo = CX_PI_2_LO * float_f(0.5) };
         else
-            e = (ff_t) { .hi = cpow_atan[j - 1][0], .lo = cpow_atan[j - 1][1] };
-        r = ff_add_ff_fast(e, r);
+            e = (two_t) { .hi = cpow_atan[j - 1][0], .lo = cpow_atan[j - 1][1] };
+        r = two_add_two_sloppy(e, r);
     }
     if (ay > ax)
-        r = name(cpow_sub)((ff_t) { .hi = CX_PI_2, .lo = CX_PI_2_LO }, r);
+        r = name(cpow_sub)((two_t) { .hi = CX_PI_2, .lo = CX_PI_2_LO }, r);
     if (signbit(x))
-        r = name(cpow_sub)((ff_t) { .hi = CX_PI_2 * float_f(2.0), .lo = CX_PI_2_LO * float_f(2.0) },
-                           r);
+        r = name(cpow_sub)(
+            (two_t) { .hi = CX_PI_2 * float_f(2.0), .lo = CX_PI_2_LO * float_f(2.0) }, r);
     if (signbit(y)) {
         r.hi = -r.hi;
         r.lo = -r.lo;
@@ -206,11 +207,11 @@ name(cpow_arg)(float_t x, float_t y)
 }
 
 /* log |x + iy| as a pair for finite x, y, not both zero */
-static ff_t
+static two_t
 name(cpow_log_abs)(float_t x, float_t y)
 {
     float_t m = name(fabs)(x), n = name(fabs)(y), c, k;
-    ff_t    s, f, d;
+    two_t   s, f, d;
     int     e, j;
 
     if (m < n) {
@@ -232,7 +233,7 @@ name(cpow_log_abs)(float_t x, float_t y)
         }
     }
     /* |z|² as a pair, normalized to s in [1, 2) times 2^e */
-    s = ff_add_ff_fast(f_mul_f_fast(m, m), f_mul_f_fast(n, n));
+    s = two_add_two_sloppy(f_mul_f(m, m), f_mul_f(n, n));
     s.hi = name(frexp)(s.hi, &e);
     s.lo = name(ldexp)(s.lo, -e);
     s.hi *= float_f(2.0);
@@ -249,17 +250,17 @@ name(cpow_log_abs)(float_t x, float_t y)
     c = float_f(1.0) + (float_t)j * float_f(0.25);
     f = f_add_f(s.hi - c, s.lo);
     d = f_add_f(s.hi, c);
-    d = f_add_f_fast(d.hi, d.lo + s.lo);
-    f = name(cpow_series)(ff_div_ff_fast(f, d), float_f(1.0), CPOW_M);
+    d = f_add_f_ord(d.hi, d.lo + s.lo);
+    f = name(cpow_series)(two_div_two(f, d), float_f(1.0), CPOW_M);
     if (j != 0)
-        f = ff_add_ff_fast((ff_t) { .hi = cpow_log[j - 1][0] * float_f(0.5),
-                                    .lo = cpow_log[j - 1][1] * float_f(0.5) },
-                           f);
+        f = two_add_two_sloppy((two_t) { .hi = cpow_log[j - 1][0] * float_f(0.5),
+                                         .lo = cpow_log[j - 1][1] * float_f(0.5) },
+                               f);
     /* plus e ln(2) / 2 and k ln(1 / CX_BIG_SCALE) */
-    d = f_mul_f_fast((float_t)e * float_f(0.5), CX_LN2);
+    d = f_mul_f((float_t)e * float_f(0.5), CX_LN2);
     d.lo += (float_t)e * float_f(0.5) * CX_LN2_LO;
-    d = ff_add_ff_fast(d, (ff_t) { .hi = k * CX_SCALE_LN2, .lo = k * CX_SCALE_LN2_LO });
-    return ff_add_ff_fast(d, f);
+    d = two_add_two_sloppy(d, (two_t) { .hi = k * CX_SCALE_LN2, .lo = k * CX_SCALE_LN2_LO });
+    return two_add_two_sloppy(d, f);
 }
 
 static __unused cfloat_t
@@ -267,7 +268,7 @@ name(cx_cpow)(cfloat_t a, cfloat_t w)
 {
     float_t x = cre_f(a), y = cim_f(a), c = cre_f(w), d = cim_f(w);
     float_t uf, vf;
-    ff_t    lr, li, u, v;
+    two_t   lr, li, u, v;
 
     if (!isfinite(x) || !isfinite(y) || !isfinite(c) || !isfinite(d)
         || (x == 0 && y == 0 && !(c > 0)))
@@ -304,13 +305,13 @@ name(cx_cpow)(cfloat_t a, cfloat_t w)
     li = name(cpow_arg)(x, y);
     uf = c * lr.hi - d * li.hi;
     vf = c * li.hi + d * lr.hi;
-    v = ff_add_ff(ff_mul_f(li, c), ff_mul_f(lr, d));
+    v = two_add_two(two_mul_f_special(li, c), two_mul_f_special(lr, d));
     /* keep the sign of a zero angle, and the angle where its products overflow */
     if (v.hi == 0 || !isfinite(v.hi))
-        v = f_to_ff(vf);
+        v = f_to_two(vf);
     if (!(name(fabs)(uf) < CX_EXP_MAX))
-        u = f_to_ff(uf);
+        u = f_to_two(uf);
     else
-        u = ff_add_ff(ff_mul_f(lr, c), ff_mul_f(li, -d));
+        u = two_add_two(two_mul_f_special(lr, c), two_mul_f_special(li, -d));
     return name(cx_exp_cis)(u, v);
 }

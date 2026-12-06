@@ -72,7 +72,7 @@ QUICKREF
 */
 
 #include "local-complex.h"
-#include "fdlibm.h"
+#include "local-math.h"
 
 double
 cimag(double complex z)

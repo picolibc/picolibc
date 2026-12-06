@@ -42,13 +42,10 @@
 float_t
 name(tanpi)(float_t x)
 {
-    float_t   ax = name(fabs)(x), r;
-    __int32_t ix;
-    int       k, neg;
+    float_t ax = name(fabs)(x), r;
+    int     k, neg;
 
-    GET_EXP(ix, x);
-
-    if (EXP_IS_NONFINITE(ix))
+    if (!f_is_finite(x))
         return kernel(__math_invalid)(x);
 
     /* keep the sign of zero */
@@ -68,10 +65,10 @@ name(tanpi)(float_t x)
     }
     neg = x < 0;
     {
-        ff_t    num, den;
+        two_t   num, den;
         float_t q;
 #ifndef __FAST_FMA_F
-        ff_t p;
+        two_t p;
 #endif
 
         /* sin / cos, or -cos / sin for odd k, divided to twice the precision */
@@ -103,7 +100,7 @@ name(tanpi)(float_t x)
 #ifdef __FAST_FMA_F
         return q + over_den(fma_f(-q, den.hi, num.hi) + num.lo - q * den.lo);
 #else
-        p = f_mul_f(q, den.hi);
+        p = f_mul_f_special(q, den.hi);
         return q + over_den(((num.hi - p.hi) - p.lo) + num.lo - q * den.lo);
 #endif
 #undef over_den

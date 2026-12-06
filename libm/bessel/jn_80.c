@@ -35,13 +35,13 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT80
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
 #define BES_Y_TINY float_f(0x1p-42)
-#define BES_TWO_PI                                                                                \
-    ((ff_t) { .hi = float_f(0x1.45f306dc9c882a54p-1), .lo = float_f(-0x1.ec54170565911f92p-71) })
+#define BES_TWO_PI                                                                                 \
+    ((two_t) { .hi = float_f(0x1.45f306dc9c882a54p-1), .lo = float_f(-0x1.ec54170565911f92p-71) })
 
 #include "bessel_n_inc.c"
 

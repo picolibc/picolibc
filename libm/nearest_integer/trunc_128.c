@@ -18,7 +18,7 @@
  *	Bit twiddling.
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 113
 
@@ -36,7 +36,8 @@ truncl(long double x)
     int     e;
     int64_t ix0, ix1;
 
-    GET_LDOUBLE_WORDS64(ix0, ix1, x);
+    ix0 = f128_to_u128(x).hi;
+    ix1 = f128_to_u128(x).lo;
     e = ((ix0 >> 48) & 0x7fff) - LDBL_MAX_EXP + 1;
 
     if (e < MANH_SIZE - 1) {
@@ -57,7 +58,7 @@ truncl(long double x)
     } else if (e == 0x7fff - LDBL_MAX_EXP + 1) {
         return clang_barrier_nan(x) + x;
     }
-    SET_LDOUBLE_WORDS64(x, ix0, ix1);
+    x = u128_to_f128((u128_t) { .hi = ix0, .lo = ix1 });
     return (x);
 }
 

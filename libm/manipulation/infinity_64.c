@@ -42,7 +42,7 @@ QUICKREF
 
 */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
@@ -51,7 +51,7 @@ infinity64(void)
 {
     __float64 x;
 
-    INSERT_WORDS(x, 0x7ff00000, 0);
+    x = u32_hilo_to_f64(0x7ff00000, 0);
     return x;
 }
 

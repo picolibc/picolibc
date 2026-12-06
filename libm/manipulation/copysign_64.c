@@ -51,7 +51,7 @@ Definition (Issue 2).
  * with the sign bit of y.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
@@ -59,9 +59,9 @@ __float64
 copysign64(__float64 x, __float64 y)
 {
     __uint32_t hx, hy;
-    GET_HIGH_WORD(hx, x);
-    GET_HIGH_WORD(hy, y);
-    SET_HIGH_WORD(x, (hx & 0x7fffffff) | (hy & 0x80000000));
+    hx = f64_hi_u32(x);
+    hy = f64_hi_u32(y);
+    x = f64_with_hi_u32(x, (hx & 0x7fffffff) | (hy & 0x80000000));
     return x;
 }
 

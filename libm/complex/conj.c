@@ -67,7 +67,7 @@ QUICKREF
 */
 
 #include "local-complex.h"
-#include "fdlibm.h"
+#include "local-math.h"
 
 double complex
 conj(double complex z)

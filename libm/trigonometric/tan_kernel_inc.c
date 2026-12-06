@@ -49,7 +49,7 @@ tan_kernel_trunc(float_t x)
  * under 0.111, gives tan(|x|) = 1 - 2 w / (1 + w) and -1 / tan(|x|)
  * = -1 + 2 w / (w - 1), so the polynomial is only needed below TAN_BIG
  */
-TRIG_INLINE ff_t
+TRIG_INLINE two_t
 name(_tan_kernel)(float_t x, float_t y, int iy)
 {
     float_t z, r, v, w, s, a, t;
@@ -79,15 +79,18 @@ name(_tan_kernel)(float_t x, float_t y, int iy)
     if (big) {
         v = (float_t)iy;
         w = float_f(-2.0) * (x - (w * w / (w + v) - r));
-        return neg ? (ff_t) { -v, -w } : (ff_t) { v, w };
+        return neg ? (two_t) { -v, -w } : (two_t) { v, w };
     }
     if (iy == 1)
-        return (ff_t) { x, r };
-    /* -1 / (x + r), computed accurately */
+        return (two_t) { x, r };
+    /*
+     * -1 / w, w = x + r, accurately: t + a (1 + t w) with a = -1 / w and t
+     * its truncation, so t z is exact for w's truncation z = w - v
+     */
     z = tan_kernel_trunc(w);
     v = r - (z - x);
     t = a = float_f(-1.0) / w;
     t = tan_kernel_trunc(t);
     s = float_f(1.0) + t * z;
-    return (ff_t) { t, a * (s + t * v) };
+    return (two_t) { t, a * (s + t * v) };
 }

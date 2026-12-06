@@ -34,7 +34,9 @@
  */
 
 #define WANT_FLOAT128
-#include "local-libm.h"
+/* hot enough to inline the large pair helpers at -O2 */
+#define __MATH_PAIR_HOT
+#include "local-math.h"
 
 #ifdef float_t
 

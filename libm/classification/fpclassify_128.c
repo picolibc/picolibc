@@ -4,17 +4,18 @@
  * is freely granted, provided that this notice is preserved.
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 113
 
 int
 __fpclassifyl(long double x)
 {
-    int64_t   hx;
-    u_int64_t lx;
+    int64_t  hx;
+    uint64_t lx;
 
-    GET_LDOUBLE_WORDS64(hx, lx, x);
+    hx = f128_to_u128(x).hi;
+    lx = f128_to_u128(x).lo;
 
     hx &= 0x7fffffffffffffffLL;
 

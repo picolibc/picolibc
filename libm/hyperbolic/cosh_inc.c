@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_inc.h"
 
 /*
  * (exp(|x|) + exp(-|x|)) / 2, just exp(|x|) / 2 past (p + 6) ln(2) /
@@ -43,7 +43,7 @@ float_t
 name(cosh)(float_t x)
 {
     float_t ax = name(fabs)(x), z, r;
-    ff_t    e, ei, d;
+    two_t   e, ei, d;
     int     k, ki;
 
     if (!islessequal(ax, (float_t)(FLOAT_MANT_DIG + 6) * (EXP_LN2_LOW * float_f(0.5)))) {

@@ -64,7 +64,7 @@ name(_rem_pio2_large)(float_t t, int sc)
     trig_rem_t res;
     uint32_t   m[RP_L], a[RP_L + RP_WT];
     float_t    f;
-    ff_t       r;
+    two_t      r;
     int        e, s, j0, p, i, j, n, top, neg = 0;
 
     /* t 2^sc = f 2^e, f = m / 2^(32 RP_L) */
@@ -140,16 +140,16 @@ name(_rem_pio2_large)(float_t t, int sc)
         res.n = (float_t)(n & 7);
         return res;
     }
-    r = f_to_ff(float_f(0.0));
+    r = f_to_two(float_f(0.0));
     for (i = 0; i < RP_CHUNKS; i++) {
         r.hi *= float_f(0x1p16);
         r.lo *= float_f(0x1p16);
-        r = ff_add_f(r, (float_t)rem_pio2_bits16(a, top + 1 - 16 * (i + 1)));
+        r = two_add_f(r, (float_t)rem_pio2_bits16(a, top + 1 - 16 * (i + 1)));
     }
     s = top + 1 - 16 * RP_CHUNKS - p;
     r.hi = name(ldexp_no_errno)(r.hi, s);
     r.lo = name(ldexp_no_errno)(r.lo, s);
-    r = ff_mul_ff(r, (ff_t) { .hi = RP_PIO2_HI, .lo = RP_PIO2_LO });
+    r = two_mul_two_special(r, (two_t) { .hi = RP_PIO2_HI, .lo = RP_PIO2_LO });
     if (neg) {
         r.hi = -r.hi;
         r.lo = -r.lo;

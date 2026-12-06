@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__DOUBLE_MATH_FIXED)
 
@@ -56,7 +56,7 @@ static const float_t sinh_poly[SINH_POLY_N] = {
     float_f(0x1.71de3b04f78b3p-19), float_f(0x1.ae62bf483a4b9p-26), float_f(0x1.62fc6651d2d06p-33),
 };
 
-#include "exp_core_64.h"
+#include "../exponential/exp_core_64.h"
 #include "sinh_inc.c"
 
 _MATH_ALIAS_d_d(sinh)

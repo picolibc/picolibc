@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
 #include <fenv.h>
 
 #ifdef float_t
@@ -103,6 +103,7 @@ name(NAME)(float_t x, int rnd, unsigned int width)
     }
     RESTORE;
 
+    /* every finite xi fits in FLOAT_MAX_EXP + 1 signed bits */
     if (width > FLOATFP_MAX_EXP)
         width = FLOATFP_MAX_EXP;
 #ifdef UNSIGNED
@@ -115,7 +116,11 @@ name(NAME)(float_t x, int rnd, unsigned int width)
 
     unsigned int eu = (unsigned int)e;
 
-    /* check for overflow; special case for negative power of two */
+    /*
+     * check for overflow: xi = sig 2^e with |sig| in [0.5, 1) fits in
+     * width signed bits when e < width, or e == width for xi =
+     * -2^(width-1) (sig == -0.5); unsigned gets one more bit
+     */
     if (eu > width || (eu == width && sig != float_f(-0.5)))
         return kernel(__math_invalid)(x);
 

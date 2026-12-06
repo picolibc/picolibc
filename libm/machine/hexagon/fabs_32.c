@@ -33,15 +33,15 @@
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 fabsf(float x)
 {
     __uint32_t ix;
-    GET_FLOAT_WORD(ix, x);
+    ix = f32_to_u32(x);
     __asm__("%0 = clrbit(%0, #31)" : "+r"(ix));
-    SET_FLOAT_WORD(x, ix);
+    x = u32_to_f32(ix);
     return x;
 }
 

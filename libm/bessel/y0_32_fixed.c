@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #include "bessel_fixed.h"
 
@@ -62,7 +62,7 @@ bes_double(uint32_t ux)
 float
 y0f(float x)
 {
-    uint32_t ux = asuint(x);
+    uint32_t ux = f32_to_u32(x);
     bes_xf_t r;
 
     if ((ux & 0x7fffffff) > 0x7f800000)

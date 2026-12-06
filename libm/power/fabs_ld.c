@@ -28,7 +28,7 @@
  * $FreeBSD: src/lib/msun/src/s_fabsl.c,v 1.2 2003/10/25 19:53:28 des Exp $
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if defined(_NEED_FLOAT_HUGE)
 

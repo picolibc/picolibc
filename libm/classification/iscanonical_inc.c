@@ -35,12 +35,18 @@
 
 #define _ISOC23_SOURCE
 #define WANT_DOUBLE_DOUBLE
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(WANT_FLOAT80) && __LDBL_MANT_DIG__ == 64
 
-#define SNAN_BIT 0x40000000U
+#define SNAN_BIT 0x4000000000000000ULL
 
+/*
+ * value + -0 rewrites a non-canonical encoding (pseudo-denormal,
+ * unnormal, pseudo-infinity, pseudo-NaN) in canonical form; value is
+ * canonical when that changes no bit, ignoring the quiet bit it sets
+ * in a signaling NaN
+ */
 int
 __iscanonicall(long double value)
 {
@@ -48,17 +54,17 @@ __iscanonicall(long double value)
 
     FENV_SAVE;
     /* the bits of value in its own memory */
-    const ieee_extended_shape_type *value_bits = (const void *)&value;
-    ieee_extended_shape_type        canon_bits;
+    u80_t       value_bits, canon_bits;
+    long double canon;
 
     ld_in_memory(value);
-    canon_bits.value = value + float_f(-0.0);
-    if (isnan(canon_bits.value))
-        canon_bits.parts.msw
-            = (canon_bits.parts.msw & ~SNAN_BIT) | (value_bits->parts.msw & SNAN_BIT);
+    value_bits = f80_to_u80(value);
+    canon = value + float_f(-0.0);
+    canon_bits = f80_to_u80(canon);
+    if (isnan(canon))
+        canon_bits.mant = (canon_bits.mant & ~SNAN_BIT) | (value_bits.mant & SNAN_BIT);
 
-    ret = (value_bits->parts.exp == canon_bits.parts.exp)
-        && (value_bits->parts.sw == canon_bits.parts.sw);
+    ret = (value_bits.se == canon_bits.se) && (value_bits.mant == canon_bits.mant);
     FENV_RESTORE;
     return ret;
 }
@@ -74,6 +80,7 @@ __iscanonicall(long double value)
 
     union IEEEl2bits u;
     u.e = value;
+    /* canonical: inf and NaN have a zero low part, finite pairs are normalized */
     if (!isfinite(value)) {
         ret = (u.dbits.dl == 0.0);
     } else {

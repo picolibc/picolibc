@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
@@ -43,7 +43,7 @@
 float
 name(tan)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ax >= 0x7f800000)
         return ax == 0x7f800000 ? __math_invalidf(x) : __math_quietf(x);

@@ -65,7 +65,7 @@ SEEALSO
  *	Inexact flag raised if x not equal to rint(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
@@ -81,7 +81,7 @@ rint64(__float64 x)
 {
 #if defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
     /* soft double: round to nearest even with integer ops */
-    uint64_t ix = asuint64(x);
+    uint64_t ix = f64_to_u64(x);
     int      e = (int)(ix >> 52) & 0x7ff;
     if (e >= 1075)
         return e == 0x7ff ? __math_quiet64(x) : x;
@@ -91,21 +91,27 @@ rint64(__float64 x)
     __uint32_t i, i1;
     __float64  t;
     __float64  w;
-    EXTRACT_WORDS(i0, i1, x);
+    i0 = f64_hi_u32(x);
+    i1 = f64_lo_u32(x);
     sx = (i0 >> 31) & 1;               /* sign */
     j0 = ((i0 >> 20) & 0x7ff) - 0x3ff; /* exponent */
     if (j0 < 20) {                     /* no integral bits in LS part */
         if (j0 < 0) {                  /* x is fractional or 0 */
             if (((i0 & 0x7fffffff) | i1) == 0)
                 return x; /* x == 0 */
+            /*
+             * fold any fraction bits into the top one, which keeps
+             * x non-zero and on the same side of 0.5; the sign of a
+             * zero result is restored from x
+             */
             i1 |= (i0 & 0x0fffff);
             i0 &= 0xfffe0000;
             i0 |= ((i1 | -i1) >> 12) & 0x80000;
-            SET_HIGH_WORD(x, i0);
+            x = f64_with_hi_u32(x, i0);
             w = barrier_float(TWO52[sx] + x);
             t = w - TWO52[sx];
-            GET_HIGH_WORD(i0, t);
-            SET_HIGH_WORD(t, (i0 & 0x7fffffff) | lsl(sx, 31));
+            i0 = f64_hi_u32(t);
+            t = f64_with_hi_u32(t, (i0 & 0x7fffffff) | lsl(sx, 31));
             return t;
         } else { /* x has integer and maybe fraction */
             i = (0x000fffff) >> j0;
@@ -138,7 +144,7 @@ rint64(__float64 x)
         if ((i1 & i) != 0)
             i1 = (i1 & (~i)) | ((0x40000000) >> (j0 - 20));
     }
-    INSERT_WORDS(x, i0, i1);
+    x = u32_hilo_to_f64(i0, i1);
     w = barrier_float(TWO52[sx] + x);
     return w - TWO52[sx];
 #endif

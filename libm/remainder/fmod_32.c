@@ -19,7 +19,7 @@
  * Method: shift and subtract, as in fmod_64.c, with 24-bit significands
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifndef __FLOAT_NOEXCEPT
 static const float one = 1.0;
@@ -34,8 +34,8 @@ fmodf(float x, float y)
 {
     __int32_t n, hx, hy, hz, ix, iy, sx, i;
 
-    GET_FLOAT_WORD(hx, x);
-    GET_FLOAT_WORD(hy, y);
+    hx = f32_to_u32(x);
+    hy = f32_to_u32(y);
     sx = hx & 0x80000000; /* sign of x */
     hx ^= sx;             /* |x| */
     hy &= 0x7fffffff;     /* |y| */
@@ -58,14 +58,14 @@ fmodf(float x, float y)
     /* Note: y cannot be zero if we reach here. */
 
     /* determine ix = ilogb(x) */
-    if (FLT_UWORD_IS_SUBNORMAL(hx)) { /* subnormal x */
+    if (hx < 0x00800000) { /* subnormal x */
         for (ix = -126, i = lsl(hx, 8); i > 0; i = lsl(i, 1))
             ix -= 1;
     } else
         ix = (hx >> 23) - 127;
 
     /* determine iy = ilogb(y) */
-    if (FLT_UWORD_IS_SUBNORMAL(hy)) { /* subnormal y */
+    if (hy < 0x00800000) { /* subnormal y */
         for (iy = -126, i = lsl(hy, 8); i >= 0; i = lsl(i, 1))
             iy -= 1;
     } else
@@ -122,13 +122,13 @@ fmodf(float x, float y)
     }
     if (iy >= -126) { /* normalize output */
         hx = ((hx - 0x00800000) | ((iy + 127) << 23));
-        SET_FLOAT_WORD(x, hx | sx);
+        x = u32_to_f32(hx | sx);
     } else { /* subnormal output */
         /* If denormals are not supported, this code will generate a
                zero representation.  */
         n = -126 - iy;
         hx >>= n;
-        SET_FLOAT_WORD(x, hx | sx);
+        x = u32_to_f32(hx | sx);
 #ifndef __FLOAT_NOEXCEPT
         x *= one; /* create necessary signal */
 #endif

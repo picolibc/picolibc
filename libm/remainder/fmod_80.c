@@ -10,7 +10,7 @@
  * ====================================================
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 64
 
@@ -42,7 +42,8 @@ static const long double one = 1.0l,
 /*
  * fmodl(x,y)
  * Return x mod y in exact arithmetic
- * Method: shift and subtract
+ * Method: shift and subtract, as in fmod_64.c; subnormals are scaled
+ * by 2^512 to find their exponent and the result scaled back
  *
  * Assumptions:
  * - The low part of the mantissa fits in a manl_t exactly.
@@ -75,7 +76,7 @@ fmodl(long double x, long double y)
         if ((ux.bits.exp < uy.bits.exp)
             || (ux.bits.manh <= uy.bits.manh
                 && (ux.bits.manh < uy.bits.manh || ux.bits.manl < uy.bits.manl))) {
-            return x; /* |x|<|y| return x or x-y */
+            return x; /* |x|<|y| return x */
         }
         if (ux.bits.manh == uy.bits.manh && ux.bits.manl == uy.bits.manl) {
             return Zero[sx]; /* |x|=|y| return x*0*/

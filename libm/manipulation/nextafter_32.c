@@ -13,7 +13,7 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 #if defined(NEXTUP)
@@ -26,7 +26,7 @@ nextafterf(float x, float y)
 {
     __int32_t hx, ix;
 
-    GET_FLOAT_WORD(hx, x);
+    hx = f32_to_u32(x);
     ix = hx & 0x7fffffff; /* |x| */
 #if defined(NEXTUP)
 #define hy ((__int32_t)0x7f800000)
@@ -38,13 +38,13 @@ nextafterf(float x, float y)
 #define y  x
 #else
     __int32_t hy, iy;
-    GET_FLOAT_WORD(hy, y);
+    hy = f32_to_u32(y);
     iy = hy & 0x7fffffff; /* |y| */
 #define CHECK_EQUAL
 #define EXCEPT
 #endif
 
-    if (FLT_UWORD_IS_NAN(ix) || FLT_UWORD_IS_NAN(iy))
+    if ((ix > 0x7f800000) || (iy > 0x7f800000))
 #ifdef __FLOAT_NOEXCEPT
         return __math_quiet2f(x, y);
 #else
@@ -62,8 +62,8 @@ nextafterf(float x, float y)
     if (hx == hy)
         return x;
 #endif
-    if (FLT_UWORD_IS_ZERO(ix)) { /* x == 0 */
-        SET_FLOAT_WORD(x, (hy & 0x80000000) | FLT_UWORD_MIN);
+    if (ix == 0) { /* x == 0 */
+        x = u32_to_f32((hy & 0x80000000) | 1);
 #if defined(EXCEPT) && !defined(__FLOAT_NOEXCEPT)
         (void)opt_barrier_float(opt_barrier_float(x) * x);
 #endif
@@ -76,7 +76,7 @@ nextafterf(float x, float y)
             hx += 1;
         }
     } else {                      /* x < 0 */
-        if (hy >= 0 || hx > hy) { /* x < y, x -= ulp */
+        if (hy >= 0 || hx > hy) { /* x < y, |x| -= ulp */
             hx -= 1;
         } else { /* x > y, |x| += ulp */
             hx += 1;
@@ -84,16 +84,16 @@ nextafterf(float x, float y)
     }
 #ifdef EXCEPT
     ix = hx & 0x7f800000;
-    if (ix > FLT_UWORD_MAX) { /* overflow */
+    if (ix > 0x7f7fffff) { /* overflow */
 #ifdef __FLOAT_NOEXCEPT
-        SET_FLOAT_WORD(x, hx);
+        x = u32_to_f32(hx);
         return check_oflowf(x);
 #else
         return check_oflowf(x + x);
 #endif
     }
 #endif
-    SET_FLOAT_WORD(x, hx);
+    x = u32_to_f32(hx);
 #ifdef EXCEPT
     if (ix < 0x00800000) /* underflow */
         return __math_denormf(x);

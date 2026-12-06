@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -49,7 +49,7 @@ float_t
 ITRIG_NAME(atan2)(float_t y, float_t x)
 {
     float_t ax = name(fabs)(x), ay = name(fabs)(y), q;
-    ff_t    pi = { .hi = ITRIG_PI_HI, .lo = ITRIG_PI_LO }, z, p;
+    two_t   pi = { .hi = ITRIG_PI_HI, .lo = ITRIG_PI_LO }, z, p;
     int     xneg = signbit(x) != 0;
 
 #ifdef ATAN_KEY
@@ -67,7 +67,7 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
 #ifdef __FAST_FMA_F
             z = atan_ff(q, itrig_fma(-q, ax, ay) * r);
 #else
-            p = f_mul_f(q, ax);
+            p = f_mul_f_special(q, ax);
             z = atan_ff(q, ((ay - p.hi) - p.lo) * r);
 #endif
             goto quadrant;
@@ -86,12 +86,12 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
             z = pi;
         } else if (isinf(ax)) {
             /* pi/4 or 3pi/4 = pi - pi/4 */
-            z = (ff_t) { .hi = float_f(0.25) * pi.hi, .lo = float_f(0.25) * pi.lo };
+            z = (two_t) { .hi = float_f(0.25) * pi.hi, .lo = float_f(0.25) * pi.lo };
             if (xneg)
                 goto quadrant;
         } else {
             /* pi/2 */
-            z = (ff_t) { .hi = float_f(0.5) * pi.hi, .lo = float_f(0.5) * pi.lo };
+            z = (two_t) { .hi = float_f(0.5) * pi.hi, .lo = float_f(0.5) * pi.lo };
         }
         goto done;
     }
@@ -111,7 +111,7 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
     if (ay > ax * ATAN2_BIG) {
     pio2:
         /* |y / x| > 2^(p+2): pi/2 */
-        z = (ff_t) { .hi = float_f(0.5) * pi.hi, .lo = float_f(0.5) * pi.lo };
+        z = (two_t) { .hi = float_f(0.5) * pi.hi, .lo = float_f(0.5) * pi.lo };
     } else if (ax > ay * ATAN2_BIG) {
     tiny:
         /* |y / x| < 2^-(p+2): y / x, or pi for negative x */
@@ -124,7 +124,7 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
                 ay *= ITRIG_PI_TINY_SCALE * ITRIG_PI_TINY_SCALE;
                 ax *= ITRIG_PI_TINY_SCALE * ITRIG_PI_TINY_SCALE;
             }
-            p = f_mul_f(q, ax);
+            p = f_mul_f_special(q, ax);
             q = ITRIG_RET(q, ((ay - p.hi) - p.lo) / ax);
             return signbit(y) ? -q : q;
         }
@@ -136,7 +136,7 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
                 q = kernel(__math_inexact)(q);
             return signbit(y) ? -q : q;
         }
-        z = (ff_t) { .hi = q, .lo = float_f(0.0) };
+        z = (two_t) { .hi = q, .lo = float_f(0.0) };
     } else {
         float_t r = itrig_recip(ax);
 
@@ -144,14 +144,14 @@ ITRIG_NAME(atan2)(float_t y, float_t x)
 #ifdef __FAST_FMA_F
         z = atan_ff(q, itrig_fma(-q, ax, ay) * r);
 #else
-        p = f_mul_f(q, ax);
+        p = f_mul_f_special(q, ax);
         z = atan_ff(q, ((ay - p.hi) - p.lo) * r);
 #endif
     }
 quadrant:
     if (xneg) {
         p = f_add_f(pi.hi, -z.hi);
-        z = (ff_t) { .hi = p.hi, .lo = p.lo + (pi.lo - z.lo) };
+        z = (two_t) { .hi = p.hi, .lo = p.lo + (pi.lo - z.lo) };
     }
 done:
     if (signbit(y))

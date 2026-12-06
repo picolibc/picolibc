@@ -59,7 +59,7 @@ QUICKREF
  *	No exception.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
@@ -71,11 +71,11 @@ QUICKREF
 static __float64
 modf_frac(__float64 x, uint64_t mask)
 {
-    uint64_t ix = asuint64(x);
+    uint64_t ix = f64_to_u64(x);
     uint64_t f = ix & mask;
     int      s = (int)stdc_leading_zeros(f) - 11;
     uint64_t e = ((ix >> 52) & 0x7ff) - (uint64_t)s;
-    return asfloat64((ix & 0x8000000000000000ULL) | e << 52 | ((f << s) & 0x000fffffffffffffULL));
+    return u64_to_f64((ix & 0x8000000000000000ULL) | e << 52 | ((f << s) & 0x000fffffffffffffULL));
 }
 #define FRAC(x, mask, ip) modf_frac(x, mask)
 #else
@@ -87,37 +87,38 @@ modf64(__float64 x, __float64 *iptr)
 {
     __int32_t  i0, i1, j0;
     __uint32_t i;
-    EXTRACT_WORDS(i0, i1, x);
-    j0 = ((i0 >> 20) & 0x7ff) - 0x3ff;               /* exponent of x */
-    if (j0 < 20) {                                   /* integer part in high x */
-        if (j0 < 0) {                                /* |x|<1 */
-            INSERT_WORDS(*iptr, i0 & 0x80000000, 0); /* *iptr = +-0 */
+    i0 = f64_hi_u32(x);
+    i1 = f64_lo_u32(x);
+    j0 = ((i0 >> 20) & 0x7ff) - 0x3ff;                   /* exponent of x */
+    if (j0 < 20) {                                       /* integer part in high x */
+        if (j0 < 0) {                                    /* |x|<1 */
+            *iptr = u32_hilo_to_f64(i0 & 0x80000000, 0); /* *iptr = +-0 */
             return x;
         } else {
             i = (0x000fffff) >> j0;
             if (((i0 & i) | i1) == 0) { /* x is integral */
                 *iptr = x;
-                INSERT_WORDS(x, i0 & 0x80000000, 0); /* return +-0 */
+                x = u32_hilo_to_f64(i0 & 0x80000000, 0); /* return +-0 */
                 return x;
             } else {
-                INSERT_WORDS(*iptr, i0 & (~i), 0);
+                *iptr = u32_hilo_to_f64(i0 & (~i), 0);
                 return FRAC(x, (uint64_t)i << 32 | 0xffffffff, *iptr);
             }
         }
     } else if (j0 > 51) { /* no fraction part */
         *iptr = x;
         if (isnan(x))
-            return *iptr = __math_quiet64(x); /* x is NaN, return NaN */
-        INSERT_WORDS(x, i0 & 0x80000000, 0);  /* return +-0 */
+            return *iptr = __math_quiet64(x);    /* x is NaN, return NaN */
+        x = u32_hilo_to_f64(i0 & 0x80000000, 0); /* return +-0 */
         return x;
     } else { /* fraction part in low x */
         i = ((__uint32_t)(0xffffffff)) >> (j0 - 20);
         if ((i1 & i) == 0) { /* x is integral */
             *iptr = x;
-            INSERT_WORDS(x, i0 & 0x80000000, 0); /* return +-0 */
+            x = u32_hilo_to_f64(i0 & 0x80000000, 0); /* return +-0 */
             return x;
         } else {
-            INSERT_WORDS(*iptr, i0, i1 & (~i));
+            *iptr = u32_hilo_to_f64(i0, i1 & (~i));
             return FRAC(x, i, *iptr);
         }
     }

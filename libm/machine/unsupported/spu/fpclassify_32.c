@@ -4,7 +4,7 @@
  * is freely granted, provided that this notice is preserved.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 /*
  * On the SPU, single precision floating point returns only FP_NORMAL and
@@ -16,7 +16,7 @@ __fpclassifyf(float x)
 {
     __uint32_t w;
 
-    GET_FLOAT_WORD(w, x);
+    w = f32_to_u32(x);
 
     if (w == 0x00000000 || w == 0x80000000)
         return FP_ZERO;

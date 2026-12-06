@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED)     \
     && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
@@ -58,7 +58,7 @@ static const float_t sinh_poly[SINH_POLY_N] = {
     float_f(0x1.a2b288p-13),
 };
 
-#include "exp_core_32.h"
+#include "../exponential/exp_core_32.h"
 
 #include "sinh_inc.c"
 

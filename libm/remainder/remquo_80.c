@@ -10,7 +10,7 @@
  * ====================================================
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 64
 
@@ -56,14 +56,18 @@ remquol(long double x, long double y, int *quo)
     int      ix, iy, n, sx, sxy;
     unsigned q;
 
-    GET_LDOUBLE_WORDS(esx, hx, lx, x);
-    GET_LDOUBLE_WORDS(esy, hy, ly, y);
+    esx = (int16_t)f80_to_u80(x).se;
+    hx = (uint32_t)(f80_to_u80(x).mant >> 32);
+    lx = (uint32_t)f80_to_u80(x).mant;
+    esy = (int16_t)f80_to_u80(y).se;
+    hy = (uint32_t)(f80_to_u80(y).mant >> 32);
+    ly = (uint32_t)f80_to_u80(y).mant;
     sx = esx & 0x8000;
     sxy = sx ^ (esy & 0x8000);
     esx &= 0x7fff; /* |x| */
     esy &= 0x7fff; /* |y| */
-    SET_LDOUBLE_EXP(x, esx);
-    SET_LDOUBLE_EXP(y, esy);
+    x = u80_to_f80((u80_t) { .mant = f80_to_u80(x).mant, .se = (uint16_t)esx });
+    y = u80_to_f80((u80_t) { .mant = f80_to_u80(y).mant, .se = (uint16_t)esy });
 
     /* purge off exception values */
     if ((esy | hy | ly) == 0 ||                                          /* y=0 */
@@ -88,7 +92,9 @@ remquol(long double x, long double y, int *quo)
     /* determine ix = ilogb(x) */
     if (esx == 0) { /* subnormal x */
         x = clang_barrier_float(x) * 0x1.0p512L;
-        GET_LDOUBLE_WORDS(esx, hx, lx, x);
+        esx = (int16_t)f80_to_u80(x).se;
+        hx = (uint32_t)(f80_to_u80(x).mant >> 32);
+        lx = (uint32_t)f80_to_u80(x).mant;
         ix = esx - (BIAS + 512);
     } else {
         ix = esx - BIAS;
@@ -97,7 +103,9 @@ remquol(long double x, long double y, int *quo)
     /* determine iy = ilogb(y) */
     if (esy == 0) { /* subnormal y */
         y = clang_barrier_float(y) * 0x1.0p512L;
-        GET_LDOUBLE_WORDS(esy, hy, ly, y);
+        esy = (int16_t)f80_to_u80(y).se;
+        hy = (uint32_t)(f80_to_u80(y).mant >> 32);
+        ly = (uint32_t)f80_to_u80(y).mant;
         iy = esy - (BIAS + 512);
     } else {
         iy = esy - BIAS;
@@ -149,13 +157,17 @@ remquol(long double x, long double y, int *quo)
     }
     if (iy < LDBL_MIN_EXP) {
         esx = (iy + BIAS + 512) & 0x7fff;
-        SET_LDOUBLE_WORDS(x, esx, hx, lx);
+        x = u80_to_f80(
+            (u80_t) { .mant = (uint64_t)(uint32_t)hx << 32 | (uint32_t)lx, .se = (uint16_t)esx });
         x = clang_barrier_float(x) * 0x1p-512L;
-        GET_LDOUBLE_WORDS(esx, hx, lx, x);
+        esx = (int16_t)f80_to_u80(x).se;
+        hx = (uint32_t)(f80_to_u80(x).mant >> 32);
+        lx = (uint32_t)f80_to_u80(x).mant;
     } else {
         esx = (iy + BIAS) & 0x7fff;
     }
-    SET_LDOUBLE_WORDS(x, esx, hx, lx);
+    x = u80_to_f80(
+        (u80_t) { .mant = (uint64_t)(uint32_t)hx << 32 | (uint32_t)lx, .se = (uint16_t)esx });
 fixup:
     y = fabsl(y);
     /* round the quotient to nearest even; for tiny y, 0.5 y may round, compare 2x */
@@ -170,9 +182,9 @@ fixup:
         x = clang_barrier_float(x) - y;
     }
 
-    GET_LDOUBLE_EXP(esx, x);
+    esx = (int16_t)f80_to_u80(x).se;
     esx ^= sx;
-    SET_LDOUBLE_EXP(x, esx);
+    x = u80_to_f80((u80_t) { .mant = f80_to_u80(x).mant, .se = (uint16_t)esx });
 
     q &= 0x7fffffff;
     *quo = (sxy ? -(int)q : (int)q);

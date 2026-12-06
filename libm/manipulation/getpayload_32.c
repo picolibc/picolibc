@@ -34,13 +34,13 @@
  */
 
 #define _ISOC23_SOURCE
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 getpayloadf(const float *x)
 {
     __int32_t ix;
-    GET_FLOAT_WORD(ix, *x);
+    ix = f32_to_u32(*x);
 
     if ((ix & 0x7f800000) != 0x7f800000 || ((ix & 0x7fffff) == 0))
         return -1;

@@ -34,16 +34,16 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
 #include <string.h>
 
 #ifdef float_t
 
 #ifdef MAG
 #define NAME totalordermag
-#define NORMALIZE(x)    \
-    do {                \
-        x = GET_ABS(x); \
+#define NORMALIZE(x)      \
+    do {                  \
+        x = fuint_abs(x); \
     } while (0)
 #else
 #define NAME totalorder
@@ -63,14 +63,20 @@ name(NAME)(const float_t *x, const float_t *y)
     memcpy(&xi, x, sizeof(float_t));
     memcpy(&yi, y, sizeof(float_t));
 #else
-    xi = f_toint(*x);
-    yi = f_toint(*y);
+    xi = f_to_fint(*x);
+    yi = f_to_fint(*y);
 #endif
 
+    /*
+     * Map the bits to signed integers in total order: negative values
+     * flip their magnitude bits (or totalordermag drops the sign). With
+     * the legacy NaN encoding, flip the quiet bit so a set bit means
+     * quiet, as in the 2008 encoding
+     */
     if (!_IEEE_754_2008_SNAN) {
-        if (f_is_nan(xi))
+        if (fuint_is_nan(xi))
             xi ^= FLOAT_SNAN_BIT;
-        if (f_is_nan(yi))
+        if (fuint_is_nan(yi))
             yi ^= FLOAT_SNAN_BIT;
     }
     NORMALIZE(xi);

@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_inc.h"
 
 /*
  * polynomial below 1/2, then (exp(|x|) - exp(-|x|)) / 2. Past (p + 6)
@@ -46,7 +46,7 @@ name(sinh)(float_t x)
 {
     float_t  ax = name(fabs)(x), z, r;
     uint32_t sign = signbit(x) != 0;
-    ff_t     e, ei, d;
+    two_t    e, ei, d;
     int      k, ki, i;
 
     if (islessequal(ax, float_f(0.5))) {

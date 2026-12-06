@@ -47,7 +47,7 @@ name(acosh)(float_t x)
         return kernel(__math_invalid)(x);
     }
     {
-        ff_t y, w, s;
+        two_t y, w, s;
 
         if (x > AH_BIG) {
             y = ah_log2a(x);
@@ -55,18 +55,18 @@ name(acosh)(float_t x)
             float_t d = x - float_f(1.0);
 
             /* d (x + 1) = d x + d */
-            s = f_mul_f(d, x);
+            s = f_mul_f_special(d, x);
             w = f_add_f(s.hi, d);
             w.lo += s.lo;
-            w = ff_sqrt_ff_fast(w);
+            w = two_sqrt(w);
             s = f_add_f(d, w.hi);
             s.lo += w.lo;
             y = log1p_ff(s);
         } else {
-            s = f_mul_f(x, x);
+            s = f_mul_f_special(x, x);
             w = f_add_f(s.hi, float_f(-1.0));
             w.lo += s.lo;
-            w = ff_sqrt_ff_fast(w);
+            w = two_sqrt(w);
             s = f_add_f(x, w.hi);
             s.lo += w.lo;
             y = log_ff(s);

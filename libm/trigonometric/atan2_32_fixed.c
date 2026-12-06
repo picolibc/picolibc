@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
@@ -43,23 +43,23 @@
 float
 name(atan2)(float y, float x)
 {
-    uint32_t iy = asuint(y), ix = asuint(x);
+    uint32_t iy = f32_to_u32(y), ix = f32_to_u32(x);
     uint32_t ay = iy & 0x7fffffff, ax = ix & 0x7fffffff;
     uint32_t ysign = iy & 0x80000000, xneg = ix >> 31;
 
     if (ay > 0x7f800000 || ax > 0x7f800000)
         return __math_quiet2f(x, y);
     if (ay == 0)
-        return asfloat(ysign | (xneg ? 0x40490fdb : 0)); /* +-0 or +-pi */
+        return u32_to_f32(ysign | (xneg ? 0x40490fdb : 0)); /* +-0 or +-pi */
     if (ax == 0)
-        return asfloat(ysign | 0x3fc90fdb); /* +-pi/2 */
+        return u32_to_f32(ysign | 0x3fc90fdb); /* +-pi/2 */
     if (ax == 0x7f800000) {
         if (ay == 0x7f800000)
-            return asfloat(ysign | (xneg ? 0x4016cbe4 : 0x3f490fdb)); /* +-3pi/4 or +-pi/4 */
-        return asfloat(ysign | (xneg ? 0x40490fdb : 0));              /* +-pi or +-0 */
+            return u32_to_f32(ysign | (xneg ? 0x4016cbe4 : 0x3f490fdb)); /* +-3pi/4 or +-pi/4 */
+        return u32_to_f32(ysign | (xneg ? 0x40490fdb : 0));              /* +-pi or +-0 */
     }
     if (ay == 0x7f800000)
-        return asfloat(ysign | 0x3fc90fdb); /* +-pi/2 */
+        return u32_to_f32(ysign | 0x3fc90fdb); /* +-pi/2 */
     return name(_atan2_fixed)(ay, ax, xneg, ysign);
 }
 

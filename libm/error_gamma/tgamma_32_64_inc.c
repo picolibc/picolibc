@@ -73,7 +73,7 @@ name(tgamma)(float_t x)
     double ax, r, s;
 
     /* TG_TINY <= x < TG_MAX */
-    if (asuint(x) - asuint(TG_TINY) < asuint(TG_MAX) - asuint(TG_TINY)) {
+    if (f32_to_u32(x) - f32_to_u32(TG_TINY) < f32_to_u32(TG_MAX) - f32_to_u32(TG_TINY)) {
         float_t f = (float_t)tgamma_pos((double)x);
 
         if (isinf(f))
@@ -122,7 +122,7 @@ name(tgamma)(float_t x)
                 q = tg_stir_coef[k] + t * q;
             q = t * q + (tg_stir_coef[0] + tg_stir_coef[1]);
             /* the result is subnormal, so float accuracy is enough */
-            r = s * expd(ax - (ax - 0.5) * log_dbl(asuint64(ax))) / q;
+            r = s * expd(ax - (ax - 0.5) * log_dbl(f64_to_u64(ax))) / q;
         }
         f = (float_t)r;
         if (f == 0)

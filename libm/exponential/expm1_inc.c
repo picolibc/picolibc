@@ -42,8 +42,8 @@
 float_t
 name(expm1)(float_t x)
 {
-    ff_t v;
-    int  k;
+    two_t v;
+    int   k;
 
     if (!islessequal(name(fabs)(x), (float_t)(FLOAT_MANT_DIG + 6) * EXP_LN2_LOW)) {
         if (isnan(x))

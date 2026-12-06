@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* out of line (a * b) >> 64 for size; see math_fixed.h */
+/* out of line (a * b) >> 64 for size; see local-math-fixed.h */
 
 #define __MATH_MUL_DEFINE
-#include "fdlibm.h"
+#include "local-math.h"

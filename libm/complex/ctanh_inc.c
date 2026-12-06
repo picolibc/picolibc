@@ -51,6 +51,9 @@
  * 6 e² below 2^-(p+8). Below CX_TANH_TINY, ctanh(z) = x beta + i t.
  */
 
+#include "../exponential/expm1_ff.h"
+#include "../trigonometric/tan_ff.h"
+
 /*
  * CX_TANH_E is (2/e)^CX_TANH_S as a pair, CX_TANH_2S 2^CX_TANH_S,
  * CX_TANH_TINY 2^p FLOAT_MIN
@@ -86,13 +89,13 @@
 #endif
 
 /* x / y as hi + lo given r = 1 / y.hi */
-static inline ff_t
-cx_tanh_div(ff_t x, ff_t y, float_t r)
+static inline two_t
+cx_tanh_div(two_t x, two_t y, float_t r)
 {
     float_t q = x.hi / y.hi;
-    ff_t    p = f_mul_f_fast(y.hi, q);
+    two_t   p = f_mul_f(y.hi, q);
 
-    return (ff_t) { q, (((x.hi - p.hi) - p.lo) + (x.lo - q * y.lo)) * r };
+    return (two_t) { q, (((x.hi - p.hi) - p.lo) + (x.lo - q * y.lo)) * r };
 }
 
 static __unused cfloat_t
@@ -100,7 +103,7 @@ name(cx_ctanh)(cfloat_t z)
 {
     float_t x = cre_f(z), y = cim_f(z);
     float_t ax = name(fabs)(x), sy, re, im, r, e;
-    ff_t    t, beta, m, m1, n, d;
+    two_t   t, beta, m, m1, n, d;
 
     if (!isfinite(x)) {
         if (isnan(x))
@@ -112,12 +115,12 @@ name(cx_ctanh)(cfloat_t z)
         return cmplx_f(x == 0 ? x : y - y, y - y);
 
     t = name(_tan_ff)(y);
-    beta = ff_add_f(ff_mul_ff_fast(t, t), float_f(1.0));
+    beta = two_add_f(two_mul_two(t, t), float_f(1.0));
     /* 4 |t|, keeping the sign of the imaginary part */
     sy = t.hi;
     if (ax < CX_TANH_TINY) {
         /* x beta, scaled so the pair is not subnormal */
-        d = ff_mul_f_fast(beta, x * CX_TANH_2S);
+        d = two_mul_f(beta, x * CX_TANH_2S);
         return cmplx_f(name(copysign)(f_scale_tiny(d.hi, d.lo, CX_TANH_2S), x),
                        name(copysign)(t.hi + t.lo, sy));
     }
@@ -135,31 +138,31 @@ name(cx_ctanh)(cfloat_t z)
         re = float_f(1.0);
         if (ax <= CX_TANH_S) {
             e = name(exp)(-ax);
-            d = ff_mul_f_fast(d, e);
+            d = two_mul_f(d, e);
             /* f = 2 e cos 2y */
             e *= float_f(2.0) * (float_f(2.0) * r - float_f(1.0));
             im = d.hi + (d.lo - d.hi * e);
             re -= e;
         } else {
             /* e^-2|x| = e^(S - 2|x|) (2/e)^S / 2^S, for a perhaps subnormal result */
-            d = ff_mul_f_fast(ff_mul_ff_fast(d, (ff_t) { CX_TANH_E_HI, CX_TANH_E_LO }),
-                              name(exp)(CX_TANH_S - ax));
+            d = two_mul_f(two_mul_two(d, (two_t) { CX_TANH_E_HI, CX_TANH_E_LO }),
+                          name(exp)(CX_TANH_S - ax));
             im = f_scale_tiny(d.hi, d.lo, CX_TANH_2S);
         }
         return cmplx_f(name(copysign)(re, x), name(copysign)(im, sy));
     }
 
     m = name(_expm1_ff)(float_f(2.0) * ax);
-    m1 = ff_add_f(m, float_f(1.0));
+    m1 = two_add_f(m, float_f(1.0));
     /* beta m (m + 2) = beta m² + 2 beta m and d = beta m² + 4 (1 + m) */
-    n = ff_mul_ff_fast(beta, m);
-    d = ff_mul_ff_fast(n, m);
-    n = ff_add_ff_fast(d, (ff_t) { float_f(2.0) * n.hi, float_f(2.0) * n.lo });
-    d = ff_add_ff_fast(d, (ff_t) { float_f(4.0) * m1.hi, float_f(4.0) * m1.lo });
+    n = two_mul_two(beta, m);
+    d = two_mul_two(n, m);
+    n = two_add_two_sloppy(d, (two_t) { float_f(2.0) * n.hi, float_f(2.0) * n.lo });
+    d = two_add_two_sloppy(d, (two_t) { float_f(4.0) * m1.hi, float_f(4.0) * m1.lo });
     r = float_f(1.0) / d.hi;
     n = cx_tanh_div(n, d, r);
     re = n.hi + n.lo;
-    n = cx_tanh_div(ff_mul_ff_fast(m1, t), d, r);
+    n = cx_tanh_div(two_mul_two(m1, t), d, r);
     im = n.hi + n.lo;
     return cmplx_f(name(copysign)(re, x), name(copysign)(im, sy));
 }

@@ -34,11 +34,11 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
-const ff_t name(_pi_ff_) = {
+const two_t name(_pi_two_) = {
     .hi = float_64(0x1.921fb54442d18p1),
     .lo = float_64(0x1.1a62633145c07p-53),
 };

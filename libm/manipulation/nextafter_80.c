@@ -17,7 +17,7 @@
  *   Special cases:
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 64
 
@@ -30,28 +30,32 @@ nextdownl(long double x)
 nextafterl(long double x, long double y)
 #endif
 {
-    u_int32_t hx, ix, lx;
-    int32_t   esx;
+    uint32_t hx, ix, lx;
+    int32_t  esx;
 
-    GET_LDOUBLE_WORDS(esx, hx, lx, x);
+    esx = (int16_t)f80_to_u80(x).se;
+    hx = (uint32_t)(f80_to_u80(x).mant >> 32);
+    lx = (uint32_t)f80_to_u80(x).mant;
     ix = esx & 0x7fff; /* |x| */
 
 #if defined(NEXTUP)
 #define esy LDBL_EXP_MASK
 #define iy  LDBL_EXP_MASK
-#define hy  ((u_int32_t)LDBL_NBIT_INF)
-#define ly  ((u_int32_t)0)
+#define hy  ((uint32_t)LDBL_NBIT_INF)
+#define ly  ((uint32_t)0)
 #define y   ((long double)INFINITY)
 #elif defined(NEXTDOWN)
 #define esy ((int32_t)((int16_t)(LDBL_EXP_MASK | LDBL_EXP_SIGN)))
 #define iy  LDBL_EXP_MASK
-#define hy  ((u_int32_t)LDBL_NBIT_INF)
-#define ly  ((u_int32_t)0)
+#define hy  ((uint32_t)LDBL_NBIT_INF)
+#define ly  ((uint32_t)0)
 #define y   ((long double)-INFINITY)
 #else
-    u_int32_t hy, iy, ly;
-    int32_t   esy;
-    GET_LDOUBLE_WORDS(esy, hy, ly, y);
+    uint32_t hy, iy, ly;
+    int32_t  esy;
+    esy = (int16_t)f80_to_u80(y).se;
+    hy = (uint32_t)(f80_to_u80(y).mant >> 32);
+    ly = (uint32_t)f80_to_u80(y).mant;
     iy = esy & 0x7fff; /* |y| */
 #define EXCEPT
 #endif
@@ -62,7 +66,8 @@ nextafterl(long double x, long double y)
     if (x == y)
         return y;              /* x=y, return y */
     if ((ix | hx | lx) == 0) { /* x == 0 */
-        SET_LDOUBLE_WORDS(x, (int16_t)(esy & 0x8000), hx, 1);
+        x = u80_to_f80((u80_t) { .mant = (uint64_t)(uint32_t)hx << 32 | (uint32_t)1,
+                                 .se = (uint16_t)((int16_t)(esy & 0x8000)) });
 #ifdef EXCEPT
         (void)opt_barrier_float(opt_barrier_float(x) * x);
 #endif
@@ -74,7 +79,7 @@ nextafterl(long double x, long double y)
 #endif
 
     if ((esx >= 0) == (x > y)) {
-        /* x >= 0 and x > y or x < 0 and x < y, x -= ulp */
+        /* x >= 0 and x > y or x < 0 and x < y, |x| -= ulp */
         if (lx == 0) {
             hx--;
             if (hx == 0x7fffffff) {
@@ -101,7 +106,7 @@ nextafterl(long double x, long double y)
             }
         }
         lx -= 1;
-    } else { /* x < 0 and x < y or x >= 0 and x > y, x += ulp */
+    } else { /* x < 0 and x > y or x >= 0 and x < y, |x| += ulp */
         lx += 1;
         if (lx == 0) {
             hx++;
@@ -123,7 +128,8 @@ nextafterl(long double x, long double y)
     if (ix == 0x7fff)
         return __math_oflowl(esx < 0); /* overflow  */
 #endif
-    SET_LDOUBLE_WORDS(x, esx, hx, lx);
+    x = u80_to_f80(
+        (u80_t) { .mant = (uint64_t)(uint32_t)hx << 32 | (uint32_t)lx, .se = (uint16_t)esx });
 #ifdef EXCEPT
     if (ix == 0)
         return __math_denorml(x);

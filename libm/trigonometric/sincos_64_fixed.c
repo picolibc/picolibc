@@ -35,7 +35,8 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
+#include "trig_64_fixed.h"
 
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 

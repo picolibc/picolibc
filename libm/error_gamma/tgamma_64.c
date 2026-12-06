@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -54,8 +54,8 @@
 /* Euler's constant */
 #define TG_EULER float_f(0.5772156649015328606065120900824024310422)
 
-#include "exp_core_64.h"
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_64.h"
+#include "../exponential/exp_core_inc.h"
 #include "../trigonometric/trig.h"
 #include "../trigonometric/sinpi_kernel_64.h"
 #include "../trigonometric/cospi_kernel_64.h"

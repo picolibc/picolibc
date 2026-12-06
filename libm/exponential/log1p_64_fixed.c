@@ -35,7 +35,8 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
+#include "log_64_fixed.h"
 
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 
@@ -43,7 +44,7 @@
 __float64
 name(log1p)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ix >= 0xbff0000000000000ULL) { /* x <= -1 or negative NaN */
         if (ix == 0xbff0000000000000ULL)

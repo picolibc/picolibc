@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
 
 /*
  * 2/π, truncated, as 32-bit words, most significant first, from

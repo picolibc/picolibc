@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -62,7 +62,7 @@ name(asinh)(float_t x)
         if (d < 2.0)
             y = ah_log1p_dbl(d + d * d / (1.0 + sqrt(1.0 + d * d)));
         else
-            y = log_dbl(asuint64(d + sqrt(d * d + 1.0)));
+            y = log_dbl(f64_to_u64(d + sqrt(d * d + 1.0)));
         r = (float_t)y;
     }
     return signbit(x) ? -r : r;

@@ -34,7 +34,8 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
+#include "two_pown.h"
 
 #ifdef float_t
 
@@ -45,18 +46,18 @@
 
 #if FLOAT_LEN == 32
 #include "../exponential/log_core_32.h"
-#include "exp_core_32.h"
+#include "../exponential/exp_core_32.h"
 #elif FLOAT_LEN == 64
 #include "../exponential/log_core_64.h"
-#include "exp_core_64.h"
+#include "../exponential/exp_core_64.h"
 #elif FLOAT_LEN == 80
 #include "../exponential/log_core_80.h"
-#include "exp_core_80.h"
+#include "../exponential/exp_core_80.h"
 #else
 #include "../exponential/log_core_128.h"
-#include "exp_core_128.h"
+#include "../exponential/exp_core_128.h"
 #endif
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_inc.h"
 #include "pow_hp_inc.c"
 
 /* ln(2) times the exponents beyond which the result overflows or is zero */
@@ -64,9 +65,9 @@
 #define POWN_UFLOW float_f(-0.6931471805599453) * (float_t)(FLOAT_MAX_EXP - 3 + FLOAT_MANT_DIG + 2)
 
 float_t
-name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
+name(_two_pown)(float_t x, int log1p, two_t m, int neg)
 {
-    ff_t    l, t;
+    two_t   l, t;
     float_t th, tl;
     int32_t n;
 
@@ -75,13 +76,13 @@ name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
     else
         l = log_hp(name(fabs)(x));
     /* m log(base), from the normalized log */
-    l = f_add_f_fast(l.hi, l.lo);
+    l = f_add_f_ord(l.hi, l.lo);
     /* beyond 2^16 every format overflows or underflows; only the sign matters */
     th = l.hi * m.hi;
     if (!(name(fabs)(th) < float_f(65536.0)))
         return th > 0 ? kernel(__math_oflow)(neg) : kernel(__math_uflow)(neg);
-    t = ff_mul_ff_fast(l, m);
-    t = f_add_f_fast(t.hi, t.lo);
+    t = two_mul_two(l, m);
+    t = f_add_f_ord(t.hi, t.lo);
     if (t.hi > POWN_OFLOW)
         return kernel(__math_oflow)(neg);
     if (t.hi < POWN_UFLOW)

@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -76,13 +76,13 @@ name(NAME)(float_t x)
     /* log_N(1 + x) is about x / log(N) here; scale up so the low product is exact */
     if (name(fabs)(x) < FLOAT_MIN * NP1_SCALE) {
         float_t xs = x * NP1_SCALE, r;
-        ff_t    p = f_mul_f(xs, INVLOGN_HI);
+        two_t   p = f_mul_f_special(xs, INVLOGN_HI);
 
         r = p.hi + (p.lo + xs * INVLOGN_LO);
         return r / NP1_SCALE;
     }
     {
-        ff_t    u = f_add_f(float_f(1.0), x), y, p, t;
+        two_t   u = f_add_f(float_f(1.0), x), y, p, t;
         float_t e = u.lo / u.hi, el;
         int     k = log_core(u.hi, &y, 1);
 
@@ -90,20 +90,20 @@ name(NAME)(float_t x)
          * log(u.hi) + e - e^2/2, e = u.lo / u.hi; e can be half the result
          * for tiny x, so carry its rounding error
          */
-        p = f_mul_f(e, u.hi);
+        p = f_mul_f_special(e, u.hi);
         el = ((u.lo - p.hi) - p.lo) / u.hi;
         t = f_add_f(y.hi, e);
         y.hi = t.hi;
         y.lo += t.lo + (el - float_f(0.5) * e * e);
         if (k != 0) {
             float_t kd = (float_t)k;
-            ff_t    t = f_add_f_fast(kd * LOG_LN2_HI, y.hi);
+            two_t   t = f_add_f_ord(kd * LOG_LN2_HI, y.hi);
 
             y.hi = t.hi;
             y.lo += t.lo + kd * LOG_LN2_LO;
         }
         y = f_add_f(y.hi, y.lo);
-        p = f_mul_f(y.hi, INVLOGN_HI);
+        p = f_mul_f_special(y.hi, INVLOGN_HI);
         return p.hi + (p.lo + (y.lo * INVLOGN_HI + y.hi * INVLOGN_LO));
     }
 }

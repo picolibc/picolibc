@@ -34,20 +34,20 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
 
-#include "exp_core_32.h"
+#include "../exponential/exp_core_32.h"
 
-#include "exp_dbl_inc.h"
+#include "../exponential/exp_dbl_inc.h"
 
 /* t / (t + 2) with t = expm1(2|x|), in double */
 float_t
 name(tanh)(float_t x)
 {
-    uint32_t ix = asuint(x), sign = ix >> 31;
+    uint32_t ix = f32_to_u32(x), sign = ix >> 31;
     double   t;
 
     ix &= 0x7fffffff;

@@ -34,7 +34,8 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
+#include "two_pown.h"
 
 #ifdef float_t
 
@@ -67,7 +68,7 @@ name(pown)(float_t x, long long int k)
     if (k == 1)
         return x;
 
-    return name(_ff_pown)(x, 0, name(_ff_from_ll)(k), signbit(x) && (k & 1));
+    return name(_two_pown)(x, 0, name(_two_from_ll)(k), signbit(x) && (k & 1));
 }
 
 #endif

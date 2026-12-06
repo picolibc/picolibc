@@ -22,7 +22,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_config.h"
+#include "local-math.h"
 
 // This is only necessary because the implementation of isnan only works
 // properly when long double == double.
@@ -49,12 +49,12 @@ nexttowardf(float x, long double y)
 
     if ((long double)x == y)
         return (float)y;
-    ux = asuint(x);
+    ux = f32_to_u32(x);
     if (x == 0) {
         ux = 1;
         if (signbit(y))
             ux |= 0x80000000;
-        x = asfloat(ux);
+        x = u32_to_f32(ux);
         (void)opt_barrier_float(opt_barrier_float(x) * x);
         return x;
     } else if ((long double)x < y) {
@@ -73,7 +73,7 @@ nexttowardf(float x, long double y)
     if (e == 0x7f800000)
         return check_oflowf(opt_barrier_float(x + x));
     /* raise underflow if ux.value is subnormal or zero */
-    x = asfloat(ux);
+    x = u32_to_f32(ux);
     if (e == 0)
         return __math_denormf(x);
     return x;

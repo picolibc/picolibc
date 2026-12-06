@@ -51,7 +51,7 @@ Definition (Issue 2).
  * with the sign bit of y.
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #ifndef __HAVE_BUILTIN_COPYSIGNL
 #if LDBL_MANT_DIG == 113
@@ -60,9 +60,10 @@ long double
 copysignl(long double x, long double y)
 {
     int64_t hx, hy;
-    GET_LDOUBLE_MSW64(hx, x);
-    GET_LDOUBLE_MSW64(hy, y);
-    SET_LDOUBLE_MSW64(x, (hx & 0x7fffffffffffffffLL) | (hy & 0x8000000000000000LL));
+    hx = f128_to_u128(x).hi;
+    hy = f128_to_u128(y).hi;
+    x = u128_to_f128((u128_t) { .hi = (hx & 0x7fffffffffffffffLL) | (hy & 0x8000000000000000LL),
+                                .lo = f128_to_u128(x).lo });
     return x;
 }
 

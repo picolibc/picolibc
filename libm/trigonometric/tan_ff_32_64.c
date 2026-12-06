@@ -34,29 +34,30 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
 #include "trig.h"
+#include "tan_ff.h"
 #include "sin_kernel_32.h"
 #include "cos_kernel_32.h"
 #include "rem_pio2_32.h"
 #include "trig_double_inc.c"
 
 /* tan(x) as hi + lo for finite x, for ctan and ctanh */
-ff_t
+two_t
 name(_tan_ff)(float_t x)
 {
-    uint32_t ax = asuint(x) & 0x7fffffff;
+    uint32_t ax = f32_to_u32(x) & 0x7fffffff;
     double   r, v, s, c;
     float_t  h;
     int      n = 0;
 
     /* x^3/3 is below 2^-50 x */
     if (ax < 0x33000000)
-        return (ff_t) { x, float_f(0.0) };
-    if (ax <= asuint(RP_PIO4_HI))
+        return (two_t) { x, float_f(0.0) };
+    if (ax <= f32_to_u32(RP_PIO4_HI))
         r = (double)x;
     else {
         r = trig_double_rem(x, ax, &n);
@@ -67,7 +68,7 @@ name(_tan_ff)(float_t x)
     c = trig_double_cos(r);
     v = (n & 1) ? -c / s : s / c;
     h = (float)v;
-    return (ff_t) { h, (float)(v - (double)h) };
+    return (two_t) { h, (float)(v - (double)h) };
 }
 
 #endif

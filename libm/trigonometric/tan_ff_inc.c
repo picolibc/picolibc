@@ -37,6 +37,8 @@
 
 #ifdef float_t
 
+#include "tan_ff.h"
+
 #include "tan_kernel_inc.c"
 #include "rem_pio2_inline_inc.c"
 
@@ -51,22 +53,22 @@
 #endif
 
 /* tan(x) as hi + lo for finite x, for ctan and ctanh */
-ff_t
+two_t
 name(_tan_ff)(float_t x)
 {
     trig_rem_t y;
-    ff_t       t;
+    two_t      t;
 
     /* x^3/3 is below 2^-2p x */
     if (name(fabs)(x) < TAN_TINY)
-        return (ff_t) { x, float_f(0.0) };
+        return (two_t) { x, float_f(0.0) };
     if (name(fabs)(x) <= RP_PIO4_HI)
         t = name(_tan_kernel)(x, float_f(0.0), 1);
     else {
         y = name(_rem_pio2)(x);
         t = name(_tan_kernel)(y.hi, y.lo, 1 - (((int)y.n & 1) << 1));
     }
-    return f_add_f_fast(t.hi, t.lo);
+    return f_add_f_ord(t.hi, t.lo);
 }
 
 #endif

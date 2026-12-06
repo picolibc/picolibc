@@ -42,21 +42,21 @@
 
 /* float uses double for erfc's exp when available */
 #if FLOAT_LEN == 32
-#include "exp_core_32.h"
+#include "../exponential/exp_core_32.h"
 #if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
-#include "exp_dbl_inc.h"
+#include "../exponential/exp_dbl_inc.h"
 #else
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_inc.h"
 #endif
 #elif FLOAT_LEN == 64
-#include "exp_core_64.h"
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_64.h"
+#include "../exponential/exp_core_inc.h"
 #elif FLOAT_LEN == 80
-#include "exp_core_80.h"
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_80.h"
+#include "../exponential/exp_core_inc.h"
 #else
-#include "exp_core_128.h"
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_128.h"
+#include "../exponential/exp_core_inc.h"
 #endif
 
 static float_t
@@ -114,15 +114,15 @@ erf_tail(float_t ax)
 #if !(FLOAT_LEN == 32 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
 /* e^-(ax^2) g, rounded once */
 static float_t
-erfc_exp_mul(float_t ax, ff_t g)
+erfc_exp_mul(float_t ax, two_t g)
 {
-    ff_t    x2 = f_mul_f(ax, ax), u, e;
+    two_t   x2 = f_mul_f_special(ax, ax), u, e;
     float_t th, tl;
     int32_t n = exp_reduce_exact(-x2.hi, &th, &tl);
 
     u = f_add_f(th, tl - x2.lo);
     e = exp_kernel_ff(u.hi, u.lo, (int)(n & (EXP_N - 1)));
-    return exp_scale(ff_mul_ff_fast(e, g), exp_k(n), 0);
+    return exp_scale(two_mul_two(e, g), exp_k(n), 0);
 }
 #endif
 
@@ -144,7 +144,7 @@ erfc_tail(float_t ax)
     {
         float_t gt = c[1] + q, g = c[0] + gt, gl = (c[0] - g) + gt;
 
-        return erfc_exp_mul(ax, ff_div_ff_fast((ff_t) { .hi = g, .lo = gl }, f_to_ff(ax)));
+        return erfc_exp_mul(ax, two_div_two((two_t) { .hi = g, .lo = gl }, f_to_two(ax)));
     }
 #endif
 }
@@ -176,11 +176,11 @@ erfc_h(float_t ax)
 #else
     {
         /* H = c0 + c1 d + d^2 q */
-        ff_t p = f_mul_f(c[2], d), h = f_add_f(c[0], p.hi);
+        two_t p = f_mul_f_special(c[2], d), h = f_add_f(c[0], p.hi);
 
         h.lo += c[1] + p.lo + d * (d * q);
         /* normalize h for the product */
-        return erfc_exp_mul(ax, f_add_f_fast(h.hi, h.lo));
+        return erfc_exp_mul(ax, f_add_f_ord(h.hi, h.lo));
     }
 #endif
 }
@@ -242,7 +242,7 @@ name(erfc)(float_t x)
         return erfc_h(ax);
     if (ax < ERF_MID_LO) {
         /* x < 0: (1 - x) - r */
-        ff_t u = f_add_f(float_f(1.0), -x);
+        two_t u = f_add_f(float_f(1.0), -x);
 
         r = erf_small(x);
         return u.hi + (u.lo - r);
@@ -251,7 +251,7 @@ name(erfc)(float_t x)
         r = erf_mid(ax, &e);
         {
             /* x < 0: (1 + e) + r */
-            ff_t u = f_add_f(float_f(1.0), e);
+            two_t u = f_add_f(float_f(1.0), e);
 
             return u.hi + (u.lo + r);
         }

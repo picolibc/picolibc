@@ -33,18 +33,21 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* cos(pi x) as hi + lo for |x| <= 1/4 */
-TRIG_INLINE ff_t
+/*
+ * cos(pi x) as hi + lo for |x| <= 1/4: x^2, pi^2/2 x^2 and their
+ * difference from 1 as pairs, the x^4 C(x^2) tail from x^2's high part
+ */
+TRIG_INLINE two_t
 name(_cospi_ff)(float_t x)
 {
-    ff_t    z = f_mul_f(x, x);
-    ff_t    h = ff_mul_ff((ff_t) { .hi = COSPI_C2_HI, .lo = COSPI_C2_LO }, z);
-    ff_t    w = f_add_f(float_f(1.0), -h.hi);
+    two_t   z = f_mul_f_special(x, x);
+    two_t   h = two_mul_two_special((two_t) { .hi = COSPI_C2_HI, .lo = COSPI_C2_LO }, z);
+    two_t   w = f_add_f(float_f(1.0), -h.hi);
     float_t r = cospi_coef[COSPI_N - 1];
     int     i;
 
 #pragma GCC unroll 32
     for (i = COSPI_N - 2; i >= 0; i--)
         r = cospi_coef[i] + z.hi * r;
-    return f_add_f_fast(w.hi, w.lo - h.lo + z.hi * z.hi * r);
+    return f_add_f_ord(w.hi, w.lo - h.lo + z.hi * z.hi * r);
 }

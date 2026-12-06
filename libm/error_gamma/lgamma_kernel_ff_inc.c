@@ -33,16 +33,21 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* lgamma kernel for x = xh + xl, returning a float pair */
-ff_t name(_lgamma_kernel_ff)(float_t xh, float_t xl);
+/*
+ * lgamma kernel for x = xh + xl, returning a float pair: P(d) on the
+ * lg_coef piece holding x, d = xh - c, c its middle, with c[0] + c[1]
+ * its constant term and c[k] the coefficient of d^(k-1); times x - z
+ * where the piece ends at the zero z = lg_zero[i] (1 or 2)
+ */
+two_t name(_lgamma_kernel_ff)(float_t xh, float_t xl);
 
-ff_t
+two_t
 name(_lgamma_kernel_ff)(float_t xh, float_t xl)
 {
     int            i, k;
     const float_t *c;
     float_t        d, q, s, b, lo;
-    ff_t           p;
+    two_t          p;
 
 #ifdef LG_MID_K
     if (xh >= LG_HI) {
@@ -66,7 +71,7 @@ name(_lgamma_kernel_ff)(float_t xh, float_t xl)
     for (k = LG_N; k >= 3; k--)
         q = c[k] + d * q;
     /* c0 + c1 + c2 (d + xl) + d^2 q */
-    p = f_mul_f_fast(c[2], d);
+    p = f_mul_f_bounded(c[2], d);
     s = c[0] + p.hi;
     b = s - c[0];
     lo = (c[0] - (s - b)) + (p.hi - b);
@@ -76,10 +81,10 @@ name(_lgamma_kernel_ff)(float_t xh, float_t xl)
 
         /* lgamma(1) = lgamma(2) = +0 exactly */
         if (e == 0 && xl == 0)
-            return f_to_ff(float_f(0.0));
+            return f_to_two(float_f(0.0));
         /* (s + lo) (e + xl), e exact */
-        p = f_mul_f_fast(s, e);
-        return (ff_t) { .hi = p.hi, .lo = p.lo + lo * e + s * xl };
+        p = f_mul_f_bounded(s, e);
+        return (two_t) { .hi = p.hi, .lo = p.lo + lo * e + s * xl };
     }
-    return (ff_t) { .hi = s, .lo = lo };
+    return (two_t) { .hi = s, .lo = lo };
 }

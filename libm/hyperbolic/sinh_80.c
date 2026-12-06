@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT80
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t)
 
@@ -58,7 +58,7 @@ static const float_t sinh_poly[SINH_POLY_N] = {
     float_f(0x1.b0a1109cdf7a7a7ep-41),
 };
 
-#include "exp_core_80.h"
+#include "../exponential/exp_core_80.h"
 #include "sinh_inc.c"
 
 #endif

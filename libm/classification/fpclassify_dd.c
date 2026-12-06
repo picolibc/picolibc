@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG != 64 && LDBL_MANT_DIG != 113 && defined(_NEED_FLOAT_HUGE)
 
@@ -45,6 +45,7 @@ __fpclassifyl(long double x)
 
     u.e = x;
     ret = __fpclassifyd(u.dbits.dh);
+    /* below LDBL_MIN = 2^-969, dl can't hold the full 106 bits */
     if (ret == FP_NORMAL) {
         if (u.bits.exp < 54)
             ret = FP_SUBNORMAL;

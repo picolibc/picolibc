@@ -50,14 +50,14 @@
 static float_t
 name(cx_exp_part)(float_t e, float_t c, float_t d, int k)
 {
-    ff_t t;
+    two_t t;
 
     if (k > 0 && name(fabs)(c) < float_f(1.0) / CX_BIG) {
         c /= CX_BIG_SCALE;
         d /= CX_BIG_SCALE;
         k += name(ilogb)(CX_BIG_SCALE);
     }
-    t = f_mul_f_fast(e, c);
+    t = f_mul_f(e, c);
     t.hi += t.lo + e * d;
     if (k != 0)
         t.hi = name(scalbn)(t.hi, k);
@@ -65,23 +65,23 @@ name(cx_exp_part)(float_t e, float_t c, float_t d, int k)
 }
 
 static cfloat_t
-name(cx_exp_cis)(ff_t u, ff_t v)
+name(cx_exp_cis)(two_t u, two_t v)
 {
     float_t e, cv, sv, re, im;
-    ff_t    t;
+    two_t   t;
     int     k = 0;
 
     if (!(name(fabs)(u.hi) < CX_EXP_MAX)) {
         k = u.hi > 0 ? 4 * FLOAT_MAX_EXP : -4 * FLOAT_MAX_EXP;
-        u = f_to_ff(0);
+        u = f_to_two(0);
     } else if (name(fabs)(u.hi) > (float_t)(FLOAT_MAX_EXP / 2) * CX_LN2) {
         float_t kf = (float_t)(int)(u.hi * (float_f(1.0) / CX_LN2)
                                     + (u.hi > 0 ? float_f(0.5) : float_f(-0.5)));
 
         k = (int)kf;
-        t = f_mul_f_fast(-kf, CX_LN2);
+        t = f_mul_f(-kf, CX_LN2);
         t.lo -= kf * CX_LN2_LO;
-        u = ff_add_ff(u, t);
+        u = two_add_two(u, t);
     }
     e = name(exp)(u.hi);
     cv = name(cos)(v.hi);
@@ -113,5 +113,5 @@ name(cx_cexp)(cfloat_t z)
     }
     if (!isfinite(y))
         return cmplx_f(y - y, y - y);
-    return name(cx_exp_cis)(f_to_ff(x), f_to_ff(y));
+    return name(cx_exp_cis)(f_to_two(x), f_to_two(y));
 }

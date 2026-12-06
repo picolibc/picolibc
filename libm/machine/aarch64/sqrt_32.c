@@ -25,7 +25,7 @@
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
 #if __ARM_FP & 0x4
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 sqrtf(float x)

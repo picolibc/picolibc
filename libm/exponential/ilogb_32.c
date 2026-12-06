@@ -14,7 +14,7 @@
  */
 
 #include <limits.h>
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef LLOGB
 #define NAME    llogbf
@@ -35,25 +35,25 @@ NAME(float x)
 {
     __int32_t hx, ix;
 
-    GET_FLOAT_WORD(hx, x);
+    hx = f32_to_u32(x);
     hx &= 0x7fffffff;
-    if (FLT_UWORD_IS_ZERO(hx)) {
-        (void)__math_invalidf(0.0);
+    if (hx == 0) {
+        (void)__math_invalidf(0.0f);
         return LOGB0; /* ilogb(0) = special case error */
     }
-    if (FLT_UWORD_IS_SUBNORMAL(hx)) {
+    if (hx < 0x00800000) {
         for (ix = -126, hx = lsl(hx, 8); hx > 0; hx = lsl(hx, 1))
             ix -= 1;
         return (TYPE)ix;
     }
 #if LOGBNAN != LOGBINF
-    else if (FLT_UWORD_IS_NAN(hx)) {
-        (void)__math_invalidf(0.0);
+    else if (hx > 0x7f800000) {
+        (void)__math_invalidf(0.0f);
         return LOGBNAN; /* NAN */
     }
 #endif
-    else if (!FLT_UWORD_IS_FINITE(hx)) {
-        (void)__math_invalidf(0.0);
+    else if (hx >= 0x7f800000) {
+        (void)__math_invalidf(0.0f);
         return LOGBINF;
     } else
         return (TYPE)(hx >> 23) - 127;

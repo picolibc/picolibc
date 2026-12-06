@@ -26,12 +26,13 @@
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #if !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
 
 #include <math.h>
 #include <stdint.h>
-#include "math_config.h"
+#include "../exponential/exp2_data_32.h"
+#include "pow_log2_data_32.h"
 
 /*
 POWF_LOG2_POLY_ORDER = 5
@@ -68,7 +69,7 @@ log2_inline(uint32_t ix)
     k = (int32_t)top >> (23 - POWF_SCALE_BITS); /* arithmetic shift */
     invc = T[i].invc;
     logc = T[i].logc;
-    z = (double_t)asfloat(iz);
+    z = (double_t)u32_to_f32(iz);
 
     /* log2(x) = log1p(z/c-1)/ln2 + log2(c) + k */
     r = z * invc - 1;
@@ -111,7 +112,7 @@ exp2_inline(double_t xd, uint32_t sign_bias)
 #define SHIFT __exp2f_data.shift_scaled
     /* x = k/N + r with r in [-1/(2N), 1/(2N)] */
     kd = (double)(xd + SHIFT); /* Rounding to double precision is required.  */
-    ki = asuint64(kd);
+    ki = f64_to_u64(kd);
     kd -= SHIFT; /* k/N */
 #endif
     r = xd - kd;
@@ -120,7 +121,7 @@ exp2_inline(double_t xd, uint32_t sign_bias)
     t = T[ki % N];
     ski = ki + sign_bias;
     t += ski << (52 - EXP2F_TABLE_BITS);
-    s = asfloat64(t);
+    s = u64_to_f64(t);
     z = C[0] * r + C[1];
     r2 = r * r;
     y = C[2] * r + 1;
@@ -141,8 +142,8 @@ powf(float x, float y)
     uint32_t sign_bias = 0;
     uint32_t ix, iy;
 
-    ix = asuint(x);
-    iy = asuint(y);
+    ix = f32_to_u32(x);
+    iy = f32_to_u32(y);
     if (__builtin_expect(ix - 0x00800000 >= 0x7f800000 - 0x00800000 || zeroinfnan(iy), 0)) {
         /* Either (x < 0x1p-126 or inf or nan) or (y is 0 or inf or nan).  */
         if (__builtin_expect(zeroinfnan(iy), 0)) {
@@ -189,14 +190,14 @@ powf(float x, float y)
         }
         if (ix < 0x00800000) {
             /* Normalize subnormal x so exponent becomes negative.  */
-            ix = asuint(clang_barrier_float(x) * 0x1p23f);
+            ix = f32_to_u32(clang_barrier_float(x) * 0x1p23f);
             ix &= 0x7fffffff;
             ix -= (uint32_t)23 << 23;
         }
     }
     double_t logx = log2_inline(ix);
     double_t ylogx = (double)y * logx; /* Note: cannot overflow, y is single prec.  */
-    if (__builtin_expect((asuint64(ylogx) >> 47 & 0xffff) >= asuint64(126.0 * POWF_SCALE) >> 47,
+    if (__builtin_expect((f64_to_u64(ylogx) >> 47 & 0xffff) >= f64_to_u64(126.0 * POWF_SCALE) >> 47,
                          0)) {
         /* |y*log(x)| >= 126.  */
         if (ylogx > 0x1.fffffffd1d571p+6 * POWF_SCALE)

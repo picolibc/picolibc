@@ -35,12 +35,12 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && __SIZEOF_DOUBLE__ != 8
 
 #define BES_Y_TINY     float_f(0x1p-18)
-#define BES_TWO_PI     ((ff_t) { .hi = float_f(0x1.45f306p-1), .lo = float_f(0x1.b9391p-26) })
+#define BES_TWO_PI     ((two_t) { .hi = float_f(0x1.45f306p-1), .lo = float_f(0x1.b9391p-26) })
 
 #define BES_N_ALIAS(f) _MATH_ALIAS_f_if(f)
 

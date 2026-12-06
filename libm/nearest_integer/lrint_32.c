@@ -21,7 +21,7 @@
  *	Inexact flag raised if x not equal to lrintf(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #include <limits.h>
 
 #if !(defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND))
@@ -42,7 +42,7 @@ lrintf(float x)
 {
 #if defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
     /* soft float: round to nearest even with integer ops */
-    uint32_t      ux = asuint(x);
+    uint32_t      ux = f32_to_u32(x);
     int           e = (int)(ux >> 23) & 0xff;
     int           neg = (int)(ux >> 31);
     unsigned long q;
@@ -64,7 +64,7 @@ lrintf(float x)
     float      w;
     long int   result;
 
-    GET_FLOAT_WORD(i0, x);
+    i0 = f32_to_u32(x);
 
     /* Extract sign bit. */
     sx = (i0 >> 31);
@@ -78,7 +78,7 @@ lrintf(float x)
         else {
             w = barrier_float(TWO23[sx] + x);
             t = w - TWO23[sx];
-            GET_FLOAT_WORD(i0, t);
+            i0 = f32_to_u32(t);
             j0 = ((i0 >> 23) & 0xff) - 0x7f;
             i0 &= 0x7fffff;
             i0 |= 0x800000;

@@ -17,7 +17,7 @@
  *   Special cases:
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 113
 
@@ -30,26 +30,28 @@ nextdownl(long double x)
 nextafterl(long double x, long double y)
 #endif
 {
-    int64_t   hx, ix;
-    u_int64_t lx;
+    int64_t  hx, ix;
+    uint64_t lx;
 
-    GET_LDOUBLE_WORDS64(hx, lx, x);
+    hx = f128_to_u128(x).hi;
+    lx = f128_to_u128(x).lo;
     ix = hx & 0x7fffffffffffffffLL; /* |x| */
 
 #if defined(NEXTUP)
 #define hy ((int64_t)0x7fff000000000000LL)
 #define iy ((int64_t)0x7fff000000000000LL)
-#define ly ((u_int64_t)0)
+#define ly ((uint64_t)0)
 #define y  ((long double)INFINITY)
 #elif defined(NEXTDOWN)
 #define hy ((int64_t)0xffff000000000000LL)
 #define iy ((int64_t)0x7fff000000000000LL)
-#define ly ((u_int64_t)0)
+#define ly ((uint64_t)0)
 #define y  ((long double)-INFINITY)
 #else
-    int64_t   hy, iy;
-    u_int64_t ly;
-    GET_LDOUBLE_WORDS64(hy, ly, y);
+    int64_t  hy, iy;
+    uint64_t ly;
+    hy = f128_to_u128(y).hi;
+    ly = f128_to_u128(y).lo;
     iy = hy & 0x7fffffffffffffffLL; /* |y| */
 #define EXCEPT
 #endif
@@ -58,9 +60,10 @@ nextafterl(long double x, long double y)
         ((iy >= 0x7fff000000000000LL) && ((iy - 0x7fff000000000000LL) | ly) != 0))   /* y is nan */
         return clang_barrier_float(x) + y;
     if (x == y)
-        return y;                                              /* x=y, return y */
-    if ((ix | lx) == 0) {                                      /* x == 0 */
-        SET_LDOUBLE_WORDS64(x, hy & 0x8000000000000000ULL, 1); /* return +-minsubnormal */
+        return y;         /* x=y, return y */
+    if ((ix | lx) == 0) { /* x == 0 */
+        x = u128_to_f128(
+            (u128_t) { .hi = hy & 0x8000000000000000ULL, .lo = 1 }); /* return +-minsubnormal */
 #ifdef EXCEPT
         (void)opt_barrier_float(opt_barrier_float(x) * x);
 #endif
@@ -77,11 +80,11 @@ nextafterl(long double x, long double y)
                 hx++;
         }
     } else {                                                   /* x < 0 */
-        if (hy >= 0 || hx > hy || ((hx == hy) && (lx > ly))) { /* x < y, x -= ulp */
+        if (hy >= 0 || hx > hy || ((hx == hy) && (lx > ly))) { /* x < y, |x| -= ulp */
             if (lx == 0)
                 hx--;
             lx--;
-        } else { /* x > y, x += ulp */
+        } else { /* x > y, |x| += ulp */
             lx++;
             if (lx == 0)
                 hx++;
@@ -92,7 +95,7 @@ nextafterl(long double x, long double y)
     if (ix == 0x7fff000000000000LL)
         return __math_oflowl(hy < 0);
 #endif
-    SET_LDOUBLE_WORDS64(x, hx, lx);
+    x = u128_to_f128((u128_t) { .hi = hx, .lo = lx });
 #ifdef EXCEPT
     if (ix == 0)
         return __math_denorml(x);

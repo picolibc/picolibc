@@ -40,7 +40,7 @@
 static __always_inline double
 atan_double(double a)
 {
-    uint32_t ia = (uint32_t)(asuint64(a) >> 32);
+    uint32_t ia = (uint32_t)(f64_to_u64(a) >> 32);
     double   t, z, r;
     int      i, k;
 

@@ -24,7 +24,7 @@
  * SUCH DAMAGE.
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 64 || LDBL_MANT_DIG == 113
 

@@ -35,6 +35,7 @@
 
 #define WANT_FLOAT80
 
+/* ln(10) as hi + lo */
 #define LOG_N_HI float_f(0x1.26bb1bbb5551582ep1)
 #define LOG_N_LO float_f(-0x1.5a929d47d2cf5d72p-66)
 #define FUNC     exp10m1

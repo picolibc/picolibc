@@ -54,7 +54,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT80
-#include "local-libm.h"
+#include "local-math.h"
 #include "local-int128.h"
 
 #ifdef float_t
@@ -73,7 +73,9 @@ name(sqrt)(float_t x)
     _u128    ix, s, q, r, t;
     int      m;
 
-    GET_LDOUBLE_WORDS(se, i0, i1, x);
+    se = (int16_t)f80_to_u80(x).se;
+    i0 = (uint32_t)(f80_to_u80(x).mant >> 32);
+    i1 = (uint32_t)f80_to_u80(x).mant;
     mx = ((uint64_t)i0 << 32) | i1;
 
     /* take care of Inf and NaN */
@@ -138,7 +140,9 @@ name(sqrt)(float_t x)
         m++;
     }
     mx = from_u128(q);
-    SET_LDOUBLE_WORDS(z, m + EXP_BIAS, (uint32_t)(mx >> 32), (uint32_t)mx);
+    z = u80_to_f80((u80_t) { .mant = (uint64_t)(uint32_t)((uint32_t)(mx >> 32)) << 32
+                                 | (uint32_t)((uint32_t)mx),
+                             .se = (uint16_t)(m + EXP_BIAS) });
     return z;
 }
 

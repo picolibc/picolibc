@@ -26,7 +26,7 @@
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if WANT_ERRNO
 #include <errno.h>

@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT80
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t)
 

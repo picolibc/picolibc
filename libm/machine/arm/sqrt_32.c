@@ -25,7 +25,7 @@
  */
 
 #if (__ARM_FP & 0x4)
-#include "fdlibm.h"
+#include "local-math.h"
 #include <stdio.h>
 
 float

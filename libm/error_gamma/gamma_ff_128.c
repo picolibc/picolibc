@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT128
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -79,7 +79,7 @@ static const float_t lg_stir_coef[LG_STIR_N + 1] = {
  */
 #define LG_GAM_N 44
 #define LG_GAM_M 26
-static const ff_t lg_gam_ff[LG_GAM_M] = {
+static const two_t lg_gam_ff[LG_GAM_M] = {
     { float_f(0x1.74371e7866c657d7e286a34ef6e2p+3),
      float_f(-0x1.fb72ea455179406f6feeec3eea8p-114)                                                },
     { float_f(0x1.027ac12fc1e1e45c9c4851e0769ep+4),

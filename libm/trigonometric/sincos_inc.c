@@ -46,11 +46,8 @@ name(sincos)(float_t x, float_t *s, float_t *c)
 {
     trig_rem_t y;
     float_t    sv, cv;
-    __int32_t  ix;
 
-    GET_EXP(ix, x);
-
-    if (EXP_IS_NONFINITE(ix)) {
+    if (!f_is_finite(x)) {
         *s = *c = kernel(__math_invalid)(x);
         return;
     }

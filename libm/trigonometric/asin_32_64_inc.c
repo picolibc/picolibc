@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -46,7 +46,7 @@ float_t
 ITRIG_NAME(asin)(float_t x)
 {
     float_t  a = name(fabs)(x);
-    uint32_t ia = asuint(a);
+    uint32_t ia = f32_to_u32(a);
     double   xd = (double)x, z, s, r;
 
     /* one test for tiny arguments, |x| >= 1 and NaN */
@@ -63,7 +63,7 @@ ITRIG_NAME(asin)(float_t x)
         if (ia > 0x3f800000)
             return kernel(__math_invalid)(x);
     }
-    if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */
+    if (f32_to_u32(a) < 0x3f000000) { /* |x| < 1/2 */
         z = xd * xd;
         return ITRIG_RET_D(xd + xd * z * asin_poly_double(z));
     }

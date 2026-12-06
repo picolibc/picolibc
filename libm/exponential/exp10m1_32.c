@@ -35,11 +35,12 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED)     \
     && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
 
+/* ln(10) as hi + lo */
 #define LOG_N_HI float_f(0x1.26bb1cp1)
 #define LOG_N_LO float_f(-0x1.12aabap-25)
 #define FUNC     exp10m1

@@ -60,7 +60,7 @@ trig_double_large(float t, int *n)
 TRIG_INLINE double
 trig_double_rem(float x, uint32_t ax, int *n)
 {
-    if (ax < asuint(RP_CW_MAX))
+    if (ax < f32_to_u32(RP_CW_MAX))
         return trig_double_reduce((double)fabsf(x), n);
     return trig_double_large(fabsf(x), n);
 }

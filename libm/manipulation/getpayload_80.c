@@ -34,15 +34,17 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 64
 
 long double
 getpayloadl(const long double *x)
 {
-    u_int32_t se, hx, lx;
-    GET_LDOUBLE_WORDS(se, hx, lx, *x);
+    uint32_t se, hx, lx;
+    se = (int16_t)f80_to_u80(*x).se;
+    hx = (uint32_t)(f80_to_u80(*x).mant >> 32);
+    lx = (uint32_t)f80_to_u80(*x).mant;
 
     hx &= 0x7fffffff;
     if ((se & 0x7fff) != 0x7fff || (hx | lx) == 0)

@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
@@ -45,7 +45,7 @@
 float
 name(sinpi)(float x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, sign, w;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff, sign, w;
     uint64_t a;
     int64_t  t;
     int      k;
@@ -58,10 +58,10 @@ name(sinpi)(float x)
         return pi_fixed_tiny(ax, ix & 0x80000000, 0);
     k = pi_fixed_reduce(ax, &t);
     if (t == 0 && !(k & 1))
-        return asfloat(ix & 0x80000000);
+        return u32_to_f32(ix & 0x80000000);
     sign = ((uint32_t)k << 30 ^ ix) & 0x80000000;
     w = trig_fixed_abs32(t, &a);
-    w = __mulhi32(w, w);
+    w = u32_mulhi_u32(w, w);
     if (k & 1)
         return trig_fixed_cos(w, sign);
     return trig_fixed_sin(a, w, sign ^ (t < 0 ? 0x80000000 : 0));

@@ -11,7 +11,7 @@ is preserved.
  * Added by Cygnus Support.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 nanf(const char *unused)
@@ -22,7 +22,7 @@ nanf(const char *unused)
 #if __GNUC_PREREQ(3, 3)
     x = __builtin_nanf("");
 #else
-    SET_FLOAT_WORD(x, 0x7fc00000);
+    x = u32_to_f32(0x7fc00000);
 #endif
     return x;
 }

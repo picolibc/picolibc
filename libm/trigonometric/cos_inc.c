@@ -45,11 +45,8 @@ float_t
 name(cos)(float_t x)
 {
     trig_rem_t y;
-    __int32_t  ix;
 
-    GET_EXP(ix, x);
-
-    if (EXP_IS_NONFINITE(ix))
+    if (!f_is_finite(x))
         return kernel(__math_invalid)(x);
 
     if (name(fabs)(x) <= RP_PIO4_HI)

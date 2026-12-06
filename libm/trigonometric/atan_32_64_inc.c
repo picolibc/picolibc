@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -45,7 +45,7 @@ float_t
 ITRIG_NAME(atan)(float_t x)
 {
     float_t  a = name(fabs)(x);
-    uint32_t ia = asuint(a);
+    uint32_t ia = f32_to_u32(a);
     double   r;
 
     /* one test for zero, tiny, infinite and NaN arguments */

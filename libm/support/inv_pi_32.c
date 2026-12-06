@@ -34,11 +34,11 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
-const ff_t name(_inv_pi_ff_) = {
+const two_t name(_inv_pi_two_) = {
     .hi = float_32(0x1.45f306p-2),
     .lo = float_32(0x1.b9391p-27),
 };

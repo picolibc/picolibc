@@ -39,7 +39,7 @@
  * instruction is exact and quiet, so use that
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 fabsf(float x)

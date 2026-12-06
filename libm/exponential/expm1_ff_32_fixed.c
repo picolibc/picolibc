@@ -34,21 +34,22 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
+#include "expm1_ff.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
 #include "exp_32_fixed.h"
 
 /* expm1(x) as hi + lo for 0 <= x <= 84, for ctan and ctanh */
-ff_t
+two_t
 name(_expm1_ff)(float x)
 {
-    ff_t v;
+    two_t v;
 
-    if (asuint(x) < 0x33000000) /* x < 2^-25 */
-        return (ff_t) { x, x * x * 0.5f };
-    v.hi = expm1f_fixed(asuint(x), &v.lo);
+    if (f32_to_u32(x) < 0x33000000) /* x < 2^-25 */
+        return (two_t) { x, x * x * 0.5f };
+    v.hi = expm1f_fixed(f32_to_u32(x), &v.lo);
     return v;
 }
 

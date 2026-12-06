@@ -34,20 +34,20 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
 
-#include "exp_core_32.h"
+#include "../exponential/exp_core_32.h"
 
-#include "exp_dbl_inc.h"
+#include "../exponential/exp_dbl_inc.h"
 
 /* (e + 1/e) / 2 with e = exp(|x|), in double */
 float_t
 name(cosh)(float_t x)
 {
-    uint32_t ix = asuint(x) & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x) & 0x7fffffff;
     double   e;
 
     if (ix >= 0x42800000) {

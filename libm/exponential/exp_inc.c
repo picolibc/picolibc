@@ -39,8 +39,8 @@
 static float_t
 exp_slow(float_t x)
 {
-    ff_t v;
-    int  k;
+    two_t v;
+    int   k;
 
     if (isnan(x))
         return clang_barrier_nan(x) + x;

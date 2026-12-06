@@ -9,16 +9,19 @@
  * ====================================================
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 roundf(float x)
 {
     __uint32_t w;
-    /* Most significant word, least significant word. */
     int        exponent_less_127;
 
-    GET_FLOAT_WORD(w, x);
+    /*
+     * Add half of the units place to the magnitude bits, letting a
+     * carry run into the exponent, then clear the fraction bits
+     */
+    w = f32_to_u32(x);
 
     /* Extract exponent field. */
     exponent_less_127 = (int)((w & 0x7f800000) >> 23) - 127;
@@ -45,7 +48,7 @@ roundf(float x)
         else
             return x;
     }
-    SET_FLOAT_WORD(x, w);
+    x = u32_to_f32(w);
     return x;
 }
 

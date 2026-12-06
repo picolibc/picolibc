@@ -35,7 +35,7 @@ C99, POSIX.
 
 #define _ADD_D_TO_DOUBLE_FUNCS
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 int
@@ -43,7 +43,7 @@ __signbit64(__float64 x)
 {
     __uint32_t msw;
 
-    GET_HIGH_WORD(msw, x);
+    msw = f64_hi_u32(x);
 
     return (msw & 0x80000000) != 0;
 }

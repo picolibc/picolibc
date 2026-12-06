@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
@@ -44,7 +44,7 @@
 void
 name(sincos)(float x, float *sinx, float *cosx)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff, w, sign, rs;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff, w, sign, rs;
     uint64_t a;
     int64_t  r;
     int      n;
@@ -61,16 +61,16 @@ name(sincos)(float x, float *sinx, float *cosx)
     }
     n = trig_fixed_reduce(ix, &r);
     w = trig_fixed_abs32(r, &a);
-    w = __mulhi32(w, w);
+    w = u32_mulhi_u32(w, w);
     rs = r < 0 ? 0x80000000 : 0;
     s = trig_fixed_sin(a, w, rs);
     c = trig_fixed_cos(w, 0);
     /* sin(x) = sin(r), cos(r), -sin(r), -cos(r) for n = 0, 1, 2, 3; cos(x) one step later */
     sign = (uint32_t)(n & 2) << 30;
-    *sinx = asfloat(asuint((n & 1) ? c : s) ^ sign);
+    *sinx = u32_to_f32(f32_to_u32((n & 1) ? c : s) ^ sign);
     n++;
     sign = (uint32_t)(n & 2) << 30;
-    *cosx = asfloat(asuint((n & 1) ? c : s) ^ sign);
+    *cosx = u32_to_f32(f32_to_u32((n & 1) ? c : s) ^ sign);
 }
 
 _MATH_ALIAS_v_fFF(sincos)

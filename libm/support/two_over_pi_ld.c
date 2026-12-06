@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(HAVE_FLOAT80) || defined(HAVE_FLOAT128)
 

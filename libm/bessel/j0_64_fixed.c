@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 
 #include "bessel_fixed.h"
 
@@ -265,7 +265,7 @@ const bes_xtab_t __bes_xtab0 = {
 float_t
 name(j0)(float_t x)
 {
-    uint64_t ux = asuint64(x) & 0x7fffffffffffffffULL;
+    uint64_t ux = f64_to_u64(x) & 0x7fffffffffffffffULL;
     bes_xf_t r;
 
     if (ux >= 0x7ff0000000000000ULL)

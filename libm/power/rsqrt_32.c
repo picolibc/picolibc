@@ -34,7 +34,7 @@
  */
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 #include <stdbit.h>
 
 #define QUIET_NAN    (((uint32_t)255u << 23) | ((uint32_t)1u << 22) | 1u)
@@ -129,7 +129,7 @@ mantissa_rsqrt(uint32_t x)
 {
     uint32_t Y = x;
 #ifdef RSQRT_TABLE_ESTIMATE
-    uint32_t U = __math_rsqrt32(x << 7) >> 6;
+    uint32_t U = u32_rsqrt(x << 7) >> 6;
 #else
     uint32_t U = sqrt_core(x, (uint32_t)1u << 30) >> 6;
 #endif
@@ -155,7 +155,7 @@ mantissa_rsqrt(uint32_t x)
 float
 rsqrtf(float x)
 {
-    uint32_t xu = asuint(x);
+    uint32_t xu = f32_to_u32(x);
     int32_t  exp = asr((int32_t)xu, 23);
 
     if (likely(exp > 0)) {
@@ -163,7 +163,7 @@ rsqrtf(float x)
             // 1 / sqrt(+Inf) = +0
             // 1 / sqrt(NaN) = qNaN
             if (xu == INF) {
-                return asfloat(0);
+                return u32_to_f32(0);
             } else {
                 if (issignaling(x)) {
                     __math_set_invalidf();
@@ -171,7 +171,7 @@ rsqrtf(float x)
                     return nanf("");
                 }
                 // pass through nan unmodified
-                return asfloat(xu);
+                return u32_to_f32(xu);
             }
         } else // normal case
         {
@@ -183,7 +183,7 @@ rsqrtf(float x)
                 __math_set_inexactf();
 
             int32_t newExp = -asr(exp - 127, 1) + 127 - 2;
-            return asfloat(new_mantissa + ((uint32_t)newExp << 23));
+            return u32_to_f32(new_mantissa + ((uint32_t)newExp << 23));
         }
     } else // exp<=0
     {
@@ -200,7 +200,7 @@ rsqrtf(float x)
                 if (!(stdc_has_single_bit(mantissa) && stdc_has_single_bit(new_mantissa)))
                     __math_set_inexactf();
 
-                return asfloat(new_mantissa + ((uint32_t)newExp << 23));
+                return u32_to_f32(new_mantissa + ((uint32_t)newExp << 23));
             } else // rsqrt(+0)=+INF
             {
                 return __math_divzerof(xu);
@@ -220,7 +220,7 @@ rsqrtf(float x)
                 return nanf("");
             }
             // pass through qNaN unmodified
-            return asfloat(xu);
+            return u32_to_f32(xu);
         }
     }
 }
@@ -246,7 +246,7 @@ static uint32_t mantissa_sqrt(uint32_t x)
 
 float sqrtf(float x)
 {
-    uint32_t xu=asuint(x);
+    uint32_t xu=f32_to_u32(x);
     int32_t exponent= asr((int32_t )xu,23);
     // check if exponent is 0
     if (likely(exponent>0) )
@@ -257,7 +257,7 @@ float sqrtf(float x)
             // sqrt(-f)=+qNaN, sqrt(-NaN)=+qNaN,sqrt(-Inf)=+qNaN
             if (xu == INF)
             {
-                return asfloat(INF);
+                return u32_to_f32(INF);
             }
             else
             {
@@ -279,7 +279,7 @@ float sqrtf(float x)
             // meaning -1/2= -0.5 should map to -1
             exponent = exponent + 126;
             uint32_t new_mantissa=mantissa_sqrt(mantissa);
-            return asfloat(((uint32_t)exponent<<23) + new_mantissa);
+            return u32_to_f32(((uint32_t)exponent<<23) + new_mantissa);
         }
     }
     else
@@ -296,16 +296,16 @@ float sqrtf(float x)
                 uint32_t new_mantissa=mantissa_sqrt(mantissa);
                 exponent =asr(exponent,1);
                 exponent = (exponent + (126));
-                return asfloat(((uint32_t)exponent<<23) + new_mantissa);
+                return u32_to_f32(((uint32_t)exponent<<23) + new_mantissa);
             } else //sqrt(+0)=+0
             {
-                return asfloat(0);
+                return u32_to_f32(0);
             }
 
         } else if (xu == ((uint32_t)1u<<31))
         {
             //sqrt(-0)=-0
-            return asfloat((uint32_t)1u<<31);
+            return u32_to_f32((uint32_t)1u<<31);
         } else {
             if (x < 0) {
                 __math_set_invalidf();

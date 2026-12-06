@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_f
 
@@ -43,6 +43,7 @@ name(roundeven)(float_t x)
 {
     float_t y;
 
+    /* round() takes ties away from zero; step an odd tie result back toward zero */
     y = name(round)(x);
     if (isfinite(y) && name(fabs)(y - x) == float_f(0.5) && _isint_float_f(y) == 1) {
         y -= name(copysign)(1, y);

@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -51,12 +51,12 @@ ITRIG_NAME(acos)(float_t x)
     float_t a = name(fabs)(x);
     double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, xd = (double)x, z, s, r;
 
-    if (asuint(a) > 0x3f800000) {
+    if (f32_to_u32(a) > 0x3f800000) {
         if (isnan(x))
             return clang_barrier_nan(x) + x;
         return kernel(__math_invalid)(x);
     }
-    if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */
+    if (f32_to_u32(a) < 0x3f000000) { /* |x| < 1/2 */
         z = xd * xd;
         return ITRIG_RET_D(0.5 * pi - (xd + xd * z * asin_poly_double(z)));
     }

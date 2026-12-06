@@ -36,8 +36,7 @@
 #define _ISOC23_SOURCE
 #define WANT_FLOAT80
 
-#include "local-libm.h"
-#include <string.h>
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -61,7 +60,7 @@
 int
 name(NAME)(const float_t *x, const float_t *y)
 {
-    ieee_extended_shape_type ux, uy;
+    __u80_mem ux, uy;
 
     /* copy the bits: loading a signaling NaN into an FP register (m68k) quiets it */
     memcpy(&ux, x, sizeof(*x));
@@ -69,16 +68,16 @@ name(NAME)(const float_t *x, const float_t *y)
 
     uint32_t hx, lx;
     int32_t  esx;
-    esx = ux.parts.exp;
-    hx = ux.parts.msw;
-    lx = ux.parts.lsw;
+    esx = (int16_t)ux.p.se;
+    hx = (uint32_t)(ux.p.mant >> 32);
+    lx = (uint32_t)ux.p.mant;
     NORMALIZE(esx, hx, lx);
 
     uint32_t hy, ly;
     int32_t  esy;
-    esy = uy.parts.exp;
-    hy = uy.parts.msw;
-    ly = uy.parts.lsw;
+    esy = (int16_t)uy.p.se;
+    hy = (uint32_t)(uy.p.mant >> 32);
+    ly = (uint32_t)uy.p.mant;
     NORMALIZE(esy, hy, ly);
 
     if (esy == esx) {

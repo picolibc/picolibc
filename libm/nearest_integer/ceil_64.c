@@ -20,7 +20,7 @@
  *	Inexact flag raised if x not equal to ceil(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
@@ -29,7 +29,8 @@ ceil64(__float64 x)
 {
     __int32_t  i0, i1, j0, j;
     __uint32_t i;
-    EXTRACT_WORDS(i0, i1, x);
+    i0 = f64_hi_u32(x);
+    i1 = f64_lo_u32(x);
     j0 = ((i0 >> 20) & 0x7ff) - 0x3ff;
     if (j0 < 20) {
         if (j0 < 0) {
@@ -70,7 +71,7 @@ ceil64(__float64 x)
         }
         i1 &= (~i);
     }
-    INSERT_WORDS(x, i0, i1);
+    x = u32_hilo_to_f64(i0, i1);
     return x;
 }
 

@@ -22,7 +22,7 @@
  *	is exact and is renormalized at exponent iy, with the sign of x.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
@@ -37,8 +37,10 @@ fmod64(__float64 x, __float64 y)
     __int32_t  n, hx, hy, hz, ix, iy, sx, i;
     __uint32_t lx, ly, lz;
 
-    EXTRACT_WORDS(hx, lx, x);
-    EXTRACT_WORDS(hy, ly, y);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
+    hy = f64_hi_u32(y);
+    ly = f64_lo_u32(y);
     sx = hx & 0x80000000; /* sign of x */
     hx ^= sx;             /* |x| */
     hy &= 0x7fffffff;     /* |y| */
@@ -177,7 +179,7 @@ fmod64(__float64 x, __float64 y)
     }
     if (iy >= -1022) { /* normalize output */
         hx = ((hx - 0x00100000) | ((iy + 1023) << 20));
-        INSERT_WORDS(x, hx | sx, lx);
+        x = u32_hilo_to_f64(hx | sx, lx);
     } else { /* subnormal output */
         n = -1022 - iy;
         if (n <= 20) {
@@ -190,7 +192,7 @@ fmod64(__float64 x, __float64 y)
             lx = hx >> (n - 32);
             hx = sx;
         }
-        INSERT_WORDS(x, hx | sx, lx);
+        x = u32_hilo_to_f64(hx | sx, lx);
 #ifndef __DOUBLE_NOEXCEPT
         x *= one; /* create necessary signal */
 #endif

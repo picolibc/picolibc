@@ -35,7 +35,8 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
+#include "trig_64_fixed.h"
 
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 
@@ -45,7 +46,7 @@
 __float64
 name(sinpi)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL,
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL,
              u;
     int k, e, neg;
 
@@ -57,8 +58,8 @@ name(sinpi)(__float64 x)
         return pi_fixed64_tiny(ax, sign);
     k = pi_fixed64_reduce(ax, &u, &e, &neg);
     if (u == 0 && !(k & 1))
-        return asfloat64(sign);
-    return asfloat64(asuint64(__math_sin_kernel_fixed(u, e, neg, k)) ^ sign);
+        return u64_to_f64(sign);
+    return u64_to_f64(f64_to_u64(__math_sin_kernel_fixed(u, e, neg, k)) ^ sign);
 }
 
 _MATH_ALIAS_d_d(sinpi)

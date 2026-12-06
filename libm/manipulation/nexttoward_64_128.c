@@ -17,7 +17,7 @@
  *   Special cases:
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 113
 
@@ -26,13 +26,15 @@
 __float64
 nexttoward64(__float64 x, long double y)
 {
-    int32_t   hx, ix;
-    int64_t   hy, iy;
-    u_int32_t lx;
-    u_int64_t ly;
+    int32_t  hx, ix;
+    int64_t  hy, iy;
+    uint32_t lx;
+    uint64_t ly;
 
-    EXTRACT_WORDS(hx, lx, x);
-    GET_LDOUBLE_WORDS64(hy, ly, y);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
+    hy = f128_to_u128(y).hi;
+    ly = f128_to_u128(y).lo;
     ix = hx & 0x7fffffff;           /* |x| */
     iy = hy & 0x7fffffffffffffffLL; /* |y| */
 
@@ -44,9 +46,9 @@ nexttoward64(__float64 x, long double y)
         return (__float64)(y + y);
     }
     if ((long double)x == y)
-        return y;                                                 /* x=y, return y */
-    if ((ix | lx) == 0) {                                         /* x == 0 */
-        INSERT_WORDS(x, (u_int32_t)((hy >> 32) & 0x80000000), 1); /* return +-minsub */
+        return y;                                                    /* x=y, return y */
+    if ((ix | lx) == 0) {                                            /* x == 0 */
+        x = u32_hilo_to_f64((uint32_t)((hy >> 32) & 0x80000000), 1); /* return +-minsub */
         (void)opt_barrier_float(opt_barrier_float(x) * x);
         return x;
     }
@@ -61,11 +63,11 @@ nexttoward64(__float64 x, long double y)
                 hx += 1;
         }
     } else {                      /* x < 0 */
-        if ((long double)x < y) { /* x < y, x -= ulp */
+        if ((long double)x < y) { /* x < y, |x| -= ulp */
             if (lx == 0)
                 hx -= 1;
             lx -= 1;
-        } else { /* x > y, x += ulp */
+        } else { /* x > y, |x| += ulp */
             lx += 1;
             if (lx == 0)
                 hx += 1;
@@ -74,7 +76,7 @@ nexttoward64(__float64 x, long double y)
     ix = hx & 0x7ff00000;
     if (ix >= 0x7ff00000)
         return __math_oflow(hy < 0);
-    INSERT_WORDS(x, hx, lx);
+    x = u32_hilo_to_f64(hx, lx);
     if (ix < 0x00100000)
         return __math_denorm(x);
     return x;

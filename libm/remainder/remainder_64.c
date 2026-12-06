@@ -17,10 +17,15 @@
  * 	precise arithmetic, where [x/p] is the (infinite bit)
  *	integer nearest x/p (in half way case choose the even one).
  * Method :
- *	Based on fmod() return x-[x/p]chopped*p exactlp.
+ *	Based on fmod() return x-[x/p]chopped*p exactly.
+ *	First reduce |x| below 2|p| with fmod(x, 2p), then subtract |p|
+ *	once if the result is above |p|/2 and again if it is still at
+ *	least |p|/2. The quotient of the first step is even, so each
+ *	tie lands on an even quotient.
+ *	For tiny p, p/2 may be inexact, so 2x is compared with p instead.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
@@ -31,8 +36,8 @@ static const __float64 zero = _F_64(0.0);
 #define GT(a, b) ((a) > (b))
 #define GE(a, b) ((a) >= (b))
 #else
-#define GT(a, b) ((int64_t)asuint64(a) > (int64_t)asuint64(b))
-#define GE(a, b) ((int64_t)asuint64(a) >= (int64_t)asuint64(b))
+#define GT(a, b) ((int64_t)f64_to_u64(a) > (int64_t)f64_to_u64(b))
+#define GE(a, b) ((int64_t)f64_to_u64(a) >= (int64_t)f64_to_u64(b))
 #endif
 
 __float64
@@ -42,8 +47,10 @@ remainder64(__float64 x, __float64 p)
     __uint32_t sx, lx, lp;
     __float64  p_half;
 
-    EXTRACT_WORDS(hx, lx, x);
-    EXTRACT_WORDS(hp, lp, p);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
+    hp = f64_hi_u32(p);
+    lp = f64_lo_u32(p);
     sx = hx & 0x80000000;
     hp &= 0x7fffffff;
     hx &= 0x7fffffff;
@@ -81,8 +88,8 @@ remainder64(__float64 x, __float64 p)
                 x = clang_barrier_float(x) - p;
         }
     }
-    GET_HIGH_WORD(hx, x);
-    SET_HIGH_WORD(x, hx ^ sx);
+    hx = f64_hi_u32(x);
+    x = f64_with_hi_u32(x, hx ^ sx);
     return x;
 }
 

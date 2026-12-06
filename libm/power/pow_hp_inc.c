@@ -107,26 +107,26 @@ static const float_t log_hp_c[LOG_HP_N] = {
 #endif
 
 /* log(1 + rh + rl) for |rh| < 2^-5.4, rl tiny, as a pair */
-static __always_inline ff_t
+static __always_inline two_t
 log1p_hp_r(float_t rh, float_t rl)
 {
     float_t q = log_hp_c[LOG_HP_N - 1];
-    ff_t    sq = log_two_prod(rh, rh), t;
+    two_t   sq = log_two_prod(rh, rh), t;
     int     i;
 
     for (i = LOG_HP_N - 2; i >= 0; i--)
         q = log_hp_c[i] + rh * q;
-    t = f_add_f_fast(rh, float_f(-0.5) * sq.hi);
+    t = f_add_f_ord(rh, float_f(-0.5) * sq.hi);
     t.lo += rl - (float_f(0.5) * sq.lo + rh * rl) + rh * rh * (rh * q + rl);
     return t;
 }
 
 /* log(x) for positive finite x, as a pair */
-static __always_inline ff_t
+static __always_inline two_t
 log_hp(float_t x)
 {
     float_t lh, ll, kd;
-    ff_t    r, t;
+    two_t   r, t;
     int     k;
 
 #if FLOAT_LEN == 64 && defined(LOG_FMA_TABLE)
@@ -136,7 +136,7 @@ log_hp(float_t x)
         int     i;
 
         k = log_reduce(x, &iz, &tmp, 1);
-        z = f_tofloat(iz);
+        z = fuint_to_f(iz);
         if (name(fabs)(z - float_f(1.0)) < float_f(0x1p-6)) {
             /* near 1, take r = z - 1, exact */
             lh = ll = 0;
@@ -156,21 +156,21 @@ log_hp(float_t x)
 #else
     {
         float_t z, c, u, invc, rh;
-        ff_t    p;
+        two_t   p;
         int     j;
 
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
-        fuint_t ix = f_touint(x), tmp;
+        fuint_t ix = f_to_fuint(x), tmp;
 
         k = 0;
         if (ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) { /* subnormal */
-            x = clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
-            ix = f_touint(x);
+            x = clang_barrier_float(x) * float_f(MANT_SCALE);
+            ix = f_to_fuint(x);
             k = -FLOAT_MANT_DIG;
         }
-        tmp = ix - f_touint(LOG_OFF);
+        tmp = ix - f_to_fuint(LOG_OFF);
         k += (int)((fint_t)tmp >> FLOAT_PAYLOAD_DIG);
-        z = f_tofloat(ix - (tmp & ((fuint_t)-1 << FLOAT_PAYLOAD_DIG)));
+        z = fuint_to_f(ix - (tmp & ((fuint_t)-1 << FLOAT_PAYLOAD_DIG)));
 #else
         z = name(frexp)(x, &k);
         if (z < LOG_OFF) {
@@ -198,7 +198,7 @@ log_hp(float_t x)
     if (k != 0) {
         /* |k log(2)| > |log(z)| */
         kd = (float_t)k;
-        t = f_add_f_fast(kd * LOG_LN2_HI, r.hi);
+        t = f_add_f_ord(kd * LOG_LN2_HI, r.hi);
         t.lo += r.lo + kd * LOG_LN2_LO;
         r = t;
     }
@@ -206,10 +206,10 @@ log_hp(float_t x)
 }
 
 /* log(1 + x) for x > -1, finite, as a pair */
-static __always_inline ff_t
+static __always_inline two_t
 log1p_hp(float_t x)
 {
-    ff_t    u, l;
+    two_t   u, l;
     float_t e;
 
     if (name(fabs)(x) < LOG1P_HP_SERIES)

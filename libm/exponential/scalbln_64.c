@@ -17,7 +17,7 @@
  * exponentiation or a multiplication.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
@@ -29,13 +29,14 @@ scalbln64(__float64 x, long int n)
 {
     __int32_t hx, lx;
     long int  k;
-    EXTRACT_WORDS(hx, lx, x);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
     k = (hx & 0x7ff00000) >> 20; /* extract exponent */
     if (k == 0) {                /* 0 or subnormal x */
         if ((lx | (hx & 0x7fffffff)) == 0)
             return x; /* +-0 */
         x = clang_barrier_float(x) * two54;
-        GET_HIGH_WORD(hx, x);
+        hx = f64_hi_u32(x);
         k = ((hx & 0x7ff00000) >> 20) - 54;
         if (n < -50000)
             return __math_uflow(hx < 0); /*underflow*/
@@ -49,13 +50,13 @@ scalbln64(__float64 x, long int n)
         return __math_oflow(hx < 0); /* overflow  */
     if (k > 0)                       /* normal result */
     {
-        SET_HIGH_WORD(x, (hx & 0x800fffff) | (k << 20));
+        x = f64_with_hi_u32(x, (hx & 0x800fffff) | (k << 20));
         return x;
     }
     if (k <= -54)
         return __math_uflow(hx < 0); /*underflow*/
     k += 54;                         /* subnormal result */
-    SET_HIGH_WORD(x, (hx & 0x800fffff) | (k << 20));
+    x = f64_with_hi_u32(x, (hx & 0x800fffff) | (k << 20));
     return check_uflow(x * twom54);
 }
 

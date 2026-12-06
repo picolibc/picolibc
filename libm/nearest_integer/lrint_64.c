@@ -59,7 +59,7 @@ ANSI C, POSIX
  *	Inexact flag raised if x not equal to lrint(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #include <limits.h>
 
 #ifdef _NEED_FLOAT64
@@ -83,7 +83,7 @@ lrint64(__float64 x)
 {
 #if defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
     /* soft double: round to nearest even with integer ops */
-    uint64_t ix = asuint64(x);
+    uint64_t ix = f64_to_u64(x);
     int      e = (int)(ix >> 52) & 0x7ff;
     int      neg = (int)(ix >> 63);
     uint64_t q;
@@ -105,7 +105,8 @@ lrint64(__float64 x)
     __float64  w;
     long int   result;
 
-    EXTRACT_WORDS(i0, i1, x);
+    i0 = f64_hi_u32(x);
+    i1 = f64_lo_u32(x);
 
     /* Extract sign bit. */
     sx = (i0 >> 31) & 1;
@@ -119,7 +120,7 @@ lrint64(__float64 x)
         /* shift amt in [0,19] */
         w = barrier_float(TWO52[sx] + x);
         t = w - TWO52[sx];
-        GET_HIGH_WORD(i0, t);
+        i0 = f64_hi_u32(t);
         /* After round:  j0 in [0,20] */
         j0 = ((i0 & 0x7ff00000) >> 20) - 1023;
         i0 &= 0x000fffff;
@@ -151,7 +152,8 @@ lrint64(__float64 x)
                 w = barrier_float(TWO52[sx] + x);
                 t = w - TWO52[sx];
             }
-            EXTRACT_WORDS(i0, i1, t);
+            i0 = f64_hi_u32(t);
+            i1 = f64_lo_u32(t);
             j0 = ((i0 & 0x7ff00000) >> 20) - 1023;
             i0 &= 0x000fffff;
             i0 |= 0x00100000;

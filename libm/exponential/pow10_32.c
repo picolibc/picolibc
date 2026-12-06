@@ -19,14 +19,14 @@
 
 #define _GNU_SOURCE
 #undef pow10f
-#include "fdlibm.h"
+#include "local-math.h"
 #include <errno.h>
 #include <math.h>
 
 float
 pow10f(float x) /* wrapper pow10f */
 {
-    return _powf(10.0, x);
+    return _powf(10.0f, x);
 }
 
 #undef pow10

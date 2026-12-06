@@ -35,7 +35,8 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
+#include "itrig_64_fixed.h"
 
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 
@@ -45,7 +46,7 @@
 __float64
 name(acospi)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x3ff0000000000000ULL) {
         if (ix == 0x3ff0000000000000ULL)

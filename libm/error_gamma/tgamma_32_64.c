@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -87,8 +87,8 @@
 static const double tg_stir_coef[TG_STIR_N + 2] = { TG_STIR_COEF_LIST };
 static const double tg_coef[TG_N + 2] = { TG_COEF_LIST };
 #include "../exponential/log_core_32.h"
-#include "exp_core_32.h"
-#include "exp_dbl_inc.h"
+#include "../exponential/exp_core_32.h"
+#include "../exponential/exp_dbl_inc.h"
 #include "../trigonometric/trig.h"
 #include "../trigonometric/sinpi_kernel_32.h"
 #include "../trigonometric/cospi_kernel_32.h"

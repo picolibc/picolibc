@@ -21,7 +21,7 @@
  *	Inexact flag raised if x not equal to llrintf(x).
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #include <limits.h>
 
 #if !(defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND))
@@ -42,7 +42,7 @@ llrintf(float x)
 {
 #if defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
     /* soft float: round to nearest even with integer ops */
-    uint32_t ux = asuint(x);
+    uint32_t ux = f32_to_u32(x);
     int      e = (int)(ux >> 23) & 0xff;
     int      neg = (int)(ux >> 31);
     uint64_t q;
@@ -64,7 +64,7 @@ llrintf(float x)
     float         w;
     long long int result;
 
-    GET_FLOAT_WORD(i0, x);
+    i0 = f32_to_u32(x);
 
     /* Extract sign bit. */
     sx = (i0 >> 31);
@@ -78,7 +78,7 @@ llrintf(float x)
         else {
             w = barrier_float(TWO23[sx] + x);
             t = w - TWO23[sx];
-            GET_FLOAT_WORD(i0, t);
+            i0 = f32_to_u32(t);
             /* Detect the all-zeros representation of plus and
                minus zero, which fails the calculation below. */
             if ((i0 & ~((__uint32_t)1 << 31)) == 0)
@@ -89,7 +89,7 @@ llrintf(float x)
             result = (j0 < 0 ? 0 : i0 >> (23 - j0));
         }
     } else {
-        if (x != LLONG_MIN) {
+        if (x != -0x1p63f) {
             __math_set_invalidf();
             return sx ? LLONG_MIN : LLONG_MAX;
         }

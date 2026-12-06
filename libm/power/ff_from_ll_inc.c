@@ -50,11 +50,11 @@
  * 2^-48 relative, and only x = +-1 keeps such a power finite and
  * non-zero
  */
-ff_t
-name(_ff_from_ll)(long long int k)
+two_t
+name(_two_from_ll)(long long int k)
 {
     unsigned long long int uk = k < 0 ? -(unsigned long long int)k : (unsigned long long int)k;
-    ff_t                   r = { .lo = float_f(0.0) };
+    two_t                  r = { .lo = float_f(0.0) };
 #if FLOAT_MANT_DIG < 64
     int s = 64 - (int)stdc_leading_zeros(uk) - FLOAT_MANT_DIG;
 
@@ -63,7 +63,7 @@ name(_ff_from_ll)(long long int k)
 
         /* hk has FLOAT_MANT_DIG bits and converts exactly; scale by 2^s */
         r.hi = POWN_LL_TO_F((long long int)hk)
-            * f_tofloat(f_touint(float_f(1.0)) + ((fuint_t)s << FLOAT_PAYLOAD_DIG));
+            * fuint_to_f(f_to_fuint(float_f(1.0)) + ((fuint_t)s << FLOAT_PAYLOAD_DIG));
         r.lo = POWN_LL_TO_F((long long int)(uk - (hk << s)));
     } else
 #endif

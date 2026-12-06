@@ -34,7 +34,8 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
+#include "log_32_fixed.h"
 
 #ifdef float_t
 
@@ -43,7 +44,7 @@
 float_t
 name(NAME)(float_t x)
 {
-    uint32_t ix = asuint(x), ax = ix & 0x7fffffff;
+    uint32_t ix = f32_to_u32(x), ax = ix & 0x7fffffff;
 
     if (ix >= 0xbf800000) { /* x <= -1 or negative NaN */
         if (ix == 0xbf800000)

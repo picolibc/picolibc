@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_inc.h"
 
 /*
  * t / (t + 2) with t = expm1(2|x|), corrected with the exact
@@ -45,7 +45,7 @@ float_t
 name(tanh)(float_t x)
 {
     float_t ax = name(fabs)(x), r;
-    ff_t    t, d, p;
+    two_t   t, d, p;
 
     if (!islessequal(ax, (float_t)(FLOAT_MANT_DIG + 3) * (EXP_LN2_LOW * float_f(0.5)))) {
         if (isnan(x))
@@ -56,7 +56,7 @@ name(tanh)(float_t x)
     if (x == 0)
         return x;
     t = expm1_ff(float_f(2.0) * ax);
-    t = f_add_f_fast(t.hi, t.lo);
+    t = f_add_f_ord(t.hi, t.lo);
     d = exp_two_sum(float_f(2.0), t.hi);
     d.lo += t.lo;
     r = t.hi / d.hi;

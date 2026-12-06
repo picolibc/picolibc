@@ -37,7 +37,7 @@
 #define _GNU_SOURCE
 #include <fenv.h>
 
-/* By default, the only state we carry is the rounding mode */
+/* By default, the state we carry is the rounding mode and the enabled exceptions */
 
 int
 fegetmode(femode_t *modep)

@@ -17,7 +17,7 @@
  *   Special cases:
  */
 
-#include "math_ld.h"
+#include "local-math.h"
 
 #if LDBL_MANT_DIG == 64
 
@@ -26,11 +26,14 @@
 __float64
 nexttoward(__float64 x, long double y)
 {
-    int32_t   hx, ix, iy;
-    u_int32_t lx, hy, ly, esy;
+    int32_t  hx, ix, iy;
+    uint32_t lx, hy, ly, esy;
 
-    EXTRACT_WORDS(hx, lx, x);
-    GET_LDOUBLE_WORDS(esy, hy, ly, y);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
+    esy = (int16_t)f80_to_u80(y).se;
+    hy = (uint32_t)(f80_to_u80(y).mant >> 32);
+    ly = (uint32_t)f80_to_u80(y).mant;
     ix = hx & 0x7fffffff; /* |x| */
     iy = esy & 0x7fff;    /* |y| */
     hy &= 0x7fffffff;     /* mask off leading 1 */
@@ -39,9 +42,9 @@ nexttoward(__float64 x, long double y)
         ((iy >= 0x7fff) && (hy | ly) != 0))                      /* y is nan */
         return (long double)x + y;
     if ((long double)x == y)
-        return y;                                 /* x=y, return y */
-    if ((ix | lx) == 0) {                         /* x == 0 */
-        INSERT_WORDS(x, (esy & 0x8000) << 16, 1); /* return +-minsub */
+        return y;                                     /* x=y, return y */
+    if ((ix | lx) == 0) {                             /* x == 0 */
+        x = u32_hilo_to_f64((esy & 0x8000) << 16, 1); /* return +-minsub */
         (void)opt_barrier_float(opt_barrier_float(x) * x);
         return x;
     }
@@ -56,11 +59,11 @@ nexttoward(__float64 x, long double y)
                 hx += 1;
         }
     } else {                      /* x < 0 */
-        if ((long double)x < y) { /* x < y, x -= ulp */
+        if ((long double)x < y) { /* x < y, |x| -= ulp */
             if (lx == 0)
                 hx -= 1;
             lx -= 1;
-        } else { /* x > y, x += ulp */
+        } else { /* x > y, |x| += ulp */
             lx += 1;
             if (lx == 0)
                 hx += 1;
@@ -69,7 +72,7 @@ nexttoward(__float64 x, long double y)
     hy = hx & 0x7ff00000;
     if (hy >= 0x7ff00000)
         return __math_oflow(hx < 0);
-    INSERT_WORDS(x, hx, lx);
+    x = u32_hilo_to_f64(hx, lx);
     if (hy < 0x00100000)
         return __math_denorm(x);
     return x;

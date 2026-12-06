@@ -61,7 +61,7 @@ SEEALSO
  * exponentiation or a multiplication.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
@@ -80,25 +80,26 @@ __float64
 scalbn64(__float64 x, int n)
 {
     __int32_t k, hx, lx;
-    EXTRACT_WORDS(hx, lx, x);
+    hx = f64_hi_u32(x);
+    lx = f64_lo_u32(x);
     k = (hx & 0x7ff00000) >> 20; /* extract exponent */
     if (k == 0) {                /* 0 or subnormal x */
         if ((lx | (hx & 0x7fffffff)) == 0)
             return x; /* +-0 */
 #ifdef SCALBN_INTEGER
         {
-            uint64_t ux = asuint64(x);
+            uint64_t ux = f64_to_u64(x);
             int      s = (int)stdc_leading_zeros(ux << 1) - 10; /* subnormal shift */
 
-            x = asfloat64((ux << s) | (ux & 0x8000000000000000ULL));
-            GET_HIGH_WORD(hx, x);
+            x = u64_to_f64((ux << s) | (ux & 0x8000000000000000ULL));
+            hx = f64_hi_u32(x);
             hx = (hx & 0x800fffff) | 0x00100000;
-            SET_HIGH_WORD(x, hx);
+            x = f64_with_hi_u32(x, hx);
             k = 1 - s;
         }
 #else
         x = clang_barrier_float(x) * two54;
-        GET_HIGH_WORD(hx, x);
+        hx = f64_hi_u32(x);
         k = ((hx & 0x7ff00000) >> 20) - 54;
 #endif
 #if __SIZEOF_INT__ > 2
@@ -117,7 +118,7 @@ scalbn64(__float64 x, int n)
         return __math_oflow(hx < 0); /* overflow  */
     if (k > 0)                       /* normal result */
     {
-        SET_HIGH_WORD(x, (hx & 0x800fffff) | (k << 20));
+        x = f64_with_hi_u32(x, (hx & 0x800fffff) | (k << 20));
         return x;
     }
     if (k <= -54)
@@ -125,18 +126,18 @@ scalbn64(__float64 x, int n)
 #ifdef SCALBN_INTEGER
     {
         /* subnormal result: shift right by 1 - k, rounding to nearest even */
-        uint64_t m = (asuint64(x) & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+        uint64_t m = (f64_to_u64(x) & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
         int      s = 1 - k;
 
         m = (m >> s)
             + (((m >> (s - 1)) & 1) & (((m & ((1ULL << (s - 1)) - 1)) != 0) | ((m >> s) & 1)));
         if (m == 0)
             return __math_uflow(hx < 0);
-        return asfloat64(((uint64_t)(hx & 0x80000000) << 32) | m);
+        return u64_to_f64(((uint64_t)(hx & 0x80000000) << 32) | m);
     }
 #else
     k += 54; /* subnormal result */
-    SET_HIGH_WORD(x, (hx & 0x800fffff) | (k << 20));
+    x = f64_with_hi_u32(x, (hx & 0x800fffff) | (k << 20));
     return check_uflow(x * twom54);
 #endif
 }

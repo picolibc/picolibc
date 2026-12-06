@@ -8,13 +8,13 @@ is preserved.
 #ifndef __F_MATH_H__
 #define __F_MATH_H__
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 __inline static int
 check_finite(double x)
 {
     __int32_t hx;
-    GET_HIGH_WORD(hx, x);
+    hx = f64_hi_u32(x);
     return (int)((__uint32_t)((hx & 0x7fffffff) - 0x7ff00000) >> 31);
 }
 
@@ -22,7 +22,7 @@ __inline static int
 check_finitef(float x)
 {
     __int32_t ix;
-    GET_FLOAT_WORD(ix, x);
+    ix = f32_to_u32(x);
     return (int)((__uint32_t)((ix & 0x7fffffff) - 0x7f800000) >> 31);
 }
 

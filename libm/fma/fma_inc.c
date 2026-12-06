@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && !defined(__FAST_FMA_F)
 
@@ -92,7 +92,7 @@ name(fma)(float_t x, float_t y, float_t z)
     FENV_SAVE;
 
     int                             e;
-    ff_t                            rr = name(_fma_scaled)(x, y, z, &e);
+    two_t                           rr = name(_fma_scaled)(x, y, z, &e);
     float_t                         hi;
     CONST_FORCE_FLOAT_MODIFIER bool inexact = false;
 
@@ -126,7 +126,13 @@ name(fma)(float_t x, float_t y, float_t z)
             /* compute final exponent value */
             int final_e = name(ilogb)(hi) + e;
 
-            /* Check for denormal result and cope with that */
+            /*
+             * Check for denormal result and cope with that: final_e
+             * below the smallest exponent with a full significand
+             * (FLOAT_DENORM_BIAS is 0 for the m68k 80-bit format,
+             * which keeps normal values at a zero exponent field)
+             * means ldexp below will round
+             */
             if (final_e <= -(FLOAT_MAX_EXP - FLOAT_DENORM_BIAS)) {
                 rr = f_add_f(hi, lo);
                 hi = rr.hi;

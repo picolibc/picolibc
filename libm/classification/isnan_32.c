@@ -21,7 +21,7 @@
 #define _ADD_D_TO_DOUBLE_FUNCS
 #define isnand isnan
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #undef isnanf
 
@@ -29,9 +29,9 @@ int
 isnanf(float x)
 {
     __int32_t ix;
-    GET_FLOAT_WORD(ix, x);
+    ix = f32_to_u32(x);
     ix &= 0x7fffffff;
-    return FLT_UWORD_IS_NAN(ix);
+    return ix > 0x7f800000;
 }
 
 #ifdef __strong_reference

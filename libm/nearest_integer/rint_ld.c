@@ -25,7 +25,7 @@
  */
 
 #define _GNU_SOURCE
-#include "math_ld.h"
+#include "local-math.h"
 
 #if defined(_IEEE128_FLOAT) || defined(_INTEL80_FLOAT)
 
@@ -51,7 +51,7 @@ long double
 rintl(long double x)
 {
     union IEEEl2bits u;
-    u_int32_t        expsign;
+    uint32_t         expsign;
     int              ex, sign;
 
     u.e = x;

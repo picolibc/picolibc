@@ -18,26 +18,26 @@
  * Per C99 recommendation, a NaN argument is returned unchanged.
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 float
 logbf(float x)
 {
     __int32_t hx, ix;
 
-    GET_FLOAT_WORD(hx, x);
+    hx = f32_to_u32(x);
     hx &= 0x7fffffff;
-    if (FLT_UWORD_IS_ZERO(hx)) {
+    if (hx == 0) {
         /* arg==0:  return -inf, a pole error */
         return __math_divzerof(1); /* logbf(0) = -inf */
     }
-    if (FLT_UWORD_IS_SUBNORMAL(hx)) {
+    if (hx < 0x00800000) {
         for (ix = -126, hx = lsl(hx, 8); hx > 0; hx = lsl(hx, 1))
             ix -= 1;
         return __math_exact_itof(ix);
-    } else if (FLT_UWORD_IS_INFINITE(hx))
+    } else if (hx == 0x7f800000)
         return HUGE_VALF; /* x==+|-inf */
-    else if (FLT_UWORD_IS_NAN(hx))
+    else if (hx > 0x7f800000)
         return __math_quietf(x);
     else
         return __math_exact_itof((hx >> 23) - 127);

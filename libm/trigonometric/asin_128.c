@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT128
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 #include "asin_kernel_128.h"

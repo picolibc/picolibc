@@ -28,7 +28,7 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 */
 
-#include "math_config.h"
+#include "local-math.h"
 
 #if defined(_NEED_FLOAT_HUGE) && defined(__HAVE_BUILTIN_COPYSIGNL)
 

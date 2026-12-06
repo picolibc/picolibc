@@ -52,16 +52,16 @@
 #define BES_N_BIG   ((FLOAT_MAX_EXP) / 2)
 #define BES_N_SCALE (-(FLOAT_MAX_EXP) / 2)
 
-static ff_t
-bes_n_scale(ff_t a, int e)
+static two_t
+bes_n_scale(two_t a, int e)
 {
     a.hi = ldexp_no_errno_f(a.hi, e);
     a.lo = ldexp_no_errno_f(a.lo, e);
     return a;
 }
 
-static ff_t
-bes_n_neg(ff_t a)
+static two_t
+bes_n_neg(two_t a)
 {
     a.hi = -a.hi;
     a.lo = -a.lo;
@@ -70,7 +70,7 @@ bes_n_neg(ff_t a)
 
 /* a pair times 2^e, rounded, with overflow; underflow comes from ldexp_f when e is nonzero */
 static float_t
-bes_n_round(ff_t a, int e, int neg)
+bes_n_round(two_t a, int e, int neg)
 {
     int     ea;
     float_t r;
@@ -89,26 +89,27 @@ bes_n_round(ff_t a, int e, int neg)
 }
 
 /* the next step: 2k/x b - a */
-static ff_t
-bes_n_step(ff_t a, ff_t b, int k, ff_t xi)
+static two_t
+bes_n_step(two_t a, two_t b, int k, two_t xi)
 {
-    return ff_add_ff(ff_mul_ff(ff_mul_f_fast(xi, (float_t)k * float_f(2.0)), b), bes_n_neg(a));
+    return two_add_two(two_mul_two_special(two_mul_f(xi, (float_t)k * float_f(2.0)), b),
+                       bes_n_neg(a));
 }
 
 /* 1/x as a pair, where neither splitting x nor 1/x can overflow */
-static ff_t
+static two_t
 bes_n_recip(float_t x)
 {
     int e;
 
     name(frexp)(x, &e);
     if (e > BES_N_BIG || e < -BES_N_BIG)
-        return f_to_ff(float_f(1.0) / x);
-    return ff_div_ff_fast(f_to_ff(float_f(1.0)), f_to_ff(x));
+        return f_to_two(float_f(1.0) / x);
+    return two_div_two(f_to_two(float_f(1.0)), f_to_two(x));
 }
 
 static int
-bes_n_big(ff_t a)
+bes_n_big(two_t a)
 {
     int e;
 
@@ -121,8 +122,8 @@ bes_n_big(ff_t a)
 float_t
 name(yn)(int n, float_t x)
 {
-    ff_t a, b, c, xi;
-    int  neg = 0, k, e = 0;
+    two_t a, b, c, xi;
+    int   neg = 0, k, e = 0;
 
     if (n == INT_MIN) {
         /* -INT_MIN doesn't fit; it is even, so step up from INT_MAX */
@@ -156,7 +157,7 @@ name(yn)(int n, float_t x)
     if (x < BES_Y_TINY) {
         /* Y1 = -2/(π x) and Y0 hardly matters */
         a = BES(_bes_jy_hp)(x, 1, &BES(_bes_hp0));
-        b = bes_n_neg(ff_mul_ff(xi, BES_TWO_PI));
+        b = bes_n_neg(two_mul_two_special(xi, BES_TWO_PI));
     } else {
         a = BES(_bes_jy_hp)(x, 1, &BES(_bes_hp0));
         b = BES(_bes_jy_hp)(x, 1, &BES(_bes_hp1));
@@ -187,8 +188,8 @@ BES_N_ALIAS(yn)
 float_t
 name(jn)(int n, float_t x)
 {
-    ff_t a, b, c, xi;
-    int  neg = 0, k, m;
+    two_t a, b, c, xi;
+    int   neg = 0, k, m;
 
     if (n == INT_MIN) {
         /* -INT_MIN doesn't fit; it is even, so step up from INT_MAX */
@@ -244,22 +245,22 @@ name(jn)(int n, float_t x)
     if (k > 0)
         m = (2 * FLOAT_MANT_DIG + k - 1) / k;
     m = n > INT_MAX - m ? INT_MAX : n + m;
-    b = f_to_ff(float_f(0.0));
+    b = f_to_two(float_f(0.0));
     for (k = m; k >= n; k--) {
-        ff_t d = ff_add_ff(ff_mul_f_fast(xi, (float_t)k * float_f(2.0)), bes_n_neg(b));
+        two_t d = two_add_two(two_mul_f(xi, (float_t)k * float_f(2.0)), bes_n_neg(b));
 
         /* 2k/x overflowed, so x < 2k/max and (x/2)^n/n! underflows */
         if (!isfinite(d.hi))
             return kernel(__math_uflow)(neg);
-        b = ff_div_ff_fast(f_to_ff(float_f(1.0)), d);
+        b = two_div_two(f_to_two(float_f(1.0)), d);
     }
 
     /* backward from J(n) = b, J(n-1) = 1 to J(1), J(0), each scaled */
     c = b;
-    a = f_to_ff(float_f(1.0));
+    a = f_to_two(float_f(1.0));
     b = c;
     for (k = n - 1; k >= 1; k--) {
-        ff_t p = bes_n_step(b, a, k, xi);
+        two_t p = bes_n_step(b, a, k, xi);
 
         b = a;
         a = p;
@@ -273,13 +274,13 @@ name(jn)(int n, float_t x)
     }
     /* a ∝ J(0), b ∝ J(1): J(n) = c J(r)/a or b, r the larger */
     {
-        ff_t j0 = BES(_bes_jy_hp)(x, 0, &BES(_bes_hp0));
-        ff_t j1 = BES(_bes_jy_hp)(x, 0, &BES(_bes_hp1));
+        two_t j0 = BES(_bes_jy_hp)(x, 0, &BES(_bes_hp0));
+        two_t j1 = BES(_bes_jy_hp)(x, 0, &BES(_bes_hp1));
 
         if (name(fabs)(j0.hi) >= name(fabs)(j1.hi))
-            c = ff_mul_ff(c, ff_div_ff_fast(j0, a));
+            c = two_mul_two_special(c, two_div_two(j0, a));
         else
-            c = ff_mul_ff(c, ff_div_ff_fast(j1, b));
+            c = two_mul_two_special(c, two_div_two(j1, b));
     }
     return bes_n_round(c, 0, neg);
 }

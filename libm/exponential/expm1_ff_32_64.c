@@ -34,7 +34,8 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
+#include "expm1_ff.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -44,13 +45,13 @@
 #include "exp_dbl_inc.h"
 
 /* expm1(x) as hi + lo for 0 <= x <= 84, for ctan and ctanh */
-ff_t
+two_t
 name(_expm1_ff)(float_t x)
 {
     double  v = expm1d((double)x);
     float_t h = (float_t)v;
 
-    return (ff_t) { h, (float_t)(v - (double)h) };
+    return (two_t) { h, (float_t)(v - (double)h) };
 }
 
 #endif

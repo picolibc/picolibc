@@ -36,7 +36,7 @@
 #define _ADD_D_TO_DOUBLE_FUNCS
 #define isinfd isinf
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #if defined(__RISCV_HARD_FLOAT) && __RISCV_HARD_FLOAT >= 64
 

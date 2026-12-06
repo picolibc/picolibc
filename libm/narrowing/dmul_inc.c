@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "local-libm.h"
+#include "local-math.h"
 
 #ifdef float_t
 
@@ -48,7 +48,7 @@ name(dmul)(float_t x, float_t y)
      * rounding mode changes.
      */
     FENV_SAVE;
-    float_t r = opt_barrier_float(round_odd_ff(f_mul_f(opt_barrier_float(x), y)));
+    float_t r = opt_barrier_float(two_round_odd(f_mul_f_special(opt_barrier_float(x), y)));
     FENV_RESTORE;
 
     /*

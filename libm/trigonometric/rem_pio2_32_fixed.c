@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
@@ -85,7 +85,7 @@ name(_rem_pio2_fixed)(uint32_t ax, int64_t *r)
     /* fraction in [-1/2, 1/2) as 0.64, times pi/2 as 2.62 */
     if ((int64_t)f < 0)
         n++;
-    *r = __smulhi64u((int64_t)f, 0x6487ed5110b4611aULL) >> 1;
+    *r = s64_mulhi_u64((int64_t)f, 0x6487ed5110b4611aULL) >> 1;
     return n;
 }
 

@@ -35,13 +35,13 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
 
 #if defined(float_t)
 
 #define BES_Y_TINY float_f(0x1p-36)
-#define BES_TWO_PI                                                                          \
-    ((ff_t) { .hi = float_f(0x1.45f306dc9c883p-1), .lo = float_f(-0x1.6b01ec5417056p-55) })
+#define BES_TWO_PI                                                                           \
+    ((two_t) { .hi = float_f(0x1.45f306dc9c883p-1), .lo = float_f(-0x1.6b01ec5417056p-55) })
 
 #define BES_N_ALIAS(f) _MATH_ALIAS_d_id(f)
 

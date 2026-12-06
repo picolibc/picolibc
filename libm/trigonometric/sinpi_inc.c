@@ -42,13 +42,10 @@
 float_t
 name(sinpi)(float_t x)
 {
-    float_t   ax = name(fabs)(x), r;
-    __int32_t ix;
-    int       k, neg;
+    float_t ax = name(fabs)(x), r;
+    int     k, neg;
 
-    GET_EXP(ix, x);
-
-    if (EXP_IS_NONFINITE(ix))
+    if (!f_is_finite(x))
         return kernel(__math_invalid)(x);
 
     /* keep the sign of zero */
@@ -63,7 +60,7 @@ name(sinpi)(float_t x)
         return name(copysign)(float_f(0.0), x);
     neg = ((k & 2) != 0) != (x < 0);
     {
-        ff_t v = (k & 1) ? name(_cospi_ff)(r) : name(_sinpi_ff)(r);
+        two_t v = (k & 1) ? name(_cospi_ff)(r) : name(_sinpi_ff)(r);
 
         return neg ? -v.hi - v.lo : v.hi + v.lo;
     }

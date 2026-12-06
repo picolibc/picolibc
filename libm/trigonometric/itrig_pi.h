@@ -44,8 +44,8 @@
 #define ITRIG_PI_DEFINED 1
 #define ITRIG_NAME(f)    name(f##pi)
 #define ITRIG_RET(h, l)  itrig_inv_pi(h, l)
-#define ITRIG_RET_D(d)                                                               \
-    ((float_t)((d) * ((double)name(_inv_pi_ff_).hi + (double)name(_inv_pi_ff_).lo)))
+#define ITRIG_RET_D(d)                                                                 \
+    ((float_t)((d) * ((double)name(_inv_pi_two_).hi + (double)name(_inv_pi_two_).lo)))
 /* a result of pi times k, for k one of 0, 1/4, 1/2, 3/4 and 1 */
 #define ITRIG_PI_TIMES(k, pihi, pilo) ((float_t)(k))
 
@@ -64,7 +64,7 @@
 static __always_inline float_t
 itrig_inv_pi(float_t h, float_t l)
 {
-    ff_t ip = name(_inv_pi_ff_), p;
+    two_t ip = name(_inv_pi_two_), p;
 
     if (h == 0)
         return h + l;
@@ -72,10 +72,10 @@ itrig_inv_pi(float_t h, float_t l)
         /* scale up so that the product's low part is exact */
         h *= ITRIG_PI_TINY_SCALE;
         l *= ITRIG_PI_TINY_SCALE;
-        p = f_mul_f(h, ip.hi);
+        p = f_mul_f_special(h, ip.hi);
         return f_scale_tiny(p.hi, p.lo + (l * ip.hi + h * ip.lo), ITRIG_PI_TINY_SCALE);
     }
-    p = f_mul_f(h, ip.hi);
+    p = f_mul_f_special(h, ip.hi);
     return p.hi + (p.lo + (l * ip.hi + h * ip.lo));
 }
 #else

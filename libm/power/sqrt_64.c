@@ -67,9 +67,10 @@
  *	Together with the remainder, we can decide whether the
  *	result is exact, bigger than 1/2ulp, or less than 1/2ulp
  *	(it will never equal to 1/2ulp).
- *	The rounding mode can be detected by checking whether
- *	huge + tiny is equal to huge, and whether huge - tiny is
- *	equal to huge for some floating point number "huge" and "tiny".
+ *	The rounding mode comes from FE_DECL_ROUND.
+ *   With a 32x32->64 multiply (SQRT_NEWTON), step 2 is instead a
+ *   Newton refinement of a 1/sqrt estimate to sqrt(y), corrected to
+ *   its 53-bit floor by the exact remainder, which then rounds.
  *
  * Special cases:
  *	sqrt(+-0) = +-0 	... exact
@@ -81,7 +82,7 @@
  *---------------
  */
 
-#include "fdlibm.h"
+#include "local-math.h"
 
 #ifdef _NEED_FLOAT64
 
@@ -100,7 +101,8 @@ sqrt64(__float64 x)
     __uint32_t r, t1, s1, ix1, q1;
     __int32_t  ix0, s0, q, m, t, i;
 
-    EXTRACT_WORDS(ix0, ix1, x);
+    ix0 = f64_hi_u32(x);
+    ix1 = f64_lo_u32(x);
 
     /* take care of Inf and NaN */
     if ((ix0 & 0x7ff00000) == 0x7ff00000) {
@@ -143,7 +145,7 @@ sqrt64(__float64 x)
         /* mantissa in [2^52, 2^54), a = mm / 2^52 in [1, 4) */
         uint64_t mm = (uint64_t)(__uint32_t)ix0 << 32 | ix1;
         uint32_t a = (uint32_t)(mm >> 22); /* a as Q30 */
-        uint32_t rr = __math_rsqrt32(a);
+        uint32_t rr = u32_rsqrt(a);
         uint32_t g;
         int64_t  d, rem;
         uint64_t qq;
@@ -176,7 +178,7 @@ sqrt64(__float64 x)
             if (__is_upward(rnd) || (__is_nearest(rnd) && rem > (int64_t)qq))
                 qq++;
         }
-        return asfloat64(((uint64_t)(m + 1022) << 52) + qq);
+        return u64_to_f64(((uint64_t)(m + 1022) << 52) + qq);
     }
 #else
     /* generate sqrt(x) bit by bit */
@@ -236,7 +238,7 @@ sqrt64(__float64 x)
     if ((q & 1) == 1)
         ix1 |= sign;
     ix0 += lsl(m, 20);
-    return asfloat64((uint64_t)(__uint32_t)ix0 << 32 | ix1);
+    return u64_to_f64((uint64_t)(__uint32_t)ix0 << 32 | ix1);
 #endif
 }
 

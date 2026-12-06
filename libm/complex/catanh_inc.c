@@ -45,14 +45,14 @@
  */
 
 /* 1 - x² - y² */
-static ff_t
+static two_t
 name(cx_one_m_xxyy)(float_t x, float_t y)
 {
-    ff_t xx = f_mul_f_fast(x, x), yy = f_mul_f_fast(y, y);
-    ff_t s = f_add_f(float_f(1.0), -xx.hi);
+    two_t xx = f_mul_f(x, x), yy = f_mul_f(y, y);
+    two_t s = f_add_f(float_f(1.0), -xx.hi);
 
-    s = ff_add_f(s, -yy.hi);
-    return f_add_f_fast(s.hi, s.lo - (xx.lo + yy.lo));
+    s = two_add_f(s, -yy.hi);
+    return f_add_f_ord(s.hi, s.lo - (xx.lo + yy.lo));
 }
 
 /* x / (x² + y²) for x, y >= 0, finite */
@@ -67,8 +67,8 @@ name(cx_recip_re)(float_t x, float_t y)
         scale = CX_BIG_SCALE;
     }
 
-    ff_t    xx = f_mul_f_fast(x, x), yy = f_mul_f_fast(y, y);
-    ff_t    d = ff_add_ff_fast(xx, yy);
+    two_t   xx = f_mul_f(x, x), yy = f_mul_f(y, y);
+    two_t   d = two_add_two_sloppy(xx, yy);
 
     float_t q = x / d.hi;
 
@@ -80,7 +80,7 @@ name(cx_catanh)(cfloat_t z)
 {
     float_t x = cre_f(z), y = cim_f(z);
     float_t ax = name(fabs)(x), ay = name(fabs)(y), rx, ry;
-    ff_t    d, t;
+    two_t   d, t;
 
     if (isnan(x) || isnan(y)) {
         if (isinf(x))
@@ -114,8 +114,8 @@ name(cx_catanh)(cfloat_t z)
         } else {
             /* (1 - x)² + y² */
             t = f_add_f(float_f(1.0), -ax);
-            d = ff_add_ff_fast(ff_mul_ff_fast(t, t), f_mul_f_fast(ay, ay));
-            t = ff_div_ff_fast(f_to_ff(float_f(4.0) * ax), d);
+            d = two_add_two_sloppy(two_mul_two(t, t), f_mul_f(ay, ay));
+            t = two_div_two(f_to_two(float_f(4.0) * ax), d);
             rx = (name(log1p)(t.hi) + t.lo / (float_f(1.0) + t.hi)) * float_f(0.25);
 
             /* the low part of d moves the angle by -2y d.lo / (4y² + d²) */

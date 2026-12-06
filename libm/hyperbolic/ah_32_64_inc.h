@@ -42,7 +42,7 @@ ah_log1p_dbl(double t)
 {
     if (t < 0x1p-20)
         return t - t * t * (0.5 - t * (1.0 / 3.0));
-    return log_dbl(asuint64(1.0 + t));
+    return log_dbl(f64_to_u64(1.0 + t));
 }
 
 #endif /* _AH_32_64_INC_H_ */

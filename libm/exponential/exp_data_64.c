@@ -1,4 +1,4 @@
-/* Shared data between exp, exp2 and pow.
+/* Data for the exp part of pow; the exp2 fields are unused.
    Copyright (c) 2018 Arm Ltd.  All rights reserved.
 
    SPDX-License-Identifier: BSD-3-Clause
@@ -26,10 +26,10 @@
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
-#include "fdlibm.h"
+#include "local-math.h"
 #if !defined(__DOUBLE_MATH_FIXED) && __SIZEOF_DOUBLE__ == 8
 
-#include "math_config.h"
+#include "exp_data_64.h"
 
 #define N (1 << EXP_TABLE_BITS)
 
@@ -57,6 +57,21 @@ const struct exp_data __exp_data = {
 .shift = 0x1.8p52,
 #endif
 // exp polynomial coefficients.
+/*
+ * for |x| <= b, each coefficient after the fixed part poly fit for the
+ * least absolute error with the lower ones fixed; after the deg, b and
+ * poly assignments above each table, from Sollya:
+ *
+ *   prec = 165!;
+ *   display = hexadecimal!;
+ *   a = -b;
+ *   first = degree(poly) + 1;
+ *   for i from first to deg do {
+ *       p = roundcoefficients(remez(exp(x) - poly, deg - i, [a; b], x^i, 1e-10), [|D...|]);
+ *       poly = poly + x^i * coeff(p, 0);
+ *   };
+ *   for i from first to deg do print(coeff(poly, i) @ ",");
+ */
 .poly = {
 #if N == 16 && EXP_POLY_ORDER == 8
 // Taylor coefficients 1/k! for k from 2 to 8, |r| <= ln2/32
@@ -72,6 +87,7 @@ const struct exp_data __exp_data = {
 // ulp error: 0.529 (0.533 without fma)
 // if |x| < ln2/128+eps
 // abs error if |x| < ln2/64: 1.7157*2^-50
+// deg = 5; b = log(2)/128 * (1 + 0x1p-16); poly = 1 + x;
 0x1.fffffffffdbcdp-2,
 0x1.555555555444cp-3,
 0x1.555573c6a9f7dp-5,
@@ -80,6 +96,7 @@ const struct exp_data __exp_data = {
 // abs error: 1.6735*2^-64
 // ulp error: 0.518 (0.522 without fma)
 // if |x| < ln2/64
+// deg = 6; b = log(2)/64; poly = 1 + x + x^2/2;
 0x1.5555555548f9ap-3,
 0x1.555555554bf5dp-5,
 0x1.11115b75f0f4dp-7,
@@ -90,6 +107,7 @@ const struct exp_data __exp_data = {
 // if |x| < ln2/256+eps
 // abs error if |x| < ln2/256+0x1p-15: 1.09*2^-65
 // abs error if |x| < ln2/128: 1.7145*2^-56
+// deg = 5; b = log(2)/256 * (1 + 0x1p-16); poly = 1 + x;
 0x1.ffffffffffdbdp-2,
 0x1.555555555543cp-3,
 0x1.55555cf172b91p-5,
@@ -98,6 +116,7 @@ const struct exp_data __exp_data = {
 // abs error: 1.5542*2^-60
 // ulp error: 0.521 (0.523 without fma)
 // if |x| < ln2/128
+// deg = 5; b = log(2)/128; poly = 1 + x;
 0x1.fffffffffdbcep-2,
 0x1.55555555543c2p-3,
 0x1.555573c64f2e3p-5,
@@ -106,14 +125,18 @@ const struct exp_data __exp_data = {
 // abs error: 1.6861*2^-71
 // ulp error: 0.509 (0.511 without fma)
 // if |x| < ln2/128
+// refit for the least relative error, abs error 2^-70.25 as before: the
+// script above with remez(1 - poly/exp(x), deg - i, [a; b], x^i/exp(x), 1e-10)
+// deg = 6; b = log(2)/128; poly = 1 + x + x^2/2;
 0x1.55555555548fdp-3,
-0x1.555555555658fp-5,
-0x1.111123a859bb6p-7,
-0x1.6c16ba6920cabp-10,
+0x1.555555555658cp-5,
+0x1.111123a85a435p-7,
+0x1.6c16ba6c7775dp-10,
 #elif N == 256 && EXP_POLY_ORDER == 4 && !EXP_POLY_WIDE
 // abs error: 1.43*2^-58
 // ulp error: 0.549 (0.550 without fma)
 // if |x| < ln2/512
+// deg = 4; b = log(2)/512 * (1 + 0x1p-16); poly = 1 + x;
 0x1p0, // unused
 0x1.fffffffffffd4p-2,
 0x1.5555571d6ef9p-3,
@@ -122,6 +145,7 @@ const struct exp_data __exp_data = {
 // abs error: 1.5547*2^-66
 // ulp error: 0.505 (0.506 without fma)
 // if |x| < ln2/256
+// deg = 5; b = log(2)/256; poly = 1 + x;
 0x1.ffffffffffdbdp-2,
 0x1.555555555543cp-3,
 0x1.55555cf16e1edp-5,
@@ -130,11 +154,27 @@ const struct exp_data __exp_data = {
 },
 .exp2_shift = 0x1.8p52 / N,
 // exp2 polynomial coefficients.
+/*
+ * for |x| <= b, each coefficient after 1 fit for the least absolute error
+ * with the lower ones fixed; after the deg and b assignments above each
+ * table, from Sollya:
+ *
+ *   prec = 165!;
+ *   display = hexadecimal!;
+ *   a = -b;
+ *   poly = 1;
+ *   for i from 1 to deg do {
+ *       p = roundcoefficients(remez(2^x - poly, deg - i, [a; b], x^i, 1e-10), [|D...|]);
+ *       poly = poly + x^i * coeff(p, 0);
+ *   };
+ *   for i from 1 to deg do print(coeff(poly, i) @ ",");
+ */
 .exp2_poly = {
 #if N == 64 && EXP2_POLY_ORDER == 6 && EXP2_POLY_WIDE
 // abs error: 1.3054*2^-63
 // ulp error: 0.515
 // if |x| < 1/64
+// deg = 6; b = 1/64;
 0x1.62e42fefa39efp-1,
 0x1.ebfbdff82c58fp-3,
 0x1.c6b08d7045cf1p-5,
@@ -146,6 +186,7 @@ const struct exp_data __exp_data = {
 // ulp error: 0.507 (0.511 without fma)
 // if |x| < 1/256
 // abs error if |x| < 1/128: 1.9941*2^-56
+// deg = 5; b = 1/256;
 0x1.62e42fefa39efp-1,
 0x1.ebfbdff82c424p-3,
 0x1.c6b08d70cf4b5p-5,
@@ -155,6 +196,7 @@ const struct exp_data __exp_data = {
 // abs error: 1.2195*2^-65
 // ulp error: 0.504 (0.508 without fma)
 // if |x| < 1/256
+// deg = 5; b = 1/256;
 0x1.62e42fefa39efp-1,
 0x1.ebfbdff82c424p-3,
 0x1.c6b08d70cf4b5p-5,
@@ -163,8 +205,30 @@ const struct exp_data __exp_data = {
 #endif
 },
 // 2^(k/N) ~= H[k]*(1 + T[k]) for int k in [0,N)
-// tab[2*k] = asuint64(T[k])
-// tab[2*k+1] = asuint64(H[k]) - (k << 52)/N
+// tab[2*k] = f64_to_u64(T[k])
+// tab[2*k+1] = f64_to_u64(H[k]) - (k << 52)/N
+/*
+ * with the table size as the argument (nickle tab.5c N), from nickle:
+ *
+ *   # table size, 16, 64, 128 or 256
+ *   int N = string_to_integer(argv[1]);
+ *   # f64_to_u64 of the double nearest x
+ *   int bits(real x) {
+ *       if (x == 0)
+ *           return 0;
+ *       real a = imprecise(abs(x), 53);
+ *       int e = exponent(a) - 1;
+ *       int m = mantissa(a) * 2 ** 53;
+ *       return (x < 0 ? 1 << 63 : 0) + ((e + 1023) << 52) + m - (1 << 52);
+ *   }
+ *   for (int k = 0; k < N; k++) {
+ *       real v = 2 ** imprecise(k / N, 400);
+ *       real h = imprecise(v, 53);
+ *       int t = bits((v - h) / h);
+ *       string ts = t == 0 ? "0x0" : sprintf("0x%016x", t);
+ *       printf("%s, 0x%016x,\n", ts, bits(h) - (k << 52) // N);
+ *   }
+ */
 .tab = {
 #if N == 16
 0x0, 0x3ff0000000000000,

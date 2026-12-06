@@ -34,7 +34,8 @@
  */
 
 #define WANT_FLOAT64
-#include "local-libm.h"
+#include "local-math.h"
+#include "expm1_64_fixed.h"
 
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 
@@ -42,7 +43,7 @@
 __float64
 name(expm1)(__float64 x)
 {
-    uint64_t ix = asuint64(x), ax = ix & 0x7fffffffffffffffULL;
+    uint64_t ix = f64_to_u64(x), ax = ix & 0x7fffffffffffffffULL;
 
     if (ax >= 0x4043687a00000000ULL) { /* |x| >= 56 ln(2), infinite or NaN */
         if (ax > 0x7ff0000000000000ULL)
