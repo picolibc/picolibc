@@ -42,7 +42,7 @@
 float_t
 name(compoundn)(float_t x, long long int k)
 {
-    if (isless(x, -1))
+    if (isless(x, float_f(-1.0)))
         return kernel(__math_invalid)(x);
     if (k == 0) {
         if (issignaling(x))

@@ -48,7 +48,7 @@ name(rootn)(float_t x, long long int y)
      * y zero.
      * x negative and y even
      */
-    if (y == 0 || (isless(x, 0) && (y & 1) == 0))
+    if (y == 0 || (isless(x, float_f(0.0)) && (y & 1) == 0))
         return kernel(__math_invalid)(0);
 
     /* Check for nan x */

@@ -58,7 +58,7 @@ log_core(float_t x, two_t *y, int maybe_subnormal)
         k = 0;
         if (maybe_subnormal && ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) {
             /* subnormal */
-            x = clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
+            x = clang_barrier_float(x) * float_f(MANT_SCALE);
             ix = f_to_fuint(x);
             k = -FLOAT_MANT_DIG;
         }

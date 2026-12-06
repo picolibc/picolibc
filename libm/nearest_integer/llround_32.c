@@ -40,7 +40,7 @@ llroundf(float x)
         /* Result other than LONG_MIN is too large to be represented by
          * a long int.
          */
-        if (x != (float)LLONG_MIN)
+        if (x != -0x1p63f)
             __math_set_invalidf();
         return sign == 1 ? LLONG_MAX : LLONG_MIN;
     }

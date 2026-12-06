@@ -37,7 +37,7 @@
 TRIG_INLINE float_t
 tan_kernel_trunc(float_t x)
 {
-    float_t a = ((float_t)SPLIT_VAL + float_f(1.0)) * x;
+    float_t a = (float_f(SPLIT_VAL) + float_f(1.0)) * x;
 
     return a - (a - x);
 }

@@ -89,7 +89,7 @@ llrintf(float x)
             result = (j0 < 0 ? 0 : i0 >> (23 - j0));
         }
     } else {
-        if (x != LLONG_MIN) {
+        if (x != -0x1p63f) {
             __math_set_invalidf();
             return sx ? LLONG_MIN : LLONG_MAX;
         }

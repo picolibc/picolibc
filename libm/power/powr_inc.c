@@ -40,7 +40,8 @@
 float_t
 name(powr)(float_t x, float_t y)
 {
-    if (isless(x, 0) || (x == 0 && y == 0) || (x == 1 && isinf(y)) || (isinf(x) && y == 0)) {
+    if (isless(x, float_f(0.0)) || (x == 0 && y == 0) || (x == 1 && isinf(y))
+        || (isinf(x) && y == 0)) {
         return kernel(__math_invalid)(x);
     }
 

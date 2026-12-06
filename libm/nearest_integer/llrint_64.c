@@ -120,7 +120,7 @@ llrint64(__float64 x)
             else
                 __math_set_invalid();
             return LLONG_MIN;
-        } else if (x != LLONG_MIN) {
+        } else if (x != -0x1p63) {
             __math_set_invalid();
             return sx ? LLONG_MIN : LLONG_MAX;
         }

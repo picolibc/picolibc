@@ -599,6 +599,7 @@ signbitl_inline(long double x)
 #define NAME_SUFFIX       float32_suffix
 #define KERNEL_SUFFIX     f
 #define SPLIT_VAL         0x1p12
+#define MANT_SCALE        0x1p24
 #define float_f(x)        float_32(x)
 #define _isint_float_f(x) _isint_float_32(x)
 #define FLOAT_MAX         FLOAT_32_MAX
@@ -638,6 +639,7 @@ signbitl_inline(long double x)
 #define NAME_SUFFIX float64_suffix
 #define KERNEL_SUFFIX
 #define SPLIT_VAL         0x1p27
+#define MANT_SCALE        0x1p53
 #define float_f(x)        float_64(x)
 #define _isint_float_f(x) _isint_float_64(x)
 #define FLOAT_MAX         FLOAT_64_MAX
@@ -675,6 +677,7 @@ signbitl_inline(long double x)
 #define NAME_SUFFIX       float80_suffix
 #define KERNEL_SUFFIX     l
 #define SPLIT_VAL         0x1p32
+#define MANT_SCALE        0x1p64
 #define float_f(x)        float_80(x)
 #define _isint_float_f(x) _isint_float_80(x)
 #define FLOAT_MAX         FLOAT_80_MAX
@@ -789,6 +792,7 @@ fuint_is_signaling(fuint_t i)
 #define NAME_SUFFIX   float128_suffix
 #define KERNEL_SUFFIX l
 #define SPLIT_VAL     0x1p57
+#define MANT_SCALE    0x1p113
 #define float_f(x)    float_128(x)
 
 #ifdef HAVE_DOUBLE_DOUBLE_128

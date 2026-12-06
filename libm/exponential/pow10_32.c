@@ -26,7 +26,7 @@
 float
 pow10f(float x) /* wrapper pow10f */
 {
-    return _powf(10.0, x);
+    return _powf(10.0f, x);
 }
 
 #undef pow10

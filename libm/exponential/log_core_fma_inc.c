@@ -57,7 +57,7 @@ log_reduce(float_t x, fuint_t *iz, fuint_t *tmp, int maybe_subnormal)
     int     k = 0;
 
     if (maybe_subnormal && ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) {
-        ix = f_to_fuint(clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG));
+        ix = f_to_fuint(clang_barrier_float(x) * float_f(MANT_SCALE));
         k = -FLOAT_MANT_DIG;
     }
     *tmp = ix - LOG_TOFF_BITS;

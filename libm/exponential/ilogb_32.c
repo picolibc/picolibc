@@ -38,7 +38,7 @@ NAME(float x)
     hx = f32_to_u32(x);
     hx &= 0x7fffffff;
     if (hx == 0) {
-        (void)__math_invalidf(0.0);
+        (void)__math_invalidf(0.0f);
         return LOGB0; /* ilogb(0) = special case error */
     }
     if (hx < 0x00800000) {
@@ -48,12 +48,12 @@ NAME(float x)
     }
 #if LOGBNAN != LOGBINF
     else if (hx > 0x7f800000) {
-        (void)__math_invalidf(0.0);
+        (void)__math_invalidf(0.0f);
         return LOGBNAN; /* NAN */
     }
 #endif
     else if (hx >= 0x7f800000) {
-        (void)__math_invalidf(0.0);
+        (void)__math_invalidf(0.0f);
         return LOGBINF;
     } else
         return (TYPE)(hx >> 23) - 127;

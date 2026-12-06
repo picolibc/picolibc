@@ -125,7 +125,7 @@ name(rsqrt)(float_t x)
     float_t scale = float_f(1.0);
 
     if (!(isgreaterequal(x, RSQRT_SAFE_MIN) && islessequal(x, RSQRT_SAFE_MAX))) {
-        if (isless(x, 0))
+        if (isless(x, float_f(0.0)))
             return kernel(__math_invalid)(x);
         if (isinf(x))
             return float_f(0.0);

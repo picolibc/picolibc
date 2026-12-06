@@ -43,7 +43,7 @@ log_two_prod(float_t a, float_t b)
 #ifdef __HAVE_FAST_FMA_F
     return (two_t) { .hi = p, .lo = fma_f(a, b, -p) };
 #else
-    float_t sp = (float_t)SPLIT_VAL + float_f(1.0);
+    float_t sp = float_f(SPLIT_VAL) + float_f(1.0);
     float_t ca = sp * a, ah = ca - (ca - a), al = a - ah;
     float_t cb = sp * b, bh = cb - (cb - b), bl = b - bh;
 
@@ -62,7 +62,7 @@ log1p_near(float_t r)
 #pragma GCC unroll 32
     for (i = LOG_B_N - 2; i >= 0; i--)
         q = log_b[i] + r * q;
-    w = r * (float_t)SPLIT_VAL;
+    w = r * float_f(SPLIT_VAL);
     rhi = r + w - w;
     rlo = r - rhi;
     w = rhi * rhi * float_f(-0.5); /* exact */

@@ -59,7 +59,7 @@ remainderf(float x, float p)
                 x = clang_barrier_float(x) - p;
         }
     } else {
-        p_half = (float)0.5 * clang_barrier_float(p);
+        p_half = 0.5f * clang_barrier_float(p);
         if (GT(x, p_half)) {
             x = clang_barrier_float(x) - p;
             if (GE(x, p_half))
