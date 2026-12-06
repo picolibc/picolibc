@@ -33,11 +33,13 @@
 #include "fp32def.h"
 #include "fp32asm.h"
 
-/* __fp_nan() return NaN value: 0xffc0XXXX
+/* __fp_nan() return the default NaN, 0x7fc00000
  */
 
 ENTRY   __fp_nan
-	ldi	rA3, 0xFF
+	ldi	rA3, 0x7F
 	ldi	rA2, 0xC0
+	clr	rA1
+	clr	rA0
 	ret
 ENDFUNC

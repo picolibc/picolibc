@@ -46,6 +46,7 @@ picolibc_sources(
   floatundisf.S
   fp_cmp.S
   fp_inf.S
+  fp_nanab.S
   fp_nan.S
   fp_pscA.S
   fp_pscB.S

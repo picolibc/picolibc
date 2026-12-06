@@ -38,10 +38,16 @@
 #include "fp32asm.h"
 
 ENTRY	__subsf3
+	XCALL	_U(__fp_nanab)	; a NaN B keeps its sign
+	brcs	9f
 	subi	rB3, 0x80	; complement sign bit of B
+	rjmp	1f
 ENTRY	__addsf3
-	clr	rAE
+	XCALL	_U(__fp_nanab)
+	brcs	9f
+1:	clr	rAE
 	clr	rBE
 	XCALL	_U(__addsf3x)
 	XJMP	_U(__fp_round)
+9:	ret
 ENDFUNC

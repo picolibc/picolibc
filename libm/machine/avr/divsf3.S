@@ -38,6 +38,9 @@
 #include "fp32asm.h"
 
 ENTRY	__divsf3
+	XCALL	_U(__fp_nanab)
+	brcs	9f
 	XCALL	_U(__divsf3x)
 	XJMP	_U(__fp_round)
+9:	ret
 ENDFUNC
