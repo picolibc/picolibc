@@ -230,19 +230,91 @@ f_nudge(float_t v, float_t t)
  */
 
 #ifndef __HAVE_FAST_FMA_F
-#define SPLIT (float_f(SPLIT_VAL) + float_f(1.0))
-/* x as hi + lo, each with half the bits: Veltkamp splitting */
-#define f_split name(split)
+#define SPLIT       (float_f(SPLIT_VAL) + float_f(1.0))
+#define SPLIT_SCALE (2 * float_f(SPLIT_VAL))
+#define f_split     name(split)
 
+/* split by masking bits when the format is in software */
+#if (FLOAT_LEN == 32 && !defined(__HAVE_HW_FLOAT))                                 \
+    || (FLOAT_LEN == 64 && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8))
+#define SPLIT_BITS
+#endif
+
+#ifdef SPLIT_BITS
+#define f_split_small f_split
+#else
+#define f_split_small name(split_small_)
+#define f_split_big   name(split_big_)
+
+/* largest value Veltkamp's split takes without overflow */
+#define SPLIT_MAX     (FLOAT_MAX / SPLIT_SCALE)
+
+/* f_split for |x| <= SPLIT_MAX */
 static libm_inline two_t
-f_split(float_t x)
+f_split_small(float_t x)
 {
     float_t a = SPLIT * x;
     float_t b = x - a;
     float_t hi = a + b;
-    float_t lo = x - hi;
-    return (two_t) { .hi = hi, .lo = lo };
+    return (two_t) { .hi = hi, .lo = x - hi };
 }
+
+/* f_split for |x| > SPLIT_MAX, scaled down */
+static __noinline __unused two_t
+f_split_big(float_t x)
+{
+    float_t xs = x * (float_f(1.0) / SPLIT_SCALE);
+    float_t a = SPLIT * xs;
+    float_t b = xs - a;
+    float_t hi = a + b;
+
+    if (name(fabs)(hi) > SPLIT_MAX) {
+        /* hi rounded up to 2^(emax + 1): truncate instead */
+        float_t ulp = (name(fabs)(hi) * float_f(SPLIT_VAL) - FLOAT_MAX / 2) * 2;
+        hi = name(copysign)(FLOAT_MAX - (float_f(SPLIT_VAL) - 1) * ulp, x);
+        return (two_t) { .hi = hi, .lo = x - hi };
+    }
+    return (two_t) { .hi = hi * SPLIT_SCALE, .lo = (xs - hi) * SPLIT_SCALE };
+}
+#endif
+
+/*
+ * finite x as hi + lo exactly, hi holding the top p - p/2 bits and
+ * lo the rest, so that products of parts are exact (lo carries a sign
+ * when p is odd): Veltkamp splitting, or masking bits in software
+ */
+static libm_inline two_t
+f_split(float_t x)
+{
+#ifdef SPLIT_BITS
+    fuint_t mask = ((fuint_t)1 << (FLOAT_MANT_DIG - FLOAT_MANT_DIG / 2)) - 1;
+    fuint_t u = f_to_fuint(x);
+#if FLOAT_MANT_DIG & 1
+    /*
+     * round to nearest so lo fits in p/2 bits plus a sign, unless that
+     * carries into infinity; split subnormals scaled up
+     */
+    bool sub = (u & FLOAT_EXP_MASK) == 0;
+    if (sub)
+        u = f_to_fuint(x * (float_f(SPLIT_VAL) * float_f(SPLIT_VAL)));
+    fuint_t r = u + (mask >> 1) + 1;
+    if (fuint_abs(r) < FLOAT_EXP_MASK)
+        u = r;
+    float_t hi = fuint_to_f(u & ~mask);
+    if (sub)
+        hi = hi / (float_f(SPLIT_VAL) * float_f(SPLIT_VAL));
+#else
+    float_t hi = fuint_to_f(u & ~mask);
+#endif
+    return (two_t) { .hi = hi, .lo = x - hi };
+#else
+    /* split huge values out of line, as SPLIT * x would overflow */
+    if (__builtin_expect(isgreater(name(fabs)(x), SPLIT_MAX), 0))
+        return f_split_big(x);
+    return f_split_small(x);
+#endif
+}
+
 #endif
 
 /* x + y exactly as hi + lo, for |x| >= |y| or x zero: Fast2Sum */
