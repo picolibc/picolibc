@@ -36,4 +36,5 @@
 exec "$(dirname "$0")"/do-configure avr \
      -Dtests-enable-posix-io=false \
      -Dtests-enable-stack-protector=false \
+     -Dsplit-large-tests=true \
      "$@"

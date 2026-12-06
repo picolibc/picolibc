@@ -50,6 +50,13 @@ skip_dirs = [
 
 test_inc = [include_directories('include'), inc]
 
+# avr keeps .rodata in RAM, which the math test vectors don't fit
+if host_cpu_family == 'avr'
+  skip_dirs += ['newlib.math']
+endif
+
 foreach dir : dirs
-  subdir(dir)
+  if dir not in skip_dirs
+    subdir(dir)
+  endif
 endforeach

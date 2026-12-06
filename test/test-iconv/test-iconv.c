@@ -107,7 +107,7 @@ static const char *encodings[] = {
 #endif
 
 #if __SIZEOF_WCHAR_T__ == 2
-#define LAST_CHAR 0xffff
+#define LAST_CHAR WCHAR_MAX
 #else
 #define LAST_CHAR 0xe01ef
 #endif
