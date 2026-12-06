@@ -38,7 +38,7 @@
 
 #ifdef float_t
 
-#include "fma_common_inc.c"
+#include "../fma/fma_common_inc.c"
 
 #ifdef NARROW_D
 typedef double narrow_t;

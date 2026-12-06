@@ -35,10 +35,11 @@
 
 #define WANT_FLOAT64
 #include "local-libm.h"
+#include "../trigonometric/trig_64_fixed.h"
 
 #if defined(float_t) && defined(__MATH_FIXED)
 
-#include "rem_pio2_64_fixed.h"
+#include "../trigonometric/rem_pio2_64_fixed.h"
 #include "bessel_fixed.h"
 
 /*

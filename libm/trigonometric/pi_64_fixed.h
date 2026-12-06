@@ -38,6 +38,8 @@
 #ifndef _PI_64_FIXED_H_
 #define _PI_64_FIXED_H_
 
+#include "itrig_64_fixed.h"
+
 /* pi as Q62 */
 #define PI_FIXED64_Q62 0xc90fdaa22168c235ULL
 

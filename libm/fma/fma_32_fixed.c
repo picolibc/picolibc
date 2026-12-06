@@ -38,6 +38,66 @@
 
 #if defined(float_t) && !defined(__HAVE_FAST_FMA_F) && defined(__MATHF_FIXED)
 
+/*
+ * x y + z, correctly rounded to nearest: the exact 48-bit product and z
+ * are aligned in 64 bits, the bits shifted out of the one with the
+ * smaller exponent kept as a sticky low bit, then summed and rounded once
+ */
+static __always_inline float
+__math_fmaf_fixed(float x, float y, float z)
+{
+    uint32_t ix = asuint(x), iy = asuint(y), iz = asuint(z);
+    uint32_t ax = ix & 0x7fffffff, ay = iy & 0x7fffffff, az = iz & 0x7fffffff;
+    uint32_t sp = (ix ^ iy) & 0x80000000, sz = iz & 0x80000000;
+    uint64_t p, q;
+    int      ex, ey, ez, ep, eq, d;
+
+    if (ax > 0x7f800000 || ay > 0x7f800000)
+        return __math_quiet2f(x, y);
+    if (az > 0x7f800000)
+        return __math_quietf(z);
+    if (ax == 0x7f800000 || ay == 0x7f800000) {
+        if (ax == 0 || ay == 0)
+            return (float)NAN; /* inf times zero */
+        if (az == 0x7f800000 && sz != sp)
+            return (float)NAN; /* inf - inf */
+        return asfloat(sp | 0x7f800000);
+    }
+    if (az == 0x7f800000)
+        return z;
+    if (ax == 0 || ay == 0) /* exact zero product */
+        return az == 0 ? asfloat(sp & sz) : z;
+    /* p = mx my 2^14, lsb at 2^ep, top bit at 60 or 61 */
+    p = (uint64_t)__math_unpackf(ax, &ex) * __math_unpackf(ay, &ey) << 14;
+    ep = ex + ey - 60;
+    if (az == 0)
+        return __math_round_float(p, ep, sp, 0);
+    /* q = mz 2^37, lsb at 2^eq, top bit at 60 */
+    q = (uint64_t)__math_unpackf(az, &ez) << 37;
+    eq = ez - 60;
+    /* shift the one with the smaller exponent right, keeping a sticky bit */
+    d = ep - eq;
+    if (d > 0) {
+        q = d >= 64 ? q != 0 : (q >> d) | ((q << (64 - d)) != 0);
+        eq = ep;
+    } else if (d < 0) {
+        d = -d;
+        p = d >= 64 ? p != 0 : (p >> d) | ((p << (64 - d)) != 0);
+        ep = eq;
+    }
+    if (sp == sz) {
+        p += q;
+    } else if (p >= q) {
+        p -= q;
+    } else {
+        p = q - p;
+        sp = sz;
+    }
+    if (p == 0) /* exact cancellation is +0 */
+        return 0.0f;
+    return __math_round_float(p, ep, sp, 0);
+}
+
 /* compute with integer arithmetic */
 float_t
 name(fma)(float_t x, float_t y, float_t z)

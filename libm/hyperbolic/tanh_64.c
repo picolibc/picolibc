@@ -38,7 +38,7 @@
 
 #if defined(float_t) && !defined(__MATH_FIXED)
 
-#include "exp_core_64.h"
+#include "../exponential/exp_core_64.h"
 #include "tanh_inc.c"
 
 _MATH_ALIAS_d_d(tanh)

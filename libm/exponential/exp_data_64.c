@@ -30,6 +30,7 @@
 #if !defined(__MATH_FIXED) && __SIZEOF_DOUBLE__ == 8
 
 #include "math_config.h"
+#include "exp_data_64.h"
 
 #define N (1 << EXP_TABLE_BITS)
 

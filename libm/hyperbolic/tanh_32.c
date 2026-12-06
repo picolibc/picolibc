@@ -39,7 +39,7 @@
 #if defined(float_t) && !defined(__MATHF_FIXED)               \
     && !(defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8)
 
-#include "exp_core_32.h"
+#include "../exponential/exp_core_32.h"
 
 #include "tanh_inc.c"
 

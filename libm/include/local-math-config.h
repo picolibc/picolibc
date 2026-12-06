@@ -226,4 +226,33 @@ __asr(signed char, signed_char) __asr(short, short) __asr(int, int) __asr(long, 
 #define asr(__x, __s) ((__x) >> (__s))
 #endif
 
+/*
+ * Without float hardware, exceptions or rounding modes, compute the
+ * float functions in 32-bit fixed point instead of with the software
+ * float operations
+ */
+#if !defined(__HAVE_HW_FLOAT) && defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
+#define __MATHF_FIXED
+#endif
+
+/* likewise for double in 64-bit fixed point */
+#if defined(_NEED_FLOAT64) && !defined(__HAVE_HW_DOUBLE) && defined(__DOUBLE_NOEXCEPT) \
+    && defined(__DOUBLE_NOROUND)
+#define __MATH_FIXED
+#endif
+
+/*
+ * Targets without a 32x32 → 64-bit multiply instruction: Thumb-1 code
+ * (Cortex-M0, M0+ and M23, and older cores in Thumb state), RISC-V
+ * without M or Zmmul, AVR, MSP430, and m68k other than the 68020, 68030,
+ * 68040 and CPU32
+ */
+#if (defined(__thumb__) && !defined(__thumb2__))                                                  \
+    || (defined(__riscv) && !defined(__riscv_mul) && !defined(__riscv_zmmul)) || defined(__AVR__) \
+    || defined(__MSP430__)                                                                        \
+    || (defined(__m68k__) && !defined(__mc68020__) && !defined(__mc68030__)                       \
+        && !defined(__mc68040__))
+#define __MATH_NO_MUL32X64
+#endif
+
 #endif /* _LOCAL_MATH_CONFIG_H_ */

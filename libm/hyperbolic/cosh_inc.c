@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_inc.h"
 
 /* (exp(|x|) + exp(-|x|)) / 2, just exp(|x|) / 2 for large |x| */
 float_t

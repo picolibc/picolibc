@@ -35,6 +35,7 @@
 
 #define _ISOC23_SOURCE
 #include "local-libm.h"
+#include "ff_pown.h"
 
 #ifdef float_t
 
@@ -45,18 +46,18 @@
 
 #if FLOAT_LEN == 32
 #include "../exponential/log_core_32.h"
-#include "exp_core_32.h"
+#include "../exponential/exp_core_32.h"
 #elif FLOAT_LEN == 64
 #include "../exponential/log_core_64.h"
-#include "exp_core_64.h"
+#include "../exponential/exp_core_64.h"
 #elif FLOAT_LEN == 80
 #include "../exponential/log_core_80.h"
-#include "exp_core_80.h"
+#include "../exponential/exp_core_80.h"
 #else
 #include "../exponential/log_core_128.h"
-#include "exp_core_128.h"
+#include "../exponential/exp_core_128.h"
 #endif
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_inc.h"
 #include "pow_hp_inc.c"
 
 /* ln(2) times the exponents beyond which the result overflows or is zero */

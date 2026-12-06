@@ -34,6 +34,7 @@
  */
 
 #include "exp_core_inc.h"
+#include "expm1_ff.h"
 
 /* expm1(x) as hi + lo for 0 <= x <= 84, for ctan and ctanh */
 ff_t

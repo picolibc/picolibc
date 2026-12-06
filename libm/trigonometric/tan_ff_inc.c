@@ -37,6 +37,8 @@
 
 #ifdef float_t
 
+#include "tan_ff.h"
+
 #ifdef TRIG_DOUBLE_32
 #include "sin_kernel_inc.c"
 #include "cos_kernel_inc.c"

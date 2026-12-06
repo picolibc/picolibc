@@ -42,21 +42,21 @@
 
 /* float uses double for erfc's exp when available */
 #if FLOAT_LEN == 32
-#include "exp_core_32.h"
+#include "../exponential/exp_core_32.h"
 #if defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-#include "exp_dbl_inc.h"
+#include "../exponential/exp_dbl_inc.h"
 #else
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_inc.h"
 #endif
 #elif FLOAT_LEN == 64
-#include "exp_core_64.h"
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_64.h"
+#include "../exponential/exp_core_inc.h"
 #elif FLOAT_LEN == 80
-#include "exp_core_80.h"
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_80.h"
+#include "../exponential/exp_core_inc.h"
 #else
-#include "exp_core_128.h"
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_128.h"
+#include "../exponential/exp_core_inc.h"
 #endif
 
 static float_t

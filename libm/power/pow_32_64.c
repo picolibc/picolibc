@@ -32,6 +32,8 @@
 #include <math.h>
 #include <stdint.h>
 #include "math_config.h"
+#include "../exponential/exp2_data_32.h"
+#include "pow_log2_data_32.h"
 
 /*
 POWF_LOG2_POLY_ORDER = 5

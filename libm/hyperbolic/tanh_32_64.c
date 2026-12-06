@@ -39,9 +39,9 @@
 #if defined(float_t) && !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) \
     && __SIZEOF_DOUBLE__ == 8
 
-#include "exp_core_32.h"
+#include "../exponential/exp_core_32.h"
 
-#include "exp_dbl_inc.h"
+#include "../exponential/exp_dbl_inc.h"
 
 /* t / (t + 2) with t = expm1(2|x|), in double */
 float_t

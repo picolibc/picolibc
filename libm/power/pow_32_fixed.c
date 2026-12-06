@@ -35,10 +35,11 @@
 
 #define WANT_FLOAT32
 #include "local-libm.h"
+#include "../exponential/log_32_fixed.h"
 
 #if defined(float_t) && defined(__MATHF_FIXED)
 
-#include "exp_32_fixed.h"
+#include "../exponential/exp_32_fixed.h"
 
 /*
  * without float hardware, 2^(y log2(x)) in fixed point, with y log2(x)

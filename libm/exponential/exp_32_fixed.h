@@ -42,6 +42,24 @@
 #ifndef _EXP_32_FIXED_H_
 #define _EXP_32_FIXED_H_
 
+#ifdef __MATHF_FIXED
+/*
+ * The float with bits ix times c, which is scaled by 2^(62 - sh), as
+ * Q32, for |x c| < 2^31
+ */
+static __always_inline int64_t
+__math_mulf_q32(uint32_t ix, uint64_t c, int sh)
+{
+    int      e = (int)((ix >> 23) & 0xff) - 127;
+    uint32_t m = (ix & 0x7fffff) | 0x800000;
+    uint64_t p = (uint64_t)m * (uint32_t)(c >> 32) + (((uint64_t)m * (uint32_t)c) >> 32);
+    int      s = 21 - sh - e;
+    int64_t  t = s >= 64 ? 0 : (int64_t)(p >> s);
+
+    return (ix >> 31) ? -t : t;
+}
+#endif
+
 /* 2^(j/32) as Q30 */
 extern const uint32_t name(_exp2_fixed_tab)[32];
 

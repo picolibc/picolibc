@@ -51,6 +51,9 @@
  * 6 e² below 2^-(p+8). Below CX_TANH_TINY, ctanh(z) = x beta + i t.
  */
 
+#include "../exponential/expm1_ff.h"
+#include "../trigonometric/tan_ff.h"
+
 /*
  * CX_TANH_E is (2/e)^CX_TANH_S as a pair, CX_TANH_2S 2^CX_TANH_S,
  * CX_TANH_TINY 2^p FLOAT_MIN

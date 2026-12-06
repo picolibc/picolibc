@@ -37,6 +37,7 @@
 
 #include "sinpi_kernel_inc.c"
 #include "cospi_kernel_inc.c"
+#include "rem_half.h"
 
 /* ax = k/2 + r, |r| <= 1/4, returning k, exact in any rounding mode */
 TRIG_INLINE int

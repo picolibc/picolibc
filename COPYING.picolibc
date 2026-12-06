@@ -1712,21 +1712,35 @@ Files: empty-libs/meson.build
  libm/hyperbolic/tanh_64_fixed.c
  libm/hyperbolic/tanh_80.c
  libm/hyperbolic/tanh_inc.c
- libm/include/exp_32_fixed.h
- libm/include/exp_core_128.h
- libm/include/exp_core_32.h
- libm/include/exp_core_64.h
- libm/include/exp_core_80.h
- libm/include/exp_core_inc.h
- libm/include/exp_dbl_inc.h
- libm/include/exp_inc.h
- libm/include/fma_common_inc.c
+ libm/exponential/exp_32_fixed.h
+ libm/exponential/exp_core_128.h
+ libm/exponential/exp_core_32.h
+ libm/exponential/exp_core_64.h
+ libm/exponential/exp_core_80.h
+ libm/exponential/exp_core_inc.h
+ libm/exponential/exp_dbl_inc.h
+ libm/exponential/exp_inc.h
+ libm/fma/fma_common_inc.c
  libm/include/local-math-fixed.h
  libm/include/local-math.h
- libm/include/pi_32_fixed.h
- libm/include/pi_64_fixed.h
- libm/include/rem_pio2_64_fixed.h
- libm/include/trig_32_fixed.h
+ libm/exponential/exp_64_fixed.h
+ libm/exponential/expm1_64_fixed.h
+ libm/exponential/expm1_ff.h
+ libm/exponential/log_32_fixed.h
+ libm/exponential/log_64_fixed.h
+ libm/hyperbolic/log_xsqrt_64_fixed.h
+ libm/hyperbolic/sinh_64_fixed.h
+ libm/power/cbrt_fixed.h
+ libm/power/ff_pown.h
+ libm/power/pow_64_fixed.h
+ libm/trigonometric/itrig_64_fixed.h
+ libm/trigonometric/rem_half.h
+ libm/trigonometric/tan_ff.h
+ libm/trigonometric/trig_64_fixed.h
+ libm/trigonometric/pi_32_fixed.h
+ libm/trigonometric/pi_64_fixed.h
+ libm/trigonometric/rem_pio2_64_fixed.h
+ libm/trigonometric/trig_32_fixed.h
  libm/machine/arm/lrint_32.c
  libm/machine/arm/lrint_64.c
  libm/machine/arm/lround_32.c
@@ -3533,6 +3547,10 @@ Files: libm/common/local-math-bits.h
  libm/include/local-math-except.h
  libm/include/local-math-names.h
  libm/include/local-math-tables.h
+ libm/exponential/exp2_data_32.h
+ libm/exponential/exp_data_64.h
+ libm/power/pow_log2_data_32.h
+ libm/power/pow_log_data_64.h
  libm/power/pow_32_64.c
  libm/support/divzero_32.c
  libm/support/invalid_32.c

@@ -60,7 +60,7 @@ static const float_t sinh_poly[SINH_POLY_N] = {
     float_f(0x1.76a730558404e74f3ea3886df35p-75),
 };
 
-#include "exp_core_128.h"
+#include "../exponential/exp_core_128.h"
 #include "sinh_inc.c"
 
 #endif

@@ -42,7 +42,7 @@
 #ifndef _GAMMA_32_FIXED_H_
 #define _GAMMA_32_FIXED_H_
 
-#include "pi_32_fixed.h"
+#include "../trigonometric/pi_32_fixed.h"
 
 /*
  * The constants below come from this nickle program, gfix.5c, which

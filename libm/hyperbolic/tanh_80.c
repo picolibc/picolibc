@@ -38,7 +38,7 @@
 
 #if defined(float_t)
 
-#include "exp_core_80.h"
+#include "../exponential/exp_core_80.h"
 #include "tanh_inc.c"
 
 #endif

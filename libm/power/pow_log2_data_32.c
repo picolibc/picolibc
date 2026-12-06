@@ -30,6 +30,7 @@
 #if !defined(__MATHF_FIXED) && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
 
 #include "math_config.h"
+#include "pow_log2_data_32.h"
 
 /*
  * log2(x) = k + log2(c) + log2(z/c), log2(z/c) = poly(z/c - 1), with z in

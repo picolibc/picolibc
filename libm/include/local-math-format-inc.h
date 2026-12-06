@@ -613,14 +613,5 @@ round_odd_ff(ff_t x)
     return ff_round_odd_f(x.hi, x.lo);
 }
 
-float_t           name(_ff_scalbn)(ff_t x, int expo);
-int               name(_rem_half)(float_t x, float_t *y);
-float_t           name(_lgamma_kernel)(float_t x);
-float_t           name(_ff_pown)(float_t x, int log1p, ff_t m, int neg);
-ff_t              name(_ff_from_ll)(long long int k);
-/* tan(x) and expm1(x) as hi + lo, for ctan and ctanh */
-ff_t              name(_tan_ff)(float_t x);
-ff_t              name(_expm1_ff)(float_t x);
-
 extern const ff_t name(_pi_ff_);
 extern const ff_t name(_inv_pi_ff_);

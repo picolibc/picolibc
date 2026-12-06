@@ -35,6 +35,8 @@
 
 #define WANT_FLOAT64
 #include "local-libm.h"
+#include "tan_ff.h"
+#include "trig_64_fixed.h"
 
 #if defined(float_t) && defined(__MATH_FIXED)
 

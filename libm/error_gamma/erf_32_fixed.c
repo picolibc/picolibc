@@ -38,7 +38,7 @@
 
 #if defined(float_t) && defined(__MATHF_FIXED)
 
-#include "exp_32_fixed.h"
+#include "../exponential/exp_32_fixed.h"
 
 /*
  * the tables below are printed by this Sollya script followed by the call

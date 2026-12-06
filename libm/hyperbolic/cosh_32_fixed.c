@@ -38,7 +38,7 @@
 
 #if defined(float_t) && defined(__MATHF_FIXED)
 
-#include "exp_32_fixed.h"
+#include "../exponential/exp_32_fixed.h"
 
 /* cosh(x) = (e^|x| + e^-|x|) / 2 from the exp2 code */
 float

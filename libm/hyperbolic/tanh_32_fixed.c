@@ -38,7 +38,7 @@
 
 #if defined(float_t) && defined(__MATHF_FIXED)
 
-#include "exp_32_fixed.h"
+#include "../exponential/exp_32_fixed.h"
 
 /*
  * tanh(x) / x - 1 = c1 w + c2 w^2 + ... for w = x^2 <= 0.09, coefficients scaled by 2^32,

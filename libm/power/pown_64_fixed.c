@@ -36,6 +36,7 @@
 #define _ISOC23_SOURCE
 #define WANT_FLOAT64
 #include "local-libm.h"
+#include "pow_64_fixed.h"
 
 #if defined(float_t) && defined(__MATH_FIXED)
 

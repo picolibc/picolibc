@@ -35,6 +35,7 @@
 
 #define _ISOC23_SOURCE
 #include "local-libm.h"
+#include "log_32_fixed.h"
 
 #ifdef float_t
 

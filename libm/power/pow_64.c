@@ -32,6 +32,8 @@
 #include <math.h>
 #include <stdint.h>
 #include "math_config.h"
+#include "../exponential/exp_data_64.h"
+#include "pow_log_data_64.h"
 
 /*
 Worst-case error: 0.54 ULP (~= ulperr_exp + 1024*Ln2*relerr_log*2^53)

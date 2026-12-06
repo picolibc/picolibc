@@ -35,6 +35,8 @@
 
 #define WANT_FLOAT64
 #include "local-libm.h"
+#include "expm1_64_fixed.h"
+#include "expm1_ff.h"
 
 #if defined(float_t) && defined(__MATH_FIXED)
 

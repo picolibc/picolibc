@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "exp_core_inc.h"
+#include "../exponential/exp_core_inc.h"
 
 /* polynomial below 1/2, then (exp(|x|) - exp(-|x|)) / 2 */
 float_t

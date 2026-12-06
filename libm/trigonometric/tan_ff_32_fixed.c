@@ -35,6 +35,7 @@
 
 #define WANT_FLOAT32
 #include "local-libm.h"
+#include "tan_ff.h"
 
 #if defined(float_t) && defined(__MATHF_FIXED)
 

@@ -34,6 +34,7 @@
  */
 
 #include "local-libm.h"
+#include "ff_pown.h"
 
 #ifdef float_t
 
