@@ -67,7 +67,9 @@ name(_ff_from_ll)(long long int k)
         r.lo = POWN_LL_TO_F((long long int)(uk - (hk << s)));
     } else
 #endif
-        r.hi = POWN_LL_TO_F((long long int)uk);
+        /* uk is 2^63 for LLONG_MIN, out of range for the conversion */
+        r.hi = (long long int)uk < 0 ? POWN_LL_TO_F((long long int)(uk >> 1)) * float_f(2.0)
+                                     : POWN_LL_TO_F((long long int)uk);
     if (k < 0) {
         r.hi = -r.hi;
         r.lo = -r.lo;

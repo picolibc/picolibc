@@ -54,6 +54,8 @@ name(sinpi)(float_t x)
     /* keep the sign of zero */
     if (x == 0)
         return x;
+    if (ax < FLOAT_MIN * PI_TINY_SCALE)
+        return pi_times_tiny(x);
 
     /* sin(pi (k/2 + r)) is sin, cos, -sin, -cos (pi r) for k mod 4 */
     k = pi_reduce(ax, &r);

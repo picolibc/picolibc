@@ -66,39 +66,39 @@ static const float_t lg_stir_coef[LG_STIR_N + 1] = {
 #define LG_SPLIT_SCALE float_f(0x1p-64)
 
 /*
- * Gamma(y) for y in [4, 5] = P(y - 4.5), P from Sollya, the first LG_GAM_M
- * coefficients as double pairs:
- * fpminimax(F,
- * [|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24|],
- * [|DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,DD,D,D,D,D,D,D,D,D,D,D|],
- * [-0.5; 0.5], floating, relative), F = Gamma(x + 4.5) as a degree 60
- * Chebyshev interpolant from MPFR
- * relative error 2^-105.15625
+ * Gamma(y) for y in [4, 5] = P(y - 4.5), the first LG_GAM_M coefficients
+ * as pairs, from (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c g 64 24 19 4.5 0 0 f | sollya
+ *
+ * relative error 2^-105.2
  */
 #define LG_GAM_N 24
-#define LG_GAM_M 15
+#define LG_GAM_M 19
 static const ff_t lg_gam_ff[LG_GAM_M] = {
     { float_f(0x1.74371e7866c65p+3),  float_f(0x1.f5f8a1a8d3bdap-51)  },
     { float_f(0x1.027ac12fc1e1ep+4),  float_f(0x1.17271214781a5p-50)  },
     { float_f(0x1.9548c95a76f39p+3),  float_f(-0x1.c6e83acb82d25p-51) },
     { float_f(0x1.c5576617b6c1fp+2),  float_f(0x1.86d4b53ca81eap-52)  },
     { float_f(0x1.919734073b1e1p+1),  float_f(0x1.3bdac3949805ap-53)  },
-    { float_f(0x1.28fa2eb44d22ep+0),  float_f(0x1.1b2affd56ce2cp-55)  },
-    { float_f(0x1.7bab82a609178p-2),  float_f(0x1.fd1181fac1fc1p-56)  },
-    { float_f(0x1.ad2dbf1b0713ep-4),  float_f(0x1.9fbf4f2ad43f2p-58)  },
-    { float_f(0x1.b471c7382704p-6),   float_f(-0x1.e73ba0ecbac1ap-60) },
-    { float_f(0x1.944636ddfd4a1p-8),  float_f(-0x1.cee3bcb8a38bfp-62) },
-    { float_f(0x1.58a8314ece20bp-10), float_f(0x1.940807a36c4f8p-64)  },
-    { float_f(0x1.10884c52a7f13p-12), float_f(-0x1.82dc94886d537p-66) },
-    { float_f(0x1.92952062e7ebp-15),  float_f(-0x1.e938d7ac41232p-70) },
-    { float_f(0x1.172851a4b0be2p-17), float_f(-0x1.042c42e46886fp-71) },
-    { float_f(0x1.6d6671a30f4b8p-20), float_f(0x1.b0b18ed50c07cp-76)  },
+    { float_f(0x1.28fa2eb44d22ep+0),  float_f(0x1.1b2affd56ce08p-55)  },
+    { float_f(0x1.7bab82a609178p-2),  float_f(0x1.fd1181fac1e92p-56)  },
+    { float_f(0x1.ad2dbf1b0713ep-4),  float_f(0x1.9fbf4f2ada6d2p-58)  },
+    { float_f(0x1.b471c7382704p-6),   float_f(-0x1.e73ba0ec57ad2p-60) },
+    { float_f(0x1.944636ddfd4a1p-8),  float_f(-0x1.cee3bcc667239p-62) },
+    { float_f(0x1.58a8314ece20bp-10), float_f(0x1.940806cf076eap-64)  },
+    { float_f(0x1.10884c52a7f13p-12), float_f(-0x1.82dc83ea9ed42p-66) },
+    { float_f(0x1.92952062e7ebp-15),  float_f(-0x1.e934f56c01ff8p-70) },
+    { float_f(0x1.172851a4b0be2p-17), float_f(-0x1.04448a8e19c7ep-71) },
+    { float_f(0x1.6d6671a30f4b8p-20), float_f(0x1.a5a22572b8a04p-76)  },
+    { float_f(0x1.c4e504af2397fp-23), float_f(0x1.67bbe2f7c74bp-80)   },
+    { float_f(0x1.0b03339b65b7bp-25), float_f(-0x1.7ebee150077dep-79) },
+    { float_f(0x1.2bef700bbde6dp-28), float_f(0x1.6a086850b16e3p-82)  },
+    { float_f(0x1.42b6f1583a627p-31), float_f(-0x1.2b985d1df067p-89)  },
 };
 static const float_t lg_gam_d[LG_GAM_N + 1 - LG_GAM_M] = {
-    float_f(0x1.c4e504af2397fp-23), float_f(0x1.0b03339b65b7ap-25), float_f(0x1.2bef700bbde74p-28),
-    float_f(0x1.42b6f1583a6e1p-31), float_f(0x1.4be84b17a5143p-34), float_f(0x1.498c0d3a72d0dp-37),
-    float_f(0x1.381a2de518929p-40), float_f(0x1.21fda9a10ad6p-43),  float_f(0x1.ff91856b5996bp-47),
-    float_f(0x1.c559171901be3p-50),
+    float_f(0x1.4be84b17a5621p-34), float_f(0x1.498c0d3a7b30cp-37), float_f(0x1.381a2de4f85fcp-40),
+    float_f(0x1.21fda99da1294p-43), float_f(0x1.ff918576d917cp-47), float_f(0x1.c559184cfffd8p-50),
 };
 
 #include "../exponential/log_core_64.h"

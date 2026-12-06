@@ -107,6 +107,9 @@ name(tgamma)(float_t x)
                 s = -s;
         }
         s = 0x1.921fb54442d18p1 / ((double)x * s);
+        /* |Gamma(x)| is below the smallest subnormal beyond -50 */
+        if (ax > 50.0)
+            return kernel(__math_uflow)(s < 0);
         if (ax < 36.0) {
             r = s / tgamma_pos(ax);
         } else {

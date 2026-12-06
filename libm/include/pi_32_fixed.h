@@ -52,8 +52,6 @@ pi_fixed_tiny(uint32_t ax, uint32_t sign, int tan)
     uint64_t a;
     int32_t  p;
 
-    if (ax < 0x0028be61) /* pi |x| < 2^-126 */
-        return asfloat(ax | sign) * 0x1.921fb6p1f;
     if (ax < 0x00800000) {
         int sl = (int)stdc_leading_zeros(ax) - 8;
 
@@ -69,10 +67,12 @@ pi_fixed_tiny(uint32_t ax, uint32_t sign, int tan)
     u = 21 - e >= 64 ? 0 : (uint32_t)(a >> (21 - e));
     w = __mulhi32(u, u);
     p = trig_fixed_sin_poly(w);
+    /* tan(y) / y - 1 = (sin(y) / y - 1) - (cos(y) - 1) to first order, as w < 2^-22 */
     if (tan)
         p -= trig_fixed_cos_poly(w);
     a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
-    return __math_u64_to_float(a, e - 53, sign);
+    /* the result may be subnormal */
+    return __math_round_float(a, e - 53, sign, 0);
 }
 
 /*

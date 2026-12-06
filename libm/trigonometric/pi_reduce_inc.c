@@ -58,3 +58,29 @@ pi_reduce(float_t ax, float_t *r)
     return name(_rem_half)(ax, r);
 #endif
 }
+
+/* 2^(p-1) */
+#if FLOAT_LEN == 32
+#define PI_TINY_SCALE float_f(0x1p23)
+#elif FLOAT_LEN == 64
+#define PI_TINY_SCALE float_f(0x1p52)
+#elif FLOAT_LEN == 80
+#define PI_TINY_SCALE float_f(0x1p63)
+#else
+#define PI_TINY_SCALE float_f(0x1p112)
+#endif
+
+/*
+ * pi x for |x| < FLOAT_MIN 2^(p-1), where sin(pi x) and tan(pi x) are
+ * pi x to far below an ulp: scaled up so the product's low part is
+ * kept, then rounded once at the result's spacing
+ */
+TRIG_INLINE float_t
+pi_times_tiny(float_t x)
+{
+    ff_t    pi = name(_pi_ff_), p;
+    float_t xs = x * PI_TINY_SCALE;
+
+    p = f_mul_f(xs, pi.hi);
+    return f_scale_tiny(p.hi, p.lo + xs * pi.lo, PI_TINY_SCALE);
+}

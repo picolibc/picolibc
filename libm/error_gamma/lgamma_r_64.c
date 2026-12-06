@@ -54,6 +54,9 @@
 /* x in (-LG_NEG_N - 1, 0) uses the product */
 #define LG_NEG_N 18
 
+/* away from the zeros of lgamma, 2^-92 from 15 pairs is enough */
+#define LG_GAM_POS 15
+
 /* log(pi) as a pair */
 #define LG_LNPI_HI float_f(0x1.250d048e7a1bdp+0)
 #define LG_LNPI_LO float_f(0x1.7abf2ad8d5088p-57)

@@ -703,8 +703,6 @@ trigonometric/acos_32_64.c
   error_gamma/gamma_ff_64.c
   error_gamma/gamma_ff_80.c
   error_gamma/gamma_ff_128.c
-  error_gamma/lgamma_stir_80.c
-  error_gamma/lgamma_stir_128.c
   error_gamma/lgamma_kernel_32.c
 error_gamma/lgamma_kernel_32_64.c
   error_gamma/lgamma_kernel_64.c

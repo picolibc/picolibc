@@ -70,13 +70,10 @@ itrig_inv_pi(float_t h, float_t l)
         return h + l;
     if (name(fabs)(h) < FLOAT_MIN * ITRIG_PI_TINY_SCALE) {
         /* scale up so that the product's low part is exact */
-        float_t r;
-
         h *= ITRIG_PI_TINY_SCALE;
         l *= ITRIG_PI_TINY_SCALE;
         p = f_mul_f(h, ip.hi);
-        r = p.hi + (p.lo + (l * ip.hi + h * ip.lo));
-        return r / ITRIG_PI_TINY_SCALE;
+        return f_scale_tiny(p.hi, p.lo + (l * ip.hi + h * ip.lo), ITRIG_PI_TINY_SCALE);
     }
     p = f_mul_f(h, ip.hi);
     return p.hi + (p.lo + (l * ip.hi + h * ip.lo));
