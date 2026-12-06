@@ -29,17 +29,22 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-csinl(long double complex z)
+cfloat_t
+name(csin)(cfloat_t z)
 {
-    long double ch, sh;
+    /* -i csinh(i z), which the symmetries of csinh make a swap */
+    cfloat_t w = name(_cx_csinh)(cmplx_f(cim_f(z), cre_f(z)), 0);
 
-    _cchshl(cimagl(z), &ch, &sh);
-    return CMPLXL(sinl(creall(z)) * ch, cosl(creall(z)) * sh);
+    return cmplx_f(cim_f(w), cre_f(w));
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(csin)
 
 #endif

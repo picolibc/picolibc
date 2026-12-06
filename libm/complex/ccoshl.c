@@ -29,18 +29,19 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
 
-#ifdef __HAVE_LONG_DOUBLE_MATH
+#ifdef CX_IMPL
 
-long double complex
-ccoshl(long double complex z)
+cfloat_t
+name(ccosh)(cfloat_t z)
 {
-    long double x, y;
-
-    x = creall(z);
-    y = cimagl(z);
-    return CMPLXL(coshl(x) * cosl(y), sinhl(x) * sinl(y));
+    return name(_cx_csinh)(z, 1);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(ccosh)
 
 #endif

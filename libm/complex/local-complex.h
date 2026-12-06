@@ -129,10 +129,6 @@ typedef union {
 #pragma GCC diagnostic ignored "-Wanalyzer-use-of-uninitialized-value"
 #endif
 
-void _cchshf(float, float *, float *);
-void _cchsh(double, double *, double *);
-void _cchshl(long double, long double *, long double *);
-
 /* Float literals, as -frounding-math leaves (float)M_PI for run time */
 #define M_PIF   0x1.921fb6p+1f
 #define M_PI_2F 0x1.921fb6p+0f
@@ -183,6 +179,9 @@ cim_f(cfloat_t z)
     u.c = z;
     return u.a[1];
 }
+
+/* csinh(z), or ccosh(z) when hyp_cos is set, in csinh_inc.c */
+cfloat_t name(_cx_csinh)(cfloat_t z, int hyp_cos);
 
 /* CX_EPS is 2^(1-p); CX_PI_2 + CX_PI_2_LO is pi/2, CX_LN2 + CX_LN2_LO ln 2 */
 #if FLOAT_LEN == 32

@@ -32,14 +32,21 @@
  * Marco Atzeri <marco_atzeri@yahoo.it>
  */
 
+#define CX_FLOAT
 #include "local-complex.h"
 
-float complex
-csinhf(float complex z)
-{
-    float x, y;
+#ifdef CX_IMPL
 
-    x = crealf(z);
-    y = cimagf(z);
-    return CMPLXF(sinhf(x) * cosf(y), coshf(x) * sinf(y));
+#include "csinh_inc.c"
+
+cfloat_t
+name(csinh)(cfloat_t z)
+{
+    return name(_cx_csinh)(z, 0);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(csinh)
+
+#endif

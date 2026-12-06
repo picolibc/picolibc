@@ -240,9 +240,6 @@ Files: libc/include/ssp/strings.h
  libm/complex/ccoshf.c
  libm/complex/ccoshl.c
  libm/complex/ccosl.c
- libm/complex/cephes_subr.c
- libm/complex/cephes_subrf.c
- libm/complex/cephes_subrl.c
  libm/complex/cexp.c
  libm/complex/cexpf.c
  libm/complex/cexpl.c
@@ -1475,6 +1472,7 @@ Files: empty-libs/meson.build
  libm/complex/cexp_inc.c
  libm/complex/clog_inc.c
  libm/complex/cpow_inc.c
+ libm/complex/csinh_inc.c
  libm/complex/ctanh_inc.c
  libm/complex/local-complex.h
  libm/error_gamma/erf_128.c
