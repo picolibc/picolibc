@@ -249,44 +249,6 @@ makemathname(test_fdim_big_negbig)(void)
 
 #endif
 
-static FLOAT_T
-makemathname(test_floor_1)(void)
-{
-    return makemathname(floor)(makemathname(one));
-}
-static FLOAT_T
-makemathname(test_floor_0)(void)
-{
-    return makemathname(floor)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_floor_neg0)(void)
-{
-    return makemathname(floor)(-makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_floor_qnan)(void)
-{
-    return makemathname(floor)(makemathname(qnanval));
-}
-#ifdef __PICOLIBC__
-static FLOAT_T
-makemathname(test_floor_snan)(void)
-{
-    return makemathname(floor)(makemathname(snanval));
-}
-#endif
-static FLOAT_T
-makemathname(test_floor_inf)(void)
-{
-    return makemathname(floor)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_floor_neginf)(void)
-{
-    return makemathname(floor)(-makemathname(infval));
-}
-
 #ifndef SIMPLE_MATH_ONLY
 
 static FLOAT_T
@@ -923,27 +885,6 @@ makemathname(test_fmod_neg0_1)(void)
     return makemathname(fmod)(-makemathname(zero), makemathname(one));
 }
 
-static FLOAT_T
-makemathname(test_fromfp_1_0)(void)
-{
-    return makemathname(fromfp)(makemathname(one), FP_INT_TOWARDZERO, 0);
-}
-static FLOAT_T
-makemathname(test_fromfp_inf_1)(void)
-{
-    return makemathname(fromfp)(makemathname(infval), FP_INT_TOWARDZERO, 1);
-}
-static FLOAT_T
-makemathname(test_fromfp_3_1)(void)
-{
-    return makemathname(fromfp)(makemathname(three), FP_INT_TOWARDZERO, 1);
-}
-static FLOAT_T
-makemathname(test_fromfp_3_25_4)(void)
-{
-    return makemathname(fromfp)((FLOAT_T)3.25, FP_INT_TOWARDZERO, 4);
-}
-
 #endif
 
 static long long
@@ -1288,331 +1229,7 @@ makemathname(test_yn_big)(void)
 
 #endif
 
-static FLOAT_T
-makemathname(test_rint_qnan)(void)
-{
-    return makemathname(rint)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_rint_snan)(void)
-{
-    return makemathname(rint)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_rint_inf)(void)
-{
-    return makemathname(rint)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_rint_neginf)(void)
-{
-    return makemathname(rint)(-makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_rint_big)(void)
-{
-    return makemathname(rint)(makemathname(big));
-}
-static FLOAT_T
-makemathname(test_rint_negbig)(void)
-{
-    return makemathname(rint)(-makemathname(big));
-}
-static FLOAT_T
-makemathname(test_rint_half)(void)
-{
-    return makemathname(rint)(makemathname(half));
-}
-static FLOAT_T
-makemathname(test_rint_neghalf)(void)
-{
-    return makemathname(rint)(makemathname(half));
-}
-
-#ifndef SIMPLE_MATH_ONLY
-
-static FLOAT_T
-makemathname(test_nearbyint_qnan)(void)
-{
-    return makemathname(nearbyint)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_nearbyint_snan)(void)
-{
-    return makemathname(nearbyint)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_nearbyint_inf)(void)
-{
-    return makemathname(nearbyint)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_nearbyint_neginf)(void)
-{
-    return makemathname(nearbyint)(-makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_nearbyint_big)(void)
-{
-    return makemathname(nearbyint)(makemathname(big));
-}
-static FLOAT_T
-makemathname(test_nearbyint_negbig)(void)
-{
-    return makemathname(nearbyint)(-makemathname(big));
-}
-static FLOAT_T
-makemathname(test_nearbyint_half)(void)
-{
-    return makemathname(nearbyint)(makemathname(half));
-}
-static FLOAT_T
-makemathname(test_nearbyint_neghalf)(void)
-{
-    return makemathname(nearbyint)(makemathname(half));
-}
-
-#endif
-
 static volatile long long makemathname(llignore);
-
-static long long
-makemathname(test_lrint_zero)(void)
-{
-    return makemathname(lrint)(makemathname(zero));
-}
-static long long
-makemathname(test_lrint_negzero)(void)
-{
-    return makemathname(lrint)(makemathname(negzero));
-}
-static long long
-makemathname(test_lrint_qnan)(void)
-{
-    makemathname(llignore) = makemathname(lrint)(makemathname(qnanval));
-    return 0;
-}
-static long long
-makemathname(test_lrint_snan)(void)
-{
-    makemathname(llignore) = makemathname(lrint)(makemathname(snanval));
-    return 0;
-}
-static long long
-makemathname(test_lrint_inf)(void)
-{
-    makemathname(llignore) = makemathname(lrint)(makemathname(infval));
-    return 0;
-}
-static long long
-makemathname(test_lrint_neginf)(void)
-{
-    makemathname(llignore) = makemathname(lrint)(-makemathname(infval));
-    return 0;
-}
-static long long
-makemathname(test_lrint_big)(void)
-{
-    makemathname(llignore) = makemathname(lrint)(makemathname(big));
-    return 0;
-}
-static long long
-makemathname(test_lrint_negbig)(void)
-{
-    makemathname(llignore) = makemathname(lrint)(-makemathname(big));
-    return 0;
-}
-static long long
-makemathname(test_lrint_long_max_mask)(void)
-{
-    return makemathname(lrint)(makemathname(long_max_mask));
-}
-static long long
-makemathname(test_lrint_long_min_mask)(void)
-{
-    return makemathname(lrint)(makemathname(long_min_mask));
-}
-static long long
-makemathname(test_lrint_long_max_one)(void)
-{
-    return makemathname(lrint)(makemathname(long_max_one));
-}
-static long long
-makemathname(test_lrint_long_min_one)(void)
-{
-    return makemathname(lrint)(makemathname(long_min_one));
-}
-
-static long long
-makemathname(test_llrint_qnan)(void)
-{
-    makemathname(llignore) = makemathname(llrint)(makemathname(qnanval));
-    return 0;
-}
-static long long
-makemathname(test_llrint_snan)(void)
-{
-    makemathname(llignore) = makemathname(llrint)(makemathname(snanval));
-    return 0;
-}
-static long long
-makemathname(test_llrint_inf)(void)
-{
-    makemathname(llignore) = makemathname(llrint)(makemathname(infval));
-    return 0;
-}
-static long long
-makemathname(test_llrint_neginf)(void)
-{
-    makemathname(llignore) = makemathname(llrint)(-makemathname(infval));
-    return 0;
-}
-static long long
-makemathname(test_llrint_big)(void)
-{
-    makemathname(llignore) = makemathname(llrint)(makemathname(big));
-    return 0;
-}
-static long long
-makemathname(test_llrint_negbig)(void)
-{
-    makemathname(llignore) = makemathname(llrint)(-makemathname(big));
-    return 0;
-}
-static long long
-makemathname(test_llrint_long_long_max_mask)(void)
-{
-    return makemathname(llrint)(makemathname(long_long_max_mask));
-}
-static long long
-makemathname(test_llrint_long_long_min_mask)(void)
-{
-    return makemathname(llrint)(makemathname(long_long_min_mask));
-}
-static long long
-makemathname(test_llrint_long_long_max_one)(void)
-{
-    return makemathname(llrint)(makemathname(long_long_max_one));
-}
-static long long
-makemathname(test_llrint_long_long_min_one)(void)
-{
-    return makemathname(llrint)(makemathname(long_long_min_one));
-}
-
-static long long
-makemathname(test_lround_qnan)(void)
-{
-    makemathname(llignore) = makemathname(lround)(makemathname(qnanval));
-    return 0;
-}
-static long long
-makemathname(test_lround_snan)(void)
-{
-    makemathname(llignore) = makemathname(lround)(makemathname(snanval));
-    return 0;
-}
-static long long
-makemathname(test_lround_inf)(void)
-{
-    makemathname(llignore) = makemathname(lround)(makemathname(infval));
-    return 0;
-}
-static long long
-makemathname(test_lround_neginf)(void)
-{
-    makemathname(llignore) = makemathname(lround)(-makemathname(infval));
-    return 0;
-}
-static long long
-makemathname(test_lround_big)(void)
-{
-    makemathname(llignore) = makemathname(lround)(makemathname(big));
-    return 0;
-}
-static long long
-makemathname(test_lround_negbig)(void)
-{
-    makemathname(llignore) = makemathname(lround)(-makemathname(big));
-    return 0;
-}
-static long long
-makemathname(test_lround_long_max_mask)(void)
-{
-    return makemathname(lround)(makemathname(long_max_mask));
-}
-static long long
-makemathname(test_lround_long_min_mask)(void)
-{
-    return makemathname(lround)(makemathname(long_min_mask));
-}
-static long long
-makemathname(test_lround_long_max_one)(void)
-{
-    return makemathname(lround)(makemathname(long_max_one));
-}
-static long long
-makemathname(test_lround_long_min_one)(void)
-{
-    return makemathname(lround)(makemathname(long_min_one));
-}
-
-static long long
-makemathname(test_llround_qnan)(void)
-{
-    makemathname(llignore) = makemathname(llround)(makemathname(qnanval));
-    return 0;
-}
-static long long
-makemathname(test_llround_snan)(void)
-{
-    makemathname(llignore) = makemathname(llround)(makemathname(snanval));
-    return 0;
-}
-static long long
-makemathname(test_llround_inf)(void)
-{
-    makemathname(llignore) = makemathname(llround)(makemathname(infval));
-    return 0;
-}
-static long long
-makemathname(test_llround_neginf)(void)
-{
-    makemathname(llignore) = makemathname(llround)(-makemathname(infval));
-    return 0;
-}
-static long long
-makemathname(test_llround_big)(void)
-{
-    makemathname(llignore) = makemathname(llround)(makemathname(big));
-    return 0;
-}
-static long long
-makemathname(test_llround_negbig)(void)
-{
-    makemathname(llignore) = makemathname(llround)(-makemathname(big));
-    return 0;
-}
-static long long
-makemathname(test_llround_long_long_max_mask)(void)
-{
-    return makemathname(llround)(makemathname(long_long_max_mask));
-}
-static long long
-makemathname(test_llround_long_long_min_mask)(void)
-{
-    return makemathname(llround)(makemathname(long_long_min_mask));
-}
-static long long
-makemathname(test_llround_long_long_max_one)(void)
-{
-    return makemathname(llround)(makemathname(long_long_max_one));
-}
-static long long
-makemathname(test_llround_long_long_min_one)(void)
-{
-    return makemathname(llround)(makemathname(long_long_min_one));
-}
 
 #ifndef SIMPLE_MATH_ONLY
 
@@ -1847,126 +1464,6 @@ makemathname(test_nexttoward_neg1_neg2)(void)
 }
 
 #endif
-
-static FLOAT_T
-makemathname(test_round_0)(void)
-{
-    return makemathname(round)(makemathname(zero));
-}
-
-static FLOAT_T
-makemathname(test_round_neg0)(void)
-{
-    return makemathname(round)(makemathname(negzero));
-}
-
-static FLOAT_T
-makemathname(test_round_inf)(void)
-{
-    return makemathname(round)(makemathname(infval));
-}
-
-static FLOAT_T
-makemathname(test_round_minf)(void)
-{
-    return makemathname(round)(makemathname(minfval));
-}
-
-static FLOAT_T
-makemathname(test_round_qnan)(void)
-{
-    return makemathname(round)(makemathname(qnanval));
-}
-
-static FLOAT_T
-makemathname(test_round_snan)(void)
-{
-    return makemathname(round)(makemathname(snanval));
-}
-
-static FLOAT_T
-makemathname(test_round_2_5)(void)
-{
-    return makemathname(round)(makemathname(two) + makemathname(half));
-}
-
-static FLOAT_T
-makemathname(test_round_3_5)(void)
-{
-    return makemathname(round)(makemathname(three) + makemathname(half));
-}
-
-static FLOAT_T
-makemathname(test_round_m2_5)(void)
-{
-    return makemathname(round)(-(makemathname(two) + makemathname(half)));
-}
-
-static FLOAT_T
-makemathname(test_round_m3_5)(void)
-{
-    return makemathname(round)(-(makemathname(three) + makemathname(half)));
-}
-
-static FLOAT_T
-makemathname(test_roundeven_0)(void)
-{
-    return makemathname(roundeven)(makemathname(zero));
-}
-
-static FLOAT_T
-makemathname(test_roundeven_neg0)(void)
-{
-    return makemathname(roundeven)(makemathname(negzero));
-}
-
-static FLOAT_T
-makemathname(test_roundeven_inf)(void)
-{
-    return makemathname(roundeven)(makemathname(infval));
-}
-
-static FLOAT_T
-makemathname(test_roundeven_minf)(void)
-{
-    return makemathname(roundeven)(makemathname(minfval));
-}
-
-static FLOAT_T
-makemathname(test_roundeven_qnan)(void)
-{
-    return makemathname(roundeven)(makemathname(qnanval));
-}
-
-static FLOAT_T
-makemathname(test_roundeven_snan)(void)
-{
-    return makemathname(roundeven)(makemathname(snanval));
-}
-
-static FLOAT_T
-makemathname(test_roundeven_2_5)(void)
-{
-    return makemathname(roundeven)(makemathname(two) + makemathname(half));
-}
-
-static FLOAT_T
-makemathname(test_roundeven_3_5)(void)
-{
-    return makemathname(roundeven)(makemathname(three) + makemathname(half));
-}
-
-static FLOAT_T
-makemathname(test_roundeven_m2_5)(void)
-{
-    return makemathname(roundeven)(-(makemathname(two) + makemathname(half)));
-}
-
-static FLOAT_T
-makemathname(test_roundeven_m3_5)(void)
-{
-    return makemathname(roundeven)(-(makemathname(three) + makemathname(half)));
-}
 
 /* This is mostly here to make sure sincos doesn't infinite loop due to compiler optimization */
 
@@ -2237,17 +1734,6 @@ TEST_CONST struct {
     TEST(fdim_big_negbig, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
 #endif
 
-    TEST(floor_1, (FLOAT_T)1.0, 0, 0),
-    TEST(floor_0, (FLOAT_T)0.0, 0, 0),
-    TEST(floor_neg0, -(FLOAT_T)0.0, 0, 0),
-    TEST(floor_qnan, (FLOAT_T)NAN, 0, 0),
-#ifdef __PICOLIBC__
-    /* looks like glibc gets this wrong */
-    TEST(floor_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-#endif
-    TEST(floor_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(floor_neginf, -(FLOAT_T)INFINITY, 0, 0),
-
 #ifndef SIMPLE_MATH_ONLY
     TEST(fma_big_big_1, (FLOAT_T)INFINITY, FE_OVERFLOW, 0),
     TEST(fma_big_negbig_1, -(FLOAT_T)INFINITY, FE_OVERFLOW, 0),
@@ -2404,11 +1890,6 @@ TEST_CONST struct {
     TEST(fmod_0_1, (FLOAT_T)0.0, 0, 0),
     TEST(fmod_neg0_1, -(FLOAT_T)0.0, 0, 0),
 
-    TESTF(fromfp_1_0, (FLOAT_T)NAN, FE_INVALID, EDOM, FLAG_CHECK_INEXACT),
-    TESTF(fromfp_inf_1, (FLOAT_T)NAN, FE_INVALID, EDOM, FLAG_CHECK_INEXACT),
-    TESTF(fromfp_3_1, (FLOAT_T)NAN, FE_INVALID, EDOM, FLAG_CHECK_INEXACT),
-    TESTF(fromfp_3_25_4, (FLOAT_T)3.0, 0, 0, FLAG_CHECK_INEXACT),
-
 #endif
 
 #ifndef SIMPLE_MATH_ONLY
@@ -2449,15 +1930,6 @@ TEST_CONST struct {
 
 #ifndef SIMPLE_MATH_ONLY
 
-    TEST(nearbyint_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(nearbyint_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(nearbyint_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(nearbyint_neginf, -(FLOAT_T)INFINITY, 0, 0),
-    TEST(nearbyint_big, BIG, 0, 0),
-    TEST(nearbyint_negbig, -BIG, 0, 0),
-    TEST(nearbyint_half, (FLOAT_T)0.0, 0, 0),
-    TEST(nearbyint_neghalf, (FLOAT_T)-0.0, 0, 0),
-
     TEST(remainder_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
     TEST(remainder_qnan_1, (FLOAT_T)NAN, 0, 0),
     TEST(remainder_1_qnan, (FLOAT_T)NAN, 0, 0),
@@ -2475,15 +1947,6 @@ TEST_CONST struct {
     TEST(remquo_inf_qnan, (FLOAT_T)NAN, 0, 0),
     TEST(remquo_1_2, (FLOAT_T)1.0, 0, 0),
 #endif
-
-    TEST(rint_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(rint_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(rint_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(rint_neginf, -(FLOAT_T)INFINITY, 0, 0),
-    TEST(rint_big, BIG, 0, 0),
-    TEST(rint_negbig, -BIG, 0, 0),
-    TEST(rint_half, (FLOAT_T)0.0, FE_INEXACT, 0),
-    TEST(rint_neghalf, (FLOAT_T)-0.0, FE_INEXACT, 0),
 
 #ifndef SIMPLE_MATH_ONLY
 
@@ -2542,28 +2005,6 @@ TEST_CONST struct {
     TESTF(nexttoward_1_2, (FLOAT_T)1.0 + EPSILON_VAL, 0, 0, FLAG_ZEROSIGN),
     TESTF(nexttoward_neg1_neg2, -(FLOAT_T)1.0 - EPSILON_VAL, 0, 0, FLAG_ZEROSIGN),
 #endif
-
-    TESTF(round_0, (FLOAT_T)0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(round_neg0, (FLOAT_T)-0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(round_inf, (FLOAT_T)INFINITY, 0, 0, FLAG_ZEROSIGN),
-    TESTF(round_minf, (FLOAT_T)-INFINITY, 0, 0, FLAG_ZEROSIGN),
-    TESTF(round_qnan, (FLOAT_T)NAN, 0, 0, FLAG_ZEROSIGN),
-    TESTF(round_snan, (FLOAT_T)NAN, FE_INVALID, 0, FLAG_ZEROSIGN),
-    TESTF(round_2_5, (FLOAT_T)3.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(round_3_5, (FLOAT_T)4.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(round_m2_5, (FLOAT_T)-3.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(round_m3_5, (FLOAT_T)-4.0, 0, 0, FLAG_ZEROSIGN),
-
-    TESTF(roundeven_0, (FLOAT_T)0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(roundeven_neg0, (FLOAT_T)-0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(roundeven_inf, (FLOAT_T)INFINITY, 0, 0, FLAG_ZEROSIGN),
-    TESTF(roundeven_minf, (FLOAT_T)-INFINITY, 0, 0, FLAG_ZEROSIGN),
-    TESTF(roundeven_qnan, (FLOAT_T)NAN, 0, 0, FLAG_ZEROSIGN),
-    TESTF(roundeven_snan, (FLOAT_T)NAN, FE_INVALID, 0, FLAG_ZEROSIGN),
-    TESTF(roundeven_2_5, (FLOAT_T)2.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(roundeven_3_5, (FLOAT_T)4.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(roundeven_m2_5, (FLOAT_T)-2.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(roundeven_m3_5, (FLOAT_T)-4.0, 0, 0, FLAG_ZEROSIGN),
 
 #endif
 
@@ -2660,52 +2101,6 @@ static TEST_CONST struct {
     TEST(isinf_negsmall, 0, 0, 0),
     TEST(isinf_two, 0, 0, 0),
     TEST(isinf_negtwo, 0, 0, 0),
-
-    TEST(lrint_zero, 0, 0, 0),
-    TEST(lrint_negzero, 0, 0, 0),
-    TEST(lrint_qnan, 0, FE_INVALID, 0),
-    TEST(lrint_snan, 0, FE_INVALID, 0),
-    TEST(lrint_inf, 0, FE_INVALID, 0),
-    TEST(lrint_neginf, 0, FE_INVALID, 0),
-    TEST(lrint_big, 0, FE_INVALID, 0),
-    TEST(lrint_negbig, 0, FE_INVALID, 0),
-    TEST(lrint_long_max_mask, FLOAT_LONG_MAX, 0, 0),
-    TEST(lrint_long_min_mask, FLOAT_LONG_MIN, 0, 0),
-    TEST(lrint_long_max_one, LROUND_LONG_MAX, FE_INVALID, 0),
-    TEST(lrint_long_min_one, LONG_MIN, FE_INVALID, 0),
-
-    TEST(llrint_qnan, 0, FE_INVALID, 0),
-    TEST(llrint_snan, 0, FE_INVALID, 0),
-    TEST(llrint_inf, 0, FE_INVALID, 0),
-    TEST(llrint_neginf, 0, FE_INVALID, 0),
-    TEST(llrint_big, 0, FE_INVALID, 0),
-    TEST(llrint_negbig, 0, FE_INVALID, 0),
-    TEST(llrint_long_long_max_mask, FLOAT_LONG_LONG_MAX, 0, 0),
-    TEST(llrint_long_long_min_mask, FLOAT_LONG_LONG_MIN, 0, 0),
-    TEST(llrint_long_long_max_one, LROUND_LLONG_MAX, FE_INVALID, 0),
-    TEST(llrint_long_long_min_one, LLONG_MIN, FE_INVALID, 0),
-
-    TEST(lround_qnan, 0, FE_INVALID, 0),
-    TEST(lround_snan, 0, FE_INVALID, 0),
-    TEST(lround_inf, 0, FE_INVALID, 0),
-    TEST(lround_neginf, 0, FE_INVALID, 0),
-    TEST(lround_big, 0, FE_INVALID, 0),
-    TEST(lround_negbig, 0, FE_INVALID, 0),
-    TEST(lround_long_max_mask, FLOAT_LONG_MAX, 0, 0),
-    TEST(lround_long_min_mask, FLOAT_LONG_MIN, 0, 0),
-    TEST(lround_long_max_one, LROUND_LONG_MAX, FE_INVALID, 0),
-    TEST(lround_long_min_one, LONG_MIN, FE_INVALID, 0),
-
-    TEST(llround_qnan, 0, FE_INVALID, 0),
-    TEST(llround_snan, 0, FE_INVALID, 0),
-    TEST(llround_inf, 0, FE_INVALID, 0),
-    TEST(llround_neginf, 0, FE_INVALID, 0),
-    TEST(llround_big, 0, FE_INVALID, 0),
-    TEST(llround_negbig, 0, FE_INVALID, 0),
-    TEST(llround_long_long_max_mask, FLOAT_LONG_LONG_MAX, 0, 0),
-    TEST(llround_long_long_min_mask, FLOAT_LONG_LONG_MIN, 0, 0),
-    TEST(llround_long_long_max_one, LROUND_LLONG_MAX, FE_INVALID, 0),
-    TEST(llround_long_long_min_one, LLONG_MIN, FE_INVALID, 0),
 
     { 0 },
 };

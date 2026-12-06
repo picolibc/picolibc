@@ -3628,6 +3628,8 @@
 { .x = REAL(FN32(0x1.06p5), FN64(0x1.06p5), FN80(0x1.06p5), FN80M(0x1.06p5), FN128(0x1.06p5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(0x1.06p5), FN64(0x1.06p5), FN80(0x1.06p5), FN80M(0x1.06p5), FN128(0x1.06p5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 6, .except=FE_INVALID, .err=EDOM },
 { .x = REAL(FN32(0x1.06p5), FN64(0x1.06p5), FN80(0x1.06p5), FN80M(0x1.06p5), FN128(0x1.06p5)), .y = REAL(FN32(0x1.08p5), FN64(0x1.08p5), FN80(0x1.08p5), FN80M(0x1.08p5), FN128(0x1.08p5)), .mode = FP_INT_TONEAREST, .width = 7, .except=0, .err=0 },
+{ .x = REAL(FN32(0x1p0), FN64(0x1p0), FN80(0x1p0), FN80M(0x1p0), FN128(0x1p0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 0, .except=FE_INVALID, .err=EDOM },
+{ .x = REAL(INFINITY, INFINITY, INFINITY, INFINITY, INFINITY), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except=FE_INVALID, .err=EDOM },
 /*
  * SPDX-License-Identifier: BSD-3-Clause
  *

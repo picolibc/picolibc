@@ -36,3 +36,7 @@
 load "test-fromfp-common.5c"
 
 doit(false, false);
+
+/* Width 0 and an infinite argument */
+do_one(1, false, false, "FP_INT_TOWARDZERO", 0);
+do_one(plus_inf, false, false, "FP_INT_TOWARDZERO", 1);

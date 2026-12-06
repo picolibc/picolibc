@@ -379,10 +379,14 @@ special_nan_kind128(const volatile binary128 *p)
         }                                                                                    \
         if (flags & F_ANY)                                                                   \
             return 0;                                                                        \
+        /* NaNs match by quiet or signaling, not payload */                                  \
+        if (want_nan || isnan(*want)) {                                                      \
+            if (!isnan(*got) || (want_nan && special_nan_kind##N(got) != want_nan))          \
+                return MAX_ULP;                                                              \
+            return 0;                                                                        \
+        }                                                                                    \
         ulp = ulp##N(*got, *want);                                                           \
         if ((flags & F_ZEROSIGN) && *got == 0 && signbit(*got) != signbit(*want))            \
-            ulp = MAX_ULP;                                                                   \
-        if (want_nan && special_nan_kind##N(got) != want_nan)                                \
             ulp = MAX_ULP;                                                                   \
         return ulp;                                                                          \
     }

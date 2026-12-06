@@ -97,6 +97,16 @@ want_int(bool nan, int inf, bool in_range, test_int_t value, test_int_t *want)
 }
 
 /*
+ * What a function returns for finite results out of range: picolibc
+ * saturates, glibc returns the minimum except on Arm
+ */
+#if defined(__PICOLIBC__) || (defined(__GLIBC__) && (defined(__aarch64__) || defined(__arm__)))
+#define TEST_INT_SAT(max, min) (max)
+#else
+#define TEST_INT_SAT(max, min) (min)
+#endif
+
+/*
  * Special vectors also check finite results out of range of the
  * result type, where the driver gives what the function returns
  * (TEST_INT_SAT_MAX and TEST_INT_SAT_MIN)
