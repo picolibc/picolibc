@@ -2205,6 +2205,11 @@ if host_cpu_family == 'avr'
 endif
 
 if enable_tests
+  # slow targets (simulators) scale every test timeout
+  test_timeout_multiplier = meson.get_external_property('test_timeout_multiplier', 1)
+  if test_timeout_multiplier != 1
+    add_test_setup('target', timeout_multiplier: test_timeout_multiplier, is_default: true)
+  endif
   subdir('test')
 endif
 

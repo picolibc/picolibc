@@ -18,6 +18,8 @@ endian = 'little'
 # too little memory for grouped math tests
 test_math_group = false
 skip_sanity_check = true
+# qemu's avr runs long tests (test-memmem, test-long-long) slowly
+test_timeout_multiplier = 4
 # Tests run on qemu's mega2560 with sram-size 0xfe00, so link them for
 # that much RAM; the heap takes what .data, .bss and 1 KB of stack
 # (enough for printf with floating point) leave. scripts/run-avr skips
