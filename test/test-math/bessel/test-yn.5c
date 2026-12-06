@@ -102,6 +102,7 @@ main()
 			compute_int_real(j, -ri, yn);
 		}
 	}
+	split_int_real(yn, (int[*]) { 2, 3, 10 });
 }
 
 main();

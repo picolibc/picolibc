@@ -96,6 +96,7 @@ main()
 			compute_int_real(j, -ri, jn);
 		}
 	}
+	split_int_real(jn, (int[*]) { 2, 3, 10 });
 }
 
 main();

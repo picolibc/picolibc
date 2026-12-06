@@ -193,6 +193,7 @@ main()
 		compute_real_one(ri, exp);
 		compute_real_one(-ri, exp);
 	}
+	split_real_one(exp);
 }
 
 main();

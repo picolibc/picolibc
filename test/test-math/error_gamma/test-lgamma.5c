@@ -40,6 +40,16 @@ lgamma(real x)
 {
 	if (x <= 0 && x == floor(x))
 		raise infinity(false);
+	/* Stirling's series, where gamma(x) is too large to compute */
+	if (x > 0x1p20) {
+		real xi = imprecise(x, max(prec, 2048));
+		real r = 1 / xi, r2 = r * r;
+		return (xi - 0.5) * log(xi) - xi + log(2 * pi_value(max(prec, 2048))) / 2 +
+			r * (1/12 - r2 * (1/360 - r2 * (1/1260 - r2 / 1680)));
+	}
+	/* 2048 bits are plenty near zero, where gamma(x) ~ 1/x */
+	if (abs(x) < 1)
+		x = imprecise(x, 2048);
 	real y = 0;
 	try {
 		y = log(abs(gamma(x)));
@@ -226,5 +236,6 @@ main()
 		if (r < 1000)
 			compute_real_one(-ri, lgamma);
 	}
+	split_real_one(lgamma);
 }
 main();

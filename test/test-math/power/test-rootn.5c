@@ -190,6 +190,7 @@ main()
 			compute_real_int(((y + i) & 1) != 0 ? -xi : xi, y, rootn);
 		i++;
 	}
+	split_real_int(rootn, (int[*]) { 2, 3, -3, 5 });
 }
 
 main();

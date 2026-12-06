@@ -187,6 +187,7 @@ main()
 		compute_real_one(ri, sinpi);
 		compute_real_one(-ri, sinpi);
 	}
+	split_real_one(sinpi);
 }
 
 main();

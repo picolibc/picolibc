@@ -185,6 +185,7 @@ main()
 		compute_real_one(ri, atanh);
 		compute_real_one(-ri, atanh);
 	}
+	split_real_one(atanh);
 }
 
 main();

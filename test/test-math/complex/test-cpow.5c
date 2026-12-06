@@ -93,6 +93,8 @@ main()
 	}
 	for (int i = 0; i < dim(worst_values); i++)
 		compute_complex_complex(worst_values[i][0], worst_values[i][1], Complex::pow);
+	split_reduce = false;
+	split_complex_complex(Complex::pow);
 }
 
 main();

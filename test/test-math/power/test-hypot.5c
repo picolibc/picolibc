@@ -286,6 +286,7 @@ main()
 	}
 
 	sweep_pairs(1e-38, 1e38, 1111, hypot);
+	split_real_real(hypot, true);
 }
 
 main();

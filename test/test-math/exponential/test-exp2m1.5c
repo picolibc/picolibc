@@ -216,6 +216,7 @@ main()
 		compute_real_one(ri, exp2m1);
 		compute_real_one(-ri, exp2m1);
 	}
+	split_real_one(exp2m1);
 }
 
 main();

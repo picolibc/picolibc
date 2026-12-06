@@ -73,6 +73,9 @@ my_gamma(real x)
 {
 	if (x <= 0 && x == floor(x))
 		raise nan();
+	/* 2048 bits are plenty near zero, where gamma(x) ~ 1/x */
+	if (abs(x) < 1)
+		x = imprecise(x, 2048);
 	return gamma(x);
 }
 
@@ -191,6 +194,8 @@ main()
 		compute_real_one(ri, my_gamma);
 		compute_real_one(-ri, my_gamma);
 	}
+	/* gamma overflows every format past 1755 */
+	split_real_one_below(my_gamma, 2048);
 }
 
 main();

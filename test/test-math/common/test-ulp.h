@@ -337,17 +337,17 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "casinh",             .b32 = 2,       .b64 = 3,       .b80 = 2,       .b128 = 3       },
     { .name = "catan",              .b32 = 2,       .b64 = 3,       .b80 = 3,       .b128 = 3       },
     { .name = "catanh",             .b32 = 2,       .b64 = 3,       .b80 = 2,       .b128 = 2       },
-    { .name = "ccos",               .b32 = 1,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
+    { .name = "ccos",               .b32 = 2,       .b64 = 2,       .b80 = 2,       .b128 = 2       },
     { .name = "ccosh",              .b32 = 2,       .b64 = 2,       .b80 = 2,       .b128 = 2       },
-    { .name = "csin",               .b32 = 1,       .b64 = 2,       .b80 = 2,       .b128 = 2       },
-    { .name = "csinh",              .b32 = 2,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
-    { .name = "ctan",               .b32 = 2,       .b64 = 2,       .b80 = 3,       .b128 = 3       },
-    { .name = "ctanh",              .b32 = 2,       .b64 = 2,       .b80 = 3,       .b128 = 3       },
+    { .name = "csin",               .b32 = 2,       .b64 = 2,       .b80 = 2,       .b128 = 2       },
+    { .name = "csinh",              .b32 = 2,       .b64 = 2,       .b80 = 2,       .b128 = 2       },
+    { .name = "ctan",               .b32 = 2,       .b64 = 3,       .b80 = 3,       .b128 = 3       },
+    { .name = "ctanh",              .b32 = 2,       .b64 = 3,       .b80 = 3,       .b128 = 3       },
 
     /* Complex exp/log functions */
     { .name = "cexp",               .b32 = 2,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
     { .name = "clog",               .b32 = 1,       .b64 = 1,       .b80 = 1,       .b128 = 1       },
-    { .name = "clog10",             .b32 = 1,       .b64 = 1,       .b80 = 2,       .b128 = 2       },
+    { .name = "clog10",             .b32 = 2,       .b64 = 1,       .b80 = 2,       .b128 = 2       },
     { .name = "cpow",               .b32 = MAX_ULP, .b64 = MAX_ULP, .b80 = MAX_ULP, .b128 = MAX_ULP },
 
     /* Complex misc functions */

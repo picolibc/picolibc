@@ -79,6 +79,7 @@ main()
 		compute_real_one(ri, j1);
 		compute_real_one(-ri, j1);
 	}
+	split_real_one(j1);
 }
 
 main();

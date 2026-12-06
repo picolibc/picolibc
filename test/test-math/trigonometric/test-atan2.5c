@@ -183,6 +183,7 @@ main()
 	specials();
 	worst_real_real(worst_values, atan2);
 	sweep_pairs(1e-38, 1e38, 1111, atan2);
+	split_real_real(atan2, true);
 }
 
 main();

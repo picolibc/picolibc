@@ -236,6 +236,7 @@ main()
 		real ri = imprecise(r, prec);
 		compute_real_one(ri, rsqrt);
 	}
+	split_real_one(rsqrt);
 }
 
 main();

@@ -229,6 +229,7 @@ main()
 	for (int i = 0; i < dim(tiny_values); i += 2)
 		compute_real_real(imprecise(tiny_values[i], prec), imprecise(tiny_values[i + 1], prec), atan2pi);
 	sweep_pairs(1e-38, 1e38, 1111, atan2pi);
+	split_real_real(atan2pi, true);
 }
 
 main();

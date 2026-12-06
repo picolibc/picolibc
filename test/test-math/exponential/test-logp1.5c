@@ -197,6 +197,7 @@ main()
 		real ri = imprecise(r, prec);
 		compute_real_one(ri, logp1);
 	}
+	split_real_one(logp1);
 }
 
 main();

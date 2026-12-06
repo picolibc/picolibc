@@ -50,7 +50,7 @@ expm1(real x)
 	 */
 	if (x < -1500)
 		return imprecise(-1, 2048);
-	real xi = imprecise(x, 2048);
+	real xi = imprecise(x, max(2048, prec));
 	return exp(xi) - 1;
 }
 
@@ -210,6 +210,7 @@ main()
 		compute_real_one(ri, expm1);
 		compute_real_one(-ri, expm1);
 	}
+	split_real_one(expm1);
 }
 
 main();

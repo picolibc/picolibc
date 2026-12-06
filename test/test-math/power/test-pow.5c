@@ -354,6 +354,7 @@ main()
 	}
 
 	sweep_pairs(1e-38, 1e38, 1111, wrap_pow);
+	split_real_real(wrap_pow, false);
 }
 
 main();

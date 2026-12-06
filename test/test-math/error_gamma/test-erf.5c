@@ -189,6 +189,7 @@ main()
 		compute_real_one(ri, erf);
 		compute_real_one(-ri, erf);
 	}
+	split_real_one_below(erf, 64);
 }
 
 main();

@@ -790,6 +790,7 @@ print_int_real(int x1, real[nformat] x2, result_t[nformat] y)
  */
 bool clamp_args = false;
 
+
 real
 arg_conv(real x, int i)
 {
@@ -1115,6 +1116,145 @@ sweep_pairs(real lo, real hi, real ratio, real(real, real) f)
 			}
 		}
 	}
+}
+
+/*
+ * tiny values need as many more bits as huge ones, for f(x) - x
+ * cancellation and argument reduction; functions with neither can
+ * clear split_reduce
+ */
+bool split_reduce = true;
+
+int
+split_prec(real x)
+{
+	if (!split_reduce)
+		return 2048;
+	return 2048 + abs(exponent(imprecise(abs(x))));
+}
+
+/*
+ * For each format, values near where splitting a factor for a float
+ * pair product overflows (max / 2^s, s = p - p/2 bits split off),
+ * where the split rounds up to 2^(emax + 1), where products of two
+ * values overflow, and where the product's low part underflows
+ */
+real[*]
+split_values()
+{
+	real m = imprecise(0x1.c90fdaa22168c234c4c6628b80dcp-1, prec);
+	real[...] v = {};
+	for (int i = 0; i < nformat; i++) {
+		int p = real_convs[i].precision;
+		int s = p - p // 2;
+		int emax = 2 ** (real_convs[i].exp - 1) - 1;
+		real min = real_convs[i].min;
+		real[*] b = {
+			real_convs[i].max,
+			2 ** emax * (2 - 2 ** -(p - s)),
+			2 ** emax * 1.5,
+			2 ** (emax - s),
+			2 ** (emax - s - 1) * (2 - 2 ** (1 - p)),
+			2 ** (emax - s) * 1.5,
+			2 ** (emax // 2) * 1.5,
+			min * 2 ** (2 * s + 2) * 1.5,
+			min * 2 ** (p + 1) * 1.5,
+			min * 2 ** s * 1.5,
+			min * 1.25,
+		};
+		for (int j = 0; j < dim(b); j++) {
+			real[*] c = { b[j], real_convs[i].conv(b[j] * m) };
+			for (int k = 0; k < dim(c); k++) {
+				bool dup = false;
+				for (int l = 0; l < dim(v); l++)
+					if (v[l] == c[k])
+						dup = true;
+				if (!dup)
+					v[dim(v)] = c[k];
+			}
+		}
+	}
+	return v;
+}
+
+/* moderate partners for the split values in two-argument functions */
+real[*] split_partners = { 1, 0.75, 11, 0x1.3p-20 };
+
+/* split values up to lim, for functions the generator can't evaluate when huge */
+void
+split_real_one_below(real(real) f, real lim)
+{
+	real[*] v = split_values();
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		if (v[i] > lim)
+			continue;
+		prec = split_prec(v[i]);
+		compute_real_one(v[i], f);
+		compute_real_one(-v[i], f);
+	}
+	prec = 2048;
+	clamp_args = false;
+}
+
+void
+split_real_one(real(real) f)
+{
+	split_real_one_below(f, plus_inf);
+}
+
+/* both: the split value is also the second argument, else only partners are */
+void
+split_real_real(real(real, real) f, bool both)
+{
+	real[*] v = split_values();
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		prec = split_prec(v[i]);
+		for (int j = 0; j < dim(split_partners); j++) {
+			real q = split_partners[j];
+			compute_real_real(v[i], q, f);
+			compute_real_real(-v[i], q, f);
+			if (both)
+				compute_real_real(q, -v[i], f);
+		}
+		if (both)
+			compute_real_real(-v[i], v[i] * 0.75, f);
+	}
+	prec = 2048;
+	clamp_args = false;
+}
+
+void
+split_real_int(real(real, int) f, int[*] n)
+{
+	real[*] v = split_values();
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		prec = split_prec(v[i]);
+		for (int j = 0; j < dim(n); j++) {
+			compute_real_int(v[i], n[j], f);
+			compute_real_int(-v[i], n[j], f);
+		}
+	}
+	prec = 2048;
+	clamp_args = false;
+}
+
+void
+split_int_real(real(int, real) f, int[*] n)
+{
+	real[*] v = split_values();
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		prec = split_prec(v[i]);
+		for (int j = 0; j < dim(n); j++) {
+			compute_int_real(n[j], v[i], f);
+			compute_int_real(n[j], -v[i], f);
+		}
+	}
+	prec = 2048;
+	clamp_args = false;
 }
 
 /*

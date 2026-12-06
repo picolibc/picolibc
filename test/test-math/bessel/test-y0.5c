@@ -81,6 +81,7 @@ main()
 		compute_real_one(ri, y0);
 		compute_real_one(-ri, y0);
 	}
+	split_real_one(y0);
 }
 
 main();
