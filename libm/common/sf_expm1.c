@@ -97,7 +97,7 @@ expm1f(float x)
         if (k == -1)
             return 0.5f * (x - e) - 0.5f;
         if (k == 1) {
-            if (x < -0.25f)
+            if (asuint(x) > asuint(-0.25f)) /* x < -0.25 */
                 return -2.0f * (e - (x + 0.5f));
             else
                 return one + 2.0f * (x - e);

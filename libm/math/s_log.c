@@ -97,7 +97,7 @@ log64(__float64 x)
             return __math_invalid(x); /* log(-#) = NaN */
         k -= 54;
         x *= two54; /* subnormal number, scale up x */
-        GET_HIGH_WORD(hx, x);
+        EXTRACT_WORDS(hx, lx, x);
     }
     if (hx >= 0x7ff00000)
         return x + x;
@@ -108,7 +108,7 @@ log64(__float64 x)
     k += (i >> 20);
     f = x - _F_64(1.0);
     if ((0x000fffff & (2 + hx)) < 3) { /* |f| < 2**-20 */
-        if (f == zero) {
+        if ((hx | lx) == 0) {          /* f == 0 */
             if (k == 0)
                 return zero;
             else {

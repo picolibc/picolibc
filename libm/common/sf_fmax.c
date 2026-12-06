@@ -10,7 +10,11 @@ float
 fmaxf(float x, float y)
 {
     if (issignaling(x) || issignaling(y))
+#ifdef __FLOAT_HW
         return x + y;
+#else
+        return __math_quietf(issignaling(x) ? x : y);
+#endif
 
     if (isnan(x))
         return y;
@@ -18,7 +22,11 @@ fmaxf(float x, float y)
     if (isnan(y))
         return x;
 
+#ifdef __FLOAT_HW
     return x > y ? x : y;
+#else
+    return __math_orderf(x) > __math_orderf(y) ? x : y;
+#endif
 }
 
 _MATH_ALIAS_f_ff(fmax)

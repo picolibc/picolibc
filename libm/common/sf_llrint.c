@@ -24,6 +24,7 @@
 #include "fdlibm.h"
 #include <limits.h>
 
+#if !(defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND))
 static const float
     /* Adding a float, x, to 2^23 will cause the result to be rounded based on
        the fractional part of x, according to the implementation's current rounding
@@ -34,10 +35,29 @@ static const float
           8.3886080000e+06,  /* 0x4b000000 */
           -8.3886080000e+06, /* 0xcb000000 */
       };
+#endif
 
 long long int
 llrintf(float x)
 {
+#if defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
+    /* Software float: round to nearest even with integer operations */
+    uint32_t ux = asuint(x);
+    int      e = (int)(ux >> 23) & 0xff;
+    int      neg = (int)(ux >> 31);
+    uint64_t q;
+
+    if (e < 150)
+        q = __math_rint_magf(ux);
+    else if (e < 127 + 63)
+        q = (uint64_t)((ux & 0x007fffff) | 0x00800000) << (e - 150);
+    else
+        q = ~0ULL; /* NaN, infinite or out of range */
+    if (q <= (uint64_t)LLONG_MAX + (uint64_t)neg)
+        return neg ? (long long int)(0 - q) : (long long int)q;
+    __math_set_invalidf();
+    return neg ? LLONG_MIN : LLONG_MAX;
+#else
     __int32_t     j0, sx;
     __uint32_t    i0;
     float         t;
@@ -77,6 +97,7 @@ llrintf(float x)
     }
     /* the magnitude of LLONG_MIN overflows a signed negation */
     return sx ? (long long int)(0ULL - (unsigned long long int)result) : result;
+#endif
 }
 
 _MATH_ALIAS_k_f(llrint)

@@ -159,7 +159,7 @@ pow64(__float64 x, __float64 y)
         }
         if (iy == 0x3ff00000) { /* y is  +-1 */
             if (hy < 0) {
-                if (x == 0)
+                if ((ix | lx) == 0)
                     return __math_divzero(hx < 0);
                 return __math_check_oflow(one / x);
             } else
@@ -302,19 +302,27 @@ pow64(__float64 x, __float64 y)
     p_h = y1 * t1;
     z = p_l + p_h;
     EXTRACT_WORDS(j, i, z);
-    if (j >= 0x40900000) {               /* z >= 1024 */
-        if (((j - 0x40900000) | i) != 0) /* if z > 1024 */
-            return __math_oflow(s < 0);  /* overflow */
+    if (j >= 0x40900000) {                   /* z >= 1024 */
+        if (((j - 0x40900000) | i) != 0)     /* if z > 1024 */
+            return __math_oflow(signbit(s)); /* overflow */
         else {
+#ifdef __DOUBLE_HW
             if (p_l + ovt > z - p_h)
-                return __math_oflow(s < 0); /* overflow */
+#else
+            if (__math_order64(p_l + ovt) > __math_order64(z - p_h))
+#endif
+                return __math_oflow(signbit(s)); /* overflow */
         }
     } else if ((j & 0x7fffffff) >= 0x4090cc00) { /* z <= -1075 */
         if (((j - 0xc090cc00) | i) != 0)         /* z < -1075 */
-            return __math_uflow(s < 0);          /* underflow */
+            return __math_uflow(signbit(s));     /* underflow */
         else {
+#ifdef __DOUBLE_HW
             if (p_l <= z - p_h)
-                return __math_uflow(s < 0); /* underflow */
+#else
+            if (__math_order64(p_l) <= __math_order64(z - p_h))
+#endif
+                return __math_uflow(signbit(s)); /* underflow */
         }
     }
     /*

@@ -38,7 +38,9 @@ casinhl(long double complex z)
 {
     long double complex w;
 
-    w = -1.0L * (long double complex)I * casinl(z * (long double complex)I);
+    /* -i * casinl(i * z) */
+    w = casinl(CMPLXL(-cimagl(z), creall(z)));
+    w = CMPLXL(cimagl(w), -creall(w));
     return w;
 }
 

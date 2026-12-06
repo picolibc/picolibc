@@ -94,11 +94,11 @@ logb64(__float64 x)
                 for (ix = -1022, hx = lsl(hx, 11); hx > 0; hx = lsl(hx, 1))
                     ix -= 1;
             }
-        return (__float64)ix;
+        return __math_exact_itod(ix);
     } else if (hx < 0x7ff00000)
-        return (hx >> 20) - 1023; /* normal # */
+        return __math_exact_itod((hx >> 20) - 1023); /* normal # */
     else if (hx > 0x7ff00000 || lx)
-        return x + x; /* x==NaN */
+        return __math_quiet64(x); /* x==NaN */
     else
         return HUGE_VAL; /* x==inf (+ or -) */
 }

@@ -43,7 +43,7 @@ log1pf(float x)
         return x + x;
     if (hx < 0x3ed413d7) {      /* x < 0.41422  */
         if (ax >= 0x3f800000) { /* x <= -1.0 */
-            if (x == (float)-1.0)
+            if (asuint(x) == asuint(-1.0f))
                 return __math_divzerof(1); /* log1p(-1)=-inf */
             else
                 return __math_invalidf(x); /* log1p(x<-1)=NaN */
@@ -85,8 +85,8 @@ log1pf(float x)
         f = u - (float)1.0;
     }
     hfsq = (float)0.5 * f * f;
-    if (hu == 0) { /* |f| < 2**-20 */
-        if (f == zero) {
+    if (hu == 0) {                   /* |f| < 2**-20 */
+        if ((asuint(f) << 1) == 0) { /* f == 0 */
             if (k == 0)
                 return zero;
             else {
@@ -94,7 +94,7 @@ log1pf(float x)
                 return k * ln2_hi + c;
             }
         }
-        R = hfsq * ((float)1.0 - (float)0.66666666666666666 * f);
+        R = hfsq * ((float)1.0 - 0.66666666666666666f * f);
         if (k == 0)
             return f - R;
         else

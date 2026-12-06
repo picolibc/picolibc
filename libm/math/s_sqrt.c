@@ -85,10 +85,23 @@
 
 #ifdef _NEED_FLOAT64
 
+/*
+ * Where a 32x32->64 multiply is fast, refine a reciprocal square root
+ * estimate with Newton's method instead of generating the result one
+ * bit at a time.
+ */
+#if (defined(__arm__) && (defined(__thumb2__) || !defined(__thumb__))) || defined(__riscv_mul)
+#define SQRT_NEWTON
+/* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
+static const uint16_t rsqrt_tab[24]
+    = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
+        0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
+        0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
+#endif
+
 __float64
 sqrt64(__float64 x)
 {
-    __float64  z;
     __uint32_t sign = 0x80000000;
     __uint32_t r, t1, s1, ix1, q1;
     __int32_t  ix0, s0, q, m, t, i;
@@ -99,7 +112,7 @@ sqrt64(__float64 x)
     if ((ix0 & 0x7ff00000) == 0x7ff00000) {
         if (ix0 < 0 && !isnan(x))
             return __math_invalid(x); /* sqrt(-inf)=sNaN */
-        return x + x;                 /* sqrt(NaN)=NaN, sqrt(+inf)=+inf */
+        return __math_quiet64(x);     /* sqrt(NaN)=NaN, sqrt(+inf)=+inf */
     }
     /* take care of zero */
     if (ix0 <= 0) {
@@ -131,6 +144,52 @@ sqrt64(__float64 x)
     }
     m >>= 1; /* m = [m/2] */
 
+#ifdef SQRT_NEWTON
+    {
+        /* Mantissa in [2^52, 2^54), a = mm / 2^52 in [1, 4) */
+        uint64_t mm = (uint64_t)(__uint32_t)ix0 << 32 | ix1;
+        uint32_t a = (uint32_t)(mm >> 22); /* a as Q30 */
+        uint32_t rr = (uint32_t)rsqrt_tab[(a >> 27) - 8] << 16;
+        uint32_t g;
+        int64_t  d, rem;
+        uint64_t qq;
+
+        (void)r;
+        (void)t1;
+        (void)s1;
+        (void)q1;
+        (void)s0;
+        (void)q;
+        (void)t;
+        /* r ~ 1/sqrt(a) as Q31, about 29 bits */
+        for (i = 0; i < 3; i++) {
+            uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
+            uint32_t ar2 = (uint32_t)(((uint64_t)a * r2) >> 31);
+            rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
+        }
+        /* g ~ sqrt(a) as Q30, then g + (a - g^2) r / 2 as Q52 */
+        g = (uint32_t)(((uint64_t)a * rr) >> 31);
+        d = (int64_t)(mm << 8) - (int64_t)((uint64_t)g * g);
+        qq = ((uint64_t)g << 22) + (uint64_t)(((d >> 8) * (int64_t)rr) >> 32);
+        /* Fix qq = floor(sqrt(mm * 2^52)); the remainder is small, so mod 2^64 is exact */
+        rem = (int64_t)((mm << 52) - qq * qq);
+        while (rem < 0) {
+            qq--;
+            rem += (int64_t)(2 * qq + 1);
+        }
+        while (rem > (int64_t)(2 * qq)) {
+            rem -= (int64_t)(2 * qq + 1);
+            qq++;
+        }
+        if (rem != 0) {
+            FE_DECL_ROUND(rnd);
+            __math_set_inexact();
+            if (__is_upward(rnd) || (__is_nearest(rnd) && rem > (int64_t)qq))
+                qq++;
+        }
+        return asfloat64(((uint64_t)(m + 1022) << 52) + qq);
+    }
+#else
     /* generate sqrt(x) bit by bit */
     ix0 += ix0 + ((ix1 & sign) >> 31);
     ix1 += ix1;
@@ -188,8 +247,8 @@ sqrt64(__float64 x)
     if ((q & 1) == 1)
         ix1 |= sign;
     ix0 += lsl(m, 20);
-    INSERT_WORDS(z, ix0, ix1);
-    return z;
+    return asfloat64((uint64_t)(__uint32_t)ix0 << 32 | ix1);
+#endif
 }
 
 _MATH_ALIAS_d_d(sqrt)

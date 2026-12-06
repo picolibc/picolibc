@@ -69,13 +69,11 @@ llround64(__float64 x)
         }
     } else {
         /* Result is too large to be represented by a long long int. */
-        if (sign == 1
-            || !((sizeof(long long) == 4 && x > LLONG_MIN - 0.5)
-                 || (sizeof(long long) > 4 && x >= LLONG_MIN))) {
-            __math_set_invalid();
-            return sign == 1 ? LLONG_MAX : LLONG_MIN;
-        }
-        return (long long)x;
+        /* Only x == -2^63 fits */
+        if (sign == -1 && exponent_less_1023 == 63 && msw == 0x00100000 && lsw == 0)
+            return LLONG_MIN;
+        __math_set_invalid();
+        return sign == 1 ? LLONG_MAX : LLONG_MIN;
     }
 
     /* the magnitude of LLONG_MIN overflows a signed product */

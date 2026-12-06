@@ -95,6 +95,13 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #if defined(__ARM_FP) && (__ARM_FP & 4) && !(__ARM_FP & 8)
 #define __OBSOLETE_MATH_DEFAULT_FLOAT 1
 #endif
+/*
+ * With double in hardware, the new float code, which computes in
+ * double, is faster and more accurate
+ */
+#if defined(__ARM_FP) && (__ARM_FP & 8)
+#define __OBSOLETE_MATH_DEFAULT_FLOAT 0
+#endif
 /* ARM traditionally used big-endian words; and within those words the
    byte ordering was big or little endian depending upon the target.
    Modern floating-point formats are naturally ordered; in this case

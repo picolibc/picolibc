@@ -26,6 +26,7 @@
 
 #ifdef _NEED_FLOAT64
 
+#if !(defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND))
 static const double
     /* Adding a double, x, to 2^52 will cause the result to be rounded based on
        the fractional part of x, according to the implementation's current rounding
@@ -36,10 +37,29 @@ static const double
           _F_64(4.50359962737049600000e+15),  /* 0x43300000, 0x00000000 */
           _F_64(-4.50359962737049600000e+15), /* 0xC3300000, 0x00000000 */
       };
+#endif
 
 long long int
 llrint64(__float64 x)
 {
+#if defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
+    /* Software double: round to nearest even with integer operations */
+    uint64_t ix = asuint64(x);
+    int      e = (int)(ix >> 52) & 0x7ff;
+    int      neg = (int)(ix >> 63);
+    uint64_t q;
+
+    if (e < 1075)
+        q = __math_rint_mag64(ix);
+    else if (e < 1023 + 63)
+        q = ((ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << (e - 1075);
+    else
+        q = ~0ULL; /* NaN, infinite or out of range */
+    if (q <= (uint64_t)LLONG_MAX + (uint64_t)neg)
+        return neg ? (long long int)(0 - q) : (long long int)q;
+    __math_set_invalid();
+    return neg ? LLONG_MIN : LLONG_MAX;
+#else
     __int32_t     i0, j0, sx;
     __uint32_t    i1;
     __float64     t;
@@ -107,6 +127,7 @@ llrint64(__float64 x)
 
     /* the magnitude of LLONG_MIN overflows a signed negation */
     return sx ? (long long int)(0ULL - (unsigned long long int)result) : result;
+#endif
 }
 
 _MATH_ALIAS_k_d(llrint)

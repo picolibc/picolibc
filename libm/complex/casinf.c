@@ -38,7 +38,7 @@ float complex
 casinf(float complex z)
 {
     float complex w;
-    float complex ca, ct, zz, z2;
+    float complex ct, zz, z2;
     float         x, y;
 
     x = crealf(z);
@@ -98,8 +98,8 @@ casinf(float complex z)
     }
     */
 
-    ca = CMPLXF(x, y);
-    ct = ca * I;
+    /* i * z */
+    ct = CMPLXF(-y, x);
     /* sqrt( 1 - z*z) */
     /* cmul( &ca, &ca, &zz ) */
     /*x * x  -  y * y */
@@ -111,6 +111,6 @@ casinf(float complex z)
     zz = ct + z2;
     zz = clogf(zz);
     /* multiply by 1/i = -i */
-    w = zz * (-1.0f * I);
+    w = CMPLXF(cimagf(zz), -crealf(zz));
     return w;
 }

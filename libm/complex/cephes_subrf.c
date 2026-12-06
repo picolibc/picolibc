@@ -33,6 +33,7 @@
  */
 
 #include "local-complex.h"
+#include "fdlibm.h"
 
 /* calculate cosh and sinh */
 
@@ -53,30 +54,47 @@ _cchshf(float x, float *c, float *s)
     }
 }
 
-/* Program to subtract nearest integer multiple of PI */
+/* Subtract the nearest integer multiple of pi from x */
 
-/* extended precision value of PI: */
-static const double DP1 = 3.140625;
-static const double DP2 = 9.67502593994140625E-4;
-static const double DP3 = 1.509957990978376432E-7;
+/* pi/2 split into two floats */
+#define PIO2_HI 0x1.921fb6p+0f
+#define PIO2_LO -0x1.777a5cp-25f
+
 #define MACHEPF 3.0e-8f
 
 float
 _redupif(float x)
 {
-    float t;
-    long  i;
+    float y[2];
+    int   n;
 
-    t = x / (float)M_PI;
-    if (t >= 0.0f)
-        t += 0.5f;
-    else
-        t -= 0.5f;
+    /*
+     * Within (-pi/2, pi/2), x is its own remainder. The float nearest
+     * pi/2 is above it, so this test stays inside.
+     */
+    if (fabsf(x) < PIO2_HI)
+        return x;
 
-    i = t; /* the multiple */
-    t = i;
-    t = (((double)x - (double)t * DP1) - (double)t * DP2) - (double)t * DP3;
-    return t;
+    if (!isfinite(x))
+        return x - x;
+
+    /* x = n * pi/2 + y[0] + y[1], with |y| <= pi/4 */
+    n = __rem_pio2f(x, y);
+
+    /*
+     * For odd n, x is pi/2 + y past a multiple of pi; step to the
+     * nearer one
+     */
+    if (n & 1) {
+        if (y[0] > 0) {
+            y[0] -= PIO2_HI;
+            y[1] -= PIO2_LO;
+        } else {
+            y[0] += PIO2_HI;
+            y[1] += PIO2_LO;
+        }
+    }
+    return y[0] + y[1];
 }
 
 /* Taylor series expansion for cosh(2y) - cos(2x) */

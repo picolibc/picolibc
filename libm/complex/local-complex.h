@@ -40,6 +40,7 @@
 
 #include <complex.h>
 #include <math.h>
+#include "math_config.h"
 
 #ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC
 #pragma GCC diagnostic ignored "-Wpragmas"
@@ -53,8 +54,9 @@ void  _cchshf(float, float *, float *);
 float _redupif(float);
 float _ctansf(float complex);
 
-#define M_PIF   ((float)M_PI)
-#define M_PI_2F ((float)M_PI_2)
+/* Float literals, as -frounding-math leaves (float)M_PI for run time */
+#define M_PIF   0x1.921fb6p+1f
+#define M_PI_2F 0x1.921fb6p+0f
 
 void        _cchsh(double, double *, double *);
 double      _redupi(double);

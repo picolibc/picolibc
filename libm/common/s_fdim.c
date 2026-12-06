@@ -45,9 +45,13 @@ __float64
 fdim64(__float64 x, __float64 y)
 {
     if (isnan(x) || isnan(y))
-        return (x + y);
+        return __math_quiet2_64(x, y);
 
+#ifdef __DOUBLE_HW
     __float64 z = x > y ? x - y : _F_64(0.0);
+#else
+    __float64 z = __math_order64(x) > __math_order64(y) ? x - y : _F_64(0.0);
+#endif
     if (!isinf(x) && !isinf(y))
         z = check_oflow(z);
     return z;

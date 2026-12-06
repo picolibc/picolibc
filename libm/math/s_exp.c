@@ -83,7 +83,6 @@
 static const __float64
     one         = _F_64(1.0),
     halF[2]	= {_F_64(0.5),_F_64(-0.5),},
-    huge	= _F_64(1.0e+300),
     twom1000    = _F_64(9.33263618503218878990e-302),     /* 2**-1000=0x01700000,0*/
     o_threshold = _F_64(7.09782712893383973096e+02),  /* 0x40862E42, 0xFEFA39EF */
     u_threshold = _F_64(-7.45133219101941108420e+02),  /* 0xc0874910, 0xD52D3051 */
@@ -119,9 +118,9 @@ exp64(__float64 x) /* default IEEE double exp */
             else
                 return (xsb == 0) ? x : _F_64(0.0); /* exp(+-inf)={inf,0} */
         }
-        if (x > o_threshold)
+        if (!xsb && asuint64(x) > asuint64(o_threshold))
             return __math_oflow(0); /* overflow */
-        if (x < u_threshold)
+        if (xsb && asuint64(x) > asuint64(u_threshold))
             return __math_uflow(0); /* underflow */
     }
 
@@ -139,8 +138,7 @@ exp64(__float64 x) /* default IEEE double exp */
         }
         x = hi - lo;
     } else if (hx < 0x3df00000) { /* when |x|<2**-32 */
-        if (huge + x > one)
-            return one + x; /* trigger inexact */
+        return __math_inexact(one + x);
     }
 
     /* x is now in primary range */

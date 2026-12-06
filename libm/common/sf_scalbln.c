@@ -38,7 +38,7 @@ scalblnf(float x, long int n)
             return __math_uflowf(ix < 0); /*underflow*/
     }
     if (k == 0xff)
-        return x + x; /* NaN or Inf */
+        return __math_quietf(x); /* NaN or Inf */
     if (n > 50000)
         return __math_oflowf(ix < 0); /* overflow  */
     k = k + n;

@@ -69,14 +69,24 @@ SEEALSO
 
 #ifdef _NEED_FLOAT64
 
+#if !(defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND))
 static const __float64 TWO52[2] = {
     _F_64(4.50359962737049600000e+15),  /* 0x43300000, 0x00000000 */
     _F_64(-4.50359962737049600000e+15), /* 0xC3300000, 0x00000000 */
 };
+#endif
 
 __float64
 rint64(__float64 x)
 {
+#if defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
+    /* Software double: round to nearest even with integer operations */
+    uint64_t ix = asuint64(x);
+    int      e = (int)(ix >> 52) & 0x7ff;
+    if (e >= 1075)
+        return e == 0x7ff ? __math_quiet64(x) : x;
+    return __math_exact_utod(__math_rint_mag64(ix), ix & 0x8000000000000000ULL);
+#else
     __int32_t  i0, j0, sx;
     __uint32_t i, i1;
     __float64  t;
@@ -131,6 +141,7 @@ rint64(__float64 x)
     INSERT_WORDS(x, i0, i1);
     w = barrier_float(TWO52[sx] + x);
     return w - TWO52[sx];
+#endif
 }
 
 _MATH_ALIAS_d_d(rint)

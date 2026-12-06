@@ -24,7 +24,6 @@
 static const float
 one	= 1.0,
 halF[2]	= {0.5,-0.5,},
-huge	= 1.0e+30,
 twom100 = 7.8886090522e-31,      /* 2**-100=0x0d800000 */
 ln2HI[2]   ={ 6.9313812256e-01,		/* 0x3f317180 */
 	     -6.9313812256e-01,},	/* 0xbf317180 */
@@ -72,8 +71,7 @@ expf(float x) /* default IEEE double exp */
         }
         x = hi - lo;
     } else if (hx < 0x34000000) { /* when |x|<2**-23 */
-        if (huge + x > one)
-            return one + x; /* trigger inexact */
+        return __math_inexactf(one + x);
     }
 
     /* x is now in primary range */

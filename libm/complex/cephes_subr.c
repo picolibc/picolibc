@@ -33,6 +33,7 @@
  */
 
 #include "local-complex.h"
+#include "fdlibm.h"
 
 /* calculate cosh and sinh */
 
@@ -53,30 +54,48 @@ _cchsh(double x, double *c, double *s)
     }
 }
 
-/* Program to subtract nearest integer multiple of PI */
+/* Subtract the nearest integer multiple of pi from x */
 
-/* extended precision value of PI: */
-static const double DP1 = 3.14159265160560607910E0;
-static const double DP2 = 1.98418714791870343106E-9;
-static const double DP3 = 1.14423774522196636802E-17;
-#define MACHEP 1.1e-16
+/* pi/2 split into two doubles */
+#define PIO2_HI 0x1.921fb54442d18p+0
+#define PIO2_LO 0x1.1a62633145c07p-54
+
+#define MACHEP  1.1e-16
 
 double
 _redupi(double x)
 {
-    double t;
-    long   i;
+#if __SIZEOF_DOUBLE__ == 4
+    return _redupif(x);
+#else
+    double y[2];
+    int    n;
 
-    t = x / M_PI;
-    if (t >= 0.0)
-        t += 0.5;
-    else
-        t -= 0.5;
+    /* Within (-pi/2, pi/2), x is its own remainder */
+    if (fabs(x) < PIO2_HI)
+        return x;
 
-    i = t; /* the multiple */
-    t = i;
-    t = ((x - t * DP1) - t * DP2) - t * DP3;
-    return t;
+    if (!isfinite(x))
+        return x - x;
+
+    /* x = n * pi/2 + y[0] + y[1], with |y| <= pi/4 */
+    n = __rem_pio2(x, y);
+
+    /*
+     * For odd n, x is pi/2 + y past a multiple of pi; step to the
+     * nearer one
+     */
+    if (n & 1) {
+        if (y[0] > 0) {
+            y[0] -= PIO2_HI;
+            y[1] -= PIO2_LO;
+        } else {
+            y[0] += PIO2_HI;
+            y[1] += PIO2_LO;
+        }
+    }
+    return y[0] + y[1];
+#endif
 }
 
 /* Taylor series expansion for cosh(2y) - cos(2x) */

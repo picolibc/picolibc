@@ -47,7 +47,7 @@ scalbnf(float x, int n)
 #endif
     }
     if (k == 0xff)
-        return x + x;                 /* NaN or Inf */
+        return __math_quietf(x);      /* NaN or Inf */
     if (n > OVERFLOW_INT)             /* in case integer overflow in n+k */
         return __math_oflowf(ix < 0); /*overflow*/
     k = k + n;

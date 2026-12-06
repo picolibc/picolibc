@@ -84,6 +84,8 @@ catanh(double complex z)
 {
     double complex w;
 
-    w = -1.0 * (double complex)I * catan(z * (double complex)I);
+    /* -i * catan(i * z) */
+    w = catan(CMPLX(-cimag(z), creal(z)));
+    w = CMPLX(cimag(w), -creal(w));
     return w;
 }

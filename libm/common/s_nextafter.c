@@ -90,10 +90,14 @@ nextafter64(__float64 x, __float64 y)
 
     if (((ix >= 0x7ff00000) && ((ix - 0x7ff00000) | lx) != 0) || /* x is nan */
         ((iy >= 0x7ff00000) && ((iy - 0x7ff00000) | ly) != 0))   /* y is nan */
-        return x + y;
+        return __math_quiet2_64(x, y);
 
 #ifdef CHECK_EQUAL
+#ifdef __DOUBLE_NOEXCEPT
+    if ((hx == hy && lx == ly) || (ix | lx | iy | ly) == 0) /* x == y without a software compare */
+#else
     if (x == y)
+#endif
         return y; /* x=y, return y */
 #else
     /* Check for X infinity with the correct sign and avoid raising overflow */
@@ -103,7 +107,7 @@ nextafter64(__float64 x, __float64 y)
 
     if ((ix | lx) == 0) {                    /* x == 0 */
         INSERT_WORDS(x, hy & 0x80000000, 1); /* return +-minsubnormal */
-#ifdef EXCEPT
+#if defined(EXCEPT) && !defined(__DOUBLE_NOEXCEPT)
         (void)opt_barrier_float(opt_barrier_float(x) * x);
 #endif
         return x;

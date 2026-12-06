@@ -56,7 +56,7 @@ __float64
 nearbyint64(__float64 x)
 {
     if (isnan(x))
-        return x + x;
+        return __math_quiet64(x);
 #if defined(FE_INEXACT) && !defined(__DOUBLE_NOEXCEPT)
     fenv_t env;
     fegetenv(&env);

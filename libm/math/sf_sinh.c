@@ -55,7 +55,7 @@ sinhf(float x)
     }
 
     /* |x| > overflowthresold, sinh(x) overflow */
-    return __math_oflowf(x < 0);
+    return __math_oflowf(signbit(x));
 }
 
 _MATH_ALIAS_f_f(sinh)

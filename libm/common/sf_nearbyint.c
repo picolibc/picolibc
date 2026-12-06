@@ -17,7 +17,7 @@ float
 nearbyintf(float x)
 {
     if (isnan(x))
-        return x + x;
+        return __math_quietf(x);
 #if defined(FE_INEXACT)
     fenv_t env;
     fegetenv(&env);

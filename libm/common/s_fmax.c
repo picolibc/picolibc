@@ -37,7 +37,11 @@ __float64
 fmax64(__float64 x, __float64 y)
 {
     if (issignaling(x) || issignaling(y))
+#ifdef __DOUBLE_HW
         return x + y;
+#else
+        return __math_quiet64(issignaling(x) ? x : y);
+#endif
 
     if (isnan(x))
         return y;
@@ -45,7 +49,11 @@ fmax64(__float64 x, __float64 y)
     if (isnan(y))
         return x;
 
+#ifdef __DOUBLE_HW
     return x > y ? x : y;
+#else
+    return __math_order64(x) > __math_order64(y) ? x : y;
+#endif
 }
 
 _MATH_ALIAS_d_dd(fmax)

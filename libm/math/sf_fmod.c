@@ -16,16 +16,18 @@
 /*
  * fmodf(x,y)
  * Return x mod y in exact arithmetic
- * Method: shift and subtract
+ * Method: shift and subtract, as in fmod_64.c, with 24-bit significands
  */
 
 #include "fdlibm.h"
 
-static const float one = 1.0,
-                   Zero[] = {
-                       0.0,
-                       -0.0,
-                   };
+#ifndef __FLOAT_NOEXCEPT
+static const float one = 1.0;
+#endif
+static const float Zero[] = {
+    0.0,
+    -0.0,
+};
 
 float
 fmodf(float x, float y)
@@ -40,7 +42,7 @@ fmodf(float x, float y)
 
     /* purge off exception values */
     if (isnan(x) || isnan(y)) /* x or y nan, return nan */
-        return x + y;
+        return __math_quiet2f(x, y);
 
     if (isinf(x)) /* x == inf, domain error */
         return __math_invalidf(x);
@@ -85,6 +87,20 @@ fmodf(float x, float y)
 
     /* fix point fmod */
     n = ix - iy;
+#if defined(__ARM_FEATURE_IDIV) || defined(__riscv_div)
+    /*
+     * With a hardware divide, compute hx * 2^n mod hy eight bits at
+     * a time; the remainder fits in 24 bits, so shifting it by eight
+     * fits in 32.
+     */
+    (void)hz;
+    hx = (__int32_t)((__uint32_t)hx % (__uint32_t)hy);
+    while (n > 0) {
+        i = n < 8 ? n : 8;
+        hx = (__int32_t)(((__uint32_t)hx << i) % (__uint32_t)hy);
+        n -= i;
+    }
+#else
     while (n--) {
         hz = hx - hy;
         if (hz < 0) {
@@ -99,6 +115,7 @@ fmodf(float x, float y)
     if (hz >= 0) {
         hx = hz;
     }
+#endif
 
     /* convert back to floating value and restore the sign */
     if (hx == 0) /* return sign(x)*0 */
@@ -116,7 +133,9 @@ fmodf(float x, float y)
         n = -126 - iy;
         hx >>= n;
         SET_FLOAT_WORD(x, hx | sx);
+#ifndef __FLOAT_NOEXCEPT
         x *= one; /* create necessary signal */
+#endif
     }
     return x; /* exact output */
 }

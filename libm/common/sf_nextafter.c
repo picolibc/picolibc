@@ -45,9 +45,17 @@ nextafterf(float x, float y)
 #endif
 
     if (FLT_UWORD_IS_NAN(ix) || FLT_UWORD_IS_NAN(iy))
+#ifdef __FLOAT_NOEXCEPT
+        return __math_quiet2f(x, y);
+#else
         return clang_barrier_float(x) + y;
+#endif
 #ifdef CHECK_EQUAL
+#ifdef __FLOAT_NOEXCEPT
+    if (hx == hy || (ix | iy) == 0) /* x == y without a software compare */
+#else
     if (x == y)
+#endif
         return y; /* x=y, return y */
 #else
     /* Avoid FE_OVERFLOW when x is infinity */
@@ -56,7 +64,7 @@ nextafterf(float x, float y)
 #endif
     if (FLT_UWORD_IS_ZERO(ix)) { /* x == 0 */
         SET_FLOAT_WORD(x, (hy & 0x80000000) | FLT_UWORD_MIN);
-#ifdef EXCEPT
+#if defined(EXCEPT) && !defined(__FLOAT_NOEXCEPT)
         (void)opt_barrier_float(opt_barrier_float(x) * x);
 #endif
         return x;
@@ -70,14 +78,20 @@ nextafterf(float x, float y)
     } else {                      /* x < 0 */
         if (hy >= 0 || hx > hy) { /* x < y, x -= ulp */
             hx -= 1;
-        } else { /* x > y, x += ulp */
+        } else { /* x > y, |x| += ulp */
             hx += 1;
         }
     }
 #ifdef EXCEPT
     ix = hx & 0x7f800000;
-    if (ix > FLT_UWORD_MAX)
-        return check_oflowf(x + x); /* overflow  */
+    if (ix > FLT_UWORD_MAX) { /* overflow */
+#ifdef __FLOAT_NOEXCEPT
+        SET_FLOAT_WORD(x, hx);
+        return check_oflowf(x);
+#else
+        return check_oflowf(x + x);
+#endif
+    }
 #endif
     SET_FLOAT_WORD(x, hx);
 #ifdef EXCEPT

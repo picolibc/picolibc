@@ -34,7 +34,6 @@
 #
 srcs_math = [
     'k_cos.c',
-    'k_rem_pio2.c',
     'k_sin.c',
     'k_tan.c',
     'kf_cos.c',

@@ -113,7 +113,11 @@ hypot64(__float64 x, __float64 y)
     }
     /* medium size a and b */
     w = a - b;
+#ifdef __DOUBLE_HW
     if (w > b) {
+#else
+    if ((int64_t)asuint64(w) > (int64_t)asuint64(b)) { /* b is not negative */
+#endif
         t1 = 0;
         SET_HIGH_WORD(t1, ha);
         t2 = a - t1;

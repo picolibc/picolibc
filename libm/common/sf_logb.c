@@ -34,13 +34,13 @@ logbf(float x)
     if (FLT_UWORD_IS_SUBNORMAL(hx)) {
         for (ix = -126, hx = lsl(hx, 8); hx > 0; hx = lsl(hx, 1))
             ix -= 1;
-        return (float)ix;
+        return __math_exact_itof(ix);
     } else if (FLT_UWORD_IS_INFINITE(hx))
         return HUGE_VALF; /* x==+|-inf */
     else if (FLT_UWORD_IS_NAN(hx))
-        return x + x;
+        return __math_quietf(x);
     else
-        return (float)((hx >> 23) - 127);
+        return __math_exact_itof((hx >> 23) - 127);
 }
 
 _MATH_ALIAS_f_f(logb)

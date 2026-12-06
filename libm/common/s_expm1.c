@@ -184,7 +184,11 @@ _NAME_64(expm1)(__float64 x)
                 else
                     return (xsb == 0) ? x : _F_64(-1.0); /* exp(+-inf)={inf,-1} */
             }
+#ifdef __DOUBLE_HW
             if (x > o_threshold)
+#else
+            if (!xsb && asuint64(x) > asuint64(o_threshold))
+#endif
                 return __math_oflow(0); /* overflow */
         }
         if (xsb != 0)                          /* x < -56*ln2, return -1.0 with inexact */
@@ -231,7 +235,11 @@ _NAME_64(expm1)(__float64 x)
         if (k == -1)
             return _F_64(0.5) * (x - e) _F_64(-0.5);
         if (k == 1) {
+#ifdef __DOUBLE_HW
             if (x < _F_64(-0.25))
+#else
+            if (asuint64(x) > asuint64(_F_64(-0.25))) /* x < -0.25 */
+#endif
                 return _F_64(-2.0) * (e - (x + _F_64(0.5)));
             else
                 return one + _F_64(2.0) * (x - e);

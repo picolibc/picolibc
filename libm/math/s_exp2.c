@@ -52,12 +52,40 @@ PORTABILITY
 #if __OBSOLETE_MATH_DOUBLE
 #ifdef _NEED_FLOAT64
 
-extern __float64 _pow64(__float64, __float64);
+/* ln 2 split so that a 27-bit value times LN2_HI is exact */
+#define LN2_HI 0x1.62e42f8p-1
+#define LN2_LO 0x1.be8e7bcd5e4f2p-27
 
 __float64 __no_builtin
-exp264(__float64 x) /* wrapper exp2 */
+exp264(__float64 x)
 {
-    return _pow64(2.0, x);
+    uint64_t ux = asuint64(x);
+    uint64_t ax = ux & 0x7fffffffffffffffULL;
+
+    if (ax >= 0x4090000000000000ULL) { /* |x| >= 1024, infinite or NaN */
+        if (ax > 0x7ff0000000000000ULL)
+            return __math_quiet64(x);
+        if (ux == 0x7ff0000000000000ULL)
+            return x; /* exp2(+inf) = +inf */
+        if (ux == 0xfff0000000000000ULL)
+            return 0.0; /* exp2(-inf) = 0 */
+        if (!(ux >> 63))
+            return __math_oflow(0);
+        if (ux >= 0xc090cc0000000000ULL) /* x <= -1075 */
+            return __math_uflow(0);
+    }
+    if (ax < 0x3c90000000000000ULL) /* |x| < 2^-54: exp2(x) rounds to 1 */
+        return 1.0 + x;
+
+    /* x = k + f, |f| <= 1/2, then f ln 2 = hi - lo with hi exact */
+    int       k = (int)(x + ((ux >> 63) ? -0.5 : 0.5));
+    __float64 f = x - (__float64)k;
+    __float64 fa = asfloat64(asuint64(f) & 0xfffffffff8000000ULL);
+    __float64 fb = f - fa;
+    __float64 hi = fa * LN2_HI;
+    __float64 lo = -(fb * LN2_HI + f * LN2_LO);
+
+    return __exp64_kernel(hi, lo, k);
 }
 
 _MATH_ALIAS_d_d(exp2)

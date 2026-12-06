@@ -38,6 +38,14 @@
 
 #ifdef float_t
 
+#if defined(WANT_FLOAT32)
+#define y_to_float(y) int64_to_float(y)
+#elif defined(WANT_FLOAT64)
+#define y_to_float(y) int64_to_float64(y)
+#else
+#define y_to_float(y) ((float_t)(y))
+#endif
+
 float_t
 name(rootn)(float_t x, long long int y)
 {
@@ -100,9 +108,10 @@ name(rootn)(float_t x, long long int y)
     float_t abs_x = name(fabs)(x);
 
     if (y >= 4 * FLOAT_MAX_EXP || y <= -4 * FLOAT_MAX_EXP) {
-        ret = name(pow)(abs_x, float_f(1.0) / y);
+        ret = name(pow)(abs_x, float_f(1.0) / y_to_float(y));
     } else {
-        ff_t    quo = ff_div_f(f_to_ff(1), y);
+        /* y fits in 32 bits here */
+        ff_t    quo = ff_div_f(f_to_ff(1), (float_t)(int32_t)y);
         float_t ret_h = name(pow)(abs_x, quo.hi);
         float_t ret_l = name(pow)(abs_x, quo.lo);
         ret = ret_h * ret_l;

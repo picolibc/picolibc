@@ -39,7 +39,7 @@
 #endif
 
 #include "local-stdio.h"
-#include "../../libm/common/math_config.h"
+#include "math_config.h"
 #include "../stdlib/local.h"
 
 /*

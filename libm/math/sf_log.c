@@ -56,7 +56,7 @@ logf(float x)
     k += (i >> 23);
     f = x - (float)1.0;
     if ((0x007fffff & (15 + ix)) < 16) { /* |f| < 2**-20 */
-        if (f == zero) {
+        if (ix == 0) {                   /* f == 0 */
             if (k == 0)
                 return zero;
             else {
@@ -64,7 +64,7 @@ logf(float x)
                 return dk * ln2_hi + dk * ln2_lo;
             }
         }
-        R = f * f * ((float)0.5 - (float)0.33333333333333333 * f);
+        R = f * f * ((float)0.5 - 0.33333333333333333f * f);
         if (k == 0)
             return f - R;
         else {
