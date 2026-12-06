@@ -41,12 +41,23 @@
 #define likely(x)   __builtin_expect(x, 1)
 #define unlikely(x) __builtin_expect(x, 0)
 
+/*
+ * __float64 is the binary64 format, double where that is binary64, else
+ * long double, and _NEED_FLOAT64 says there is one; __HAVE_HW_FLOAT64
+ * when it is in hardware
+ */
 #if __SIZEOF_DOUBLE__ == 8
 typedef double __float64;
 #define _NEED_FLOAT64
+#ifdef __HAVE_HW_DOUBLE
+#define __HAVE_HW_FLOAT64
+#endif
 #elif __SIZEOF_LONG_DOUBLE__ == 8
 typedef long double __float64;
 #define _NEED_FLOAT64
+#ifdef __HAVE_HW_LONG_DOUBLE
+#define __HAVE_HW_FLOAT64
+#endif
 #endif
 
 /* the bits of a float, through memory so signaling NaNs stay quiet */

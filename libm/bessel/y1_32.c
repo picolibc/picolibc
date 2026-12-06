@@ -37,8 +37,8 @@
 #define WANT_FLOAT32
 #include "local-math.h"
 
-#if defined(float_t)                                                                         \
-    && !(__SIZEOF_DOUBLE__ == 8 && (defined(__HAVE_HW_DOUBLE) || !defined(__HAVE_HW_FLOAT)))
+#if defined(float_t)                                                                          \
+    && !(defined(_NEED_FLOAT64) && (defined(__HAVE_HW_FLOAT64) || !defined(__HAVE_HW_FLOAT)))
 
 #include "bessel.h"
 

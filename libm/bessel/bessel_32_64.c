@@ -38,8 +38,8 @@
 #include "local-math.h"
 #include "bessel_fixed.h"
 
-#if defined(float_t) && defined(HAVE_FLOAT32) && __SIZEOF_DOUBLE__ == 8 \
-    && (defined(__HAVE_HW_DOUBLE) || !defined(__HAVE_HW_FLOAT))
+#if defined(float_t) && defined(HAVE_FLOAT32) && defined(_NEED_FLOAT64) \
+    && (defined(__HAVE_HW_FLOAT64) || !defined(__HAVE_HW_FLOAT))
 
 #include "../trigonometric/rem_pio2_64.h"
 #include "../trigonometric/sin_kernel_64.h"
