@@ -57,7 +57,7 @@ llround64(__float64 x)
                 | ((long long int)lsw << (exponent_less_1023 - 52));
         else {
             /* 64bit longlong: exponent_less_1023 in [20,51] */
-            unsigned int tmp = lsw
+            __uint32_t tmp = lsw
                 /* 64bit longlong: shift amt in [0,31] */
                 + (0x80000000 >> (exponent_less_1023 - 20));
             if (tmp < lsw)
