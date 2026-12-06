@@ -41,31 +41,43 @@
 #include <string.h>
 
 /*
- * Check at run time whether each type keeps subnormal values. Some
- * targets have none (RX), and some flush them to zero when configured
- * that way (x86 SSE with FTZ and DAZ). Tests use these to skip cases
- * which need them.
+ * Check whether each type keeps subnormal values: not where float.h
+ * says so (RX with the FPU), and otherwise at run time, for hardware
+ * set to flush them to zero (x86 SSE with FTZ and DAZ). Tests use
+ * these to skip cases which need them.
  */
 
 static inline int
 float_has_denorm(void)
 {
+#if defined(FLT_HAS_SUBNORM) && FLT_HAS_SUBNORM == 0
+    return 0;
+#else
     volatile float min = FLT_MIN;
     return min / 2 != 0;
+#endif
 }
 
 static inline int
 double_has_denorm(void)
 {
+#if defined(DBL_HAS_SUBNORM) && DBL_HAS_SUBNORM == 0
+    return 0;
+#else
     volatile double min = DBL_MIN;
     return min / 2 != 0;
+#endif
 }
 
 static inline int
 long_double_has_denorm(void)
 {
+#if defined(LDBL_HAS_SUBNORM) && LDBL_HAS_SUBNORM == 0
+    return 0;
+#else
     volatile long double min = LDBL_MIN;
     return min / 2 != 0;
+#endif
 }
 
 /*
