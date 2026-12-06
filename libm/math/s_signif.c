@@ -24,6 +24,9 @@
 __float64
 significand64(__float64 x)
 {
+    /* ilogb of zero, infinity and NaN is out of range for the negation */
+    if (x == 0 || !isfinite(x))
+        return x + x;
     return scalbn64(x, -ilogb64(x));
 }
 

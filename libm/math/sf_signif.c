@@ -18,6 +18,9 @@
 float
 significandf(float x)
 {
+    /* ilogb of zero, infinity and NaN is out of range for the negation */
+    if (x == 0 || !isfinite(x))
+        return x + x;
     return scalbnf(x, -ilogbf(x));
 }
 

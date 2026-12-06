@@ -36,5 +36,8 @@
 long double
 significandl(long double x)
 {
+    /* ilogb of zero, infinity and NaN is out of range for the negation */
+    if (x == 0 || !isfinite(x))
+        return x + x;
     return scalbnl(x, -ilogbl(x));
 }
