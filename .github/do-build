@@ -23,7 +23,7 @@ case "$TARGET" in
         done
         ;;
     *clang-avr*)
-        for p in "$TOP"/meson-stable/bin "$TOP"/*avr*/bin; do
+        for p in "$TOP"/meson-stable/bin; do
             [ -d "$p" ] && PATH="$p":$PATH
         done
         ;;

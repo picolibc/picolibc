@@ -10,6 +10,9 @@ lib32gcc-16-dev
 gcc-i686-linux-gnu
 libc6-dev-i386-cross
 gcc-arm-none-eabi
+gcc-avr
+binutils-avr
+avr-libc
 gcc-riscv64-unknown-elf
 gcc-aarch64-linux-gnu
 libc6-dev-arm64-cross
