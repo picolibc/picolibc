@@ -41,15 +41,12 @@ picolibc_sources(
   s_modf.c
   s_scalbn.c
   s_cbrt.c
-  s_exp10.c
-  s_expm1.c
   s_ilogb.c
   s_infinity.c
   s_isinf.c
   s_isnan.c
   s_issignaling.c
   s_llogb.c
-  s_log1p.c
   s_nan.c
   s_nextafter.c
   s_nextup.c
@@ -57,7 +54,6 @@ picolibc_sources(
   s_pow10.c
   s_rint.c
   s_logb.c
-  s_log2.c
   s_fdim.c
   s_fmax.c
   s_fmin.c
@@ -95,8 +91,6 @@ picolibc_sources(
   sf_modf.c
   sf_scalbn.c
   sf_cbrt.c
-  sf_exp10.c
-  sf_expm1.c
   sf_getpayload.c
   sf_ilogb.c
   sf_infinity.c
@@ -104,7 +98,6 @@ picolibc_sources(
   sf_isnan.c
   sf_issignaling.c
   sf_llogb.c
-  sf_log1p.c
   sf_nan.c
   sf_nextafter.c
   sf_nextdown.c
@@ -141,7 +134,6 @@ picolibc_sources(
   math_errf_check_uflowf.c
   copysignl.c
   frexpl.c
-  exp10l.c
   fabsl.c
   frexpl.c
   math_inexactl.c
@@ -151,3 +143,16 @@ picolibc_sources(
   sl_iseqsig.c
   sl_issignaling.c
   )
+
+if(NOT MATH_TWO)
+  picolibc_sources(
+    s_log1p.c
+    s_log2.c
+    sf_log1p.c
+    s_exp10.c
+    s_expm1.c
+    sf_exp10.c
+    sf_expm1.c
+    exp10l.c
+    )
+endif()

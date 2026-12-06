@@ -167,6 +167,8 @@ foreach file : srcs_common
     message('libm/common/' + file + ': machine overrides generic')
   elif s_file in srcs_libm_machine
     message('libm/common/' + s_file + ': machine overrides generic')
+  elif math_two and file in srcs_math_two_replaces
+    message('libm/common/' + file + ': replaced by math_two')
   else
     srcs_common_use += file
   endif

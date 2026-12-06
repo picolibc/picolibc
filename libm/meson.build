@@ -49,7 +49,27 @@ else
   srcs_libm_machine = []
 endif
 
-inc = [include_directories('common'), include_directories('math_two'), inc]
+inc = [include_directories('common'), include_directories('math_two/include'), inc]
+
+# Sources replaced by the math_two functions
+math_two = get_option('math-two')
+srcs_math_two_replaces = [
+  's_exp.c', 's_exp2.c', 's_sinh.c', 's_cosh.c', 's_tanh.c',
+  'sf_exp.c', 'sf_exp2.c', 'sf_sinh.c', 'sf_cosh.c', 'sf_tanh.c',
+  's_exp10.c', 's_expm1.c', 'sf_exp10.c', 'sf_expm1.c', 'exp10l.c',
+  'e_expl.c', 's_exp2l.c', 's_expm1l.c', 'e_sinhl.c', 'e_coshl.c', 's_tanhl.c',
+  's_cos.c', 's_sin.c', 's_sincos.c', 's_tan.c',
+  'sf_cos.c', 'sf_sin.c', 'sf_sincos.c', 'sf_tan.c',
+  's_cosl.c', 's_sincosl.c', 's_sinl.c', 's_tanl.c',
+  's_acos.c', 's_asin.c', 's_atan.c', 's_atan2.c', 'sf_acos.c', 'sf_asin.c', 'sf_atan.c', 'sf_atan2.c',
+  'e_acosl.c', 'e_asinl.c', 'e_atan2l.c', 's_atanl.c',
+  's_log.c', 's_log10.c', 'sf_log.c', 'sf_log10.c', 'sf_log2.c',
+  's_log1p.c', 's_log2.c', 'sf_log1p.c',
+  'e_log10l.c', 'e_log2l.c', 'e_logl.c', 's_log1pl.c',
+  's_erf.c', 'sf_erf.c', 's_erfl.c',
+  's_lgamma.c', 'sf_lgamma.c', 'sr_lgamma.c', 'srf_lgamma.c', 'e_lgammal.c', 'e_lgammal_r.c',
+  's_tgamma.c', 'sf_tgamma.c', 'e_tgammal.c',
+]
 
 foreach libdir : libdirs
   subdir(libdir)

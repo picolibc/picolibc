@@ -53,6 +53,7 @@ srcs_math = [
     's_erf.c',
     's_exp.c',
     's_exp2.c',
+    's_exp2_mant.c',
     's_fabs.c',
     's_floor.c',
     's_fmod.c',
@@ -126,6 +127,8 @@ foreach file : srcs_math
     message('libm/math/' + file + ': machine overrides generic')
   elif s_file in srcs_libm_machine
     message('libm/math/' + s_file + ': machine overrides generic')
+  elif math_two and file in srcs_math_two_replaces
+    message('libm/math/' + file + ': replaced by math_two')
   else
     srcs_math_use += file
   endif

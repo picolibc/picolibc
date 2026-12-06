@@ -35,8 +35,6 @@
 picolibc_sources(
   e_acoshl.c
   e_atanhl.c
-  e_coshl.c
-  e_expl.c
   e_fmodl.c
   e_hypotl.c
   e_lgammal_r.c
@@ -54,13 +52,12 @@ picolibc_sources(
   s_asinhl.c
   s_ceill.c
   s_copysignl.c
-  s_erfl.c
   s_exp2l.c
   s_expm1l.c
+  s_erfl.c
   s_floorl.c
   s_fpclassifyl.c
   s_getpayloadl.c
-  s_log1pl.c
   s_modfl.c
   s_nanl.c
   s_nextafterl.c
@@ -70,19 +67,16 @@ picolibc_sources(
   s_nexttowardf.c
   s_remquol.c
   s_significandl.c
-  s_tanhl.c
   s_truncl.c
+  e_lgammal.c
   e_acosl.c
   e_asinl.c
   e_atan2l.c
-  e_lgammal.c
   e_remainderl.c
   e_sqrtl.c
   polevll.c
-  s_atanl.c
   s_ilogbl.c
   s_cbrtl.c
-  s_cosl.c
   s_fabsl.c
   s_fdiml.c
   s_finitel.c
@@ -105,9 +99,6 @@ picolibc_sources(
   s_scalblnl.c
   s_scalbnl.c
   s_signbitl.c
-  s_sincosl.c
-  s_sinl.c
-  s_tanl.c
   math_errl_check_oflowl.c
   math_errl_check_uflowl.c
   math_errl_divzerol.c
@@ -116,3 +107,30 @@ picolibc_sources(
   math_errl_uflowl.c
   math_errl_with_errnol.c
   )
+
+if(NOT MATH_TWO)
+  picolibc_sources(
+    e_acosl.c
+    e_asinl.c
+    e_atan2l.c
+    s_atanl.c
+    e_log10l.c
+    e_log2l.c
+    e_logl.c
+    s_log1pl.c
+    e_lgammal_r.c
+    e_tgammal.c
+    e_lgammal.c
+    s_erfl.c
+    e_sinhl.c
+    e_coshl.c
+    s_tanhl.c
+    e_expl.c
+    s_exp2l.c
+    s_expm1l.c
+    s_cosl.c
+    s_sincosl.c
+    s_sinl.c
+    s_tanl.c
+    )
+endif()
