@@ -112,6 +112,18 @@ foreach(test IN LISTS tests_fail)
   set_tests_properties(${test} PROPERTIES WILL_FAIL ON)
 endforeach()
 
+# With hardware float, float math must not use software double or
+# 64-bit integer to float conversions (likewise double with hardware
+# double)
+if(CMAKE_NM)
+  add_test(
+    NAME check-soft-fp
+    COMMAND "${PICOLIBC_SCRIPTS}/check-soft-fp" ${CMAKE_NM} $<TARGET_FILE:c>
+            -- ${CMAKE_C_COMPILER} ${TARGET_COMPILE_OPTIONS}
+    )
+  set_tests_properties(check-soft-fp PROPERTIES SKIP_RETURN_CODE 77)
+endif()
+
 add_subdirectory(test-ctype)
 add_subdirectory(test-math)
 add_subdirectory(test-monetary)
