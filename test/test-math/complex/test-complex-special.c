@@ -48,12 +48,22 @@ static int errors;
 
 #define SAME(r, w, s) (isnan(w) ? isnan(r) : (r) == (w) && (!(s) || !signbit(r) == !signbit(w)))
 
+/*
+ * gcc can rematerialize a zero want as fldi0 after a call, while the sh
+ * FPU is in double precision mode where fldi0 is illegal
+ */
+#ifdef __sh__
+#define WANT_VOLATILE volatile
+#else
+#define WANT_VOLATILE
+#endif
+
 #define CHECKS_(type, func, re, im, want_re, want_im, s)                                       \
     do {                                                                                       \
         type _Complex z = __builtin_complex((type)(re), (type)(im));                           \
         type _Complex r = func(z);                                                             \
-        type r_re = __real__ r, r_im = __imag__ r;                                             \
-        type w_re = (type)(want_re), w_im = (type)(want_im);                                   \
+        type               r_re = __real__ r, r_im = __imag__ r;                               \
+        WANT_VOLATILE type w_re = (type)(want_re), w_im = (type)(want_im);                     \
         if (!(s)) {                                                                            \
             r_re = r_re < 0 ? -r_re : r_re;                                                    \
             r_im = r_im < 0 ? -r_im : r_im;                                                    \
