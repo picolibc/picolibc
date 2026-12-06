@@ -1234,7 +1234,10 @@ special_result(poly y, int i)
 	return (result_t) { .r = special_arg(v, i) };
 }
 
-/* REAL(...) for an argument, or a result when 'result' is set */
+/*
+ * REAL(...) for an argument, or a result when 'result' is set. A
+ * string is a C expression for every format
+ */
 string
 special_real(poly x, bool result)
 {
@@ -1243,6 +1246,10 @@ special_real(poly x, bool result)
 			for (int i = 0; i < nformat; i++) {
 				if (i > 0)
 					printf(", ");
+				if (is_string(x)) {
+					printf("%s", x);
+					continue;
+				}
 				real v = special_value(x, i);
 				if (result && !is_snan(v))
 					print_one_result(special_result(x, i), i);

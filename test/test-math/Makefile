@@ -135,8 +135,11 @@ COMPARISON = \
 
 CLASSIFICATION = \
 	classification/test-finite.h \
+	classification/test-fpclassify.h \
+	classification/test-isfinite.h \
 	classification/test-isinf.h \
-	classification/test-isnan.h
+	classification/test-isnan.h \
+	classification/test-isnormal.h
 
 BESSEL = \
 	bessel/test-j0.h \
@@ -191,7 +194,10 @@ FORMAT_FILES = \
 	max_min/test-fminimum-mag.h \
 	max_min/test-fminimum-mag-num.h \
 	max_min/test-fminimum-num.h \
-	fma/test-fma-special.h
+	fma/test-fma-special.h \
+	classification/test-fpclassify.h \
+	classification/test-isfinite.h \
+	classification/test-isnormal.h
 
 .DELETE_ON_ERROR:
 

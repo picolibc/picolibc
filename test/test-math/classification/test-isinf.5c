@@ -43,9 +43,27 @@ isinf(real x)
 	return 0;
 }
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	/* with the 68881, these long double signaling NaN arguments raise FE_INVALID */
+	special_if("!defined(SKIP_SNAN_CHECKS) || SPECIAL_FORMAT != 80", void func() { special_real_one(snan_arg, plus_zero, 0, 0, 0); });
+	special_real_one(nan_arg, plus_zero, 0, 0, 0);
+	special_real_one(plus_inf, 1, 0, 0, 0);
+	special_real_one(minus_inf, 1, 0, 0, 0);
+	special_real_one(plus_zero, plus_zero, 0, 0, 0);
+	special_real_one(minus_zero, plus_zero, 0, 0, 0);
+	special_real_one(min_arg, plus_zero, 0, 0, 0);
+	special_real_one(-min_arg, plus_zero, 0, 0, 0);
+	special_real_one(2, plus_zero, 0, 0, 0);
+	special_real_one(-2, plus_zero, 0, 0, 0);
+}
+
 void
 main()
 {
+	specials();
 	real[*] edges = edge_values();
 	for (int i = 0; i < dim(edges); i++)
 		compute_real_one(edges[i], isinf);

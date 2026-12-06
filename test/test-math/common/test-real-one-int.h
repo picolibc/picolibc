@@ -56,6 +56,21 @@
 
 typedef TEST_INT_TYPE test_int_t;
 
+/* TEST_FUNC_MACRO tests the type-generic macro TEST_FUNC instead of the functions */
+#ifdef TEST_FUNC_MACRO
+#define TEST_CALL(f, x) TEST_FUNC(x)
+#else
+#define TEST_CALL(f, x) (f)(x)
+#endif
+
+/* The argument type of each variant, which matters to TEST_FUNC_MACRO */
+#define SPECIAL_CAST32(x)  (x)
+#define SPECIAL_CAST32D(x) ((double)(x))
+#define SPECIAL_CAST64(x)  (x)
+#define SPECIAL_CAST64L(x) ((long double)(x))
+#define SPECIAL_CAST80(x)  (x)
+#define SPECIAL_CAST128(x) (x)
+
 #ifdef TEST_INT_BOOL
 #define INT_RESULT(r) ((test_int_t)((r) != 0))
 #else
@@ -143,7 +158,7 @@ want_special_int(bool nan, int inf, bool in_range, int sign, test_int_t value, t
                                 _w < 0 ? -1 : 1, _in_range ? (test_int_t)_w : 0, &_want);         \
         errno = 0;                                                                                \
         feclearexcept(FE_ALL_EXCEPT);                                                             \
-        test_int_t _got = INT_RESULT((func)(_x));                                                 \
+        test_int_t _got = INT_RESULT(TEST_CALL(func, SPECIAL_CAST##T(_x)));                       \
         int        _exc = fetestexcept(TEST_EXCEPT);                                              \
         int        _err = errno;                                                                  \
         int _bad = check_except(_exc, _err, v->exc, SPECIAL_ERRNO(v->err), v->flags, NOEXCEPT##T, \
@@ -209,7 +224,7 @@ test_binary32(void)
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
                       in_range ? (test_int_t)y : 0, &want))
             continue;
-        test_int_t got = INT_RESULT((TEST_FUNC_32)(x));
+        test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_32, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
@@ -285,7 +300,7 @@ test_binary64(void)
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
                       in_range ? (test_int_t)y : 0, &want))
             continue;
-        test_int_t got = INT_RESULT((TEST_FUNC_64)(x));
+        test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_64, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
@@ -363,7 +378,7 @@ test_binary80(void)
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
                       in_range ? (test_int_t)y : 0, &want))
             continue;
-        test_int_t got = INT_RESULT((TEST_FUNC_80)(x));
+        test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_80, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
@@ -436,7 +451,7 @@ test_binary128(void)
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
                       in_range ? (test_int_t)y : 0, &want))
             continue;
-        test_int_t got = INT_RESULT((TEST_FUNC_128)(x));
+        test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_128, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;

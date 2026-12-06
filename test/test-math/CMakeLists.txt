@@ -189,8 +189,11 @@ set(tests_comparison
 
 set(tests_classification
   test-finite
+  test-fpclassify
+  test-isfinite
   test-isinf
   test-isnan
+  test-isnormal
 )
 
 set(tests_bessel
