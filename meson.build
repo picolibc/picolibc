@@ -919,7 +919,32 @@ init_section_template = '''
 	} >@2@ AT>@2@ :@3@
 '''
 
-foreach params : [default_target] + targets
+# avr's separate program and data spaces, numbered .init/.fini
+# sections and per-architecture memory need their own script; crt0
+# tells it the architecture, so one script serves every multilib.
+# Code can't run from RAM, so there are no noflash variants.
+ld_targets = [default_target] + targets
+if host_cpu_family == 'avr'
+  ld_targets = []
+
+  avr_ld_data = configuration_data()
+  avr_ld_data.set('STACK', stack_symbol)
+  avr_ld_data.set('DEFAULT_STACK_SIZE', meson.get_external_property('default_stack_size', '0x200'))
+  avr_ld_data.set('INITFINI', get_option('initfini-array') ? '' : ld_comment)
+  avr_ld_data.set('NOINITFINI', get_option('initfini-array') ? ld_comment : '')
+
+  foreach ld_file : ['picolibc.ld', 'picolibcpp.ld']
+    set_variable(ld_file.underscorify(),
+                 configure_file(input: 'picolibc-avr.ld.in',
+                                output: ld_file,
+                                configuration: avr_ld_data,
+                                install: really_install,
+                                install_dir: lib_dir))
+  endforeach
+  picolibc_noflash_ld = picolibc_ld
+endif
+
+foreach params : ld_targets
 
   target = params['name']
   target_dir = params['dir']

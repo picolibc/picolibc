@@ -1,0 +1,335 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+ * avr layout, following avr-ld's emulation scripts: code and
+ * constants in flash from 0, RAM at 0x800000 + its start in the data
+ * space. One script serves every architecture: crt0 defines
+ * __avr_arch (__AVR_ARCH__) and __avr_pm_base (where flash appears
+ * in the data space on avrxmega3 and avrtiny, 0 elsewhere), which
+ * select avr-ld's defaults below. Device specs move .data with
+ * -Tdata; the region symbols can be set with --defsym as for avr-ld:
+ *
+ *	__TEXT_REGION_LENGTH__	flash size
+ *	__DATA_REGION_ORIGIN__	RAM start (0x800000 + address)
+ *	__DATA_REGION_LENGTH__	RAM size
+ *	__RODATA_PM_OFFSET__	flash address in the data space, 0
+ *				to keep .rodata in RAM
+ *
+ * The defaults cover the largest part of each architecture. When
+ * __DATA_REGION_LENGTH__ or __stack is given, crt0 points SP at the
+ * end of RAM; otherwise it leaves the reset value (RAMEND). The heap
+ * runs from the end of .noinit to the end of RAM less __stack_size
+ * (default @DEFAULT_STACK_SIZE@ bytes or a quarter of RAM), so
+ * programs using malloc on parts smaller than the default should set
+ * __DATA_REGION_LENGTH__.
+ */
+
+ENTRY(__vectors)
+
+HIDDEN(__avr_arch_ = DEFINED(__avr_arch) ? __avr_arch : 0);
+HIDDEN(__avr_ram_given_ = DEFINED(__DATA_REGION_LENGTH__) || DEFINED(@STACK@));
+
+__TEXT_REGION_ORIGIN__ = DEFINED(__TEXT_REGION_ORIGIN__) ? __TEXT_REGION_ORIGIN__ : 0;
+__TEXT_REGION_LENGTH__ = DEFINED(__TEXT_REGION_LENGTH__) ? __TEXT_REGION_LENGTH__ :
+	__avr_arch_ == 100 ? 4K :
+	(__avr_arch_ == 2 || __avr_arch_ == 25 || __avr_arch_ == 4) ? 8K :
+	__avr_arch_ == 35 ? 64K :
+	(__avr_arch_ == 6 || __avr_arch_ > 100) ? 1024K : 128K;
+__DATA_REGION_ORIGIN__ = DEFINED(__DATA_REGION_ORIGIN__) ? __DATA_REGION_ORIGIN__ :
+	__avr_arch_ == 100 ? 0x800040 :
+	__avr_arch_ > 100 ? 0x802000 :
+	__avr_arch_ == 6 ? 0x800200 :
+	__avr_arch_ == 51 ? 0x800100 : 0x800060;
+__RODATA_PM_OFFSET__ = DEFINED(__RODATA_PM_OFFSET__) ? __RODATA_PM_OFFSET__ :
+	DEFINED(__avr_pm_base) ? __avr_pm_base : 0;
+/* RAM ends below flash where flash is in the data space, else at 64 KB */
+__DATA_REGION_LENGTH__ = DEFINED(__DATA_REGION_LENGTH__) ? __DATA_REGION_LENGTH__ :
+	__avr_arch_ == 100 ? 0x100 :
+	(__RODATA_PM_OFFSET__ != 0 ? 0x800000 + __RODATA_PM_OFFSET__ : 0x810000) - __DATA_REGION_ORIGIN__;
+__EEPROM_REGION_LENGTH__ = DEFINED(__EEPROM_REGION_LENGTH__) ? __EEPROM_REGION_LENGTH__ : 64K;
+__FUSE_REGION_LENGTH__ = DEFINED(__FUSE_REGION_LENGTH__) ? __FUSE_REGION_LENGTH__ : 1K;
+__LOCK_REGION_LENGTH__ = DEFINED(__LOCK_REGION_LENGTH__) ? __LOCK_REGION_LENGTH__ : 1K;
+__SIGNATURE_REGION_LENGTH__ = DEFINED(__SIGNATURE_REGION_LENGTH__) ? __SIGNATURE_REGION_LENGTH__ : 1K;
+__USER_SIGNATURE_REGION_LENGTH__ = DEFINED(__USER_SIGNATURE_REGION_LENGTH__) ? __USER_SIGNATURE_REGION_LENGTH__ : 1K;
+
+MEMORY
+{
+	text   (rx)   : ORIGIN = __TEXT_REGION_ORIGIN__, LENGTH = __TEXT_REGION_LENGTH__
+	data   (rw!x) : ORIGIN = __DATA_REGION_ORIGIN__, LENGTH = __DATA_REGION_LENGTH__
+	eeprom (rw!x) : ORIGIN = 0x810000, LENGTH = __EEPROM_REGION_LENGTH__
+	fuse      (rw!x) : ORIGIN = 0x820000, LENGTH = __FUSE_REGION_LENGTH__
+	lock      (rw!x) : ORIGIN = 0x830000, LENGTH = __LOCK_REGION_LENGTH__
+	signature (rw!x) : ORIGIN = 0x840000, LENGTH = __SIGNATURE_REGION_LENGTH__
+	user_signatures (rw!x) : ORIGIN = 0x850000, LENGTH = __USER_SIGNATURE_REGION_LENGTH__
+}
+
+SECTIONS
+{
+	.text : {
+		KEEP(*(.vectors))
+
+		/* data read with LPM, which reaches only the first 64 KB */
+		__progmem_start = . ;
+		*(.progmem)
+		*(.progmem.*)
+		__progmem_end = . ;
+		ASSERT (__progmem_start == __progmem_end || __progmem_end <= 0x10000,
+			".progmem section exceeds 0x10000");
+
+		/*
+		 * Stubs reaching code above 128 KB through 16-bit function
+		 * pointers, which must stay in the first 128 KB
+		 */
+		. = ALIGN(2);
+		__trampolines_start = . ;
+		*(.trampolines)
+		*(.trampolines*)
+		__trampolines_end = . ;
+		. = ALIGN(2);
+		*(.lowtext)
+		*(.lowtext*)
+@NOINITFINI@
+@NOINITFINI@		/* constructor and destructor tables for libgcc */
+@NOINITFINI@		__ctors_start = . ;
+@NOINITFINI@		KEEP(*(SORT(.ctors.*)))
+@NOINITFINI@		KEEP(*(.ctors))
+@NOINITFINI@		__ctors_end = . ;
+@NOINITFINI@		__dtors_start = . ;
+@NOINITFINI@		KEEP(*(SORT(.dtors.*)))
+@NOINITFINI@		KEEP(*(.dtors))
+@NOINITFINI@		__dtors_end = . ;
+
+		/* startup runs through .init0 to .init9 */
+		KEEP (*(.init0))
+		KEEP (*(.init1))
+		KEEP (*(.init2))
+		KEEP (*(.init3))
+		KEEP (*(.init4))
+		KEEP (*(.init5))
+		KEEP (*(.init6))
+		KEEP (*(.init7))
+		KEEP (*(.init8))
+		KEEP (*(.init9))
+		*(.text)
+		. = ALIGN(2);
+		*(.text.*)
+		. = ALIGN(2);
+		/* _exit runs through .fini9 to .fini0 */
+		KEEP (*(.fini9))
+		KEEP (*(.fini8))
+		KEEP (*(.fini7))
+		KEEP (*(.fini6))
+		KEEP (*(.fini5))
+		KEEP (*(.fini4))
+		KEEP (*(.fini3))
+		KEEP (*(.fini2))
+		KEEP (*(.fini1))
+		KEEP (*(.fini0))
+		*(.gnu.linkonce.t*)
+		*(.hightext)
+		*(.hightext*)
+		*(.progmemx)
+		*(.progmemx.*)
+		. = ALIGN(2);
+		/* tablejump arrays; jmp/call within aren't relaxed */
+		*(.jumptables)
+		*(.jumptables*)
+		_etext = . ;
+	} > text
+
+	.data : {
+		PROVIDE (__data_start = .) ;
+		*(.data)
+		*(.data*)
+		*(.gnu.linkonce.d*)
+		. = ALIGN(2);
+	} > data AT> text
+
+	/*
+	 * Constants. Where flash shows up in the data space (avrxmega3,
+	 * avrtiny) they stay there, otherwise they go to RAM after .data
+	 * and are copied with it. The constructor and destructor tables
+	 * come along, as __libc_init_array and __libc_fini_array read
+	 * them through data pointers.
+	 */
+	HIDDEN(__avr_rodata_in_ram_ = __RODATA_PM_OFFSET__ == 0);
+	.rodata (__avr_rodata_in_ram_ ? ADDR(.data) + SIZEOF(.data) :
+		 LOADADDR(.data) + SIZEOF(.data) + __RODATA_PM_OFFSET__) :
+		AT(LOADADDR(.data) + SIZEOF(.data)) {
+		*(.rodata)
+		*(.rodata*)
+		*(.gnu.linkonce.r*)
+@INITFINI@
+@INITFINI@		. = ALIGN(2);
+@INITFINI@		PROVIDE_HIDDEN ( __preinit_array_start = . );
+@INITFINI@		PROVIDE_HIDDEN ( __bothinit_array_start = . );
+@INITFINI@		KEEP (*(.preinit_array))
+@INITFINI@		PROVIDE_HIDDEN ( __preinit_array_end = . );
+@INITFINI@
+@INITFINI@		PROVIDE_HIDDEN ( __init_array_start = . );
+@INITFINI@		KEEP (*(SORT_BY_INIT_PRIORITY(.init_array.*) SORT_BY_INIT_PRIORITY(.ctors.*)))
+@INITFINI@		KEEP (*(.init_array .ctors))
+@INITFINI@		PROVIDE_HIDDEN ( __init_array_end = . );
+@INITFINI@		PROVIDE_HIDDEN ( __bothinit_array_end = . );
+@INITFINI@
+@INITFINI@		PROVIDE_HIDDEN ( __fini_array_start = . );
+@INITFINI@		KEEP (*(SORT_BY_INIT_PRIORITY(.fini_array.*) SORT_BY_INIT_PRIORITY(.dtors.*)))
+@INITFINI@		KEEP (*(.fini_array .dtors))
+@INITFINI@		KEEP (*(.fini_array*))
+@INITFINI@		PROVIDE_HIDDEN ( __fini_array_end = . );
+		. = ALIGN(2);
+	}
+
+	_edata = __avr_rodata_in_ram_ ? ADDR(.rodata) + SIZEOF(.rodata) : ADDR(.data) + SIZEOF(.data);
+	PROVIDE (__data_end = _edata) ;
+	__data_load_start = LOADADDR(.data);
+	__data_load_end = __data_load_start + _edata - ADDR(.data);
+	__rodata_load_start = LOADADDR(.rodata);
+	__rodata_load_end = __rodata_load_start + SIZEOF(.rodata);
+	ASSERT (__avr_rodata_in_ram_ || ADDR(.rodata) + SIZEOF(.rodata) <= 0x810000,
+		".rodata exceeds the flash visible in the data space")
+
+	.bss (_edata) (NOLOAD) : {
+		PROVIDE (__bss_start = .) ;
+		*(.bss)
+		*(.bss*)
+		*(.gnu.linkonce.b*)
+		*(COMMON)
+		PROVIDE (__bss_end = .) ;
+	} > data
+
+	/* global data not cleared at reset */
+	.noinit (NOLOAD) : {
+		PROVIDE (__noinit_start = .) ;
+		*(.noinit .noinit.* .gnu.linkonce.n.*)
+		PROVIDE (__noinit_end = .) ;
+		_end = . ;
+	} > data
+
+	/* the heap fills RAM up to the stack */
+	PROVIDE (__heap_start = _end) ;
+	HIDDEN(__avr_ram_end_ = __DATA_REGION_ORIGIN__ + __DATA_REGION_LENGTH__);
+	PROVIDE (@STACK@ = __avr_ram_given_ ? __avr_ram_end_ - 1 : 0) ;
+	PROVIDE (__heap_end = __avr_ram_end_ - (DEFINED(@STACK@_size) ? @STACK@_size :
+						 MIN(@DEFAULT_STACK_SIZE@, __DATA_REGION_LENGTH__ / 4))) ;
+	ASSERT (__heap_end >= __heap_start, "no room for the stack in RAM")
+
+	__flmap_init_label = DEFINED(__flmap_noinit_start) ? __flmap_noinit_start : 0 ;
+	__flmap = DEFINED(__flmap) ? __flmap : 0 ;
+
+	.eeprom : {
+		KEEP(*(.eeprom*))
+		__eeprom_end = . ;
+	} > eeprom
+
+	.fuse : {
+		KEEP(*(.fuse))
+		KEEP(*(.lfuse))
+		KEEP(*(.hfuse))
+		KEEP(*(.efuse))
+	} > fuse
+
+	/* avrtiny configuration bits */
+	.config : {
+		KEEP(*(.config*))
+	} > fuse
+
+	.lock : {
+		KEEP(*(.lock*))
+	} > lock
+
+	.signature : {
+		KEEP(*(.signature*))
+	} > signature
+
+	.user_signatures : {
+		KEEP(*(.user_signatures*))
+	} > user_signatures
+
+	/* avr has no unwinder */
+	/DISCARD/ : {
+		*(.note .note.*)
+		*(.eh_frame .eh_frame.*)
+	}
+
+	/* Stabs debugging sections.  */
+	.stab          0 : { *(.stab) }
+	.stabstr       0 : { *(.stabstr) }
+	.stab.excl     0 : { *(.stab.excl) }
+	.stab.exclstr  0 : { *(.stab.exclstr) }
+	.stab.index    0 : { *(.stab.index) }
+	.stab.indexstr 0 : { *(.stab.indexstr) }
+	.comment       0 : { *(.comment) }
+	.gnu.build.attributes : { *(.gnu.build.attributes .gnu.build.attributes.*) }
+	/* DWARF debug sections.
+	   Symbols in the DWARF debugging sections are relative to the beginning
+	   of the section so we begin them at 0.  */
+	/* DWARF 1.  */
+	.debug          0 : { *(.debug) }
+	.line           0 : { *(.line) }
+	/* GNU DWARF 1 extensions.  */
+	.debug_srcinfo  0 : { *(.debug_srcinfo) }
+	.debug_sfnames  0 : { *(.debug_sfnames) }
+	/* DWARF 1.1 and DWARF 2.  */
+	.debug_aranges  0 : { *(.debug_aranges) }
+	.debug_pubnames 0 : { *(.debug_pubnames) }
+	/* DWARF 2.  */
+	.debug_info     0 : { *(.debug_info .gnu.linkonce.wi.*) }
+	.debug_abbrev   0 : { *(.debug_abbrev) }
+	.debug_line     0 : { *(.debug_line .debug_line.* .debug_line_end) }
+	.debug_frame    0 : { *(.debug_frame) }
+	.debug_str      0 : { *(.debug_str) }
+	.debug_loc      0 : { *(.debug_loc) }
+	.debug_macinfo  0 : { *(.debug_macinfo) }
+	/* SGI/MIPS DWARF 2 extensions.  */
+	.debug_weaknames 0 : { *(.debug_weaknames) }
+	.debug_funcnames 0 : { *(.debug_funcnames) }
+	.debug_typenames 0 : { *(.debug_typenames) }
+	.debug_varnames  0 : { *(.debug_varnames) }
+	/* DWARF 3.  */
+	.debug_pubtypes 0 : { *(.debug_pubtypes) }
+	.debug_ranges   0 : { *(.debug_ranges) }
+	/* DWARF 5.  */
+	.debug_addr     0 : { *(.debug_addr) }
+	.debug_line_str 0 : { *(.debug_line_str) }
+	.debug_loclists 0 : { *(.debug_loclists) }
+	.debug_macro    0 : { *(.debug_macro) }
+	.debug_names    0 : { *(.debug_names) }
+	.debug_rnglists 0 : { *(.debug_rnglists) }
+	.debug_str_offsets 0 : { *(.debug_str_offsets) }
+	.debug_sup      0 : { *(.debug_sup) }
+	.gnu.attributes 0 : { KEEP (*(.gnu.attributes)) }
+}

@@ -51,6 +51,26 @@ picolibc.ld as the linker script:
 
 	cc -Wl,--defsym=__flash=0x08000000 -Wl,--defsym=__flash_size=128K ... -Tpicolibc.ld
 
+### avr
+
+On avr, picolibc.ld follows the layout of avr-ld's own scripts: code
+and constants in flash at 0, RAM at 0x800000 plus its data space
+address, `.init0` through `.init9` run at reset, and `.ctors`/`.dtors`
+go in the init and fini arrays so that `exit` runs destructors. One
+script serves every `-mmcu`; the defaults fit the largest part of each
+architecture and the device specs move `.data` with `-Tdata`. Set the
+avr-ld region symbols for your part, at least the RAM size when using
+malloc, as the heap otherwise extends to the end of the largest RAM:
+
+	cc -specs=picolibc.specs -mmcu=atmega328p -Wl,--defsym=__DATA_REGION_LENGTH__=2K ...
+
+`__TEXT_REGION_LENGTH__`, `__DATA_REGION_ORIGIN__`,
+`__DATA_REGION_LENGTH__` and `__stack_size` work as for avr-ld. When
+the RAM size or `__stack` is given, crt0 points the stack at the end of
+RAM; otherwise it keeps the reset value. Constants live in RAM except
+on avrxmega3 and avrtiny, where flash appears in the data space
+(`__RODATA_PM_OFFSET__`).
+
 ### Defining Memory Regions
 
 Picolibc.ld defines only two memory regions: `flash` and `ram`. Flash
