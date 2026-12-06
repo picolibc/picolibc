@@ -157,6 +157,30 @@ main(void)
         CHECK(bits(a / b) == 0x002c9715);
     }
 
+#ifdef __AVR__
+    /*
+     * picolibc's avr runtime follows IEEE 754 6.2.3: a NaN operand comes
+     * back quieted with its sign and payload, the first one when both
+     * are NaN, and an invalid operation gives the default NaN. Other
+     * targets' hardware and runtimes differ, so check this only here.
+     */
+    a = from_bits(0x7f812345);
+    b = vone;
+    CHECK(bits(a + b) == 0x7fc12345);
+    CHECK(bits(b - a) == 0x7fc12345);
+    a = from_bits(0xffc54321);
+    CHECK(bits(a * b) == 0xffc54321);
+    CHECK(bits(b / a) == 0xffc54321);
+    b = from_bits(0x7fc00001);
+    CHECK(bits(a - b) == 0xffc54321);
+    CHECK(bits(b + a) == 0x7fc00001);
+    a = INFINITY;
+    CHECK(bits(a - a) == 0x7fc00000);
+    CHECK(bits(vzero * a) == 0x7fc00000);
+    CHECK(bits(vzero / vzero) == 0x7fc00000);
+    CHECK(bits(a / a) == 0x7fc00000);
+#endif
+
     /* compare */
     a = vone;
     b = vtwo;
