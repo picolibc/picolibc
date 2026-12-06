@@ -291,6 +291,144 @@ print_except(int bad, int exc, int err, int want_exc, int want_err)
 #define SNAN_RET_QUIET64L false
 #endif
 
+/*
+ * Rounding modes. Drivers for functions which are exact in every mode
+ * define TEST_ROUNDING_MODES: their vectors hold the results in each
+ * mode (.y, .ru, .rd and .rz), and the tests run in each mode the
+ * target can set. With TEST_CHECK_INEXACT, the regular vectors also
+ * check that FE_INEXACT is raised exactly when the result is inexact,
+ * which is when rounding up and down differ; with TEST_NEVER_INEXACT,
+ * that it is never raised
+ */
+#ifdef TEST_ROUNDING_MODES
+#define TEST_NMODES      4
+#define MODE_FIELDS(T)   T ru, rd, rz;
+#define TEST_WANTP(v, m) ((m) == 1 ? &(v)->ru : (m) == 2 ? &(v)->rd : (m) == 3 ? &(v)->rz : &(v)->y)
+#else
+#define TEST_NMODES 1
+#define MODE_FIELDS(T)
+#define TEST_WANTP(v, m) (&(v)->y)
+#endif
+#define TEST_WANT(v, m) (*TEST_WANTP(v, m))
+
+static const struct {
+    int         mode;
+    const char *name;
+} test_modes[4] = {
+#ifdef FE_TONEAREST
+    { FE_TONEAREST,  "tonearest"  },
+#else
+    { -1, "tonearest" },
+#endif
+#ifdef FE_UPWARD
+    { FE_UPWARD,     "upward"     },
+#else
+    { -1, "upward" },
+#endif
+#ifdef FE_DOWNWARD
+    { FE_DOWNWARD,   "downward"   },
+#else
+    { -1, "downward" },
+#endif
+#ifdef FE_TOWARDZERO
+    { FE_TOWARDZERO, "towardzero" },
+#else
+    { -1, "towardzero" },
+#endif
+};
+
+/* Set rounding mode m, false when the target can't */
+static inline bool
+test_set_mode(int m, bool noround)
+{
+    if (m == 0) {
+#ifdef FE_TONEAREST
+        fesetround(FE_TONEAREST);
+#endif
+        return true;
+    }
+#ifdef TEST_EXCEPT_IGNORE
+    /* the GDB simulator has no rounding modes either */
+    (void)noround;
+    return false;
+#else
+    if (noround || test_modes[m].mode < 0)
+        return false;
+    return fesetround(test_modes[m].mode) == 0;
+#endif
+}
+
+/* Formats without rounding modes, and any the driver adds */
+#ifndef TEST_NOROUND_EXTRA
+#define TEST_NOROUND_EXTRA false
+#endif
+#ifdef __FLOAT_NOROUND
+#define NOROUND32 true
+#else
+#define NOROUND32 TEST_NOROUND_EXTRA
+#endif
+#ifdef __DOUBLE_NOROUND
+#define NOROUND64  true
+#define NOROUND32D true
+#else
+#define NOROUND64  TEST_NOROUND_EXTRA
+#define NOROUND32D TEST_NOROUND_EXTRA
+#endif
+#ifdef __LONG_DOUBLE_NOROUND
+#define NOROUND80  true
+#define NOROUND128 true
+#define NOROUND64L true
+#else
+#define NOROUND80  TEST_NOROUND_EXTRA
+#define NOROUND128 TEST_NOROUND_EXTRA
+#define NOROUND64L TEST_NOROUND_EXTRA
+#endif
+
+#define TEST_MODES_BEGIN(N)                                 \
+    for (int _m = 0; _m < TEST_NMODES; _m++) {              \
+        if (!test_set_mode(_m, NOROUND##N))                 \
+            continue;                                       \
+        if (_m)                                             \
+            printf("  rounding %s\n", test_modes[_m].name);
+#define TEST_MODES_END()     \
+    }                        \
+    test_set_mode(0, false);
+
+/* Whether FE_INEXACT can be raised and tested */
+static inline bool
+test_have_inexact(bool noexcept, bool skip)
+{
+#if defined(FE_INEXACT) && !defined(TEST_EXCEPT_IGNORE)
+    if (!(math_errhandling & MATH_ERREXCEPT) || noexcept || skip)
+        return false;
+    feclearexcept(FE_INEXACT);
+    feraiseexcept(FE_INEXACT);
+    bool ret = fetestexcept(FE_INEXACT) != 0;
+    feclearexcept(FE_INEXACT);
+    return ret;
+#else
+    (void) noexcept;
+    (void)skip;
+    return false;
+#endif
+}
+
+#if defined(TEST_CHECK_INEXACT) || defined(TEST_NEVER_INEXACT)
+#define TEST_CLEAR_INEXACT() feclearexcept(FE_ALL_EXCEPT)
+#define TEST_GET_INEXACT()   (fetestexcept(FE_INEXACT) != 0)
+#ifdef TEST_NEVER_INEXACT
+#define TEST_WANT_INEXACT(v) false
+#else
+#define TEST_WANT_INEXACT(v) (!((v)->ru == (v)->rd || (isnan((v)->ru) && isnan((v)->rd))))
+#endif
+#define TEST_INEXACT_BAD(N, v, got)                                                  \
+    (test_have_inexact(NOEXCEPT##N, SKIPEXCEPT##N) && (got) != TEST_WANT_INEXACT(v))
+#else
+#define TEST_CLEAR_INEXACT()
+#define TEST_GET_INEXACT()          0
+#define TEST_INEXACT_BAD(N, v, got) ((void)(got), 0)
+#endif
+
 /* A driver may map the errno a vector lists, for functions where libcs differ */
 #ifndef SPECIAL_ERRNO
 #define SPECIAL_ERRNO(e) (e)
@@ -434,31 +572,37 @@ SPECIAL_ULP(128, 128)
  * function with the arguments the driver's SPECIAL_ARGS(N, v) declares;
  * SPECIAL_PRINT_ARGS(N, v) prints them. Sets ret to 0 on failure
  */
-#define TEST_SPECIALS(N, T, vec, call, bound)                                                   \
-    for (size_t _s = 0; _s < count(vec); _s++) {                                                \
-        const __typeof__(vec[0]) *v = &vec[_s];                                                 \
-        if ((v->flags & F_DENORM) && !has_denorm(v->y))                                         \
-            continue;                                                                           \
-        SPECIAL_ARGS(N, v);                                                                     \
-        errno = 0;                                                                              \
-        feclearexcept(FE_ALL_EXCEPT);                                                           \
-        volatile binary##N _y = call;                                                           \
-        int                _exc = fetestexcept(TEST_EXCEPT);                                    \
-        int                _err = errno;                                                        \
-        int                _want_exc = v->exc;                                                  \
-        ulp_t              _ulp = special_ulp##T(&_y, &v->y, v->flags, &_want_exc);             \
-        if (_ulp > max_ulp)                                                                     \
-            max_ulp = _ulp;                                                                     \
-        int _bad = check_except(_exc, _err, _want_exc, SPECIAL_ERRNO(v->err), v->flags,         \
-                                NOEXCEPT##T, SKIPEXCEPT##T, EXCESS##T);                         \
-        if (_ulp > (bound) || _bad) {                                                           \
-            ret = 0;                                                                            \
-            printf("  special %zu %s(", _s + 1, MATH_STRING(TEST_FUNC_##T));                    \
-            SPECIAL_PRINT_ARGS(N, v);                                                           \
-            printf(") got " FMT##N " want " FMT##N " ulp %" PRIdULP "\n", P##N(_y), P##N(v->y), \
-                   _ulp);                                                                       \
-            print_except(_bad, _exc, _err, _want_exc, SPECIAL_ERRNO(v->err));                   \
-        }                                                                                       \
-    }
+#define TEST_SPECIALS(N, T, vec, call, bound)                                               \
+    for (int _sm = 0; _sm < TEST_NMODES; _sm++) {                                           \
+        if (!test_set_mode(_sm, NOROUND##T))                                                \
+            continue;                                                                       \
+        for (size_t _s = 0; _s < count(vec); _s++) {                                        \
+            const __typeof__(vec[0]) *v = &vec[_s];                                         \
+            if ((v->flags & F_DENORM) && !has_denorm(v->y))                                 \
+                continue;                                                                   \
+            SPECIAL_ARGS(N, v);                                                             \
+            errno = 0;                                                                      \
+            feclearexcept(FE_ALL_EXCEPT);                                                   \
+            volatile binary##N _y = call;                                                   \
+            int                _exc = fetestexcept(TEST_EXCEPT);                            \
+            int                _err = errno;                                                \
+            int                _want_exc = v->exc;                                          \
+            const binary##N   *_want = TEST_WANTP(v, _sm);                                  \
+            ulp_t              _ulp = special_ulp##T(&_y, _want, v->flags, &_want_exc);     \
+            if (_ulp > max_ulp)                                                             \
+                max_ulp = _ulp;                                                             \
+            int _bad = check_except(_exc, _err, _want_exc, SPECIAL_ERRNO(v->err), v->flags, \
+                                    NOEXCEPT##T, SKIPEXCEPT##T, EXCESS##T);                 \
+            if (_ulp > (bound) || _bad) {                                                   \
+                ret = 0;                                                                    \
+                printf("  special %zu %s(", _s + 1, MATH_STRING(TEST_FUNC_##T));            \
+                SPECIAL_PRINT_ARGS(N, v);                                                   \
+                printf(") %s got " FMT##N " want " FMT##N " ulp %" PRIdULP "\n",            \
+                       test_modes[_sm].name, P##N(_y), P##N(*_want), _ulp);                 \
+                print_except(_bad, _exc, _err, _want_exc, SPECIAL_ERRNO(v->err));           \
+            }                                                                               \
+        }                                                                                   \
+    }                                                                                       \
+    test_set_mode(0, false);
 
 #endif /* _TEST_EXCEPT_H_ */

@@ -46,6 +46,7 @@ static TEST_CONST struct {
     binary32 x1;
     binary32 x2;
     binary32 y;
+    MODE_FIELDS(binary32)
 } test_32_vec[] = {
 #define REAL(r32, r64, r80, r80m, r128)     r32
 #define REAL_ULP(r32, r64, r80, r80m, r128) r32
@@ -56,8 +57,9 @@ static TEST_CONST struct {
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
-    binary32      x1, x2;
-    binary32      y;
+    binary32 x1, x2;
+    binary32 y;
+    MODE_FIELDS(binary32)
     int           exc;
     unsigned char err, flags;
 } test_32_special[] = {
@@ -82,27 +84,33 @@ test_binary32(void)
     ulp_t math_ulp_binary32 = math_find_ulp_binary32();
 
     printf("test %s\n", MATH_STRING(TEST_FUNC_32));
+    TEST_MODES_BEGIN(32)
     for (i = 0; i < count(test_32_vec); i++) {
         if (SKIP_DENORM32(test_32_vec[i].x1) || SKIP_DENORM32(test_32_vec[i].x2)
-            || SKIP_WANT(test_32_vec[i].y)) {
+            || SKIP_WANT(TEST_WANT(&test_32_vec[i], _m))) {
             printf("Skipping denorm value\n");
             continue;
         }
+        TEST_CLEAR_INEXACT();
         volatile binary32 y = TEST_FUNC_32(test_32_vec[i].x1, test_32_vec[i].x2);
-        ulp_t             ulp = ulp32(y, test_32_vec[i].y);
+        int               _inexact = TEST_GET_INEXACT();
+        ulp_t             ulp = ulp32(y, TEST_WANT(&test_32_vec[i], _m));
 #ifdef TEST_EXACT_RESULT
         if (ulp != 0 && TEST_EXACT_RESULT(test_32_vec[i].x1, test_32_vec[i].x2))
             ulp = MAX_ULP;
 #endif
+        if (TEST_INEXACT_BAD(32, &test_32_vec[i], _inexact))
+            ulp = MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
         if (ulp > math_ulp_binary32) {
             ret = 0;
             printf("%5zu " FMT32 " " FMT32 " got " FMT32 " want " FMT32 " ulp %" PRIdULP "\n",
                    i + 1, P32(test_32_vec[i].x1), P32(test_32_vec[i].x2), P32(y),
-                   P32(test_32_vec[i].y), ulp);
+                   P32(TEST_WANT(&test_32_vec[i], _m)), ulp);
         }
     }
+    TEST_MODES_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS(32, 32, test_32_special, TEST_FUNC_32(_x1, _x2), math_ulp_binary32)
 #ifdef TEST_ALIAS32
@@ -121,6 +129,7 @@ static TEST_CONST struct {
     binary64 x1;
     binary64 x2;
     binary64 y;
+    MODE_FIELDS(binary64)
 } test_64_vec[] = {
 #define REAL(r32, r64, r80, r80m, r128)     r64
 #define REAL_ULP(r32, r64, r80, r80m, r128) r64
@@ -131,8 +140,9 @@ static TEST_CONST struct {
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
-    binary64      x1, x2;
-    binary64      y;
+    binary64 x1, x2;
+    binary64 y;
+    MODE_FIELDS(binary64)
     int           exc;
     unsigned char err, flags;
 } test_64_special[] = {
@@ -157,9 +167,10 @@ test_binary64(void)
     ulp_t math_ulp_binary64 = math_find_ulp_binary64();
 
     printf("test %s\n", MATH_STRING(TEST_FUNC_64));
+    TEST_MODES_BEGIN(64)
     for (i = 0; i < count(test_64_vec); i++) {
         if (SKIP_DENORM64(test_64_vec[i].x1) || SKIP_DENORM64(test_64_vec[i].x2)
-            || SKIP_WANT(test_64_vec[i].y)) {
+            || SKIP_WANT(TEST_WANT(&test_64_vec[i], _m))) {
             printf("Skipping denorm value\n");
             continue;
         }
@@ -167,21 +178,26 @@ test_binary64(void)
         if (i % 100 == 0)
             printf("    test %zd\n", i);
 #endif
+        TEST_CLEAR_INEXACT();
         volatile binary64 y = TEST_FUNC_64(test_64_vec[i].x1, test_64_vec[i].x2);
-        ulp_t             ulp = ulp64(y, test_64_vec[i].y);
+        int               _inexact = TEST_GET_INEXACT();
+        ulp_t             ulp = ulp64(y, TEST_WANT(&test_64_vec[i], _m));
 #ifdef TEST_EXACT_RESULT
         if (ulp != 0 && TEST_EXACT_RESULT(test_64_vec[i].x1, test_64_vec[i].x2))
             ulp = MAX_ULP;
 #endif
+        if (TEST_INEXACT_BAD(64, &test_64_vec[i], _inexact))
+            ulp = MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
         if (ulp > math_ulp_binary64) {
             ret = 0;
             printf("%5zu " FMT64 " " FMT64 " got " FMT64 " want " FMT64 " ulp %" PRIdULP "\n",
                    i + 1, P64(test_64_vec[i].x1), P64(test_64_vec[i].x2), P64(y),
-                   P64(test_64_vec[i].y), ulp);
+                   P64(TEST_WANT(&test_64_vec[i], _m)), ulp);
         }
     }
+    TEST_MODES_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS(64, 64, test_64_special, TEST_FUNC_64(_x1, _x2), math_ulp_binary64)
 #ifdef TEST_ALIAS64
@@ -201,6 +217,7 @@ static TEST_CONST struct {
     binary80 x1;
     binary80 x2;
     binary80 y;
+    MODE_FIELDS(binary80)
 } test_80_vec[] = {
 #define REAL(r32, r64, r80, r80m, r128)     REAL80(r80, r80m)
 #define REAL_ULP(r32, r64, r80, r80m, r128) REAL80(r80, r80m)
@@ -211,8 +228,9 @@ static TEST_CONST struct {
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
-    binary80      x1, x2;
-    binary80      y;
+    binary80 x1, x2;
+    binary80 y;
+    MODE_FIELDS(binary80)
     int           exc;
     unsigned char err, flags;
 } test_80_special[] = {
@@ -239,27 +257,33 @@ test_binary80(void)
     if (skip_binary80())
         return ret;
     printf("test %s\n", MATH_STRING(TEST_FUNC_80));
+    TEST_MODES_BEGIN(80)
     for (i = 0; i < count(test_80_vec); i++) {
         if (SKIP_DENORM80(test_80_vec[i].x1) || SKIP_DENORM80(test_80_vec[i].x2)
-            || SKIP_WANT(test_80_vec[i].y)) {
+            || SKIP_WANT(TEST_WANT(&test_80_vec[i], _m))) {
             printf("Skipping denorm value\n");
             continue;
         }
+        TEST_CLEAR_INEXACT();
         volatile binary80 y = TEST_FUNC_80(test_80_vec[i].x1, test_80_vec[i].x2);
-        ulp_t             ulp = ulp80(y, test_80_vec[i].y);
+        int               _inexact = TEST_GET_INEXACT();
+        ulp_t             ulp = ulp80(y, TEST_WANT(&test_80_vec[i], _m));
 #ifdef TEST_EXACT_RESULT
         if (ulp != 0 && TEST_EXACT_RESULT(test_80_vec[i].x1, test_80_vec[i].x2))
             ulp = MAX_ULP;
 #endif
+        if (TEST_INEXACT_BAD(80, &test_80_vec[i], _inexact))
+            ulp = MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
         if (ulp > math_ulp_binary80) {
             ret = 0;
             printf("%5zu " FMT80 " " FMT80 " got " FMT80 " want " FMT80 " ulp %" PRIdULP "\n",
                    i + 1, P80(test_80_vec[i].x1), P80(test_80_vec[i].x2), P80(y),
-                   P80(test_80_vec[i].y), ulp);
+                   P80(TEST_WANT(&test_80_vec[i], _m)), ulp);
         }
     }
+    TEST_MODES_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS(80, 80, test_80_special, TEST_FUNC_80(_x1, _x2), math_ulp_binary80)
 #endif
@@ -276,6 +300,7 @@ static TEST_CONST struct {
     binary128 x1;
     binary128 x2;
     binary128 y;
+    MODE_FIELDS(binary128)
 } test_128_vec[] = {
 #define REAL(r32, r64, r80, r80m, r128)     r128
 #define REAL_ULP(r32, r64, r80, r80m, r128) r128
@@ -286,8 +311,9 @@ static TEST_CONST struct {
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
-    binary128     x1, x2;
-    binary128     y;
+    binary128 x1, x2;
+    binary128 y;
+    MODE_FIELDS(binary128)
     int           exc;
     unsigned char err, flags;
 } test_128_special[] = {
@@ -312,27 +338,33 @@ test_binary128(void)
     max_ulp = 0;
 
     printf("test %s\n", MATH_STRING(TEST_FUNC_128));
+    TEST_MODES_BEGIN(128)
     for (i = 0; i < count(test_128_vec); i++) {
         if (SKIP_DENORM128(test_128_vec[i].x1) || SKIP_DENORM128(test_128_vec[i].x2)
-            || SKIP_WANT(test_128_vec[i].y)) {
+            || SKIP_WANT(TEST_WANT(&test_128_vec[i], _m))) {
             printf("Skipping denorm value\n");
             continue;
         }
+        TEST_CLEAR_INEXACT();
         volatile binary128 y = TEST_FUNC_128(test_128_vec[i].x1, test_128_vec[i].x2);
-        ulp_t              ulp = ulp128(y, test_128_vec[i].y);
+        int                _inexact = TEST_GET_INEXACT();
+        ulp_t              ulp = ulp128(y, TEST_WANT(&test_128_vec[i], _m));
 #ifdef TEST_EXACT_RESULT
         if (ulp != 0 && TEST_EXACT_RESULT(test_128_vec[i].x1, test_128_vec[i].x2))
             ulp = MAX_ULP;
 #endif
+        if (TEST_INEXACT_BAD(128, &test_128_vec[i], _inexact))
+            ulp = MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
         if (ulp > math_ulp_binary128) {
             ret = 0;
             printf("%5zu " FMT128 " " FMT128 " got " FMT128 " want " FMT128 " ulp %" PRIdULP "\n",
                    i + 1, P128(test_128_vec[i].x1), P128(test_128_vec[i].x2), P128(y),
-                   P128(test_128_vec[i].y), ulp);
+                   P128(TEST_WANT(&test_128_vec[i], _m)), ulp);
         }
     }
+    TEST_MODES_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS(128, 128, test_128_special, TEST_FUNC_128(_x1, _x2), math_ulp_binary128)
 #endif

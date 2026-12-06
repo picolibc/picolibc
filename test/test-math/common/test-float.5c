@@ -648,22 +648,69 @@ print_one_result(result_t y, int i)
 	}
 }
 
-void
-print_real(real[nformat] x, result_t[nformat] y)
+/*
+ * Rounding modes. Generators for functions which are exact in every
+ * rounding mode set vector_modes, and each vector then also holds the
+ * results rounded upward (.ru), downward (.rd) and toward zero (.rz).
+ * Functions which round to a narrower format themselves look at
+ * current_mode
+ */
+const int RN = 0;
+const int RU = 1;
+const int RD = 2;
+const int RZ = 3;
+
+bool vector_modes = false;
+int current_mode = RN;
+
+/* v rounded to format i in mode m; zeros and infinities as print_one_result shows them */
+real
+round_mode(real v, int i, int m)
 {
-	printf("{ .x = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x[i], i);
+	if (m == RN)
+		return real_convs[i].conv(v);
+	if (is_nan(v) || abs(v) >= plus_inf || abs(v) <= plus_zero)
+		return v;
+	int dir = m == RU ? 1 : m == RD ? -1 : v < 0 ? 1 : -1;
+	real top = real_convs[i].max;
+	if (abs(v) > top) {
+		if (v > 0)
+			return dir > 0 ? plus_inf : top;
+		return dir < 0 ? minus_inf : -top;
 	}
-	printf("), .y = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_result(y[i], i);
+	/* scale v so the format's values near it are the integers */
+	int s = max(exponent(imprecise(abs(v))) - real_convs[i].precision,
+		    exponent(real_convs[i].min_denorm) - 1);
+	real q = imprecise(v, prec) / 2**s;
+	real n = floor(q + 0.5);
+	/* within the generator's precision of a representable value */
+	if (abs(q - n) > 2**-1000)
+		n = dir > 0 ? ceil(q) : floor(q);
+	if (n == 0)
+		return v < 0 ? minus_zero : plus_zero;
+	/* representable, so this only gives it the format's precision */
+	return real_convs[i].conv(n * 2**s);
+}
+
+result_t[nformat] mode_ru, mode_rd, mode_rz;
+
+/* The results in the other modes, after the round-to-nearest .y */
+void
+print_modes()
+{
+	if (!vector_modes)
+		return;
+	string[*] names = { "ru", "rd", "rz" };
+	(result_t[nformat])[*] results = { mode_ru, mode_rd, mode_rz };
+	for (int m = 0; m < 3; m++) {
+		printf(", .%s = REAL(", names[m]);
+		for (int i = 0; i < nformat; i++) {
+			if (i > 0)
+				printf(", ");
+			print_one_result(results[m][i], i);
+		}
+		printf(")");
 	}
-	printf(") },\n");
 }
 
 void
@@ -681,7 +728,29 @@ print_real(real[nformat] x, result_t[nformat] y)
 			printf(", ");
 		print_one_result(y[i], i);
 	}
-	printf(") },\n");
+	printf(")");
+	print_modes();
+	printf(" },\n");
+}
+
+void
+print_real(real[nformat] x, result_t[nformat] y)
+{
+	printf("{ .x = REAL(");
+	for (int i = 0; i < nformat; i++) {
+		if (i > 0)
+			printf(", ");
+		print_one_arg(x[i], i);
+	}
+	printf("), .y = REAL(");
+	for (int i = 0; i < nformat; i++) {
+		if (i > 0)
+			printf(", ");
+		print_one_result(y[i], i);
+	}
+	printf(")");
+	print_modes();
+	printf(" },\n");
 }
 
 /* C has no negative literals, so the most negative long long needs an expression */
@@ -709,7 +778,9 @@ print_int_real(int x1, real[nformat] x2, result_t[nformat] y)
 			printf(", ");
 		print_one_result(y[i], i);
 	}
-	printf(") },\n");
+	printf(")");
+	print_modes();
+	printf(" },\n");
 }
 
 /*
@@ -733,6 +804,47 @@ arg_conv(real x, int i)
 
 int current_conversion;
 
+/*
+ * The result in format i of g, which evaluates the function at the
+ * arguments in that format, rounded in mode m
+ */
+result_t
+compute_result(int i, int m, real() g)
+{
+	result_t y;
+	current_conversion = i;
+	current_mode = m;
+	try {
+		try {
+			y.r = round_mode(g(), i, m);
+		} catch divide_by_zero(real x, real yy) {
+			if (x == 0)
+				raise nan();
+			raise infinity(x < 0);
+		} catch invalid_argument(string error, int ii, poly v) {
+			raise nan();
+		}
+	} catch infinity(bool sign) {
+		y.i = sign;
+	} catch nan() {
+		y.n = ◊;
+	}
+	current_mode = RN;
+	return y;
+}
+
+/* The round-to-nearest result, setting the other modes' when vector_modes is set */
+result_t
+compute_results(int i, real() g)
+{
+	if (vector_modes) {
+		mode_ru[i] = compute_result(i, RU, g);
+		mode_rd[i] = compute_result(i, RD, g);
+		mode_rz[i] = compute_result(i, RZ, g);
+	}
+	return compute_result(i, RN, g);
+}
+
 void
 compute_real_one(real x, real(real) f)
 {
@@ -741,21 +853,7 @@ compute_real_one(real x, real(real) f)
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
 		xp[i] = arg_conv(x, i);
-		try {
-			try {
-				yp[i].r = real_convs[i].conv(f(imprecise(xp[i], prec)));
-			} catch divide_by_zero(real x, real y) {
-				if (x == 0)
-					raise nan();
-				raise infinity(x < 0);
-			} catch invalid_argument(string error, int i, poly v) {
-				raise nan();
-			}
-		} catch infinity(bool sign) {
-			yp[i].i = sign;
-		} catch nan() {
-			yp[i].n = ◊;
-		}
+		yp[i] = compute_results(i, real func() { return f(imprecise(xp[i], prec)); });
 	}
 	print_real(xp, yp);
 }
@@ -806,21 +904,7 @@ compute_int_real(int x1, real x2, real(int, real) f)
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
 		x2p[i] = arg_conv(x2, i);
-		try {
-			try {
-				yp[i].r = real_convs[i].conv(f(x1, imprecise(x2p[i], prec)));
-			} catch divide_by_zero(real x, real y) {
-				if (x == 0)
-					raise nan();
-				raise infinity(x < 0);
-			} catch invalid_argument(string error, int i, poly v) {
-				raise nan();
-			}
-		} catch infinity(bool sign) {
-			yp[i].i = sign;
-		} catch nan() {
-			yp[i].n = ◊;
-		}
+		yp[i] = compute_results(i, real func() { return f(x1, imprecise(x2p[i], prec)); });
 	}
 	print_int_real(x1, x2p, yp);
 }
@@ -840,7 +924,9 @@ print_real_int(real[nformat] x1, int x2, result_t[nformat] y)
 			printf(", ");
 		print_one_result(y[i], i);
 	}
-	printf(") },\n");
+	printf(")");
+	print_modes();
+	printf(" },\n");
 }
 
 void
@@ -851,21 +937,7 @@ compute_real_int(real x1, int x2, real(real, int) f)
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
 		x1p[i] = arg_conv(x1, i);
-		try {
-			try {
-				yp[i].r = real_convs[i].conv(f(imprecise(x1p[i], prec), x2));
-			} catch divide_by_zero(real x, real y) {
-				if (x == 0)
-					raise nan();
-				raise infinity(x < 0);
-			} catch invalid_argument(string error, int i, poly v) {
-				raise nan();
-			}
-		} catch infinity(bool sign) {
-			yp[i].i = sign;
-		} catch nan() {
-			yp[i].n = ◊;
-		}
+		yp[i] = compute_results(i, real func() { return f(imprecise(x1p[i], prec), x2); });
 	}
 	print_real_int(x1p, x2, yp);
 }
@@ -891,7 +963,9 @@ print_real_real(real[nformat] x1, real[nformat] x2, result_t[nformat] y)
 			printf(", ");
 		print_one_result(y[i], i);
 	}
-	printf(") },\n");
+	printf(")");
+	print_modes();
+	printf(" },\n");
 }
 
 void
@@ -903,21 +977,7 @@ compute_real_real(real x1, real x2, real(real, real) f)
 		current_conversion = i;
 		x1p[i] = arg_conv(x1, i);
 		x2p[i] = arg_conv(x2, i);
-		try {
-			try {
-				yp[i].r = real_convs[i].conv(f(imprecise(x1p[i], prec), imprecise(x2p[i], prec)));
-			} catch divide_by_zero(real x, real y) {
-				if (x == 0)
-					raise nan();
-				raise infinity(x < 0);
-			} catch invalid_argument(string error, int i, poly v) {
-				raise nan();
-			}
-		} catch infinity(bool sign) {
-			yp[i].i = sign;
-		} catch nan() {
-			yp[i].n = ◊;
-		}
+		yp[i] = compute_results(i, real func() { return f(imprecise(x1p[i], prec), imprecise(x2p[i], prec)); });
 	}
 	print_real_real(x1p, x2p, yp);
 }
@@ -949,7 +1009,9 @@ print_real_real_real(real[nformat] x1, real[nformat] x2, real[nformat] x3, resul
 			printf(", ");
 		print_one_result(y[i], i);
 	}
-	printf(") },\n");
+	printf(")");
+	print_modes();
+	printf(" },\n");
 }
 
 void
@@ -962,21 +1024,7 @@ compute_real_real_real(real x1, real x2, real x3, real(real, real, real) f)
 		x1p[i] = arg_conv(x1, i);
 		x2p[i] = arg_conv(x2, i);
 		x3p[i] = arg_conv(x3, i);
-		try {
-			try {
-				yp[i].r = real_convs[i].conv(f(imprecise(x1p[i], prec), imprecise(x2p[i], prec), imprecise(x3p[i], prec)));
-			} catch divide_by_zero(real x, real y) {
-				if (x == 0)
-					raise nan();
-				raise infinity(x < 0);
-			} catch invalid_argument(string error, int i, poly v) {
-				raise nan();
-			}
-		} catch infinity(bool sign) {
-			yp[i].i = sign;
-		} catch nan() {
-			yp[i].n = ◊;
-		}
+		yp[i] = compute_results(i, real func() { return f(imprecise(x1p[i], prec), imprecise(x2p[i], prec), imprecise(x3p[i], prec)); });
 	}
 	print_real_real_real(x1p, x2p, x3p, yp);
 }
@@ -1261,6 +1309,27 @@ special_real(poly x, bool result)
 }
 
 /*
+ * The result in rounding mode m: y is the exact result, or an array
+ * of the results in each mode
+ */
+string
+special_mode_result(poly y, int m)
+{
+	if (is_array(y))
+		return special_real(y[m], true);
+	if (m == RN || is_string(y))
+		return special_real(y, true);
+	return special_real(real func(int i) {
+			real v = special_value(y, i);
+			if (abs(v) == max_arg)
+				v = copysign(real_convs[i].max, v);
+			else if (abs(v) == min_arg)
+				v = copysign(real_convs[i].min_denorm, v);
+			return round_mode(v, i, m);
+		}, true);
+}
+
+/*
  * A special vector for a function of the arguments args, named names,
  * which are integers (an int or a C expression string) where is_int
  * is set. f(args) = y, raising exc and setting errno to err
@@ -1284,7 +1353,13 @@ special_vector(string[*] names, bool[*] is_int, poly[*] args, poly y, int exc, i
 		}
 		row += ", ";
 	}
-	row += ".y = " + special_real(y, true) + special_fields(exc, err, flags) + " },\n";
+	row += ".y = " + special_mode_result(y, RN);
+	if (vector_modes) {
+		row += ", .ru = " + special_mode_result(y, RU);
+		row += ", .rd = " + special_mode_result(y, RD);
+		row += ", .rz = " + special_mode_result(y, RZ);
+	}
+	row += special_fields(exc, err, flags) + " },\n";
 	if (special_cond != "")
 		row = "#if " + special_cond + "\n" + row + "#endif\n";
 	special_rows[dim(special_rows)] = row;
