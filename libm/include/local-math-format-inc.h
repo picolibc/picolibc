@@ -162,7 +162,7 @@ fuint_is_signaling(fuint_t x)
 {
     if (!_IEEE_754_2008_SNAN)
         return (x & (FLOAT_EXP_MASK | FLOAT_SNAN_BIT)) == (FLOAT_EXP_MASK | FLOAT_SNAN_BIT);
-    return (fuint_t)((x ^ FLOAT_SNAN_BIT) << 1) > (fuint_t)((FLOAT_EXP_MASK | FLOAT_SNAN_BIT) << 1);
+    return (fuint_t)((x ^ FLOAT_SNAN_BIT) << 1) > ((fuint_t)(FLOAT_EXP_MASK | FLOAT_SNAN_BIT) << 1);
 }
 
 #endif
