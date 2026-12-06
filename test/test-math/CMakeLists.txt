@@ -71,13 +71,16 @@ set(tests_exponential
   test-expm1
   test-ilogb
   test-ldexp
+  test-llogb
   test-log
   test-log10
   test-log10p1
+  test-log1p
   test-log2
   test-log2p1
   test-logb
   test-logp1
+  test-pow10
   test-scalb
   test-scalbn
 )
@@ -85,6 +88,7 @@ set(tests_exponential
 set(tests_power
   test-cbrt
   test-compoundn
+  test-fabs
   test-hypot
   test-pow
   test-pown
@@ -97,7 +101,9 @@ set(tests_power
 set(tests_error_gamma
   test-erf
   test-erfc
+  test-gamma
   test-lgamma
+  test-lgamma-r
   test-tgamma
 )
 
@@ -111,7 +117,6 @@ set(tests_nearest_integer
   test-lrint
   test-lround
   test-nearbyint
-  test-rint
   test-rint-vec
   test-round
   test-roundeven
@@ -125,13 +130,16 @@ set(tests_remainder
   test-fmod
   test-remainder
   test-remquo-quo
+  test-remquo-rem
 )
 
 set(tests_manipulation
   test-canonicalize
+  test-canonicalize-vec
   test-copysign
   test-nextafter
   test-nextdown
+  test-nexttoward
   test-nextup
   test-setpayload
   test-setpayloadsig
@@ -140,11 +148,20 @@ set(tests_manipulation
 set(tests_max_min
   test-fdim
   test-fmax
+  test-fmaximum
+  test-fmaximum-mag
+  test-fmaximum-mag-num
+  test-fmaximum-num
   test-fmin
+  test-fminimum
+  test-fminimum-mag
+  test-fminimum-mag-num
+  test-fminimum-num
 )
 
 set(tests_fma
   test-fma
+  test-fma-special
 )
 
 set(tests_narrowing
@@ -171,8 +188,11 @@ set(tests_comparison
 
 set(tests_classification
   test-finite
+  test-fpclassify
+  test-isfinite
   test-isinf
   test-isnan
+  test-isnormal
   test-m68k-inf
 )
 

@@ -50,7 +50,7 @@ expm1(real x)
 	 */
 	if (x < -1500)
 		return imprecise(-1, 2048);
-	real xi = imprecise(x, 2048);
+	real xi = imprecise(x, max(2048, prec));
 	return exp(xi) - 1;
 }
 
@@ -182,9 +182,26 @@ real[] worst_values = {
 	0x1.436dbd454ef500d76a492ce2d928p13,
 };
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_one(nan_arg, nan_arg, 0, 0, 0);
+	special_real_one(snan_arg, nan_arg, E_INVALID, 0, 0);
+	special_real_one(plus_zero, plus_zero, 0, 0, 0);
+	special_real_one(minus_zero, minus_zero, 0, 0, 0);
+	special_real_one(plus_inf, plus_inf, 0, 0, 0);
+	special_real_one(minus_inf, -1, 0, 0, 0);
+	special_real_one(big_arg, plus_inf, E_OVERFLOW, ERR_ERANGE, 0);
+	special_if("(!defined(__PICOLIBC__) && (SPECIAL_FORMAT == 80 || SPECIAL_FORMAT == 128) && (defined(__x86_64) || defined(__i386)))", void func() { special_real_one(neg_arg(big_arg), -1, 0, 0, 0); });
+	special_if("!(!defined(__PICOLIBC__) && (SPECIAL_FORMAT == 80 || SPECIAL_FORMAT == 128) && (defined(__x86_64) || defined(__i386)))", void func() { special_real_one(neg_arg(big_arg), -1, E_INEXACT, 0, 0); });
+	special_real_one(min_arg, min_arg, E_UNDERFLOW | E_INEXACT, 0, F_UFLOW_ERRNO | F_DENORM);
+}
+
 void
 main()
 {
+	specials();
 	worst_real_one(worst_values, expm1);
         for (int i = 0; i < dim(test_values); i++)
                 compute_real_one(test_values[i], expm1);
@@ -193,6 +210,7 @@ main()
 		compute_real_one(ri, expm1);
 		compute_real_one(-ri, expm1);
 	}
+	split_real_one(expm1);
 }
 
 main();

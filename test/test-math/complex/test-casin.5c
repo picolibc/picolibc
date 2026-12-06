@@ -69,6 +69,8 @@ main()
 	}
 	for (int i = 0; i < dim(worst_values); i++)
 		compute_complex_one(worst_values[i], Complex::asin);
+	split_reduce = false;
+	split_complex_one(Complex::asin);
 }
 
 main();

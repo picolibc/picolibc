@@ -64,6 +64,16 @@
 #define FE_ALL_EXCEPT 0
 #endif
 
+/* F.4 makes NaN to integer conversion raise invalid; UBSan calls it undefined */
+#ifdef __has_attribute
+#if __has_attribute(__no_sanitize__)
+#define NO_CAST_CHECK __attribute__((__no_sanitize__("float-cast-overflow")))
+#endif
+#endif
+#ifndef NO_CAST_CHECK
+#define NO_CAST_CHECK
+#endif
+
 static int gaps, checks;
 
 static void

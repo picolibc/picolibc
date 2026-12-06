@@ -648,22 +648,69 @@ print_one_result(result_t y, int i)
 	}
 }
 
-void
-print_real(real[nformat] x, result_t[nformat] y)
+/*
+ * Rounding modes. Generators for functions which are exact in every
+ * rounding mode set vector_modes, and each vector then also holds the
+ * results rounded upward (.ru), downward (.rd) and toward zero (.rz).
+ * Functions which round to a narrower format themselves look at
+ * current_mode
+ */
+const int RN = 0;
+const int RU = 1;
+const int RD = 2;
+const int RZ = 3;
+
+bool vector_modes = false;
+int current_mode = RN;
+
+/* v rounded to format i in mode m; zeros and infinities as print_one_result shows them */
+real
+round_mode(real v, int i, int m)
 {
-	printf("{ .x = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x[i], i);
+	if (m == RN)
+		return real_convs[i].conv(v);
+	if (is_nan(v) || abs(v) >= plus_inf || abs(v) <= plus_zero)
+		return v;
+	int dir = m == RU ? 1 : m == RD ? -1 : v < 0 ? 1 : -1;
+	real top = real_convs[i].max;
+	if (abs(v) > top) {
+		if (v > 0)
+			return dir > 0 ? plus_inf : top;
+		return dir < 0 ? minus_inf : -top;
 	}
-	printf("), .y = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_result(y[i], i);
+	/* scale v so the format's values near it are the integers */
+	int s = max(exponent(imprecise(abs(v))) - real_convs[i].precision,
+		    exponent(real_convs[i].min_denorm) - 1);
+	real q = imprecise(v, prec) / 2**s;
+	real n = floor(q + 0.5);
+	/* within the generator's precision of a representable value */
+	if (abs(q - n) > 2**-1000)
+		n = dir > 0 ? ceil(q) : floor(q);
+	if (n == 0)
+		return v < 0 ? minus_zero : plus_zero;
+	/* representable, so this only gives it the format's precision */
+	return real_convs[i].conv(n * 2**s);
+}
+
+result_t[nformat] mode_ru, mode_rd, mode_rz;
+
+/* The results in the other modes, after the round-to-nearest .y */
+void
+print_modes()
+{
+	if (!vector_modes)
+		return;
+	string[*] names = { "ru", "rd", "rz" };
+	(result_t[nformat])[*] results = { mode_ru, mode_rd, mode_rz };
+	for (int m = 0; m < 3; m++) {
+		printf(", .%s = REAL(", names[m]);
+		for (int i = 0; i < nformat; i++) {
+			if (i > 0)
+				printf(", ");
+			print_one_result(results[m][i], i);
+		}
+		printf(")");
 	}
-	printf(") },\n");
 }
 
 void
@@ -681,7 +728,29 @@ print_real(real[nformat] x, result_t[nformat] y)
 			printf(", ");
 		print_one_result(y[i], i);
 	}
-	printf(") },\n");
+	printf(")");
+	print_modes();
+	printf(" },\n");
+}
+
+void
+print_real(real[nformat] x, result_t[nformat] y)
+{
+	printf("{ .x = REAL(");
+	for (int i = 0; i < nformat; i++) {
+		if (i > 0)
+			printf(", ");
+		print_one_arg(x[i], i);
+	}
+	printf("), .y = REAL(");
+	for (int i = 0; i < nformat; i++) {
+		if (i > 0)
+			printf(", ");
+		print_one_result(y[i], i);
+	}
+	printf(")");
+	print_modes();
+	printf(" },\n");
 }
 
 /* C has no negative literals, so the most negative long long needs an expression */
@@ -709,7 +778,9 @@ print_int_real(int x1, real[nformat] x2, result_t[nformat] y)
 			printf(", ");
 		print_one_result(y[i], i);
 	}
-	printf(") },\n");
+	printf(")");
+	print_modes();
+	printf(" },\n");
 }
 
 /*
@@ -718,6 +789,7 @@ print_int_real(int x1, real[nformat] x2, result_t[nformat] y)
  * a wider format still give sensible values in narrower ones
  */
 bool clamp_args = false;
+
 
 real
 arg_conv(real x, int i)
@@ -733,6 +805,47 @@ arg_conv(real x, int i)
 
 int current_conversion;
 
+/*
+ * The result in format i of g, which evaluates the function at the
+ * arguments in that format, rounded in mode m
+ */
+result_t
+compute_result(int i, int m, real() g)
+{
+	result_t y;
+	current_conversion = i;
+	current_mode = m;
+	try {
+		try {
+			y.r = round_mode(g(), i, m);
+		} catch divide_by_zero(real x, real yy) {
+			if (x == 0)
+				raise nan();
+			raise infinity(x < 0);
+		} catch invalid_argument(string error, int ii, poly v) {
+			raise nan();
+		}
+	} catch infinity(bool sign) {
+		y.i = sign;
+	} catch nan() {
+		y.n = ◊;
+	}
+	current_mode = RN;
+	return y;
+}
+
+/* The round-to-nearest result, setting the other modes' when vector_modes is set */
+result_t
+compute_results(int i, real() g)
+{
+	if (vector_modes) {
+		mode_ru[i] = compute_result(i, RU, g);
+		mode_rd[i] = compute_result(i, RD, g);
+		mode_rz[i] = compute_result(i, RZ, g);
+	}
+	return compute_result(i, RN, g);
+}
+
 void
 compute_real_one(real x, real(real) f)
 {
@@ -741,21 +854,7 @@ compute_real_one(real x, real(real) f)
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
 		xp[i] = arg_conv(x, i);
-		try {
-			try {
-				yp[i].r = real_convs[i].conv(f(imprecise(xp[i], prec)));
-			} catch divide_by_zero(real x, real y) {
-				if (x == 0)
-					raise nan();
-				raise infinity(x < 0);
-			} catch invalid_argument(string error, int i, poly v) {
-				raise nan();
-			}
-		} catch infinity(bool sign) {
-			yp[i].i = sign;
-		} catch nan() {
-			yp[i].n = ◊;
-		}
+		yp[i] = compute_results(i, real func() { return f(imprecise(xp[i], prec)); });
 	}
 	print_real(xp, yp);
 }
@@ -806,21 +905,7 @@ compute_int_real(int x1, real x2, real(int, real) f)
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
 		x2p[i] = arg_conv(x2, i);
-		try {
-			try {
-				yp[i].r = real_convs[i].conv(f(x1, imprecise(x2p[i], prec)));
-			} catch divide_by_zero(real x, real y) {
-				if (x == 0)
-					raise nan();
-				raise infinity(x < 0);
-			} catch invalid_argument(string error, int i, poly v) {
-				raise nan();
-			}
-		} catch infinity(bool sign) {
-			yp[i].i = sign;
-		} catch nan() {
-			yp[i].n = ◊;
-		}
+		yp[i] = compute_results(i, real func() { return f(x1, imprecise(x2p[i], prec)); });
 	}
 	print_int_real(x1, x2p, yp);
 }
@@ -840,7 +925,9 @@ print_real_int(real[nformat] x1, int x2, result_t[nformat] y)
 			printf(", ");
 		print_one_result(y[i], i);
 	}
-	printf(") },\n");
+	printf(")");
+	print_modes();
+	printf(" },\n");
 }
 
 void
@@ -851,21 +938,7 @@ compute_real_int(real x1, int x2, real(real, int) f)
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
 		x1p[i] = arg_conv(x1, i);
-		try {
-			try {
-				yp[i].r = real_convs[i].conv(f(imprecise(x1p[i], prec), x2));
-			} catch divide_by_zero(real x, real y) {
-				if (x == 0)
-					raise nan();
-				raise infinity(x < 0);
-			} catch invalid_argument(string error, int i, poly v) {
-				raise nan();
-			}
-		} catch infinity(bool sign) {
-			yp[i].i = sign;
-		} catch nan() {
-			yp[i].n = ◊;
-		}
+		yp[i] = compute_results(i, real func() { return f(imprecise(x1p[i], prec), x2); });
 	}
 	print_real_int(x1p, x2, yp);
 }
@@ -891,7 +964,9 @@ print_real_real(real[nformat] x1, real[nformat] x2, result_t[nformat] y)
 			printf(", ");
 		print_one_result(y[i], i);
 	}
-	printf(") },\n");
+	printf(")");
+	print_modes();
+	printf(" },\n");
 }
 
 void
@@ -903,21 +978,7 @@ compute_real_real(real x1, real x2, real(real, real) f)
 		current_conversion = i;
 		x1p[i] = arg_conv(x1, i);
 		x2p[i] = arg_conv(x2, i);
-		try {
-			try {
-				yp[i].r = real_convs[i].conv(f(imprecise(x1p[i], prec), imprecise(x2p[i], prec)));
-			} catch divide_by_zero(real x, real y) {
-				if (x == 0)
-					raise nan();
-				raise infinity(x < 0);
-			} catch invalid_argument(string error, int i, poly v) {
-				raise nan();
-			}
-		} catch infinity(bool sign) {
-			yp[i].i = sign;
-		} catch nan() {
-			yp[i].n = ◊;
-		}
+		yp[i] = compute_results(i, real func() { return f(imprecise(x1p[i], prec), imprecise(x2p[i], prec)); });
 	}
 	print_real_real(x1p, x2p, yp);
 }
@@ -949,7 +1010,9 @@ print_real_real_real(real[nformat] x1, real[nformat] x2, real[nformat] x3, resul
 			printf(", ");
 		print_one_result(y[i], i);
 	}
-	printf(") },\n");
+	printf(")");
+	print_modes();
+	printf(" },\n");
 }
 
 void
@@ -962,21 +1025,7 @@ compute_real_real_real(real x1, real x2, real x3, real(real, real, real) f)
 		x1p[i] = arg_conv(x1, i);
 		x2p[i] = arg_conv(x2, i);
 		x3p[i] = arg_conv(x3, i);
-		try {
-			try {
-				yp[i].r = real_convs[i].conv(f(imprecise(x1p[i], prec), imprecise(x2p[i], prec), imprecise(x3p[i], prec)));
-			} catch divide_by_zero(real x, real y) {
-				if (x == 0)
-					raise nan();
-				raise infinity(x < 0);
-			} catch invalid_argument(string error, int i, poly v) {
-				raise nan();
-			}
-		} catch infinity(bool sign) {
-			yp[i].i = sign;
-		} catch nan() {
-			yp[i].n = ◊;
-		}
+		yp[i] = compute_results(i, real func() { return f(imprecise(x1p[i], prec), imprecise(x2p[i], prec), imprecise(x3p[i], prec)); });
 	}
 	print_real_real_real(x1p, x2p, x3p, yp);
 }
@@ -1070,6 +1119,145 @@ sweep_pairs(real lo, real hi, real ratio, real(real, real) f)
 }
 
 /*
+ * tiny values need as many more bits as huge ones, for f(x) - x
+ * cancellation and argument reduction; functions with neither can
+ * clear split_reduce
+ */
+bool split_reduce = true;
+
+int
+split_prec(real x)
+{
+	if (!split_reduce)
+		return 2048;
+	return 2048 + abs(exponent(imprecise(abs(x))));
+}
+
+/*
+ * For each format, values near where splitting a factor for a float
+ * pair product overflows (max / 2^s, s = p - p/2 bits split off),
+ * where the split rounds up to 2^(emax + 1), where products of two
+ * values overflow, and where the product's low part underflows
+ */
+real[*]
+split_values()
+{
+	real m = imprecise(0x1.c90fdaa22168c234c4c6628b80dcp-1, prec);
+	real[...] v = {};
+	for (int i = 0; i < nformat; i++) {
+		int p = real_convs[i].precision;
+		int s = p - p // 2;
+		int emax = 2 ** (real_convs[i].exp - 1) - 1;
+		real min = real_convs[i].min;
+		real[*] b = {
+			real_convs[i].max,
+			2 ** emax * (2 - 2 ** -(p - s)),
+			2 ** emax * 1.5,
+			2 ** (emax - s),
+			2 ** (emax - s - 1) * (2 - 2 ** (1 - p)),
+			2 ** (emax - s) * 1.5,
+			2 ** (emax // 2) * 1.5,
+			min * 2 ** (2 * s + 2) * 1.5,
+			min * 2 ** (p + 1) * 1.5,
+			min * 2 ** s * 1.5,
+			min * 1.25,
+		};
+		for (int j = 0; j < dim(b); j++) {
+			real[*] c = { b[j], real_convs[i].conv(b[j] * m) };
+			for (int k = 0; k < dim(c); k++) {
+				bool dup = false;
+				for (int l = 0; l < dim(v); l++)
+					if (v[l] == c[k])
+						dup = true;
+				if (!dup)
+					v[dim(v)] = c[k];
+			}
+		}
+	}
+	return v;
+}
+
+/* moderate partners for the split values in two-argument functions */
+real[*] split_partners = { 1, 0.75, 11, 0x1.3p-20 };
+
+/* split values up to lim, for functions the generator can't evaluate when huge */
+void
+split_real_one_below(real(real) f, real lim)
+{
+	real[*] v = split_values();
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		if (v[i] > lim)
+			continue;
+		prec = split_prec(v[i]);
+		compute_real_one(v[i], f);
+		compute_real_one(-v[i], f);
+	}
+	prec = 2048;
+	clamp_args = false;
+}
+
+void
+split_real_one(real(real) f)
+{
+	split_real_one_below(f, plus_inf);
+}
+
+/* both: the split value is also the second argument, else only partners are */
+void
+split_real_real(real(real, real) f, bool both)
+{
+	real[*] v = split_values();
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		prec = split_prec(v[i]);
+		for (int j = 0; j < dim(split_partners); j++) {
+			real q = split_partners[j];
+			compute_real_real(v[i], q, f);
+			compute_real_real(-v[i], q, f);
+			if (both)
+				compute_real_real(q, -v[i], f);
+		}
+		if (both)
+			compute_real_real(-v[i], v[i] * 0.75, f);
+	}
+	prec = 2048;
+	clamp_args = false;
+}
+
+void
+split_real_int(real(real, int) f, int[*] n)
+{
+	real[*] v = split_values();
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		prec = split_prec(v[i]);
+		for (int j = 0; j < dim(n); j++) {
+			compute_real_int(v[i], n[j], f);
+			compute_real_int(-v[i], n[j], f);
+		}
+	}
+	prec = 2048;
+	clamp_args = false;
+}
+
+void
+split_int_real(real(int, real) f, int[*] n)
+{
+	real[*] v = split_values();
+	clamp_args = true;
+	for (int i = 0; i < dim(v); i++) {
+		prec = split_prec(v[i]);
+		for (int j = 0; j < dim(n); j++) {
+			compute_int_real(n[j], v[i], f);
+			compute_int_real(n[j], -v[i], f);
+		}
+	}
+	prec = 2048;
+	clamp_args = false;
+}
+
+/*
  * Special vectors also check the exceptions and errno a call
  * produces. Each lists the exceptions (E_*), errno (ERR_*) and flags
  * (F_*); the vectors file holds them under TEST_SPECIAL and defines
@@ -1089,6 +1277,7 @@ const int F_INEXACT = 2;		/* FE_INEXACT is checked too */
 const int F_UFLOW_ERRNO = 4;		/* errno may be ERANGE on underflow (C23 7.12.1p6) */
 const int F_DENORM = 8;			/* needs subnormals */
 const int F_QNAN = 16;			/* has a quiet NaN argument, set automatically */
+const int F_ANY = 32;			/* the result value isn't checked */
 
 /* Special arguments for each format's largest finite and smallest subnormal values */
 const real max_arg = 0x1p150000;
@@ -1114,61 +1303,310 @@ special_fields(int exc, int err, int flags)
 						     "FE_UNDERFLOW", "FE_INEXACT" }, "0"),
 		       bits_string(err, (string[*]) { "EDOM", "ERANGE" }, "0"),
 		       bits_string(flags, (string[*]) { "F_ZEROSIGN", "F_INEXACT", "F_UFLOW_ERRNO",
-						       "F_DENORM", "F_QNAN" }, "0"));
+						       "F_DENORM", "F_QNAN", "F_ANY" }, "0"));
 }
 
-real
-special_arg(real x, int i)
+/*
+ * Per format argument values, as functions of the format index:
+ * BIG, BIGODD and BIGEVEN of the old errhandling test, the largest
+ * finite and smallest subnormal values and the epsilon
+ */
+real[*] big_values = { 3e38, 1.7e308, 0x1.ep16383, 0x1.ep16383, 0x1.ep16383 };
+real[*] bigodd_values = { 0x1.123456p+23, 0x1.123456789abcdp+52, 0x1.123456789abcdef2p+63,
+			  0x1.123456789abcdef2p+63, 0x1.123456789abcdef2p+63 };
+real[*] bigeven_values = { 0x1.123454p+23, 0x1.123456789abccp+52, 0x1.123456789abcdef0p+63,
+			   0x1.123456789abcdef0p+63, 0x1.123456789abcdef0p+63 };
+
+real big_arg(int i) { return big_values[i]; }
+real bigodd_arg(int i) { return bigodd_values[i]; }
+real bigeven_arg(int i) { return bigeven_values[i]; }
+real max_value(int i) { return real_convs[i].max; }
+real min_value(int i) { return real_convs[i].min_denorm; }
+real eps_value(int i) { return 2 ** (1 - real_convs[i].precision); }
+
+/*
+ * Values of an integer type near its limits, as the largest of
+ * those the format holds (_mask) and just beyond them (_one), for
+ * the integer size set by special_int_bits
+ */
+int special_int_bits = 64;
+
+int
+int_mask_shift(int i)
 {
-	if (abs(x) == max_arg)
-		return copysign(real_convs[i].max, x);
-	if (abs(x) == min_arg)
-		return copysign(real_convs[i].min_denorm, x);
-	if (is_nan(x))
-		return x;
-	return arg_conv(x, i);
+	int p = real_convs[i].precision;
+	if (special_int_bits <= p)
+		return 0;
+	return special_int_bits - p - 1;
 }
 
-/* Capture what f prints as a special vector row */
+real int_max_mask(int i) { return 2 ** (special_int_bits - 1) - 2 ** int_mask_shift(i); }
+real int_min_mask(int i) { return -2 ** (special_int_bits - 1); }
+real int_max_one(int i) {
+	return real_convs[i].conv(real_convs[i].conv(2 ** (special_int_bits - 1) - 1) + 2 ** int_mask_shift(i));
+}
+real int_min_one(int i) { return -2 ** (special_int_bits - 1) - 2 ** (int_mask_shift(i) + 1); }
+
+/*
+ * Values of each format on both sides of where rounding to nearest,
+ * ties away from zero, leaves the range of the integer type. Steps
+ * are the spacing just below and above 2 ** (special_int_bits - 1)
+ */
+real int_step_lo(int i) { return 2 ** (special_int_bits - 1 - real_convs[i].precision); }
+real int_step_hi(int i) { return 2 * int_step_lo(i); }
+real int_round_max_out(int i) {
+	real top = 2 ** (special_int_bits - 1);
+	return int_step_lo(i) <= 0.5 ? top - 0.5 : top;
+}
+real int_round_max_in(int i) { return int_round_max_out(i) - int_step_lo(i); }
+real int_round_max_far(int i) {
+	real x = int_round_max_out(i);
+	return x < 2 ** (special_int_bits - 1) ? x + int_step_lo(i) : x + int_step_hi(i);
+}
+real int_round_min_out(int i) {
+	real bot = -2 ** (special_int_bits - 1);
+	return int_step_hi(i) <= 0.5 ? bot - 0.5 : bot - int_step_hi(i);
+}
+real int_round_min_in(int i) { return int_round_min_out(i) + int_step_hi(i); }
+real int_round_min_far(int i) { return int_round_min_out(i) - int_step_hi(i); }
+real int_round_min_less(int i) { return -2 ** (special_int_bits - 1) - max(1, int_step_hi(i)); }
+
+/* Rows emitted while special_cond isn't "" sit inside #if special_cond */
+string special_cond = "";
+
 void
-special_row(void() f, int exc, int err, int flags)
+special_if(string cond, void() f)
+{
+	string save = special_cond;
+	special_cond = save == "" ? cond : "(" + save + ") && (" + cond + ")";
+	f();
+	special_cond = save;
+}
+
+/* Rows for integer arguments or results of 'bits' bits, inside #if cond */
+void
+special_int(int bits, string cond, void() f)
+{
+	int save = special_int_bits;
+	special_int_bits = bits;
+	special_if(cond, f);
+	special_int_bits = save;
+}
+
+/* Rows for both sizes of long */
+void
+special_long(void() f)
+{
+	special_int(32, "__SIZEOF_LONG__ == 4", f);
+	special_int(64, "__SIZEOF_LONG__ == 8", f);
+}
+
+/* Capture what f prints */
+string
+capture(void() f)
 {
 	file save = stdout;
 	file s = File::string_write();
 	stdout = s;
 	f();
 	stdout = save;
-	string row = File::string_string(s);
-	/* replace the closing " },\n" with the special fields */
-	special_rows[dim(special_rows)] = String::substr(row, 0, String::length(row) - 4) +
-		special_fields(exc, err, flags) + " },\n";
+	return File::string_string(s);
+}
+
+/* x, or x(i) for a value that depends on the format */
+real
+special_value(poly x, int i)
+{
+	if (is_func(x))
+		return x(i);
+	return x;
+}
+
+real
+special_arg(poly x, int i)
+{
+	real v = special_value(x, i);
+	if (abs(v) == max_arg)
+		return copysign(real_convs[i].max, v);
+	if (abs(v) == min_arg)
+		return copysign(real_convs[i].min_denorm, v);
+	if (is_nan(v))
+		return v;
+	return arg_conv(v, i);
 }
 
 result_t
-special_result(real y, int i)
+special_result(poly y, int i)
 {
-	if (is_nan(y))
+	real v = special_value(y, i);
+	if (is_nan(v))
 		return (result_t) { .n = ◊ };
-	if (abs(y) >= plus_inf)
-		return (result_t) { .i = y < 0 };
-	return (result_t) { .r = special_arg(y, i) };
+	if (abs(v) >= plus_inf)
+		return (result_t) { .i = v < 0 };
+	return (result_t) { .r = special_arg(v, i) };
+}
+
+/*
+ * REAL(...) for an argument, or a result when 'result' is set. A
+ * string is a C expression for every format
+ */
+string
+special_real(poly x, bool result)
+{
+	return capture(void func() {
+			printf("REAL(");
+			for (int i = 0; i < nformat; i++) {
+				if (i > 0)
+					printf(", ");
+				if (is_string(x)) {
+					printf("%s", x);
+					continue;
+				}
+				real v = special_value(x, i);
+				if (result && !is_snan(v))
+					print_one_result(special_result(x, i), i);
+				else
+					print_one_arg(special_arg(x, i), i);
+			}
+			printf(")");
+		});
+}
+
+/*
+ * The result in rounding mode m: y is the exact result, or an array
+ * of the results in each mode
+ */
+string
+special_mode_result(poly y, int m)
+{
+	if (is_array(y))
+		return special_real(y[m], true);
+	if (m == RN || is_string(y))
+		return special_real(y, true);
+	return special_real(real func(int i) {
+			real v = special_value(y, i);
+			if (abs(v) == max_arg)
+				v = copysign(real_convs[i].max, v);
+			else if (abs(v) == min_arg)
+				v = copysign(real_convs[i].min_denorm, v);
+			return round_mode(v, i, m);
+		}, true);
+}
+
+/*
+ * A special vector for a function of the arguments args, named names,
+ * which are integers (an int or a C expression string) where is_int
+ * is set. f(args) = y, raising exc and setting errno to err
+ */
+void
+special_vector(string[*] names, bool[*] is_int, poly[*] args, poly y, int exc, int err, int flags)
+{
+	string row = "{ ";
+	for (int k = 0; k < dim(args); k++) {
+		row += "." + names[k] + " = ";
+		if (is_int[k]) {
+			if (is_string(args[k]))
+				row += args[k];
+			else
+				row += int_string(args[k]);
+		} else {
+			real v = special_value(args[k], 0);
+			if (is_nan(v) && !is_snan(v))
+				flags |= F_QNAN;
+			row += special_real(args[k], false);
+		}
+		row += ", ";
+	}
+	row += ".y = " + special_mode_result(y, RN);
+	if (vector_modes) {
+		row += ", .ru = " + special_mode_result(y, RU);
+		row += ", .rd = " + special_mode_result(y, RD);
+		row += ", .rz = " + special_mode_result(y, RZ);
+	}
+	row += special_fields(exc, err, flags) + " },\n";
+	if (special_cond != "")
+		row = "#if " + special_cond + "\n" + row + "#endif\n";
+	special_rows[dim(special_rows)] = row;
 }
 
 /* f(x) = y, raising exc and setting errno to err */
 void
-special_real_one(real x, real y, int exc, int err, int flags)
+special_real_one(poly x, poly y, int exc, int err, int flags)
 {
-	if (is_nan(x) && !is_snan(x))
-		flags |= F_QNAN;
-	special_row(void func() {
-			real[nformat] xp;
-			result_t[nformat] yp;
-			for (int i = 0; i < nformat; i++) {
-				xp[i] = special_arg(x, i);
-				yp[i] = special_result(y, i);
-			}
-			print_real(xp, yp);
-		}, exc, err, flags);
+	special_vector((string[*]) { "x" }, (bool[*]) { false }, (poly[*]) { x }, y, exc, err, flags);
+}
+
+void
+special_real_real(poly x1, poly x2, poly y, int exc, int err, int flags)
+{
+	special_vector((string[*]) { "x1", "x2" }, (bool[*]) { false, false }, (poly[*]) { x1, x2 },
+		       y, exc, err, flags);
+}
+
+void
+special_real_real_real(poly x1, poly x2, poly x3, poly y, int exc, int err, int flags)
+{
+	special_vector((string[*]) { "x1", "x2", "x3" }, (bool[*]) { false, false, false },
+		       (poly[*]) { x1, x2, x3 }, y, exc, err, flags);
+}
+
+void
+special_real_int(poly x1, poly x2, poly y, int exc, int err, int flags)
+{
+	special_vector((string[*]) { "x1", "x2" }, (bool[*]) { false, true }, (poly[*]) { x1, x2 },
+		       y, exc, err, flags);
+}
+
+void
+special_int_real(poly x1, poly x2, poly y, int exc, int err, int flags)
+{
+	special_vector((string[*]) { "x1", "x2" }, (bool[*]) { true, false }, (poly[*]) { x1, x2 },
+		       y, exc, err, flags);
+}
+
+/*
+ * Rows for a function rounding to nearest, ties away from zero, to
+ * an integer of special_int_bits bits, with arguments around the
+ * limits of that type: out of range they raise FE_INVALID
+ */
+void
+special_round_limits()
+{
+	poly[*] in_args = { int_round_max_in, int_round_min_in };
+	poly[*] out_args = { int_round_max_out, int_round_max_far, int_round_min_out,
+			     int_round_min_far, int_round_min_less };
+	for (int k = 0; k < dim(in_args); k++) {
+		poly a = in_args[k];
+		special_real_one(a, real func(int i) {
+				real x = a(i);
+				return copysign(floor(abs(x) + 0.5), x);
+			}, 0, 0, 0);
+	}
+	for (int k = 0; k < dim(out_args); k++) {
+		poly a = out_args[k];
+		void row() {
+			special_real_one(a, real func(int i) {
+					return copysign(2 ** special_int_bits, a(i));
+				}, E_INVALID, 0, 0);
+		}
+		/*
+		 * C leaves these results unspecified; glibc wraps them to the
+		 * minimum in binary128 lroundl on aarch64 and lroundl on arm
+		 */
+		if (a == int_round_max_out || a == int_round_max_far)
+			special_if("defined(__PICOLIBC__)", row);
+		else
+			row();
+	}
+}
+
+/* -x for an argument or result, which may depend on the format */
+poly
+neg_arg(poly x)
+{
+	if (is_func(x))
+		return real func(int i) { return -x(i); };
+	return -x;
 }
 
 void

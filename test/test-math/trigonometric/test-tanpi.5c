@@ -202,6 +202,7 @@ main()
 		compute_real_one(ri, tanpi);
 		compute_real_one(-ri, tanpi);
 	}
+	split_real_one(tanpi);
 }
 
 main();

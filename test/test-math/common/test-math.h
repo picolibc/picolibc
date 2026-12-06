@@ -704,6 +704,19 @@ CULP(128, 113, (-16382))
 
 #endif
 
+/*
+ * Where double is binary32, or long double is binary64 like double,
+ * the special vectors also check that function through the vectors
+ * for its format, as the 32D and 64L variants
+ */
+#if defined(HAS_BINARY32) && __SIZEOF_DOUBLE__ == 4 && !defined(TEST_NO_ALIAS)
+#define TEST_ALIAS32
+#endif
+#if defined(HAS_BINARY64) && __DBL_MANT_DIG__ == 53 && __LDBL_MANT_DIG__ == 53 \
+    && defined(_TEST_LONG_DOUBLE) && !defined(TEST_NO_ALIAS)
+#define TEST_ALIAS64
+#endif
+
 #define sincos_sin 1
 #define sincos_cos 2
 #define remquo_quo 3
@@ -769,6 +782,30 @@ TEST_FUNC_128(binary128 x)
 }
 #endif
 
+#ifdef TEST_ALIAS32
+binary32 TEST_FUNC(binary32 x);
+
+binary32
+TEST_FUNC(binary32 x)
+{
+    double s, c;
+    sincos(x, &s, &c);
+    return s;
+}
+#endif
+
+#ifdef TEST_ALIAS64
+binary64 MATH_CONCAT(TEST_FUNC, l)(binary64 x);
+
+binary64
+MATH_CONCAT(TEST_FUNC, l)(binary64 x)
+{
+    long double s, c;
+    sincosl(x, &s, &c);
+    return s;
+}
+#endif
+
 #endif /* TEST_FUNC_SINCOS_SIN */
 
 #ifdef TEST_FUNC_SINCOS_COS
@@ -817,6 +854,30 @@ TEST_FUNC_128(binary128 x)
 {
     binary128 s, c;
     FN128(sincos)(x, &s, &c);
+    return c;
+}
+#endif
+
+#ifdef TEST_ALIAS32
+binary32 TEST_FUNC(binary32 x);
+
+binary32
+TEST_FUNC(binary32 x)
+{
+    double s, c;
+    sincos(x, &s, &c);
+    return c;
+}
+#endif
+
+#ifdef TEST_ALIAS64
+binary64 MATH_CONCAT(TEST_FUNC, l)(binary64 x);
+
+binary64
+MATH_CONCAT(TEST_FUNC, l)(binary64 x)
+{
+    long double s, c;
+    sincosl(x, &s, &c);
     return c;
 }
 #endif

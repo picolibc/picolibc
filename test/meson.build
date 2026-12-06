@@ -167,6 +167,14 @@ endif
 # check that time.h only marks them deprecated when compiling as C23.
 # Each check needs a compiler that supports the language version.
 check_deprecated = find_program(meson.project_source_root() / 'scripts' / 'check-deprecated')
+
+# With hardware float, float math must not use software double or
+# 64-bit integer to float conversions (likewise double with hardware
+# double)
+check_soft_fp = find_program(meson.project_source_root() / 'scripts' / 'check-soft-fp')
+
+# libm's internal helpers must not take names from the application
+check_libm_names = find_program(meson.project_source_root() / 'scripts' / 'check-libm-names')
 time_deprecated_src = meson.current_source_dir() / 'test-time-deprecated.c'
 time_deprecated_cmd = cc.cmd_array() + c_args + inc_args
 
@@ -235,6 +243,18 @@ foreach params : targets
   _c_args = target_c_args + get_variable('test_c_args' + target, test_c_args)
   _link_args = target_c_args + _lib_files + get_variable('test_link_args' + target, test_link_args)
   _link_depends = get_variable('test_link_depends' + target, test_link_depends) + _libs
+
+  # sanitizer handlers format values with double, so skip it there
+  if nm.found() and (c_sanitize_flags == [] or sanitize_trap_on_error)
+    test('check-soft-fp' + target,
+         check_soft_fp,
+         args: [nm.full_path(), get_variable('lib_c_link' + target), '--'] + cc.cmd_array() + target_c_args,
+         suite: 'test-math')
+    test('check-libm-names' + target,
+         check_libm_names,
+         args: [nm.full_path(), get_variable('lib_c_link' + target), '--'] + cc.cmd_array() + target_c_args,
+         suite: 'test-math')
+  endif
   if have_cplusplus
     _cpp_args = target_c_args + get_variable('test_cpp_args' + target, test_cpp_args)
   endif

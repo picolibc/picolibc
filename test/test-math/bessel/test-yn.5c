@@ -69,9 +69,27 @@ worst_int_t[] worst_values = {
 	{ .x = 0x1.27f08cf8c7638e5d854567bb03f4p+6, .n = -18 },
 };
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_int_real(3, big_arg, plus_zero, E_INEXACT, 0, F_ANY);
+	special_int_real(2, plus_inf, plus_zero, 0, 0, 0);
+	special_int_real(2, nan_arg, nan_arg, 0, 0, 0);
+	special_int_real(2, snan_arg, nan_arg, E_INVALID, 0, 0);
+	special_int_real(2, plus_zero, minus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_int_real(-1, plus_zero, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_int_real(-2, plus_zero, minus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_int_real(-3, plus_zero, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_int_real(2, -1, nan_arg, E_INVALID, ERR_EDOM, 0);
+	/* C leaves negating INT_MIN undefined, which glibc trips over */
+	special_if("defined(__PICOLIBC__)", void func() { special_int_real("INT_MIN", 1, minus_inf, E_OVERFLOW | E_INEXACT, ERR_ERANGE, 0); });
+}
+
 void
 main()
 {
+	specials();
 	clamp_args = true;
 	for (int i = 0; i < dim(worst_values); i++) {
 		prec = worst_prec(worst_values[i].x);
@@ -90,6 +108,7 @@ main()
 	compute_int_real(70, 1e-150, yn);
 	compute_int_real(100, 1e-150, yn);
 	compute_int_real(16390, 20000, yn);
+	split_int_real(yn, (int[*]) { 2, 3, 10 });
 }
 
 main();

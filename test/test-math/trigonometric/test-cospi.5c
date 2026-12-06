@@ -55,6 +55,9 @@ cospi(real x)
 	real x2 = 2 * x;
 	if (x2 == floor(x2) && x2 % 2 == 1)
 		return 0;
+	/* integers too large for the reduction below */
+	if (x == floor(x))
+		return x % 2 == 0 ? 1 : -1;
 	return cos(imprecise(x, 4096) * pi_4096);
 }
 
@@ -204,6 +207,7 @@ main()
 		compute_real_one(ri, cospi);
 		compute_real_one(-ri, cospi);
 	}
+	split_real_one(cospi);
 }
 
 main();

@@ -59,14 +59,16 @@ map_complex(complex x, real(real) conv)
 
 /*
  * Finite argument components too large for a format become its largest
- * value, so that inputs chosen for a wider format stay finite in
- * narrower ones
+ * value, and nonzero ones too small its smallest, so that inputs chosen
+ * for a wider format stay finite and nonzero in narrower ones
  */
 real
 clamp_complex_part(real x, int i)
 {
 	if (abs(x) > real_convs[i].max && abs(x) < plus_inf)
 		x = copysign(real_convs[i].max, x);
+	else if (x != 0 && abs(x) < real_convs[i].min_denorm)
+		x = copysign(real_convs[i].min_denorm, x);
 	return real_convs[i].conv(x);
 }
 
@@ -251,4 +253,37 @@ compute_complex_complex(complex x1, complex x2, complex(complex, complex) f)
 		}
 	}
 	print_complex_complex(x1p, x2p, yp);
+}
+
+/* complex arguments with a split value in either part, see split_values */
+void
+split_complex_one(complex(complex) f)
+{
+	real[*] v = split_values();
+	for (int i = 0; i < dim(v); i++) {
+		prec = split_prec(v[i]);
+		for (int j = 0; j < dim(split_partners); j++) {
+			real q = split_partners[j];
+			compute_complex_one(cmplx(v[i], q), f);
+			compute_complex_one(cmplx(-q, -v[i]), f);
+		}
+		/* without split_reduce, tiny v + i v would cancel at 2048 bits */
+		compute_complex_one(cmplx(v[i], -(split_reduce || v[i] > 1 ? v[i] : 1) * 0.75), f);
+	}
+	prec = 2048;
+}
+
+void
+split_complex_complex(complex(complex, complex) f)
+{
+	real[*] v = split_values();
+	for (int i = 0; i < dim(v); i++) {
+		prec = split_prec(v[i]);
+		for (int j = 0; j < dim(split_partners); j++) {
+			real q = split_partners[j];
+			compute_complex_complex(cmplx(v[i], q), cmplx(0.5, 0.25), f);
+			compute_complex_complex(cmplx(-q, v[i]), cmplx(1.5, -0.25), f);
+		}
+	}
+	prec = 2048;
 }

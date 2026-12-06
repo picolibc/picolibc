@@ -35,6 +35,9 @@
 
 load "../common/test-float.5c"
 
+/* round is the same in every rounding mode */
+vector_modes = true;
+
 real[] test_values = {
 	pi,
 	0.1,
@@ -42,20 +45,52 @@ real[] test_values = {
 	0.625,
 	1,
 	2,
+	/* the values test-rint checked in every rounding mode */
+	0.5,
+	0.75,
+	1.5,
+	2.5,
+	3,
+	0x1.fffffffffffffp51,
+	0x1.0000000000001p52,
+	0x1p300,
+	0x1.fffffep22,
+	0x1p100,
 };
 
 real
 round(real x)
 {
+	/* zeros and infinities as the format holds the argument */
+	x = in_format(x);
+	if (abs(x) >= plus_inf)
+		return x;
 	if (x > 0)
 		return floor(x + 0.5);
 	else
 		return ceil(x-0.5);
 }
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_one(plus_zero, plus_zero, 0, 0, F_ZEROSIGN);
+	special_real_one(minus_zero, minus_zero, 0, 0, F_ZEROSIGN);
+	special_real_one(plus_inf, plus_inf, 0, 0, F_ZEROSIGN);
+	special_real_one(minus_inf, minus_inf, 0, 0, F_ZEROSIGN);
+	special_real_one(nan_arg, nan_arg, 0, 0, F_ZEROSIGN);
+	special_real_one(snan_arg, nan_arg, E_INVALID, 0, F_ZEROSIGN);
+	special_real_one(2.5, 3, 0, 0, F_ZEROSIGN);
+	special_real_one(3.5, 4, 0, 0, F_ZEROSIGN);
+	special_real_one(-2.5, -3, 0, 0, F_ZEROSIGN);
+	special_real_one(-3.5, -4, 0, 0, F_ZEROSIGN);
+}
+
 void
 main()
 {
+	specials();
 	for (int i = 0; i < dim(test_values); i++) {
 		compute_real_one(test_values[i], round);
 		compute_real_one(-test_values[i], round);

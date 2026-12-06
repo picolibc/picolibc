@@ -285,6 +285,7 @@ main()
 				compute_sign(xi, y);
 		i++;
 	}
+	split_real_int(wrap_pown, (int[*]) { 2, 3, -2, 5 });
 }
 
 main();

@@ -273,6 +273,7 @@ main()
 				compute_sign(xi, y);
 		i++;
 	}
+	split_real_int(compoundn, (int[*]) { 2, 3, -2 });
 }
 
 main();

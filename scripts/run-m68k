@@ -98,11 +98,12 @@ case "$elfbase" in
         ;;
 esac
 
-# qemu 11.1.3 misses underflow on tiny 68040/68060 results; skip the
-# tests that check it until CI gets a fixed qemu
+# qemu 11.1.3 before picolibc-ci-tools v22 keeps the extended exponent
+# range in 68040/68060 FSxxx/FDxxx results, missing underflow and
+# overflow; skip the tests that depend on it until CI gets a fixed qemu
 case "$elf" in
-    *test-math-errhandling_m680[46]0|*test-math-hyperbolic_m680[46]0|*test-math-trigonometric_m680[46]0)
-        echo "Skipping $elf: qemu misses 68040/68060 underflow"
+    *test-math-bessel_m680[46]0|*test-math-errhandling_m680[46]0|*test-math-exponential_m680[46]0|*test-math-hyperbolic_m680[46]0|*test-math-trigonometric_m680[46]0)
+        echo "Skipping $elf: qemu misses 68040/68060 underflow or overflow"
         exit 77
         ;;
 esac

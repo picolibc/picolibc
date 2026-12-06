@@ -182,6 +182,7 @@ main()
 		real ri = imprecise(r, prec);
 		compute_real_one(ri, tan);
 	}
+	split_real_one(tan);
 }
 
 main();

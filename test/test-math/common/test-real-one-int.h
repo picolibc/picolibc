@@ -56,6 +56,21 @@
 
 typedef TEST_INT_TYPE test_int_t;
 
+/* TEST_FUNC_MACRO tests the type-generic macro TEST_FUNC instead of the functions */
+#ifdef TEST_FUNC_MACRO
+#define TEST_CALL(f, x) TEST_FUNC(x)
+#else
+#define TEST_CALL(f, x) (f)(x)
+#endif
+
+/* The argument type of each variant, which matters to TEST_FUNC_MACRO */
+#define SPECIAL_CAST32(x)  (x)
+#define SPECIAL_CAST32D(x) ((double)(x))
+#define SPECIAL_CAST64(x)  (x)
+#define SPECIAL_CAST64L(x) ((long double)(x))
+#define SPECIAL_CAST80(x)  (x)
+#define SPECIAL_CAST128(x) (x)
+
 /*
  * The value of an integral y in range of test_int_t, converted 16
  * bits at a time: RX's libgcc __fixsfdi gets values from 2^32 up
@@ -115,6 +130,70 @@ want_int(bool nan, int inf, bool in_range, test_int_t value, test_int_t *want)
     return true;
 }
 
+/*
+ * What a function returns for finite results out of range: picolibc
+ * saturates, glibc returns the minimum except on Arm
+ */
+#if defined(__PICOLIBC__) || (defined(__GLIBC__) && (defined(__aarch64__) || defined(__arm__)))
+#define TEST_INT_SAT(max, min) (max)
+#else
+#define TEST_INT_SAT(max, min) (min)
+#endif
+
+/*
+ * Special vectors also check finite results out of range of the
+ * result type, where the driver gives what the function returns
+ * (TEST_INT_SAT_MAX and TEST_INT_SAT_MIN)
+ */
+static inline bool
+want_special_int(bool nan, int inf, bool in_range, int sign, test_int_t value, test_int_t *want)
+{
+    if (!nan && !inf && !in_range) {
+#if defined(TEST_INT_SAT_MAX) && defined(TEST_INT_SAT_MIN)
+        *want = sign > 0 ? TEST_INT_SAT_MAX : TEST_INT_SAT_MIN;
+        return true;
+#else
+        (void)sign;
+        return false;
+#endif
+    }
+    return want_int(nan, inf, in_range, value, want);
+}
+
+#define SPECIAL_NONFINITE_ARGS(N, v) special_nonfinite(N, &(v)->x)
+#define SPECIAL_PRINT_ARGS(N, v)     printf(FMT##N, P##N((v)->x))
+
+/* Run the special vectors in vec, like TEST_SPECIALS */
+#define TEST_SPECIALS_INT(N, T, vec, func)                                                        \
+    for (size_t _s = 0; _s < count(vec); _s++) {                                                  \
+        const __typeof__(vec[0]) *v = &vec[_s];                                                   \
+        if ((v->flags & F_DENORM) && !has_denorm(v->y))                                           \
+            continue;                                                                             \
+        if (SPECIAL_SKIP_NONFINITE(N, v, &v->y))                                                  \
+            continue;                                                                             \
+        SPECIAL_ARG(N, _x, v->x);                                                                 \
+        binary##N  _w = v->y;                                                                     \
+        bool       _in_range = _w >= (binary##N)TEST_INT_MIN && _w < -(binary##N)TEST_INT_MIN;    \
+        test_int_t _want = 0;                                                                     \
+        bool       _check = !(v->flags & F_ANY)                                                   \
+            && want_special_int(isnan(_w), isinf(_w) ? (_w < 0 ? -1 : 1) : 0, _in_range,          \
+                                _w < 0 ? -1 : 1, _in_range ? TEST_INT_VALUE(_w) : 0, &_want);     \
+        errno = 0;                                                                                \
+        feclearexcept(FE_ALL_EXCEPT);                                                             \
+        test_int_t _got = INT_RESULT(TEST_CALL(func, SPECIAL_CAST##T(_x)));                       \
+        int        _exc = fetestexcept(TEST_EXCEPT);                                              \
+        int        _err = errno;                                                                  \
+        int _bad = check_except(_exc, _err, v->exc, SPECIAL_ERRNO(v->err), v->flags, NOEXCEPT##T, \
+                                SKIPEXCEPT##T, EXCESS##T);                                        \
+        if ((_check && _got != _want) || _bad) {                                                  \
+            ret = 0;                                                                              \
+            printf("  special %zu %s(", _s + 1, MATH_STRING(func));                               \
+            SPECIAL_PRINT_ARGS(N, v);                                                             \
+            printf(") got %lld want %lld\n", (long long)_got, (long long)_want);                  \
+            print_except(_bad, _exc, _err, v->exc, SPECIAL_ERRNO(v->err));                        \
+        }                                                                                         \
+    }
+
 #if defined(HAS_BINARY32) && !defined(SKIP_BINARY32)
 
 static TEST_CONST struct {
@@ -126,6 +205,24 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary32      x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_32_special[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                      32
+#define REAL(r32, r64, r80, r80m, r128)     r32
+#define REAL_ULP(r32, r64, r80, r80m, r128) r32
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary32(void)
@@ -149,7 +246,7 @@ test_binary32(void)
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
                       in_range ? TEST_INT_VALUE(y) : 0, &want))
             continue;
-        test_int_t got = INT_RESULT((TEST_FUNC_32)(x));
+        test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_32, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
@@ -159,6 +256,12 @@ test_binary32(void)
                    (long long)want);
         }
     }
+#ifdef TEST_HAS_SPECIAL
+    TEST_SPECIALS_INT(32, 32, test_32_special, TEST_FUNC_32)
+#ifdef TEST_ALIAS32
+    TEST_SPECIALS_INT(32, 32D, test_32_special, TEST_FUNC_32D)
+#endif
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -178,6 +281,24 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary64      x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_64_special[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                      64
+#define REAL(r32, r64, r80, r80m, r128)     r64
+#define REAL_ULP(r32, r64, r80, r80m, r128) r64
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary64(void)
@@ -201,7 +322,7 @@ test_binary64(void)
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
                       in_range ? TEST_INT_VALUE(y) : 0, &want))
             continue;
-        test_int_t got = INT_RESULT((TEST_FUNC_64)(x));
+        test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_64, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
@@ -211,6 +332,12 @@ test_binary64(void)
                    (long long)want);
         }
     }
+#ifdef TEST_HAS_SPECIAL
+    TEST_SPECIALS_INT(64, 64, test_64_special, TEST_FUNC_64)
+#ifdef TEST_ALIAS64
+    TEST_SPECIALS_INT(64, 64L, test_64_special, TEST_FUNC_64L)
+#endif
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -230,6 +357,24 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary80      x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_80_special[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                      80
+#define REAL(r32, r64, r80, r80m, r128)     REAL80(r80, r80m)
+#define REAL_ULP(r32, r64, r80, r80m, r128) REAL80(r80, r80m)
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary80(void)
@@ -255,7 +400,7 @@ test_binary80(void)
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
                       in_range ? TEST_INT_VALUE(y) : 0, &want))
             continue;
-        test_int_t got = INT_RESULT((TEST_FUNC_80)(x));
+        test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_80, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
@@ -265,6 +410,9 @@ test_binary80(void)
                    (long long)want);
         }
     }
+#ifdef TEST_HAS_SPECIAL
+    TEST_SPECIALS_INT(80, 80, test_80_special, TEST_FUNC_80)
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -284,6 +432,24 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary128     x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_128_special[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                      128
+#define REAL(r32, r64, r80, r80m, r128)     r128
+#define REAL_ULP(r32, r64, r80, r80m, r128) r128
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary128(void)
@@ -307,7 +473,7 @@ test_binary128(void)
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
                       in_range ? TEST_INT_VALUE(y) : 0, &want))
             continue;
-        test_int_t got = INT_RESULT((TEST_FUNC_128)(x));
+        test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_128, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
         if (ulp > max_ulp)
             max_ulp = ulp;
@@ -317,6 +483,9 @@ test_binary128(void)
                    (long long)want);
         }
     }
+#ifdef TEST_HAS_SPECIAL
+    TEST_SPECIALS_INT(128, 128, test_128_special, TEST_FUNC_128)
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -350,7 +519,7 @@ main(void)
 
     size_t      len = strlen(MATH_STRING(TEST_FUNC));
     size_t      want_len = 20;
-    size_t      extra = want_len - len;
+    size_t      extra = len < want_len ? want_len - len : 0;
     const char *space = spaces + strlen(spaces) - extra;
     assert(strlen(space) == extra);
     printf("    { .name = \"%s\",%s .b32 = %7" PRIdULP ", .b64 = %7" PRIdULP ", .b80 = %7" PRIdULP

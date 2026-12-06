@@ -184,6 +184,7 @@ main()
 		compute_real_one(ri, acos);
 		compute_real_one(-ri, acos);
 	}
+	split_real_one(acos);
 }
 
 main();

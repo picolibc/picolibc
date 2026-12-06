@@ -180,6 +180,7 @@ main()
 		compute_real_one(ri, atan);
 		compute_real_one(-ri, atan);
 	}
+	split_real_one(atan);
 }
 
 main();

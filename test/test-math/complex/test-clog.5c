@@ -70,6 +70,7 @@ main()
 	}
 	for (int i = 0; i < dim(worst_values); i++)
 		compute_complex_one(worst_values[i], Complex::log);
+	split_complex_one(Complex::log);
 }
 
 main();

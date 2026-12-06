@@ -33,6 +33,13 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <errno.h>
+
+/* POSIX makes logb(0) a pole error; glibc doesn't set errno for it */
+#ifdef __GLIBC__
+#define SPECIAL_ERRNO(e) ((e) == ERANGE ? 0 : (e))
+#endif
+
 #define TEST_VECTORS "test-logb.h"
 #define TEST_FUNC    logb
 

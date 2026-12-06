@@ -188,6 +188,7 @@ main()
 		compute_real_one(ri, sin);
 		compute_real_one(-ri, sin);
 	}
+	split_real_one(sin);
 }
 
 main();

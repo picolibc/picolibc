@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Copyright © 2026 Keith Packard
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above
+#    copyright notice, this list of conditions and the following
+#    disclaimer in the documentation and/or other materials provided
+#    with the distribution.
+#
+# 3. Neither the name of the copyright holder nor the names of its
+#    contributors may be used to endorse or promote products derived
+#    from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+# FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+# COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+# INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+# (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+# HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+# STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+# OF THE POSSIBILITY OF SUCH DAMAGE.
+
+"""
+check-libm-names NM LIBC.A -- CC ARGS...
+
+Every global symbol libm defines must be either a public name,
+declared in an installed header, or in the namespace C reserves for
+the implementation (an underscore prefix, for external names). An
+internal helper with a plain name like two_mul_f collides with an
+application function of the same name.
+
+libm objects are the archive members built from libm sources in the
+tree holding this script: meson names them after the source path
+(libm_...), cmake after the source file alone. Names are compared without the target's user-label
+prefix.
+"""
+
+import os
+import re
+import subprocess
+import sys
+
+IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
+
+
+def run(cmd):
+    return subprocess.run(cmd, capture_output=True, text=True)
+
+
+def label_prefix(cc):
+    r = run(cc + ['-E', '-dM', '-x', 'c', os.devnull])
+    m = re.search(r'^#define __USER_LABEL_PREFIX__ (\S*)', r.stdout, re.M)
+    return m.group(1) if m else ''
+
+
+def sources(top):
+    """basenames of the C and assembly sources under top"""
+    found = set()
+    for root, dirs, files in os.walk(top):
+        found.update(f for f in files if f.endswith(('.c', '.S', '.s')))
+    return found
+
+
+def public(src):
+    """identifiers appearing in the installed headers"""
+    dirs = [os.path.join(src, 'libc', 'include')]
+    machine = os.path.join(src, 'libc', 'machine')
+    for arch in os.listdir(machine):
+        dirs += [os.path.join(machine, arch, d) for d in ('machine', 'sys', 'include')]
+    names = set()
+    for top in dirs:
+        for root, subdirs, files in os.walk(top):
+            for f in files:
+                if f.endswith('.h'):
+                    with open(os.path.join(root, f), errors='replace') as h:
+                        names.update(IDENT.findall(h.read()))
+    return names
+
+
+def is_libm(member, libm_src, other_src):
+    if member.startswith('libm_'):
+        return True
+    base = re.sub(r'\.(o|obj)$', '', member)
+    return base in libm_src and base not in other_src
+
+
+if len(sys.argv) < 5 or sys.argv[3] != '--':
+    sys.exit('usage: check-libm-names NM LIBC.A -- CC ARGS...')
+NM = sys.argv[1]
+LIB = sys.argv[2]
+SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PREFIX = label_prefix(sys.argv[4:])
+
+libm_src = sources(os.path.join(SRC, 'libm'))
+other_src = sources(os.path.join(SRC, 'libc')) | sources(os.path.join(SRC, 'libos'))
+names = public(SRC)
+
+r = run([NM, '-A', '-g', '--defined-only', LIB])
+if r.returncode != 0:
+    sys.exit('%s failed: %s' % (NM, r.stderr))
+members = set()
+bad = {}
+for line in r.stdout.splitlines():
+    m = re.match(r'^.*?:([^:]+):\s*(\S*)\s+(\S)\s+(\S+)$', line)
+    if not m or not is_libm(m.group(1), libm_src, other_src):
+        continue
+    member, sym = m.group(1), m.group(4)
+    members.add(member)
+    if sym.startswith(PREFIX):
+        sym = sym[len(PREFIX):]
+    if sym.startswith('_') or sym in names:
+        continue
+    bad.setdefault(sym, member)
+
+for sym in sorted(bad):
+    print('%s: %s is neither public nor reserved' % (bad[sym], sym))
+if not members:
+    sys.exit('no libm objects found in %s' % LIB)
+print('%d libm objects checked, %d unreserved private names' % (len(members), len(bad)))
+sys.exit(1 if bad else 0)

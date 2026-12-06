@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Copyright © 2026 Keith Packard
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above
+#    copyright notice, this list of conditions and the following
+#    disclaimer in the documentation and/or other materials provided
+#    with the distribution.
+#
+# 3. Neither the name of the copyright holder nor the names of its
+#    contributors may be used to endorse or promote products derived
+#    from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+# FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+# COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+# INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+# (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+# HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+# STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+# OF THE POSSIBILITY OF SUCH DAMAGE.
+
+"""
+check-soft-fp NM LIBC.A -- CC ARGS...
+
+On a target with hardware float, no float math function may use
+software double or convert a 64-bit integer to float in software:
+either one pulls a large piece of the runtime library into every
+program using the function. With hardware double, the same holds for
+double functions and 64-bit integer to double conversions.
+
+The compiler decides which operations call the runtime library: small
+probes compiled with the target flags show whether float and double
+are in hardware and name the runtime functions that implement double
+and the 64-bit integer conversions. Every float (double) math function
+whose objects reach one of those, following the archive's symbol
+references, is then linked on its own to confirm it.
+
+Symbols a plain integer function reading constant data needs are not
+runtime calls: some assemblers leave register names undefined (v850
+gas does for each 'jmp [r31]') and position-independent code refers to
+a base symbol (rx -mpid __pid_base, i386 _GLOBAL_OFFSET_TABLE_). When the signed 64-bit conversion is in hardware, the
+unsigned one is built from it and whatever it calls (v850 __cmpdi2)
+is integer fixup, not a conversion. Names are compared without the
+target's user-label prefix.
+"""
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+# Functions whose arguments need double whatever the result type
+EXEMPT = {
+    'nexttowardf',  # long double argument
+}
+
+# Library functions whose names merely end in 'f'; not math
+NOT_MATH = {'atoff', 'ecvtf', 'fcvtf', 'gcvtf', 'reallocf'}
+
+# Known violations, each listed in notes/open-bugs.md
+KNOWN = {
+    'jnf': 'computed in double (jn_32_64.c)',
+    'ynf': 'computed in double (yn_32_64.c)',
+}
+
+PROBES = {
+    'base': 'int f(int a) { static const int t[4] = { 1, 2, 3, 5 }; return t[a & 3]; }',
+    'float': 'float f(float a, float b) { return a * b + a / b - (a < b); }',
+    'double': 'double f(double a, double b) { return a * b + a / b - (a < b); }',
+    'double_ops': '''
+        double add(double a, double b) { return a + b; }
+        double sub(double a, double b) { return a - b; }
+        double mul(double a, double b) { return a * b; }
+        double div(double a, double b) { return a / b; }
+        int lt(double a, double b) { return a < b; }
+        int le(double a, double b) { return a <= b; }
+        int eq(double a, double b) { return a == b; }
+        int gt(double a, double b) { return a > b; }
+        int ge(double a, double b) { return a >= b; }
+        int un(double a, double b) { return __builtin_isunordered(a, b); }
+        double f2d(float a) { return a; }
+        float d2f(double a) { return (float)a; }
+        int d2i(double a) { return (int)a; }
+        unsigned d2u(double a) { return (unsigned)a; }
+        double i2d(int a) { return a; }
+        double u2d(unsigned a) { return a; }
+        long long d2l(double a) { return (long long)a; }
+        unsigned long long d2ul(double a) { return (unsigned long long)a; }
+    ''',
+    'l2f': 'float l2f(long long a) { return (float)a; }',
+    'ul2f': 'float ul2f(unsigned long long a) { return (float)a; }',
+    'l2d': 'double l2d(long long a) { return (double)a; }',
+    'ul2d': 'double ul2d(unsigned long long a) { return (double)a; }',
+}
+
+
+def run(cmd):
+    return subprocess.run(cmd, capture_output=True, text=True)
+
+
+def label_prefix(cc):
+    r = run(cc + ['-E', '-dM', '-x', 'c', os.devnull])
+    m = re.search(r'^#define __USER_LABEL_PREFIX__ (\S*)', r.stdout, re.M)
+    return m.group(1) if m else ''
+
+
+def cname(sym):
+    return sym[len(PREFIX):] if sym.startswith(PREFIX) else sym
+
+
+def probe(cc, tmp, name, base=frozenset()):
+    src = os.path.join(tmp, name + '.c')
+    obj = os.path.join(tmp, name + '.o')
+    with open(src, 'w') as f:
+        f.write(PROBES[name])
+    r = run(cc + ['-O2', '-fno-builtin', '-c', src, '-o', obj])
+    if r.returncode != 0:
+        sys.exit('probe %s failed: %s' % (name, r.stderr))
+    r = run([NM, '-u', obj])
+    return set(l.split()[-1] for l in r.stdout.splitlines() if l.strip()) - base
+
+
+def conv(cc, tmp, to, base):
+    """runtime functions converting 64-bit integers to type 'to'"""
+    signed = probe(cc, tmp, 'l2' + to, base)
+    return signed | probe(cc, tmp, 'ul2' + to, base) if signed else set()
+
+
+def archive(lib):
+    """members' defined and undefined symbols, archive order"""
+    r = run([NM, '-A', lib])
+    defs = {}
+    undefs = {}
+    order = []
+    for line in r.stdout.splitlines():
+        m = re.match(r'^.*?:([^:]+):\s*(\S*)\s+(\S)\s+(\S+)$', line)
+        if not m:
+            continue
+        member, kind, sym = m.group(1), m.group(3), m.group(4)
+        if member not in undefs:
+            undefs[member] = set()
+            order.append(member)
+        if kind == 'U':
+            undefs[member].add(sym)
+        elif kind in 'TDBRVWCGS' and sym not in defs:
+            defs[sym] = member
+    return defs, undefs, order
+
+
+def reach(fn, defs, undefs):
+    """undefined symbols reachable from fn through archive members"""
+    seen = set()
+    todo = [defs[fn]]
+    need = set()
+    while todo:
+        m = todo.pop()
+        if m in seen:
+            continue
+        seen.add(m)
+        for s in undefs[m]:
+            if s in defs:
+                todo.append(defs[s])
+            else:
+                need.add(s)
+    return need
+
+
+def link_check(cc, lib, tmp, fn, bad):
+    """link fn alone and list the forbidden functions it pulls in"""
+    rt = run(cc + ['-print-libgcc-file-name']).stdout.strip()
+    out = os.path.join(tmp, fn + '.elf')
+    cmd = cc + ['-nostdlib', '-nostartfiles', '-o', out,
+                '-Wl,--gc-sections', '-Wl,--unresolved-symbols=ignore-all',
+                '-Wl,-e,' + fn, '-Wl,-u,' + fn, lib]
+    if rt and os.path.exists(rt):
+        cmd.append(rt)
+    r = run(cmd)
+    if r.returncode != 0:
+        return None
+    r = run([NM, out])
+    have = set(l.split()[-1] for l in r.stdout.splitlines() if l.strip())
+    return sorted(have & bad)
+
+
+def check(cc, lib, tmp, names, bad, what, defs, undefs):
+    fails = 0
+    for fn in names:
+        if cname(fn) in EXEMPT or not (reach(fn, defs, undefs) & bad):
+            continue
+        got = link_check(cc, lib, tmp, fn, bad)
+        if got is None:
+            got = sorted(reach(fn, defs, undefs) & bad)
+        if not got:
+            continue
+        got = ' '.join(cname(s) for s in got)
+        name = cname(fn)
+        if name in KNOWN:
+            print('known: %s uses %s (%s)' % (name, got, KNOWN[name]))
+            continue
+        print('%s uses %s with %s in hardware' % (name, got, what))
+        fails += 1
+    return fails
+
+
+if len(sys.argv) < 5 or sys.argv[3] != '--':
+    sys.exit('usage: check-soft-fp NM LIBC.A -- CC ARGS...')
+NM = sys.argv[1]
+LIB = sys.argv[2]
+CC = sys.argv[4:]
+PREFIX = label_prefix(CC)
+
+with tempfile.TemporaryDirectory() as tmp:
+    base = probe(CC, tmp, 'base')
+    hw_float = not probe(CC, tmp, 'float', base)
+    hw_double = not probe(CC, tmp, 'double', base)
+    if not hw_float:
+        print('no hardware float, nothing to check')
+        sys.exit(77)
+    soft_double = set() if hw_double else probe(CC, tmp, 'double_ops', base)
+    l2f = conv(CC, tmp, 'f', base)
+    l2d = conv(CC, tmp, 'd', base) if hw_double else set()
+
+    defs, undefs, order = archive(LIB)
+    # float functions are the public names ending in 'f' with a double twin
+    names = set(s for s in defs if s.startswith(PREFIX) and not cname(s).startswith('_'))
+    floats = sorted(s for s in names if s.endswith('f') and s[:-1] in names and cname(s) not in NOT_MATH)
+    doubles = sorted(s[:-1] for s in floats)
+
+    fails = check(CC, LIB, tmp, floats, soft_double | l2f, 'float', defs, undefs)
+    if hw_double:
+        fails += check(CC, LIB, tmp, doubles, l2d | l2f, 'double', defs, undefs)
+    print('%d float and %d double functions checked; soft double %s, 64-bit to float %s, to double %s' %
+          (len(floats), len(doubles) if hw_double else 0,
+           ' '.join(sorted(map(cname, soft_double))) or 'none',
+           ' '.join(sorted(map(cname, l2f))) or 'none',
+           ' '.join(sorted(map(cname, l2d))) or 'none'))
+    sys.exit(1 if fails else 0)

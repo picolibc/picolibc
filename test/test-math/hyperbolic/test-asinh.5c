@@ -186,6 +186,7 @@ main()
 		compute_real_one(ri, asinh);
 		compute_real_one(-ri, asinh);
 	}
+	split_real_one(asinh);
 }
 
 main();

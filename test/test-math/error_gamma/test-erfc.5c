@@ -163,6 +163,7 @@ main()
 		compute_real_one(ri, erfc);
 		compute_real_one(-ri, erfc);
 	}
+	split_real_one_below(erfc, 64);
 }
 
 main();

@@ -64,9 +64,22 @@ do_sign_range(real r)
 	}
 }
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_one(plus_zero, -min_arg, 0, 0, F_ZEROSIGN | F_DENORM);
+	special_real_one(minus_zero, -min_arg, 0, 0, F_ZEROSIGN | F_DENORM);
+	special_real_one(min_arg, plus_zero, 0, 0, F_ZEROSIGN | F_DENORM);
+	special_real_one(-max_arg, minus_inf, 0, 0, F_ZEROSIGN);
+	special_real_one(nan_arg, nan_arg, 0, 0, F_ZEROSIGN);
+	special_real_one(snan_arg, nan_arg, E_INVALID, 0, F_ZEROSIGN);
+}
+
 void
 main()
 {
+	specials();
 	for (int i = 0; i < dim(test_values); i++)
 		do_sign_range(test_values[i]);
 

@@ -1,0 +1,95 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+load "../common/test-float.5c"
+
+/* The class of x in format i, as the C constant */
+string
+fpclass(real x, int i)
+{
+	if (is_nan(x))
+		return "FP_NAN";
+	if (abs(x) > real_convs[i].max)
+		return "FP_INFINITE";
+	if (abs(x) < real_convs[i].min_denorm)
+		return "FP_ZERO";
+	if (abs(x) < real_convs[i].min)
+		return "FP_SUBNORMAL";
+	return "FP_NORMAL";
+}
+
+void
+classify(real x)
+{
+	printf("{ .x = %s, .y = REAL(", special_real(x, false));
+	for (int i = 0; i < nformat; i++)
+		printf("%s%s", i > 0 ? ", " : "", fpclass(arg_conv(x, i), i));
+	printf(") },\n");
+}
+
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	/* with the 68881, these long double signaling NaN arguments raise FE_INVALID */
+	special_if("!defined(SKIP_SNAN_CHECKS) || SPECIAL_FORMAT != 80", void func() { special_real_one(snan_arg, "FP_NAN", 0, 0, 0); });
+	special_real_one(nan_arg, "FP_NAN", 0, 0, 0);
+	special_real_one(plus_inf, "FP_INFINITE", 0, 0, 0);
+	special_real_one(minus_inf, "FP_INFINITE", 0, 0, 0);
+	special_real_one(plus_zero, "FP_ZERO", 0, 0, 0);
+	special_real_one(minus_zero, "FP_ZERO", 0, 0, 0);
+	special_real_one(min_arg, "FP_SUBNORMAL", 0, 0, 0);
+	special_real_one(-min_arg, "FP_SUBNORMAL", 0, 0, 0);
+	special_real_one(2, "FP_NORMAL", 0, 0, 0);
+	special_real_one(-2, "FP_NORMAL", 0, 0, 0);
+}
+
+void
+main()
+{
+	specials();
+	real[*] edges = edge_values();
+	for (int i = 0; i < dim(edges); i++)
+		classify(edges[i]);
+	real[*] values = { 1, 1.5, pi, 2**100, 2**1000, 2**10000 };
+	for (int i = 0; i < dim(values); i++) {
+		classify(values[i]);
+		classify(-values[i]);
+		classify(1 / values[i]);
+		classify(-1 / values[i]);
+	}
+}
+
+main();

@@ -186,6 +186,7 @@ main()
 		compute_real_one(ri, atanpi);
 		compute_real_one(-ri, atanpi);
 	}
+	split_real_one(atanpi);
 }
 
 main();

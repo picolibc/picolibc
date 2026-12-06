@@ -57,9 +57,23 @@ real[] worst_values = {
 	0x1.aa5baf310e5a2p+3,
 };
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_one(plus_inf, plus_zero, 0, 0, 0);
+	special_real_one(nan_arg, nan_arg, 0, 0, 0);
+	special_real_one(snan_arg, nan_arg, E_INVALID, 0, 0);
+	special_real_one(big_arg, plus_zero, 0, 0, F_ANY);
+	/* tiny x rounds x/2 - x^3/16, so it is inexact */
+	special_real_one(0x1p-30, 0x1p-31 - 0x1p-94 + 0x1p-150 / 384 - 0x1p-210 / 18432,
+			 E_INEXACT, 0, F_INEXACT);
+}
+
 void
 main()
 {
+	specials();
 	worst_real_one(worst_values, j1);
 	for (int i = 0; i < dim(test_values); i++)
 		compute_real_one(test_values[i], j1);
@@ -68,6 +82,7 @@ main()
 		compute_real_one(ri, j1);
 		compute_real_one(-ri, j1);
 	}
+	split_real_one(j1);
 }
 
 main();

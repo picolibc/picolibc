@@ -33,9 +33,11 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define TEST_INT_TYPE long long
-#define TEST_INT_MIN  LLONG_MIN
-#define TEST_VECTORS  "test-llround.h"
-#define TEST_FUNC     llround
+#define TEST_INT_TYPE    long long
+#define TEST_INT_MIN     LLONG_MIN
+#define TEST_INT_SAT_MAX TEST_INT_SAT(LLONG_MAX, LLONG_MIN)
+#define TEST_INT_SAT_MIN LLONG_MIN
+#define TEST_VECTORS     "test-llround.h"
+#define TEST_FUNC        llround
 
 #include "test-real-one-int.h"

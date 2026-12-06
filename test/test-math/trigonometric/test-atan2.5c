@@ -162,13 +162,42 @@ worst_pair_t[] worst_values = {
 	{ .x = 0x1.84ad648c04b1794d49c8bc2210f8p-5063, .y = -0x1.7972b2736ad905b9564e920e1a4cp-5067 },
 	{ .x = 0x1.831e553a9c6235e7bc5d170fb1dap-12562, .y = -0x1.f76ca8849839ed17e951bd66bf49p-12564 },
 	{ .x = -0x1.c2d382465ea38d3849fc4abd1adep7001, .y = 0x1.b34090e3176bc59453ca9ce06b85p7003 },
+	/* binary128 divisors with all ones significands, which some compiler-rt divisions botch */
+	{ .x = -0x1.7fffffffffffffffffffffffffffp0, .y = 0x1.ffffffffffffffffffffffffffffp0 },
+	{ .x = 0x1.8p-2, .y = -0x1.ffffffffffffffffffffffffffffp-1 },
+	{ .x = -0x1.7fffffffffffffffffffffffffffp16325, .y = 0x1.ffffffffffffffffffffffffffffp16325 },
 };
+
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_real(1, nan_arg, nan_arg, 0, 0, 0);
+	special_real_real(nan_arg, 1, nan_arg, 0, 0, 0);
+	special_real_real(1, snan_arg, nan_arg, E_INVALID, 0, 0);
+	special_real_real(snan_arg, 1, nan_arg, E_INVALID, 0, 0);
+	special_real_real(min_arg, max_arg, plus_zero, E_UNDERFLOW | E_INEXACT, ERR_ERANGE, F_DENORM);
+	special_real_real(min_arg, -0x8p-20, π, 0, 0, F_DENORM);
+	special_real_real(real func(int i) { return 4 * min_value(i); }, 2, real func(int i) { return 2 * min_value(i); }, E_UNDERFLOW | E_INEXACT, 0, F_UFLOW_ERRNO | F_DENORM);
+	/* |y| = |x| */
+	special_real_real(1, 1, π / 4, 0, 0, 0);
+	special_real_real(-1, 1, -π / 4, 0, 0, 0);
+	special_real_real(1, -1, 3 * π / 4, 0, 0, 0);
+	special_real_real(-1, -1, -3 * π / 4, 0, 0, 0);
+	special_real_real(max_arg, max_arg, π / 4, 0, 0, 0);
+	special_real_real(-max_arg, -max_arg, -3 * π / 4, 0, 0, 0);
+	special_real_real(min_arg, min_arg, π / 4, 0, 0, F_DENORM);
+	special_real_real(-min_arg, min_arg, -π / 4, 0, 0, F_DENORM);
+	special_real_real(real func(int i) { return 3 * min_value(i); }, real func(int i) { return -3 * min_value(i); }, 3 * π / 4, 0, 0, F_DENORM);
+}
 
 void
 main()
 {
+	specials();
 	worst_real_real(worst_values, atan2);
 	sweep_pairs(1e-38, 1e38, 1111, atan2);
+	split_real_real(atan2, true);
 }
 
 main();

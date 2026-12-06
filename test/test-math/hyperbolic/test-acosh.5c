@@ -183,6 +183,7 @@ main()
 		real ri = imprecise(r, prec);
 		compute_real_one(ri, acosh);
 	}
+	split_real_one(acosh);
 }
 
 main();

@@ -186,6 +186,7 @@ main()
 		compute_real_one(ri, acospi);
 		compute_real_one(-ri, acospi);
 	}
+	split_real_one(acospi);
 }
 
 main();

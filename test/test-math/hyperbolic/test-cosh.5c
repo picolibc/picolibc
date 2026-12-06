@@ -183,6 +183,7 @@ main()
 		compute_real_one(ri, cosh);
 		compute_real_one(-ri, cosh);
 	}
+	split_real_one(cosh);
 }
 
 main();
