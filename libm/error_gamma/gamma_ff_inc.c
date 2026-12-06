@@ -160,7 +160,7 @@ gam_poly(two_t s, int m)
         h = lg_gam_ff[k].hi + s.hi * h;
     q = f_to_two(h);
     for (k = m - 1; k >= 0; k--)
-        q = two_add_two_sloppy(lg_gam_ff[k], two_mul_two(q, s));
+        q = two_add_two_sloppy(lg_gam_ff[k], two_mul_two_bounded(q, s));
     return q;
 }
 #endif

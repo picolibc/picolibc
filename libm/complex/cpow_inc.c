@@ -132,8 +132,8 @@ static const float_t cpow_inv[CPOW_N] = {
 static two_t
 name(cpow_series)(two_t t, float_t c, int n)
 {
-    two_t   t2 = two_mul_two(t, t);
-    two_t   t3 = two_div_two(two_mul_two(t2, t), f_to_two(float_f(3.0)));
+    two_t   t2 = two_mul_two_bounded(t, t);
+    two_t   t3 = two_div_two(two_mul_two_bounded(t2, t), f_to_two(float_f(3.0)));
     float_t q = 0;
 
     for (int i = n - 1; i >= 0; i--)

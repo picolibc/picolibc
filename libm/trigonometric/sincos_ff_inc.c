@@ -63,7 +63,7 @@ sin_kernel_ff(float_t x, float_t y)
 TRIG_INLINE two_t
 cos_kernel_ff(float_t x, float_t y)
 {
-    two_t   z = f_mul_f(x, x);
+    two_t   z = f_mul_f_bounded(x, x);
     float_t hz, w, r;
     int     i;
 

@@ -102,12 +102,7 @@ exp_two_sum(float_t a, float_t b)
 static __always_inline two_t
 exp_two_prod(float_t a, float_t b)
 {
-    float_t p = a * b;
-#ifdef __HAVE_FAST_FMA_F
-    return (two_t) { .hi = p, .lo = fma_f(a, b, -p) };
-#else
-    return (two_t) { .hi = p, .lo = f_mul_f_err(a, b, p) };
-#endif
+    return f_mul_f_bounded(a, b);
 }
 
 /* (v.hi + v.lo) 2^k, reporting overflow and underflow */

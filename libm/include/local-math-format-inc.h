@@ -886,6 +886,33 @@ two_mul_two(two_t x, two_t y)
 HIDDEN two_t two_mul_two(two_t x, two_t y);
 #endif
 
+/*
+ * x y and x y for pairs, unchecked: for factors at most SPLIT_MAX whose
+ * products stay finite and normal, as where the arguments are reduced
+ */
+#define f_mul_f_bounded name(f_mul_f_bounded_)
+
+static __math_pair_inline two_t
+f_mul_f_bounded(float_t x, float_t y)
+{
+    float_t hi = x * y;
+#ifdef __HAVE_FAST_FMA_F
+    return (two_t) { .hi = hi, .lo = fma_f(x, y, -hi) };
+#else
+    return (two_t) { .hi = hi, .lo = f_mul_f_err_small(x, y, hi) };
+#endif
+}
+
+#define two_mul_two_bounded name(two_mul_two_bounded_)
+
+static __math_pair_inline two_t
+two_mul_two_bounded(two_t x, two_t y)
+{
+    two_t c = f_mul_f_bounded(x.hi, y.hi);
+
+    return f_add_f_ord(c.hi, c.lo + (x.hi * y.lo + x.lo * y.hi));
+}
+
 #define two_add_two_sloppy name(two_add_two_sloppy_)
 
 /* x + y, accurate unless x and y nearly cancel: SloppyDWPlusDW */

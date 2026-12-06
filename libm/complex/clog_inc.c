@@ -164,7 +164,7 @@ name(cx_clog)(cfloat_t z)
         rx = name(cx_log_abs)(ax, ay);
     ry = name(atan2)(y, x);
 #ifdef CX_LOG10
-    t = f_mul_f(ry, CX_LOGE);
+    t = f_mul_f_bounded(ry, CX_LOGE);
     ry = name(copysign)(t.hi + (t.lo + ry * CX_LOGE_LO), ry);
 #endif
     return cmplx_f(rx, ry);

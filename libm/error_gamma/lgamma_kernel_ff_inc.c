@@ -66,7 +66,7 @@ name(_lgamma_kernel_ff)(float_t xh, float_t xl)
     for (k = LG_N; k >= 3; k--)
         q = c[k] + d * q;
     /* c0 + c1 + c2 (d + xl) + d^2 q */
-    p = f_mul_f(c[2], d);
+    p = f_mul_f_bounded(c[2], d);
     s = c[0] + p.hi;
     b = s - c[0];
     lo = (c[0] - (s - b)) + (p.hi - b);
@@ -78,7 +78,7 @@ name(_lgamma_kernel_ff)(float_t xh, float_t xl)
         if (e == 0 && xl == 0)
             return f_to_two(float_f(0.0));
         /* (s + lo) (e + xl), e exact */
-        p = f_mul_f(s, e);
+        p = f_mul_f_bounded(s, e);
         return (two_t) { .hi = p.hi, .lo = p.lo + lo * e + s * xl };
     }
     return (two_t) { .hi = s, .lo = lo };
