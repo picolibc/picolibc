@@ -76,30 +76,33 @@ typedef struct {
  * 2^(es[i] >> 1); the first np have 128 bits, m[i] 2^64 + lo[i]
  */
 typedef struct {
-    const uint64_t *m, *lo;
-    const int16_t  *es;
-    signed char     n, np;
+    const __rodata uint64_t *m, *lo;
+    const __rodata int16_t  *es;
+    signed char              n, np;
 } bes_xp_t;
 
 /* the tables for one order; bounds and centers are the bits of doubles */
 typedef struct {
-    bes_xp_t        s;
-    const uint64_t *jb, *jc, *yb, *yc;
-    const bes_xp_t *j, *y;
-    /* phase below and above a_mid (a_mid 0 for one piece), modulus */
-    bes_xp_t        an, a, m;
-    uint64_t        a_mid, an_c, a_c, m_c, a_hi;
-    signed char     j_k, y_k, nu;
+    bes_xp_t                 s;
+    const __rodata uint64_t *jb, *jc, *yb, *yc;
+    const __rodata bes_xp_t *j, *y;
+    /*
+     * phase below and above a_mid (a_mid 0 for one piece), modulus;
+     * their centers in 1/x², and a_hi, above which α is dropped
+     */
+    bes_xp_t                 an, a, m;
+    uint64_t                 a_mid, an_c, a_c, m_c, a_hi;
+    signed char              j_k, y_k, nu;
 } bes_xtab_t;
 
-HIDDEN bes_xf_t         __bes_j_fixed(uint64_t ux, const bes_xtab_t *t);
-HIDDEN bes_xf_t         __bes_y_fixed(uint64_t ux, const bes_xtab_t *t);
+HIDDEN bes_xf_t                  __bes_j_fixed(uint64_t ux, const __rodata bes_xtab_t *t);
+HIDDEN bes_xf_t                  __bes_y_fixed(uint64_t ux, const __rodata bes_xtab_t *t);
 
-extern const bes_xtab_t __bes_xtab0, __bes_xtab1, __bes_xtab0f, __bes_xtab1f;
+extern const __rodata bes_xtab_t __bes_xtab0, __bes_xtab1, __bes_xtab0f, __bes_xtab1f;
 
 /* jn and yn for n >= 2 and finite x > 0, x the bits of a double */
-HIDDEN bes_xf_t         __bes_jn_fixed(int n, uint64_t ux);
-HIDDEN bes_xf_t         __bes_yn_fixed(int n, uint64_t ux);
+HIDDEN bes_xf_t                  __bes_jn_fixed(int n, uint64_t ux);
+HIDDEN bes_xf_t                  __bes_yn_fixed(int n, uint64_t ux);
 
 /* the double with the value of the float with bits ux, nonzero */
 static inline uint64_t

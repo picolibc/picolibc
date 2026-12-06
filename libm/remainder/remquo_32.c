@@ -32,7 +32,7 @@
 #define QUO_MASK INT_MAX
 #endif
 
-static const float Zero[] = {
+static const __rodata float Zero[] = {
     0.0,
     -0.0,
 };

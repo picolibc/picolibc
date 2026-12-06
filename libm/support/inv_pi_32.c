@@ -38,7 +38,7 @@
 
 #ifdef float_t
 
-const two_t name(_inv_pi_two_) = {
+const __rodata two_t name(_inv_pi_two_) = {
     .hi = float_32(0x1.45f306p-2),
     .lo = float_32(0x1.b9391p-27),
 };

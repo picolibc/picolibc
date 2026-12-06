@@ -43,14 +43,14 @@
  *   int z = 2, n = 41;
  *   int b = 32 * (n - z);
  *   int t = floor(2 / pi_value(b + 64) * 2**b);
- *   printf("const uint32_t __math_two_over_pi_64[%d] = {\n", n);
+ *   printf("const __rodata uint32_t __math_two_over_pi_64[%d] = {\n", n);
  *   for (int i = 0; i < z; i++)
  *       printf("    0x00000000,\n");
  *   for (int i = n - z - 1; i >= 0; i--)
  *       printf("    0x%08x,\n", (t >> (32 * i)) & 0xffffffff);
  *   printf("};\n");
  */
-const uint32_t __math_two_over_pi_64[41] = {
+const __rodata uint32_t __math_two_over_pi_64[41] = {
     0x00000000, 0x00000000, 0xa2f9836e, 0x4e441529, 0xfc2757d1, 0xf534ddc0, 0xdb629599,
     0x3c439041, 0xfe5163ab, 0xdebbc561, 0xb7246e3a, 0x424dd2e0, 0x06492eea, 0x09d1921c,
     0xfe1deb1c, 0xb129a73e, 0xe88235f5, 0x2ebb4484, 0xe99c7026, 0xb45f7e41, 0x3991d639,

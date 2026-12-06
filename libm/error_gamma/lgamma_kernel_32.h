@@ -48,7 +48,8 @@
 #define LG_MID_INVW float_f(1.0)
 #define LG_MID_K    5
 
-static const signed char lg_zero[LG_K + LG_MID_K] = { 1, 1, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static const __rodata signed char lg_zero[LG_K + LG_MID_K]
+    = { 1, 1, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 /*
  * lgamma(x) = P(x - c), c the middle of the interval [A, B], or (x - Z)
@@ -58,7 +59,7 @@ static const signed char lg_zero[LG_K + LG_MID_K] = { 1, 1, 0, 0, 2, 2, 0, 0, 0,
  *
  *   nickle ggen.5c l 32 10 1 A B Z f | sollya
  */
-static const float_t     lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
+static const __rodata float_t lg_coef[LG_K + LG_MID_K][LG_N + 2] = {
     /* [0.75, 1]: relative error 2^-31.1 */
     {
      float_f(-0x1.5fad62p-1),

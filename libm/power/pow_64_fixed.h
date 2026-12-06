@@ -127,7 +127,7 @@ __math_log2p1_q126(__u128 zz, int64_t z)
      *     print("{", hex(h) @ ",", hex(v - h * 2^64), "},");
      *   };
      */
-    static const __u128 pow_q[13] = {
+    static const __rodata __u128 pow_q[13] = {
         { 0x0720059880000000ULL, 0x0000000000000000ULL },
         { 0xf848df5e00000000ULL, 0x0000000000000000ULL },
         { 0x0864d1ff80000000ULL, 0x0000000000000000ULL },
@@ -193,7 +193,7 @@ __math_log2_q(uint64_t ix, __u128 *l)
      *              j < 31 ? "," : "");
      *   }
      */
-    static const __u128 pow_t[32] = {
+    static const __rodata __u128 pow_t[32] = {
         { 0x0000000000000000ULL, 0x0000000000000000ULL },
         { 0x00010f9a634663adULL, 0xccbd61136d37f123ULL },
         { 0x0001bb4102f92539ULL, 0x3c664ed16b688a2cULL },

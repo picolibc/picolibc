@@ -57,7 +57,7 @@ __math_tanh_fixed(uint64_t ix)
      *   for i from 9 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
      *   print(round(coeff(p, 1) * 2^63, 300, RN) @ "LL");
      */
-    static const int64_t tanh_c[9]
+    static const __rodata int64_t tanh_c[9]
         = { -1844723974576668LL,   5375944790425729LL,    -13420895698547913LL,
             33131108068332390LL,   -81748902323473745LL,  201710428641089888LL,
             -497769284523595255LL, 1229782938247270499LL, -3074457345618258529LL };

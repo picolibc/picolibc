@@ -56,13 +56,13 @@
  *   prec = 600!;
  *   p = fpminimax(atan(sqrt(x))/sqrt(x) - 1, [|1,2,3,4,5,6,7,8,9,10,11|],
  *                 [|32,32,32,32,32,32,32,32,32,32,32|], [2^-60;1], fixed, absolute);
- *   print("static const int32_t atan_p[ATAN_P_N] = {");
+ *   print("static const __rodata int32_t atan_p[ATAN_P_N] = {");
  *   for i from 1 to 11 do print("    " @ coeff(p, i) * 2^32 @ ",");
  *   print("};");
  *   quit;
  */
 #define ATAN_P_N 11
-static const int32_t atan_p[ATAN_P_N] = {
+static const __rodata int32_t atan_p[ATAN_P_N] = {
     -1431655717, 858990489, -613502889, 476526491, -386021444, 312080506,
     -234682279,  148711082, -70474396,  21352615,  -3032328,
 };

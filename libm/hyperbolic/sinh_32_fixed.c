@@ -47,10 +47,11 @@
  *   prec = 300!;
  *   p = fpminimax(sinh(sqrt(x))/sqrt(x) - 1, [|1,2,3,4|], [|32,32,32,32|],
  *                 [2^-60; 1], fixed, absolute);
- *   print("static const uint32_t sinh_c[4] = {", coeff(p, 4) * 2^32, ",", coeff(p, 3) * 2^32,
+ *   print("static const __rodata uint32_t sinh_c[4] = {", coeff(p, 4) * 2^32, ",", coeff(p, 3) *
+ * 2^32,
  *         ",", coeff(p, 2) * 2^32, ",", coeff(p, 1) * 2^32, "};");
  */
-static const uint32_t sinh_c[4] = { 12110, 851937, 35791476, 715827874 };
+static const __rodata uint32_t sinh_c[4] = { 12110, 851937, 35791476, 715827874 };
 
 /*
  * sinh(x): for |x| < 1, x (1 + p(x^2)) with p from the polynomial;

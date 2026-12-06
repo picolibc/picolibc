@@ -41,7 +41,7 @@
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 
 /* sinh(x) / x - 1 in w = x^2 < 1, as for sinh */
-static const uint64_t sinh_c[7]
+static const __rodata uint64_t sinh_c[7]
     = { 7157639,          1481016009,        231065058166,       25417140688522,
         1830034134312757, 76861433640454575, 1537228672809129376 };
 

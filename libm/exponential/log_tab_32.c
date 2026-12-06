@@ -70,7 +70,7 @@
  *       printf("    { %s, %s },\n", h(invc), h(-Math::log(imprecise(invc, 300))));
  *   }
  */
-const struct log_dentry name(_log_dtab)[1 << LOGD_BITS] = {
+const __rodata struct log_dentry name(_log_dtab)[1 << LOGD_BITS] = {
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
     /* nickle ltabf.5c 16 */
     { 0x1.661ec6a5122f9p+0, -0x1.57bf753c8d1fbp-2 },
@@ -198,7 +198,7 @@ const struct log_dentry name(_log_dtab)[1 << LOGD_BITS] = {
  */
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
 /* nickle logtab.5c 24 ihl */
-const struct log_entry name(_log_tab)[LOG_N + 1] = {
+const __rodata struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.6ea28ep+0), float_f(-0x1.6fcf5p-2),  float_f(0x1.35f96p-27)   },
     { float_f(0x1.63b0cep+0), float_f(-0x1.50c6f2p-2), float_f(0x1.772342p-29)  },
     { float_f(0x1.59617ap+0), float_f(-0x1.32a846p-2), float_f(0x1.35dbecp-27)  },
@@ -235,7 +235,7 @@ const struct log_entry name(_log_tab)[LOG_N + 1] = {
 };
 #else
 /* nickle logtab.5c 24 cihl */
-const struct log_entry name(_log_tab)[LOG_N + 1] = {
+const __rodata struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.658p-1), float_f(0x1.6ea28ep+0), float_f(-0x1.6fcf5p-2),  float_f(0x1.35f96p-27)   },
     { float_f(0x1.708p-1), float_f(0x1.63b0cep+0), float_f(-0x1.50c6f2p-2),
      float_f(0x1.772342p-29)                                                                         },

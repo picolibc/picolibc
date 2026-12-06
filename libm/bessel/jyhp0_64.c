@@ -51,8 +51,8 @@
  */
 #define BES_S_N  14
 #define BES_S_NP 9
-static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
-    float_f(0x1p0),
+static const __rodata float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
+    float_f(0x1p+0),
     float_f(0.0),
     float_f(-0x1p-2),
     float_f(0x1.6cp-103),
@@ -92,10 +92,10 @@ static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
 #define BES_J_K  2
 #define BES_J_N  24
 #define BES_J_NP 18
-static const float_t bes_j_bnd[BES_J_K - 1] = { float_f(0x1.ea75575af6f09p+1) };
-static const float_t bes_j_ctr[BES_J_K]
+static const __rodata float_t bes_j_bnd[BES_J_K - 1] = { float_f(0x1.ea75575af6f09p+1) };
+static const __rodata float_t bes_j_ctr[BES_J_K]
     = { float_f(0x1.33d152e971b4p+1), float_f(0x1.6148f5b2c2e45p+2) };
-static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
+static const __rodata float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
     float_f(-0x1.19b7921f03c8ep-54),
     float_f(-0x1.ece5cfc3b5051p-111),
     float_f(-0x1.09cdb3655128p-1),
@@ -203,12 +203,12 @@ static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
 #define BES_Y_K  3
 #define BES_Y_N  26
 #define BES_Y_NP 20
-static const float_t bes_y_bnd[BES_Y_K - 1]
+static const __rodata float_t bes_y_bnd[BES_Y_K - 1]
     = { float_f(0x1.193bed4dff243p+1), float_f(0x1.5b7fe4e87b02ep+2) };
-static const float_t bes_y_ctr[BES_Y_K]
+static const __rodata float_t bes_y_ctr[BES_Y_K]
     = { float_f(0x1.c982eb8d417eap-1), float_f(0x1.fa9534d98569cp+1),
         float_f(0x1.c581dc4e72103p+2) };
-static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
+static const __rodata float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
     float_f(-0x1.af74bfa0f1304p-56),  float_f(-0x1.11721bf3251bdp-110),
     float_f(0x1.3582afcd83afcp-2),    float_f(0x1.c8c30c553a86fp-57),
     float_f(0x1.e52db13e9c881p-4),    float_f(-0x1.f7e99681485acp-58),
@@ -293,53 +293,53 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
  *       sollya | nickle bgen.5c
  *   (relative error 2^-106)
  */
-static const float_t     bes_a_bnd[] = { float_f(16.0) };
-static const float_t     bes_a_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
-static const signed char bes_a_n[] = { 32, 24 };
-static const signed char bes_a_np[] = { 16, 10 };
-static const float_t     bes_a_coef[] = {
-    float_f(-0x1.fcdcb91cdb92ap-4),  float_f(0x1.1d827c347af54p-58),
-    float_f(0x1.f05b41c43f314p-5),   float_f(-0x1.bb19b4ceb02dp-62),
-    float_f(-0x1.507ed9076e01bp-3),  float_f(0x1.241b7c796cd1p-57),
-    float_f(0x1.e51ea9803f72cp-1),   float_f(-0x1.60344a17e4d5p-55),
-    float_f(-0x1.14fcca2adbe7dp3),   float_f(-0x1.9d83984d55532p-51),
-    float_f(0x1.b17877fbd3045p6),    float_f(-0x1.c1883678e6a7bp-48),
-    float_f(-0x1.aaef3e4eb6e0ep10),  float_f(0x1.f87a3d801a5fp-44),
-    float_f(0x1.f52631cd0aeb7p14),   float_f(0x1.45876103567d5p-40),
-    float_f(-0x1.51bd76c23078bp19),  float_f(-0x1.3e0e9f2fd5ac4p-37),
-    float_f(0x1.fd10b5262f0c8p23),   float_f(0x1.b5b2e3d97dc28p-32),
-    float_f(-0x1.a4bfc0f509babp28),  float_f(-0x1.62ab052aa3756p-26),
-    float_f(0x1.77ce5d88806d8p33),   float_f(0x1.addbe92886266p-21),
-    float_f(-0x1.669fe723413cfp38),  float_f(-0x1.27d58051c622ap-16),
-    float_f(0x1.6a5b3059e3c0ap43),   float_f(0x1.3234c1d7751e8p-13),
-    float_f(-0x1.80dbe98b5a52fp48),  float_f(0x1.8d29fed10c87p-6),
-    float_f(0x1.ab2340683adafp53),   float_f(0x1.a3d68dad9eb3ap-2),
-    float_f(-0x1.ecf4db4b89794p58),  float_f(0x1.2694480fb45eep64),
-    float_f(-0x1.6b53e50bc82a8p69),  float_f(0x1.cd5edf74278a6p74),
-    float_f(-0x1.2cce550cc3157p80),  float_f(0x1.8e4f55eba0d45p85),
-    float_f(-0x1.0c8f58979d2bp91),   float_f(0x1.91558c918ec6bp96),
-    float_f(-0x1.31ec15d555c8ap102), float_f(0x1.fbc683b001974p106),
-    float_f(-0x1.38354b3fa6739p111), float_f(0x1.fb8029ec69ee1p119),
-    float_f(-0x1.1a56c060aea08p126), float_f(-0x1.23176c07dbb61p131),
-    float_f(0x1.985c3b2b9053bp137),  float_f(0x1.7b940f9850c79p143),
-    float_f(-0x1.803bfee606b25p149), float_f(-0x1.ff7b7e1411878p-4),
-    float_f(0x1.91fa25a727909p-58),  float_f(0x1.07633a5317c48p-4),
-    float_f(0x1.935549780b9f7p-58),  float_f(-0x1.9a91a8c2fd842p-3),
-    float_f(-0x1.4ef992966488p-60),  float_f(0x1.7908f97963c1ap0),
-    float_f(-0x1.8cd225b62f2ccp-56), float_f(-0x1.317784758134p4),
-    float_f(0x1.9e39fd7751598p-52),  float_f(0x1.7896102146b68p8),
-    float_f(-0x1.23525c8e85c1ep-46), float_f(-0x1.4209b569db792p13),
-    float_f(0x1.5948e18c5edf9p-41),  float_f(0x1.667f1c00a013p18),
-    float_f(0x1.fe58237213fe8p-38),  float_f(-0x1.effe8a6f50f91p23),
-    float_f(-0x1.face2f1df8dep-36),  float_f(0x1.9bc484d6e6dc1p29),
-    float_f(-0x1.5d154a67ef1e4p-26), float_f(-0x1.8f404ccd34108p35),
-    float_f(0x1.ba7f7be204711p41),   float_f(-0x1.1379a74e95d4fp48),
-    float_f(0x1.7be39d9f48419p54),   float_f(-0x1.1ebaaaeb24ea5p61),
-    float_f(0x1.d5384004eb0f3p67),   float_f(-0x1.9cbf8ca767e21p74),
-    float_f(0x1.821184eef9298p81),   float_f(-0x1.7eedfc20fa697p88),
-    float_f(0x1.a8385812ae25fp95),   float_f(-0x1.e5384a1b3a4a4p102),
-    float_f(0x1.55726b4e5e5bp109),   float_f(-0x1.325def176af48p116),
-    float_f(0x1.9ee848fd851fbp125),  float_f(-0x1.30ccb7a33c667p133),
+static const __rodata float_t     bes_a_bnd[] = { float_f(16.0) };
+static const __rodata float_t     bes_a_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
+static const __rodata signed char bes_a_n[] = { 32, 24 };
+static const __rodata signed char bes_a_np[] = { 16, 10 };
+static const __rodata float_t     bes_a_coef[] = {
+    float_f(-0x1.fcdcb91cdb92ap-4),   float_f(0x1.1d827c347af54p-58),
+    float_f(0x1.f05b41c43f314p-5),    float_f(-0x1.bb19b4ceb02dp-62),
+    float_f(-0x1.507ed9076e01bp-3),   float_f(0x1.241b7c796cd1p-57),
+    float_f(0x1.e51ea9803f72cp-1),    float_f(-0x1.60344a17e4d5p-55),
+    float_f(-0x1.14fcca2adbe7dp+3),   float_f(-0x1.9d83984d55532p-51),
+    float_f(0x1.b17877fbd3045p+6),    float_f(-0x1.c1883678e6a7bp-48),
+    float_f(-0x1.aaef3e4eb6e0ep+10),  float_f(0x1.f87a3d801a5fp-44),
+    float_f(0x1.f52631cd0aeb7p+14),   float_f(0x1.45876103567d5p-40),
+    float_f(-0x1.51bd76c23078bp+19),  float_f(-0x1.3e0e9f2fd5ac4p-37),
+    float_f(0x1.fd10b5262f0c8p+23),   float_f(0x1.b5b2e3d97dc28p-32),
+    float_f(-0x1.a4bfc0f509babp+28),  float_f(-0x1.62ab052aa3756p-26),
+    float_f(0x1.77ce5d88806d8p+33),   float_f(0x1.addbe92886266p-21),
+    float_f(-0x1.669fe723413cfp+38),  float_f(-0x1.27d58051c622ap-16),
+    float_f(0x1.6a5b3059e3c0ap+43),   float_f(0x1.3234c1d7751e8p-13),
+    float_f(-0x1.80dbe98b5a52fp+48),  float_f(0x1.8d29fed10c87p-6),
+    float_f(0x1.ab2340683adafp+53),   float_f(0x1.a3d68dad9eb3ap-2),
+    float_f(-0x1.ecf4db4b89794p+58),  float_f(0x1.2694480fb45eep+64),
+    float_f(-0x1.6b53e50bc82a8p+69),  float_f(0x1.cd5edf74278a6p+74),
+    float_f(-0x1.2cce550cc3157p+80),  float_f(0x1.8e4f55eba0d45p+85),
+    float_f(-0x1.0c8f58979d2bp+91),   float_f(0x1.91558c918ec6bp+96),
+    float_f(-0x1.31ec15d555c8ap+102), float_f(0x1.fbc683b001974p+106),
+    float_f(-0x1.38354b3fa6739p+111), float_f(0x1.fb8029ec69ee1p+119),
+    float_f(-0x1.1a56c060aea08p+126), float_f(-0x1.23176c07dbb61p+131),
+    float_f(0x1.985c3b2b9053bp+137),  float_f(0x1.7b940f9850c79p+143),
+    float_f(-0x1.803bfee606b25p+149), float_f(-0x1.ff7b7e1411878p-4),
+    float_f(0x1.91fa25a727909p-58),   float_f(0x1.07633a5317c48p-4),
+    float_f(0x1.935549780b9f7p-58),   float_f(-0x1.9a91a8c2fd842p-3),
+    float_f(-0x1.4ef992966488p-60),   float_f(0x1.7908f97963c1ap+0),
+    float_f(-0x1.8cd225b62f2ccp-56),  float_f(-0x1.317784758134p+4),
+    float_f(0x1.9e39fd7751598p-52),   float_f(0x1.7896102146b68p+8),
+    float_f(-0x1.23525c8e85c1ep-46),  float_f(-0x1.4209b569db792p+13),
+    float_f(0x1.5948e18c5edf9p-41),   float_f(0x1.667f1c00a013p+18),
+    float_f(0x1.fe58237213fe8p-38),   float_f(-0x1.effe8a6f50f91p+23),
+    float_f(-0x1.face2f1df8dep-36),   float_f(0x1.9bc484d6e6dc1p+29),
+    float_f(-0x1.5d154a67ef1e4p-26),  float_f(-0x1.8f404ccd34108p+35),
+    float_f(0x1.ba7f7be204711p+41),   float_f(-0x1.1379a74e95d4fp+48),
+    float_f(0x1.7be39d9f48419p+54),   float_f(-0x1.1ebaaaeb24ea5p+61),
+    float_f(0x1.d5384004eb0f3p+67),   float_f(-0x1.9cbf8ca767e21p+74),
+    float_f(0x1.821184eef9298p+81),   float_f(-0x1.7eedfc20fa697p+88),
+    float_f(0x1.a8385812ae25fp+95),   float_f(-0x1.e5384a1b3a4a4p+102),
+    float_f(0x1.55726b4e5e5bp+109),   float_f(-0x1.325def176af48p+116),
+    float_f(0x1.9ee848fd851fbp+125),  float_f(-0x1.30ccb7a33c667p+133),
 };
 
 /*
@@ -353,56 +353,56 @@ static const float_t     bes_a_coef[] = {
  *       sollya | nickle bgen.5c
  *   (error 2^-97)
  */
-static const float_t     bes_m_bnd[] = { float_f(16.0) };
-static const float_t     bes_m_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
-static const signed char bes_m_n[] = { 24, 18 };
-static const float_t     bes_m_coef[] = {
+static const __rodata float_t     bes_m_bnd[] = { float_f(16.0) };
+static const __rodata float_t     bes_m_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
+static const __rodata signed char bes_m_n[] = { 24, 18 };
+static const __rodata float_t     bes_m_coef[] = {
     float_f(-0x1.885fc1fad7bebp-11), float_f(0x1.f1a65f52a15a8p-68),
     float_f(-0x1.ed01d6f43f883p-5),  float_f(-0x1.c1c1ccf8c8ap-62),
     float_f(0x1.668bf84893b2cp-4),   float_f(-0x1.8132c83456847p-58),
     float_f(-0x1.6be242c0e579dp-2),  float_f(-0x1.87584fcb73e01p-56),
-    float_f(0x1.489659e16e8dbp1),    float_f(0x1.f21f7280eb2c4p-55),
-    float_f(-0x1.b1356f5e51382p4),   float_f(0x1.faceb89a11f92p-50),
-    float_f(0x1.75bf4bc334273p8),    float_f(-0x1.f2979719090ep-47),
-    float_f(-0x1.8a656f2a36bc8p12),  float_f(0x1.0e6ac37fa7458p-45),
-    float_f(0x1.e6b21ab486bf1p16),   float_f(0x1.af009f0e8c1e4p-40),
-    float_f(-0x1.545868d245716p21),  float_f(-0x1.8e245778fe112p-34),
-    float_f(0x1.07b0653b3576p26),    float_f(0x1.823376edfebdcp-28),
-    float_f(-0x1.bd140a26af997p30),  float_f(0x1.b43cd39ecc382p-24),
-    float_f(0x1.93deec278e367p35),   float_f(-0x1.27cea6ad852bap-20),
-    float_f(-0x1.8606c2c1ca3e5p40),  float_f(0x1.e843554777b17p-14),
-    float_f(0x1.8d99bb3024b08p45),   float_f(0x1.638745d3d259dp-9),
-    float_f(-0x1.a98ab14b7d85bp50),  float_f(-0x1.f2138fbf45bf8p-6),
-    float_f(0x1.db69f59abcb09p55),   float_f(-0x1.e8b5d20bdb14dp1),
-    float_f(-0x1.0e992357197e2p61),  float_f(-0x1.29f0b63bbfb0cp6),
-    float_f(0x1.3d825ab9ade1bp66),   float_f(-0x1.6000b66fb903ap11),
-    float_f(-0x1.ca3fafd4d49cdp71),  float_f(0x1.f03f39995828fp17),
-    float_f(0x1.42fd63304109cp77),   float_f(0x1.b2c6ad449b6ap20),
-    float_f(-0x1.dc53f2fa8893bp80),  float_f(-0x1.7756417cee8fcp26),
-    float_f(-0x1.4a33cfce61dd7p83),  float_f(-0x1.db59dea3fe8cp23),
-    float_f(-0x1.8674d889cdf25p94),  float_f(-0x1.542ae4709cc1p39),
-    float_f(0x1.45f273554d771p100),  float_f(-0x1.fe5c4125eb3edp-14),
+    float_f(0x1.489659e16e8dbp+1),   float_f(0x1.f21f7280eb2c4p-55),
+    float_f(-0x1.b1356f5e51382p+4),  float_f(0x1.faceb89a11f92p-50),
+    float_f(0x1.75bf4bc334273p+8),   float_f(-0x1.f2979719090ep-47),
+    float_f(-0x1.8a656f2a36bc8p+12), float_f(0x1.0e6ac37fa7458p-45),
+    float_f(0x1.e6b21ab486bf1p+16),  float_f(0x1.af009f0e8c1e4p-40),
+    float_f(-0x1.545868d245716p+21), float_f(-0x1.8e245778fe112p-34),
+    float_f(0x1.07b0653b3576p+26),   float_f(0x1.823376edfebdcp-28),
+    float_f(-0x1.bd140a26af997p+30), float_f(0x1.b43cd39ecc382p-24),
+    float_f(0x1.93deec278e367p+35),  float_f(-0x1.27cea6ad852bap-20),
+    float_f(-0x1.8606c2c1ca3e5p+40), float_f(0x1.e843554777b17p-14),
+    float_f(0x1.8d99bb3024b08p+45),  float_f(0x1.638745d3d259dp-9),
+    float_f(-0x1.a98ab14b7d85bp+50), float_f(-0x1.f2138fbf45bf8p-6),
+    float_f(0x1.db69f59abcb09p+55),  float_f(-0x1.e8b5d20bdb14dp+1),
+    float_f(-0x1.0e992357197e2p+61), float_f(-0x1.29f0b63bbfb0cp+6),
+    float_f(0x1.3d825ab9ade1bp+66),  float_f(-0x1.6000b66fb903ap+11),
+    float_f(-0x1.ca3fafd4d49cdp+71), float_f(0x1.f03f39995828fp+17),
+    float_f(0x1.42fd63304109cp+77),  float_f(0x1.b2c6ad449b6ap+20),
+    float_f(-0x1.dc53f2fa8893bp+80), float_f(-0x1.7756417cee8fcp+26),
+    float_f(-0x1.4a33cfce61dd7p+83), float_f(-0x1.db59dea3fe8cp+23),
+    float_f(-0x1.8674d889cdf25p+94), float_f(-0x1.542ae4709cc1p+39),
+    float_f(0x1.45f273554d771p+100), float_f(-0x1.fe5c4125eb3edp-14),
     float_f(0x1.400ec0496d18bp-68),  float_f(-0x1.fcbcad989cd79p-5),
     float_f(-0x1.4c8bca94fb791p-59), float_f(0x1.9b7d621dfc436p-4),
     float_f(-0x1.69bf8b2b34cfp-62),  float_f(-0x1.006e1976aefe8p-1),
-    float_f(0x1.0c293faf9b1ap-55),   float_f(0x1.3cc329c555cb7p2),
-    float_f(-0x1.3ecb76e29ac25p-52), float_f(-0x1.3dd1d164ad221p6),
-    float_f(-0x1.297265b4b875cp-49), float_f(0x1.cd5262b7e42d4p10),
-    float_f(-0x1.fe8a5684b217p-47),  float_f(-0x1.c0b7189a0b312p15),
-    float_f(-0x1.560144a07f9e4p-39), float_f(0x1.150f2c0107676p21),
-    float_f(0x1.d14a40daabda3p-33),  float_f(-0x1.a14d59434669ap26),
-    float_f(-0x1.84a5cd8bbd88p-30),  float_f(0x1.73b8664fe3c97p32),
-    float_f(0x1.351f91ce6d93cp-24),  float_f(-0x1.7e54c91328c5bp38),
-    float_f(-0x1.e5722f006f959p-16), float_f(0x1.bd6af5894352cp44),
-    float_f(-0x1.881c1dc36afb2p-11), float_f(-0x1.21ca6350b97dep51),
-    float_f(-0x1.e110a6d36da6p-3),   float_f(0x1.9f3f7923a4b82p57),
-    float_f(0x1.5a5d1b0faf37ap3),    float_f(-0x1.368641640cbf9p64),
-    float_f(0x1.e67518ad7598ep9),    float_f(0x1.fcbce465d8d3cp70),
-    float_f(-0x1.f597b77cd27ap13),   float_f(-0x1.4c87133baaceap78),
-    float_f(-0x1.f233db1e18d7cp23),  float_f(0x1.578bef5e9ce66p85),
+    float_f(0x1.0c293faf9b1ap-55),   float_f(0x1.3cc329c555cb7p+2),
+    float_f(-0x1.3ecb76e29ac25p-52), float_f(-0x1.3dd1d164ad221p+6),
+    float_f(-0x1.297265b4b875cp-49), float_f(0x1.cd5262b7e42d4p+10),
+    float_f(-0x1.fe8a5684b217p-47),  float_f(-0x1.c0b7189a0b312p+15),
+    float_f(-0x1.560144a07f9e4p-39), float_f(0x1.150f2c0107676p+21),
+    float_f(0x1.d14a40daabda3p-33),  float_f(-0x1.a14d59434669ap+26),
+    float_f(-0x1.84a5cd8bbd88p-30),  float_f(0x1.73b8664fe3c97p+32),
+    float_f(0x1.351f91ce6d93cp-24),  float_f(-0x1.7e54c91328c5bp+38),
+    float_f(-0x1.e5722f006f959p-16), float_f(0x1.bd6af5894352cp+44),
+    float_f(-0x1.881c1dc36afb2p-11), float_f(-0x1.21ca6350b97dep+51),
+    float_f(-0x1.e110a6d36da6p-3),   float_f(0x1.9f3f7923a4b82p+57),
+    float_f(0x1.5a5d1b0faf37ap+3),   float_f(-0x1.368641640cbf9p+64),
+    float_f(0x1.e67518ad7598ep+9),   float_f(0x1.fcbce465d8d3cp+70),
+    float_f(-0x1.f597b77cd27ap+13),  float_f(-0x1.4c87133baaceap+78),
+    float_f(-0x1.f233db1e18d7cp+23), float_f(0x1.578bef5e9ce66p+85),
 };
 
-const BES(_bes_tab_t) BES(_bes_hp0) = {
+const __rodata BES(_bes_tab_t) BES(_bes_hp0) = {
     .s = bes_s_coef,
     .jb = bes_j_bnd,
     .jc = bes_j_ctr,

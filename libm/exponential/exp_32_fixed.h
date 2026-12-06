@@ -61,10 +61,10 @@ __math_mulf_q32(uint32_t ix, uint64_t c, int sh)
 #endif
 
 /* 2^(j/32) as Q30 */
-extern const uint32_t name(_exp2_fixed_tab)[32];
+extern const __rodata uint32_t name(_exp2_fixed_tab)[32];
 
 /* (e^y - 1) / y - 1 for |y| <= 1/4, as Q31, for expm1f, exp2m1f and exp10m1f */
-extern const int32_t  name(_expm1_fixed_c)[6];
+extern const __rodata int32_t  name(_expm1_fixed_c)[6];
 
 /*
  * 2^r - 1 = r (b1 + b2 r + b3 r^2) for 0 <= r < 1/32, coefficients

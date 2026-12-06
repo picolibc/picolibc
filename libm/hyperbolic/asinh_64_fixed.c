@@ -58,7 +58,7 @@ __math_asinh_fixed(uint64_t ix)
      *   for i from 6 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
      *   print(round(coeff(p, 1) * 2^63, 300, RN) @ "LL");
      */
-    static const int64_t asinh_c[6]
+    static const __rodata int64_t asinh_c[6]
         = { 158334336779103511LL,  -206337777272279298LL, 280223953805409248LL,
             -411757680187032060LL, 691752902764090735LL,  -1537228672809129298LL };
     uint64_t  ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;

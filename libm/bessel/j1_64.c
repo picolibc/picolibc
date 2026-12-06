@@ -51,9 +51,9 @@
  */
 #define BES_S_N  10
 #define BES_S_NP 5
-static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
+static const __rodata float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
     float_f(0x1p-1),
-    float_f(0.0),
+    float_f(0x0p+0),
     float_f(-0x1p-4),
     float_f(0x1.7031269bddp-71),
     float_f(0x1.5555555555555p-9),
@@ -84,10 +84,10 @@ static const float_t bes_s_coef[BES_S_N + 1 + BES_S_NP] = {
 #define BES_J_K  2
 #define BES_J_N  18
 #define BES_J_NP 7
-static const float_t bes_j_bnd[BES_J_K - 1] = { float_f(0x1.55365bc032467p+2) };
-static const float_t bes_j_ctr[BES_J_K]
+static const __rodata float_t bes_j_bnd[BES_J_K - 1] = { float_f(0x1.55365bc032467p+2) };
+static const __rodata float_t bes_j_ctr[BES_J_K]
     = { float_f(0x1.ea75575af6f09p+1), float_f(0x1.c0ff5f3b47250p+2) };
-static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
+static const __rodata float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
     float_f(-0x1.1b9c1c3fb286fp-54), float_f(-0x1.a19826dc75c7bp-109),
     float_f(-0x1.9c6cf582cbf7fp-2),  float_f(0x1.bf0186d1fe382p-56),
     float_f(0x1.ae8a39f51ad07p-5),   float_f(-0x1.c3e0d3e56e0c2p-60),
@@ -131,10 +131,10 @@ static const float_t bes_j_coef[BES_J_K * (BES_J_N + 1 + BES_J_NP)] = {
 #define BES_Y_K  2
 #define BES_Y_N  20
 #define BES_Y_NP 9
-static const float_t bes_y_bnd[BES_Y_K - 1] = { float_f(0x1.d76d4affba175p+1) };
-static const float_t bes_y_ctr[BES_Y_K]
+static const __rodata float_t bes_y_bnd[BES_Y_K - 1] = { float_f(0x1.d76d4affba175p+1) };
+static const __rodata float_t bes_y_ctr[BES_Y_K]
     = { float_f(0x1.193bed4dff243p+1), float_f(0x1.5b7fe4e87b02ep+2) };
-static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
+static const __rodata float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
     float_f(0x1.fd52a9b5d6777p-55),  float_f(0x1.ec94ff9ce11bp-109),
     float_f(0x1.9480ef7f8cc11p-1),   float_f(0x1.f632cc469b963p-57),
     float_f(0x1.1433054bb1ef2p-2),   float_f(-0x1.4fae38f2d664ap-57),
@@ -151,7 +151,7 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
     float_f(-0x1.3b3fc7bec5f5p-47),  float_f(0x1.105c7e6589e44p-51),
     float_f(0x1.132ab9ec5d501p-55),  float_f(-0x1.977cf04a8e722p-61),
     float_f(0x1.bb638a8d0bb1dp-51),  float_f(-0x1.8dce933f8cfa8p-105),
-    float_f(-0x1.a0e485a4ac487p0),   float_f(-0x1.424460c401542p-58),
+    float_f(-0x1.a0e485a4ac487p+0),  float_f(-0x1.424460c401542p-58),
     float_f(-0x1.5d783db512373p-3),  float_f(-0x1.748574db3c01cp-59),
     float_f(0x1.9b3495289b112p-3),   float_f(-0x1.fa0c35cc6f2ap-62),
     float_f(0x1.cd42acfdb1ca6p-6),   float_f(0x1.e57e89eacfdecp-60),
@@ -178,53 +178,53 @@ static const float_t bes_y_coef[BES_Y_K * (BES_Y_N + 1 + BES_Y_NP)] = {
  *       sollya | nickle bgen.5c
  *   (relative error 2^-107)
  */
-static const float_t     bes_a_bnd[] = { float_f(16.0) };
-static const float_t     bes_a_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
-static const signed char bes_a_n[] = { 32, 24 };
-static const signed char bes_a_np[] = { 16, 10 };
-static const float_t     bes_a_coef[] = {
-    float_f(0x1.7e00808a954c6p-2),   float_f(-0x1.0a40db1095364p-56),
-    float_f(-0x1.3f45ea0414a6fp-3),  float_f(-0x1.8af610c439e81p-57),
-    float_f(0x1.36fa101e8b641p-2),   float_f(-0x1.d382d52b32a26p-57),
-    float_f(-0x1.71db20a5dff1ap0),   float_f(0x1.38d49606dd5cbp-54),
-    float_f(0x1.7deeada034e9ap3),    float_f(0x1.4af537d22f83ap-51),
-    float_f(-0x1.1a34a3c1da0e2p7),   float_f(0x1.bfc6515dfd208p-47),
-    float_f(0x1.0c0cdf77c9c5cp11),   float_f(0x1.881583bc41407p-43),
-    float_f(-0x1.32e402c7598p15),    float_f(-0x1.c3d178cc42ap-43),
-    float_f(0x1.96278c67d7734p19),   float_f(-0x1.92d6ff081930ep-35),
-    float_f(-0x1.2dd43441e5c5fp24),  float_f(0x1.b4008dfccdf4bp-30),
-    float_f(0x1.ed65e2742d51bp28),   float_f(-0x1.0428e97fb7717p-26),
-    float_f(-0x1.b4b22e1bb1c64p33),  float_f(-0x1.5660629f75ab4p-21),
-    float_f(0x1.9d91817460023p38),   float_f(-0x1.ca560b67fc93cp-18),
-    float_f(-0x1.9f2c271c15486p43),  float_f(0x1.f582b6714a7b4p-13),
-    float_f(0x1.b67eaf3f02686p48),   float_f(-0x1.38ba51cb8211p-8),
-    float_f(-0x1.e44a79a84707fp53),  float_f(-0x1.11cd79c2e0e64p-1),
-    float_f(0x1.1640cb3bdf94bp59),   float_f(-0x1.4b46c1a5fae35p64),
-    float_f(0x1.972d844413ee3p69),   float_f(-0x1.01b6c52dff6dcp75),
-    float_f(0x1.4f1513d362e2bp80),   float_f(-0x1.ba9f46822a29bp85),
-    float_f(0x1.29cf957733142p91),   float_f(-0x1.bb6b0649344a4p96),
-    float_f(0x1.50cd73035c625p102),  float_f(-0x1.19e76e56a3e78p107),
-    float_f(0x1.668dc205011f6p111),  float_f(-0x1.14b417bceb8bcp120),
-    float_f(0x1.3291d1be4cc59p126),  float_f(0x1.3add5eabde1e2p131),
-    float_f(-0x1.b90b52b8c71b4p137), float_f(-0x1.9c9b6c5fc9d96p143),
-    float_f(0x1.a0ae1a00bf81bp149),  float_f(0x1.7fac5dcb4512p-2),
-    float_f(0x1.b36f36818b3ccp-57),  float_f(-0x1.4d16294bbab6dp-3),
-    float_f(-0x1.825d6c50e5ee4p-58), float_f(0x1.6e415b37834ffp-2),
-    float_f(0x1.43763e67e1e8cp-58),  float_f(-0x1.1386b8f7735d6p1),
-    float_f(-0x1.3270c58249d4ep-53), float_f(0x1.9323a991e2efp4),
-    float_f(0x1.7d4babb8c7e27p-50),  float_f(-0x1.d54f970b4c043p8),
-    float_f(0x1.4fb0df44031cdp-46),  float_f(0x1.83281683489e3p13),
-    float_f(0x1.f93f3ed4f2554p-43),  float_f(-0x1.a4872b90cd8fep18),
-    float_f(-0x1.1ca904f8ce72p-39),  float_f(0x1.1dc2bf498d387p24),
-    float_f(0x1.d08c1708140dp-31),   float_f(-0x1.d412792f3097ap29),
-    float_f(-0x1.2d27bcef57d94p-25), float_f(0x1.c1063909a2929p35),
-    float_f(-0x1.ed63b60ad11dcp41),  float_f(0x1.30fae237e3437p48),
-    float_f(-0x1.a2128f8bcfd44p54),  float_f(0x1.39f2727f0bbdep61),
-    float_f(-0x1.ff81fa79eceaap67),  float_f(0x1.c03908711300cp74),
-    float_f(-0x1.a1dea4268f7ddp81),  float_f(0x1.9d49d24dab055p88),
-    float_f(-0x1.c842eb234f28ep95),  float_f(0x1.0411ab8fe3d6ep103),
-    float_f(-0x1.6f740ef9d239bp109), float_f(0x1.4bffbff788bffp116),
-    float_f(-0x1.b9a9e359b1a23p125), float_f(0x1.43583ade2ce5bp133),
+static const __rodata float_t     bes_a_bnd[] = { float_f(16.0) };
+static const __rodata float_t     bes_a_ctr[] = { float_f(0x1.9p-7), float_f(0x1p-9) };
+static const __rodata signed char bes_a_n[] = { 32, 24 };
+static const __rodata signed char bes_a_np[] = { 16, 10 };
+static const __rodata float_t     bes_a_coef[] = {
+    float_f(0x1.7e00808a954c6p-2),    float_f(-0x1.0a40db1095364p-56),
+    float_f(-0x1.3f45ea0414a6fp-3),   float_f(-0x1.8af610c439e81p-57),
+    float_f(0x1.36fa101e8b641p-2),    float_f(-0x1.d382d52b32a26p-57),
+    float_f(-0x1.71db20a5dff1ap+0),   float_f(0x1.38d49606dd5cbp-54),
+    float_f(0x1.7deeada034e9ap+3),    float_f(0x1.4af537d22f83ap-51),
+    float_f(-0x1.1a34a3c1da0e2p+7),   float_f(0x1.bfc6515dfd208p-47),
+    float_f(0x1.0c0cdf77c9c5cp+11),   float_f(0x1.881583bc41407p-43),
+    float_f(-0x1.32e402c7598p+15),    float_f(-0x1.c3d178cc42ap-43),
+    float_f(0x1.96278c67d7734p+19),   float_f(-0x1.92d6ff081930ep-35),
+    float_f(-0x1.2dd43441e5c5fp+24),  float_f(0x1.b4008dfccdf4bp-30),
+    float_f(0x1.ed65e2742d51bp+28),   float_f(-0x1.0428e97fb7717p-26),
+    float_f(-0x1.b4b22e1bb1c64p+33),  float_f(-0x1.5660629f75ab4p-21),
+    float_f(0x1.9d91817460023p+38),   float_f(-0x1.ca560b67fc93cp-18),
+    float_f(-0x1.9f2c271c15486p+43),  float_f(0x1.f582b6714a7b4p-13),
+    float_f(0x1.b67eaf3f02686p+48),   float_f(-0x1.38ba51cb8211p-8),
+    float_f(-0x1.e44a79a84707fp+53),  float_f(-0x1.11cd79c2e0e64p-1),
+    float_f(0x1.1640cb3bdf94bp+59),   float_f(-0x1.4b46c1a5fae35p+64),
+    float_f(0x1.972d844413ee3p+69),   float_f(-0x1.01b6c52dff6dcp+75),
+    float_f(0x1.4f1513d362e2bp+80),   float_f(-0x1.ba9f46822a29bp+85),
+    float_f(0x1.29cf957733142p+91),   float_f(-0x1.bb6b0649344a4p+96),
+    float_f(0x1.50cd73035c625p+102),  float_f(-0x1.19e76e56a3e78p+107),
+    float_f(0x1.668dc205011f6p+111),  float_f(-0x1.14b417bceb8bcp+120),
+    float_f(0x1.3291d1be4cc59p+126),  float_f(0x1.3add5eabde1e2p+131),
+    float_f(-0x1.b90b52b8c71b4p+137), float_f(-0x1.9c9b6c5fc9d96p+143),
+    float_f(0x1.a0ae1a00bf81bp+149),  float_f(0x1.7fac5dcb4512p-2),
+    float_f(0x1.b36f36818b3ccp-57),   float_f(-0x1.4d16294bbab6dp-3),
+    float_f(-0x1.825d6c50e5ee4p-58),  float_f(0x1.6e415b37834ffp-2),
+    float_f(0x1.43763e67e1e8cp-58),   float_f(-0x1.1386b8f7735d6p+1),
+    float_f(-0x1.3270c58249d4ep-53),  float_f(0x1.9323a991e2efp+4),
+    float_f(0x1.7d4babb8c7e27p-50),   float_f(-0x1.d54f970b4c043p+8),
+    float_f(0x1.4fb0df44031cdp-46),   float_f(0x1.83281683489e3p+13),
+    float_f(0x1.f93f3ed4f2554p-43),   float_f(-0x1.a4872b90cd8fep+18),
+    float_f(-0x1.1ca904f8ce72p-39),   float_f(0x1.1dc2bf498d387p+24),
+    float_f(0x1.d08c1708140dp-31),    float_f(-0x1.d412792f3097ap+29),
+    float_f(-0x1.2d27bcef57d94p-25),  float_f(0x1.c1063909a2929p+35),
+    float_f(-0x1.ed63b60ad11dcp+41),  float_f(0x1.30fae237e3437p+48),
+    float_f(-0x1.a2128f8bcfd44p+54),  float_f(0x1.39f2727f0bbdep+61),
+    float_f(-0x1.ff81fa79eceaap+67),  float_f(0x1.c03908711300cp+74),
+    float_f(-0x1.a1dea4268f7ddp+81),  float_f(0x1.9d49d24dab055p+88),
+    float_f(-0x1.c842eb234f28ep+95),  float_f(0x1.0411ab8fe3d6ep+103),
+    float_f(-0x1.6f740ef9d239bp+109), float_f(0x1.4bffbff788bffp+116),
+    float_f(-0x1.b9a9e359b1a23p+125), float_f(0x1.43583ade2ce5bp+133),
 };
 
 /*
@@ -234,18 +234,21 @@ static const float_t     bes_a_coef[] = {
  *       sollya | nickle bgen.5c
  *   (error 2^-60)
  */
-static const float_t     bes_m_bnd[] = { float_f(0.0) };
-static const float_t     bes_m_ctr[] = { float_f(0x1.4p-7) };
-static const signed char bes_m_n[] = { 14 };
-static const float_t     bes_m_coef[] = {
-    float_f(0x1.db58bea77586ep-10), float_f(0x1.78b0229838c81p-3),  float_f(-0x1.62e3ccf8ae5b3p-3),
-    float_f(0x1.2d3a2707f8c9ep-1),  float_f(-0x1.030412909d414p2),  float_f(0x1.5b45ce5ed59fcp5),
-    float_f(-0x1.3c4a039a35db3p9),  float_f(0x1.68e15347137e8p13),  float_f(-0x1.ea3d689818af6p17),
-    float_f(0x1.8343c848d03c7p22),  float_f(-0x1.4edc817f5ed21p27), float_f(0x1.0391ee2057a86p32),
-    float_f(-0x1.25a210eb0d95ep37), float_f(0x1.611ed7b17356dp43),  float_f(-0x1.7b841ddc99437p48),
+static const __rodata float_t     bes_m_bnd[] = { float_f(0.0) };
+static const __rodata float_t     bes_m_ctr[] = { float_f(0x1.4p-7) };
+static const __rodata signed char bes_m_n[] = { 14 };
+static const __rodata float_t     bes_m_coef[] = {
+    float_f(0x1.db58bea77586ep-10),  float_f(0x1.78b0229838c81p-3),
+    float_f(-0x1.62e3ccf8ae5b3p-3),  float_f(0x1.2d3a2707f8c9ep-1),
+    float_f(-0x1.030412909d414p+2),  float_f(0x1.5b45ce5ed59fcp+5),
+    float_f(-0x1.3c4a039a35db3p+9),  float_f(0x1.68e15347137e8p+13),
+    float_f(-0x1.ea3d689818af6p+17), float_f(0x1.8343c848d03c7p+22),
+    float_f(-0x1.4edc817f5ed21p+27), float_f(0x1.0391ee2057a86p+32),
+    float_f(-0x1.25a210eb0d95ep+37), float_f(0x1.611ed7b17356dp+43),
+    float_f(-0x1.7b841ddc99437p+48),
 };
 
-const BES(_bes_tab_t) BES(_bes_tab1) = {
+const __rodata BES(_bes_tab_t) BES(_bes_tab1) = {
     .s = bes_s_coef,
     .jb = bes_j_bnd,
     .jc = bes_j_ctr,

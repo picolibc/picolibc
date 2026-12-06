@@ -166,7 +166,7 @@ s64_mulhi_u64(int64_t a, uint64_t b)
 }
 
 /* 1/√a in Q15 at the middle of each eighth of [1, 4), in rsqrt_tab.c */
-extern const uint16_t __math_rsqrt_tab[24] HIDDEN;
+extern const __rodata uint16_t __math_rsqrt_tab[24] HIDDEN;
 
 /*
  * 1/√(a / 2³⁰) as Q31, good to 29 bits, for a in [2³⁰, 2³²): the table

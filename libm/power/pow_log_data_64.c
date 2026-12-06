@@ -33,7 +33,7 @@
 
 #define N (1 << POW_LOG_TABLE_BITS)
 
-const struct pow_log_data __pow_log_data = {
+const __rodata struct pow_log_data __pow_log_data = {
 /* ln2 rounded to a multiple of 2^-43, then the rest rounded to double */
 .ln2hi = 0x1.62e42fefa3800p-1,
 .ln2lo = 0x1.ef35793c76730p-45,

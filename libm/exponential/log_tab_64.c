@@ -119,7 +119,7 @@
  *       printf("    { %s, %s },\n", h(c), h(-Math::log(imprecise(c, 400))));
  *   }
  */
-const struct log_entry name(_log_tab)[1 << LOG_TBITS] = {
+const __rodata struct log_entry name(_log_tab)[1 << LOG_TBITS] = {
     { 0x1.734f0c5499f51p+0, -0x1.7cc7f7dc9736bp-2 },
     { 0x1.713786d9c7bf6p+0, -0x1.76feecb947141p-2 },
     { 0x1.6f26016f2604ap+0, -0x1.713e33a46a20ap-2 },
@@ -252,7 +252,7 @@ const struct log_entry name(_log_tab)[1 << LOG_TBITS] = {
 #else
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
 /* nickle logtab.5c 53 ih, logtab.5c in log_tab_32.c */
-const struct log_entry name(_log_tab)[LOG_N + 1] = {
+const __rodata struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.6ea28d118b474p+0), float_f(-0x1.6fcf4f65034fdp-2) },
     { float_f(0x1.63b0cda236e1cp+0), float_f(-0x1.50c6f1d11b97cp-2) },
     { float_f(0x1.596179c29d2cep+0), float_f(-0x1.32a84565120a8p-2) },
@@ -288,7 +288,7 @@ const struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.717a22ffd1d0cp-1), float_f(0x1.4e10c6bc8a061p-2)  },
 };
 /* nickle logtab.5c 53 f */
-const float name(_log_tab_lof)[LOG_N + 1] = {
+const __rodata float name(_log_tab_lof)[LOG_N + 1] = {
     0x1.84afc8p-57f,  -0x1.94817ep-56f, 0x1.b5fb1ap-57f,  -0x1.4a4092p-58f, -0x1.d4da28p-57f,
     -0x1.cfe888p-57f, 0x1.0055cp-57f,   -0x1.7fcda8p-62f, 0x1.c39192p-60f,  -0x1.ce60c2p-59f,
     -0x1.748f0ep-59f, 0x1.948382p-58f,  -0x1.077016p-60f, 0x1.96f016p-60f,  0x0p+0f,
@@ -299,7 +299,7 @@ const float name(_log_tab_lof)[LOG_N + 1] = {
 };
 #else
 /* nickle logtab.5c 53 cihl, logtab.5c in log_tab_32.c */
-const struct log_entry name(_log_tab)[LOG_N + 1] = {
+const __rodata struct log_entry name(_log_tab)[LOG_N + 1] = {
     { float_f(0x1.658p-1), float_f(0x1.6ea28d118b474p+0), float_f(-0x1.6fcf4f65034fdp-2),
      float_f(0x1.84afc8f39eba6p-57)                                                                       },
     { float_f(0x1.708p-1), float_f(0x1.63b0cda236e1cp+0), float_f(-0x1.50c6f1d11b97cp-2),

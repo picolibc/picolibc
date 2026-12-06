@@ -45,7 +45,7 @@
 #include "bessel.h"
 
 static float_t
-bes_poly(const float_t *c, int n, float_t v)
+bes_poly(const __rodata float_t *c, int n, float_t v)
 {
     float_t r = c[n];
     int     i;
@@ -56,9 +56,9 @@ bes_poly(const float_t *c, int n, float_t v)
 }
 
 /* the polynomial for x among k pieces, its center in *cc and degree in *n */
-static const float_t *
-bes_piece(float_t x, const float_t *b, const float_t *ctr, const float_t *coef,
-          const signed char *pn, int k, float_t *cc, int *n)
+static const __rodata float_t *
+bes_piece(float_t x, const __rodata float_t *b, const __rodata float_t *ctr,
+          const __rodata float_t *coef, const __rodata signed char *pn, int k, float_t *cc, int *n)
 {
     int i;
 
@@ -71,7 +71,7 @@ bes_piece(float_t x, const float_t *b, const float_t *ctr, const float_t *coef,
 
 /* J(x) for 0 ≤ x < BES_B */
 static float_t
-bes_j_dbl(float_t x, const BES(_bes_tab_t) * t)
+bes_j_dbl(float_t x, const __rodata BES(_bes_tab_t) * t)
 {
     int i;
 
@@ -85,7 +85,7 @@ bes_j_dbl(float_t x, const BES(_bes_tab_t) * t)
 
 /* Y(x) for 0 < x < BES_B */
 static float_t
-bes_y_dbl(float_t x, const BES(_bes_tab_t) * t)
+bes_y_dbl(float_t x, const __rodata BES(_bes_tab_t) * t)
 {
     float_t c, d, l, g;
     int     i;
@@ -107,11 +107,11 @@ bes_y_dbl(float_t x, const BES(_bes_tab_t) * t)
 
 /* J(x) (y = 0) or Y(x) (y = 1) for finite x ≥ BES_B */
 static float_t
-bes_asym(float_t x, int y, const BES(_bes_tab_t) * t)
+bes_asym(float_t x, int y, const __rodata BES(_bes_tab_t) * t)
 {
-    float_t        h, hl, s = float_f(0.0), z, v, mu, cc;
-    const float_t *c;
-    int            n, i, cn;
+    float_t                 h, hl, s = float_f(0.0), z, v, mu, cc;
+    const __rodata float_t *c;
+    int                     n, i, cn;
 
     /* x - n π/4, from 2x - n π/2 */
     if (x < float_f(0.5) * RP_CW_MAX) {
@@ -174,7 +174,7 @@ bes_asym(float_t x, int y, const BES(_bes_tab_t) * t)
 }
 
 float_t
-BES(_bes_j)(float_t x, const BES(_bes_tab_t) * t)
+BES(_bes_j)(float_t x, const __rodata BES(_bes_tab_t) * t)
 {
     float_t ax = name(fabs)(x), r;
 
@@ -196,7 +196,7 @@ BES(_bes_j)(float_t x, const BES(_bes_tab_t) * t)
 }
 
 float_t
-BES(_bes_y)(float_t x, const BES(_bes_tab_t) * t)
+BES(_bes_y)(float_t x, const __rodata BES(_bes_tab_t) * t)
 {
     if (isnan(x))
         return clang_barrier_nan(x) + x;

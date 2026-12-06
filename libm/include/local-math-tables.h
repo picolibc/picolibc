@@ -30,8 +30,8 @@
 #define _LOCAL_MATH_TABLES_H_
 
 /* 2/π as 32-bit words, for the π/2 reductions, in support/two_over_pi_*.c */
-extern const uint32_t __math_two_over_pi_32[9] HIDDEN;
-extern const uint32_t __math_two_over_pi_64[41] HIDDEN;
-extern const uint32_t __math_two_over_pi_ld[523] HIDDEN;
+extern const __rodata uint32_t __math_two_over_pi_32[9] HIDDEN;
+extern const __rodata uint32_t __math_two_over_pi_64[41] HIDDEN;
+extern const uint32_t          __math_two_over_pi_ld[523] HIDDEN;
 
 #endif /* _LOCAL_MATH_TABLES_H_ */

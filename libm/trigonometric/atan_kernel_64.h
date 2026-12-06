@@ -63,9 +63,10 @@ static const float_t atan_coef[ATAN_N] = {
 };
 
 /* atan(1/2), atan(1), atan(3/2) and atan(inf) as hi + lo */
-static const float_t atan_hi[4] = { float_f(0x1.dac670561bb4fp-2), float_f(0x1.921fb54442d18p-1),
-                                    float_f(0x1.f730bd281f69bp-1), float_f(0x1.921fb54442d18p0) };
-static const float_t atan_lo[4]
+static const __rodata float_t atan_hi[4]
+    = { float_f(0x1.dac670561bb4fp-2), float_f(0x1.921fb54442d18p-1), float_f(0x1.f730bd281f69bp-1),
+        float_f(0x1.921fb54442d18p0) };
+static const __rodata float_t atan_lo[4]
     = { float_f(0x1.a2b7f222f65e2p-56), float_f(0x1.1a62633145c07p-55),
         float_f(0x1.007887af0cbbdp-56), float_f(0x1.1a62633145c07p-54) };
 

@@ -64,7 +64,7 @@
  *       printf("    float_f(%s),\n", h(-Math::log(imprecise(invc, 300)) - logc));
  *   }
  */
-const float_t name(_log_tab_lo)[1 << LOG_TBITS] = {
+const __rodata float_t name(_log_tab_lo)[1 << LOG_TBITS] = {
     float_f(-0x1.dd14baeac71bbp-63), float_f(0x1.8d9eb4ea89c8ap-64),
     float_f(0x1.b3d02d7303656p-63),  float_f(-0x1.3c264a9ef8359p-63),
     float_f(-0x1.ebe3b01d56428p-64), float_f(0x1.d1241813f8cfp-63),

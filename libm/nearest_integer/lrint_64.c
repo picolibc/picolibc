@@ -65,7 +65,7 @@ ANSI C, POSIX
 #ifdef _NEED_FLOAT64
 
 #if !(defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND))
-static const __float64
+static const __rodata __float64
 
     /* Adding a double, x, to 2^52 will cause the result to be rounded based on
        the fractional part of x, according to the implementation's current rounding

@@ -50,13 +50,14 @@
  *   prec = 600!;
  *   p = fpminimax(asin(sqrt(x/4))/sqrt(x/4) - 1, [|1,2,3,4,5,6,7|],
  *                 [|32,32,32,32,32,32,32|], [2^-60;1], fixed, absolute);
- *   print("static const uint32_t asin_c[7] = {");
+ *   print("static const __rodata uint32_t asin_c[7] = {");
  *   for i from 1 to 6 do print("    " @ coeff(p, i) * 2^32 @ ",");
  *   print("    " @ coeff(p, 7) * 2^32);
  *   print("};");
  *   quit;
  */
-static const uint32_t asin_c[7] = { 178956977, 20132502, 2997232, 504691, 104059, 7176, 9302 };
+static const __rodata uint32_t asin_c[7]
+    = { 178956977, 20132502, 2997232, 504691, 104059, 7176, 9302 };
 
 /*
  * asin(x), or acos(x) when acos is 1, for the bits of x. For |x| < 1/2,

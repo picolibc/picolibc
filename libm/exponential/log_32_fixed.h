@@ -41,14 +41,14 @@
 #ifdef __FLOAT_MATH_FIXED
 
 /* the fixed point log tables, in exponential/log_tab_32_fixed.c */
-extern const uint32_t __math_logf_fixed_c[32] HIDDEN;
-extern const int64_t  __math_logf_fixed_t[32] HIDDEN;
+extern const __rodata uint32_t __math_logf_fixed_c[32] HIDDEN;
+extern const __rodata int64_t  __math_logf_fixed_t[32] HIDDEN;
 
 /* log_b(m 2^(e - 31)), m in [2^31, 2^32), in log_32_fixed.c */
-HIDDEN float          __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g);
+HIDDEN float                   __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g);
 
 /* ln(m 2^(e - 63)), m in [2^63, 2^64), as v 2^*re, in log_32_fixed.c */
-HIDDEN int64_t        __math_lnf_fixed(uint64_t m, int e, int *re);
+HIDDEN int64_t                 __math_lnf_fixed(uint64_t m, int e, int *re);
 
 /* log_b(x), with k and g as for __math_logf_core */
 static __always_inline float

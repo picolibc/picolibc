@@ -47,10 +47,11 @@
  *   prec = 300!;
  *   p = fpminimax(tanh(sqrt(x))/sqrt(x) - 1, [|1,2,3,4|], [|32,32,32,32|],
  *                 [2^-60; 0.09], fixed, absolute);
- *   print("static const int32_t tanh_c[4] = {", coeff(p, 4) * 2^32, ",", coeff(p, 3) * 2^32,
+ *   print("static const __rodata int32_t tanh_c[4] = {", coeff(p, 4) * 2^32, ",", coeff(p, 3) *
+ * 2^32,
  *         ",", coeff(p, 2) * 2^32, ",", coeff(p, 1) * 2^32, "};");
  */
-static const int32_t tanh_c[4] = { 86053231, -231208329, 572645099, -1431655607 };
+static const __rodata int32_t tanh_c[4] = { 86053231, -231208329, 572645099, -1431655607 };
 
 /*
  * tanh(x): for |x| < 0.3, x (1 + p(x^2)) with p from the polynomial;

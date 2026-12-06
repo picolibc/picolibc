@@ -39,9 +39,9 @@ double name(_lgamma_kernel_dbl)(double x);
 double
 name(_lgamma_kernel_dbl)(double x)
 {
-    int            i, k;
-    const float_t *c;
-    double         d, q;
+    int                     i, k;
+    const __rodata float_t *c;
+    double                  d, q;
 
 #ifdef LG_MID_K
     if (x >= (double)LG_HI) {

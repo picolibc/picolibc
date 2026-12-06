@@ -42,7 +42,7 @@
 #include "../exponential/exp_32_fixed.h"
 
 /* sinh(x) / x - 1 in w = x^2 <= 1, as for sinhf */
-static const uint32_t sinh_c[4] = { 12110, 851937, 35791476, 715827874 };
+static const __rodata uint32_t sinh_c[4] = { 12110, 851937, 35791476, 715827874 };
 
 /*
  * sinh(x) and cosh(x) as (hi + lo) 2^k for finite x >= 0, returning

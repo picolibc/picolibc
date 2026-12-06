@@ -43,13 +43,13 @@
 /* tables defined in exp_core_NN.c */
 #define exp_poly name(_exp_poly)
 #define exp_tab  name(_exp_tab)
-extern const float_t exp_poly[EXP_POLY_N];
-extern const two_t   exp_tab[EXP_N];
+extern const __rodata float_t exp_poly[EXP_POLY_N];
+extern const __rodata two_t   exp_tab[EXP_N];
 #ifdef EXP_CORE_DEFINE
 #define EXP_POLY_C(c)   c,
 #define EXP_TAB_C(h, l) { h, l },
-const float_t exp_poly[EXP_POLY_N] = { EXP_POLY(EXP_POLY_C) };
-const two_t   exp_tab[EXP_N] = { EXP_TAB(EXP_TAB_C) };
+const __rodata float_t exp_poly[EXP_POLY_N] = { EXP_POLY(EXP_POLY_C) };
+const __rodata two_t   exp_tab[EXP_N] = { EXP_TAB(EXP_TAB_C) };
 #endif
 
 /* th^2 p(th), p from exp_poly, so exp(th) - 1 = th + th^2 p(th) */

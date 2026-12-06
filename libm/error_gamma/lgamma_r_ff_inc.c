@@ -207,7 +207,7 @@ lg_sub(two_t a, two_t b)
 #define LG_NO_KERNEL
 #if FLOAT_LEN == 32
 #define LG_Z12_W float_f(0x1p-12)
-static const float_t lg_z12[2][4] = {
+static const __rodata float_t lg_z12[2][4] = {
     { float_f(-0x1.2788dp-1), float_f(0x1.c824f4p-28), float_f(0x1.a51a66p-1),
      float_f(-0x1.9a4d56p-2) },
     { float_f(0x1.b0ee6p-2),  float_f(0x1.c824f4p-28), float_f(0x1.4a34ccp-2),
@@ -215,7 +215,7 @@ static const float_t lg_z12[2][4] = {
 };
 #else
 #define LG_Z12_W float_f(0x1p-24)
-static const float_t lg_z12[2][4] = {
+static const __rodata float_t lg_z12[2][4] = {
     { float_f(-0x1.2788cfc6fb619p-1), float_f(0x1.6cb90701fbfabp-58), float_f(0x1.a51a6625307d3p-1),
      float_f(-0x1.9a4d55beab2d7p-2) },
     { float_f(0x1.b0ee6072093cep-2),  float_f(0x1.6cb90701fbfabp-58), float_f(0x1.4a34cc4a60fa6p-2),
@@ -285,8 +285,8 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
 
         /* x - z is exact */
         if (name(fabs)(x - (float_t)z) < LG_Z12_W) {
-            const float_t *c = lg_z12[z - 1];
-            float_t        d = x - (float_t)z;
+            const __rodata float_t *c = lg_z12[z - 1];
+            float_t                 d = x - (float_t)z;
 
             r = two_mul_f((two_t) { .hi = c[0], .lo = c[1] }, d);
             return r.hi + (r.lo + d * d * (c[2] + d * c[3]));
@@ -341,8 +341,8 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
             int   n = (int)-x;
 
             if (n >= LG_ZERO_N0 && n < LG_ZERO_N0 + LG_ZERO_K) {
-                const struct lg_zero_ent *z = lg_zeros[n - LG_ZERO_N0];
-                int                       k;
+                const __rodata struct lg_zero_ent *z = lg_zeros[n - LG_ZERO_N0];
+                int                                k;
 
                 for (k = 0; k < 2; k++) {
                     /* x - z0 is exact */

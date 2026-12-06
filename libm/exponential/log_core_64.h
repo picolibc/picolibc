@@ -87,7 +87,7 @@ static const float_t log_b[LOG_B_N] = {
 #define LOG_TBITS     7
 #define LOG_TOFF_BITS 0x3fe6000000000000ULL
 #ifndef LOG_TAB_DEFINE
-static const float_t log_t[4] = {
+static const __rodata float_t log_t[4] = {
     float_f(0x1.55555555171a9p-2),
     float_f(-0x1.ffffffff87bb6p-3),
     float_f(0x1.999b2e65d2cc8p-3),
@@ -96,11 +96,11 @@ static const float_t log_t[4] = {
 #endif
 
 /* invc and logc for each interval, in log_tab_64.c */
-extern const struct log_entry {
+extern const __rodata struct log_entry {
     float_t invc, logc;
 } name(_log_tab)[1 << LOG_TBITS];
 /* the rest of -log(invc) for each interval, for log_core, in log_tab_lo_64.c */
-extern const float_t name(_log_tab_lo)[1 << LOG_TBITS];
+extern const __rodata float_t name(_log_tab_lo)[1 << LOG_TBITS];
 
 #else
 
@@ -158,16 +158,16 @@ static const float_t log_a[LOG_A_N] = {
 #define LOG_ONE       14
 #define LOG_HALFW     float_f(0x1.6p-7)
 #define LOG_TAB_C(j)  ((j) == LOG_ONE ? float_f(1.0) : LOG_OFF + (float_t)(2 * (j) + 1) * LOG_HALFW)
-extern const struct log_entry {
+extern const __rodata struct log_entry {
     float_t invc, logc_hi;
 } name(_log_tab)[LOG_N + 1];
 /* the low parts of log(c), as floats, kept apart so they pack */
-extern const float name(_log_tab_lof)[LOG_N + 1];
+extern const __rodata float name(_log_tab_lof)[LOG_N + 1];
 #define LOG_TAB_LO(j) ((float_t)name(_log_tab_lof)[j])
 #else
 #define LOG_TAB_C(j)  (log_tab[j].c)
 #define LOG_TAB_LO(j) (log_tab[j].logc_lo)
-extern const struct log_entry {
+extern const __rodata struct log_entry {
     float_t c, invc, logc_hi, logc_lo;
 } name(_log_tab)[LOG_N + 1];
 #endif

@@ -70,7 +70,7 @@ SEEALSO
 #ifdef _NEED_FLOAT64
 
 #if !(defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND))
-static const __float64 TWO52[2] = {
+static const __rodata __float64 TWO52[2] = {
     _F_64(4.50359962737049600000e+15),  /* 0x43300000, 0x00000000 */
     _F_64(-4.50359962737049600000e+15), /* 0xC3300000, 0x00000000 */
 };

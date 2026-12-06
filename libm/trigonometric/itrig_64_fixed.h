@@ -73,7 +73,7 @@ __math_atan_series(uint64_t s)
      *   for i from 5 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
      *   print(round(coeff(p, 1) * 2^63, 300, RN) @ "LL");
      */
-    static const int64_t atan_c[5]
+    static const __rodata int64_t atan_c[5]
         = { -830370328260640768LL, 1024784415210864640LL, -1317624509295117559LL,
             1844674407313802896LL, -3074457345618242862LL };
     /* s <= 2^-8 scales the error in the terms for s^5 and s^4: sum those, fit as Q31, in 32 bits */
@@ -109,7 +109,7 @@ __math_atan2_pi_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign, int pi
      *       printf("0x%016xULL%s\n", floor(atan(imprecise(j / 16, 300)) * 2**64 + 0.5),
      *              j < 16 ? "," : "");
      */
-    static const uint64_t atan_t[17]
+    static const __rodata uint64_t atan_t[17]
         = { 0x0000000000000000ULL, 0x0ffaaddb967ef4e3ULL, 0x1fd5ba9aac2f6dc6ULL,
             0x2f72f6979cb6044dULL, 0x3eb6ebf25901bac5ULL, 0x4d89dcdc1faf2f35ULL,
             0x5bd86507937bc23aULL, 0x6993bb0f308ff2dbULL, 0x76b19c1586ed3da3ULL,
@@ -215,7 +215,7 @@ __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
      *   for i from 0 to 12 do print(C[i] @ ",");
      *   print(C[13]);
      */
-    static const int64_t asin_c[14]
+    static const __rodata int64_t asin_c[14]
         = { 384307168202282128, 43234556422773863, 6433713752881327, 1094624917134215,
             201510424176680,    39075371604942,    7859800502915,    1630651370876,
             333519414376,       88227919929,       1363845434,       13716018790,

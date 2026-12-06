@@ -27,7 +27,7 @@
 #ifdef _NEED_FLOAT64
 
 #if !(defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND))
-static const double
+static const __rodata double
     /* Adding a double, x, to 2^52 will cause the result to be rounded based on
        the fractional part of x, according to the implementation's current rounding
        mode.  2^52 is the smallest double that can be represented using all 52 significant

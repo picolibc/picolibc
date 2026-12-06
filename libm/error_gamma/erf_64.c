@@ -162,7 +162,7 @@ static const float_t erf_small_coef[ERF_SMALL_N + 1] = {
  *
  *   mid_fit(53, 4, 15);
  */
-static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
+static const __rodata float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
     /* c = 7/8, error 2^-62.5 */
     {
      float_f(0x1.91724951b8fc6p-1),
@@ -275,7 +275,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
  *
  *   tail_fit(53, 16, 12, 0.005112277888824013);
  */
-static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
+static const __rodata float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
     /* c = 1/32, error 2^-81.5 */
     {
      float_f(0x1.20b966d77b904p-1),
@@ -426,7 +426,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
  *
  *   mid_fit(53, 8, 11);
  */
-static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
+static const __rodata float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
     /* c = 13/16, error 2^-62.6 */
     {
      float_f(0x1.7fb9bfaed8078p-1),
@@ -599,7 +599,7 @@ static const float_t erf_mid_coef[ERF_MID_K][ERF_MID_N + 2] = {
  *
  *   tail_fit(53, 32, 9, 0.020737277888824013);
  */
-static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
+static const __rodata float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
     /* c = 1/64, error 2^-90.9 */
     {
      float_f(0x1.20d46ef105dacp-1),
@@ -839,7 +839,7 @@ static const float_t erf_tail_coef[ERF_TAIL_K][ERF_TAIL_N + 2] = {
  *
  *   h_fit(53, 15);
  */
-static const float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
+static const __rodata float_t erfc_h_coef[ERFC_H_K][ERFC_H_N + 2] = {
     /* c = 1/4, error 2^-60.5 */
     {
      float_f(0x1.8a6adcda2ea92p-1),

@@ -60,8 +60,12 @@
  *       else
  *           printf("    %d,\n", c(j));
  */
-/* c ≈ 1/v for each interval of the mantissa, as Q31 below 16 and Q32 above: fixed.5c 31 */
-const uint32_t __math_logf_fixed_c[32] = {
+/*
+ * c ≈ 1/v as Q31, v the middle of each interval of the mantissa,
+ * halved from 16 on so v is in [0.75, 1.5) (1/mantissa as Q32 there),
+ * and 1 next to 1: fixed.5c 31
+ */
+const __rodata uint32_t __math_logf_fixed_c[32] = {
     0x80000000, 0x7a44c6b0, 0x76b981db, 0x73615a24, 0x70381c0e, 0x6d3a06d4, 0x6a63bd82, 0x67b23a54,
     0x6522c3f3, 0x62b2e43e, 0x60606060, 0x5e293206, 0x5c0b8170, 0x5a05a05a, 0x58160581, 0x563b48c2,
     0xa8e83f57, 0xa57eb503, 0xa237c32b, 0x9f1165e7, 0x9c09c09c, 0x991f1a51, 0x964fda6c, 0x939a85c4,
@@ -69,7 +73,7 @@ const uint32_t __math_logf_fixed_c[32] = {
 };
 
 /* −log₂ c as Q55: fixed.5c 31 t */
-const int64_t __math_logf_fixed_t[32] = {
+const __rodata int64_t __math_logf_fixed_t[32] = {
     0LL,
     2381114022099632LL,
     3910005622206624LL,

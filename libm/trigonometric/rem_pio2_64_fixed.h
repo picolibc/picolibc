@@ -57,15 +57,15 @@
 static __always_inline int
 rem_pio2_qs(uint64_t ux, int sc, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
 {
-    int             e = (int)((ux >> 52) & 0x7ff) - 1023 + sc;
-    uint64_t        m = (ux & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
-    uint32_t        ml = (uint32_t)m, mh = (uint32_t)(m >> 32);
-    int             pos = e + 9;
-    const uint32_t *t = &__math_two_over_pi_64[pos >> 5];
-    int             sh = pos & 31;
-    uint32_t        v[7], g[7];
-    uint64_t        c, a, b, h, l, mid;
-    int             i, k, n, neg, lz;
+    int                      e = (int)((ux >> 52) & 0x7ff) - 1023 + sc;
+    uint64_t                 m = (ux & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    uint32_t                 ml = (uint32_t)m, mh = (uint32_t)(m >> 32);
+    int                      pos = e + 9;
+    const __rodata uint32_t *t = &__math_two_over_pi_64[pos >> 5];
+    int                      sh = pos & 31;
+    uint32_t                 v[7], g[7];
+    uint64_t                 c, a, b, h, l, mid;
+    int                      i, k, n, neg, lz;
 
     /*
      * v holds 224 bits of 2/pi from bit pos of the table (whose two

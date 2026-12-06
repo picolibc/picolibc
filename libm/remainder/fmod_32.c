@@ -24,7 +24,7 @@
 #ifndef __FLOAT_NOEXCEPT
 static const float one = 1.0;
 #endif
-static const float Zero[] = {
+static const __rodata float Zero[] = {
     0.0,
     -0.0,
 };

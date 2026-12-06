@@ -92,7 +92,7 @@
  *
  *   small_fit();
  */
-static const int32_t erf_small_c[9] = {
+static const __rodata int32_t erf_small_c[9] = {
     2899, -21443, 138043, -924609, 5612015, -28847933, 121158846, -403862636, 1211587905,
 };
 
@@ -101,14 +101,14 @@ static const int32_t erf_small_c[9] = {
  * = (x / 2^e - c) 2, c = 1.5 (9489613 / 2^23 for e = 3, which covers [8,
  * 10.1]), highest degree first
  */
-static const uint8_t erfc_deg[4] = { 9, 11, 12, 8 };
+static const __rodata uint8_t erfc_deg[4] = { 9, 11, 12, 8 };
 
 /*
  * erfc_c from
  *
  *   tail_fit();
  */
-static const int32_t erfc_c[4][13] = {
+static const __rodata int32_t erfc_c[4][13] = {
     /* e = 0, error 2^-30.9 */
     { -638, 3994, -22196, 126354, -690678, 3591037, -17679647, 81766544, -351377540, 1381198847 },
     /* e = 1, error 2^-31.4 */
@@ -163,11 +163,11 @@ erf_fixed(uint32_t ix, int erfc)
         uint32_t mh = (uint32_t)(m2 >> 32), ml = (uint32_t)m2;
         uint64_t h = ((uint64_t)mh * 0xb8aa3b29U << 16) + (((uint64_t)ml * 0xb8aa3b29U) >> 16)
             + (((uint64_t)mh * 0x5c17f0bcU) >> 16);
-        int            k;
+        int                     k;
         /* e^-x^2 = em 2^(k - 30) */
-        uint32_t       em = exp2_fixed_hp(-(int64_t)(h >> (29 - 2 * e)), &k);
-        int32_t        u = (int32_t)(m - (e < 3 ? 0xc00000 : 9489613)) * 512;
-        const int32_t *c = erfc_c[e];
+        uint32_t                em = exp2_fixed_hp(-(int64_t)(h >> (29 - 2 * e)), &k);
+        int32_t                 u = (int32_t)(m - (e < 3 ? 0xc00000 : 9489613)) * 512;
+        const __rodata int32_t *c = erfc_c[e];
 
         p = __math_shl64(c[0], 31);
         for (i = 1; i <= erfc_deg[e]; i++)

@@ -68,7 +68,7 @@ __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t 
      *   for i from 13 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN) @ "LL,");
      *   print(round(coeff(p, 1) * 2^63, 300, RN) @ "LL");
      */
-    static const int64_t expm1_c[13]
+    static const __rodata int64_t expm1_c[13]
         = { 106216380LL,          1487290996LL,        19255252842LL,        231062852035LL,
             2541714105006LL,      25417141097209LL,    228754266784164LL,    1830034134267751LL,
             12810238940076215LL,  76861433640457579LL, 384307168202282323LL, 1537228672809129287LL,

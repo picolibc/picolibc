@@ -63,7 +63,7 @@
 #define BES_Y_TINY float_f(0x1p-36)
 #define BES_S_HI   float_f(2.0)
 #define BES_B      float_f(7.0)
-#define BES_A_HI   float_f(0x1p60)
+#define BES_A_HI   float_f(0x1p+60)
 
 /* 2/π and √(2/π) */
 #define BES_TWO_PI      float_f(0x1.45f306dc9c883p-1)
