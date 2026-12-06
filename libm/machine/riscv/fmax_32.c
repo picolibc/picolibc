@@ -42,7 +42,7 @@ fmaxf(float x, float y)
 {
     float result;
     if (issignaling(x) || issignaling(y))
-        return x + y;
+        return clang_barrier_nan(x) + y;
 
     __asm__("fmax.s\t%0, %1, %2" : "=f"(result) : "f"(x), "f"(y));
     return result;

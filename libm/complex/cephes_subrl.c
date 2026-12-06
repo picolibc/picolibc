@@ -52,8 +52,6 @@ _cchshl(long double x, long double *c, long double *s)
     }
 }
 
-/* Subtract the nearest integer multiple of pi from x */
-
 #ifndef __vax__
 #define MACHEPL 1.1e-38L
 #else
@@ -61,67 +59,11 @@ _cchshl(long double x, long double *c, long double *s)
 #endif
 
 #ifdef _LDBL_EQ_DBL
-/* long double is double, whatever its format */
+/* long double is double: the nearest multiple of pi as for double */
 long double
 _redupil(long double x)
 {
     return _redupi(x);
-}
-#else
-#if __LDBL_MANT_DIG__ == 53
-/* pi/2 split into two binary64 values */
-#define PIO2_HI         0x1.921fb54442d18p+0L
-#define PIO2_LO         0x1.1a62633145c07p-54L
-#define rem_pio2l(x, y) __rem_pio2((__float64)(x), (y))
-typedef __float64 rem_t;
-#elif __LDBL_MANT_DIG__ == 64
-#include "rem_pio2l.h"
-/* pi/2 split into two 80-bit values */
-#define PIO2_HI         0x1.921fb54442d1846ap+0L
-#define PIO2_LO         -0x1.d9cceba3f91f1976p-66L
-#define rem_pio2l(x, y) __ieee754_rem_pio2l((x), (y))
-typedef long double rem_t;
-#elif __LDBL_MANT_DIG__ == 113
-#include "rem_pio2l.h"
-/* pi/2 split into two binary128 values */
-#define PIO2_HI         0x1.921fb54442d18469898cc51701b8p+0L
-#define PIO2_LO         0x1.cd129024e088a67cc74020bbea64p-115L
-#define rem_pio2l(x, y) __ieee754_rem_pio2l((x), (y))
-typedef long double rem_t;
-#else
-#error "Unsupported long double format"
-#endif
-
-long double
-_redupil(long double x)
-{
-    rem_t y[2];
-    int   n;
-
-    /* Within (-pi/2, pi/2), x is its own remainder */
-    if (fabsl(x) < PIO2_HI)
-        return x;
-
-    if (!isfinite(x))
-        return x - x;
-
-    /* x = n * pi/2 + y[0] + y[1], with |y| <= pi/4 */
-    n = rem_pio2l(x, y);
-
-    /*
-     * For odd n, x is pi/2 + y past a multiple of pi; step to the
-     * nearer one
-     */
-    if (n & 1) {
-        if (y[0] > 0) {
-            y[0] -= PIO2_HI;
-            y[1] -= PIO2_LO;
-        } else {
-            y[0] += PIO2_HI;
-            y[1] += PIO2_LO;
-        }
-    }
-    return (long double)y[0] + (long double)y[1];
 }
 #endif /* _LDBL_EQ_DBL */
 

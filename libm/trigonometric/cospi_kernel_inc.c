@@ -33,11 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * cos(pi x) as hi + lo for |x| <= 1/4: 1 - pi^2/2 x^2, with x^2 and
- * the product exact, plus x^4 Q(x^2) with Q the minimax polynomial
- * cospi_coef in the per-format file
- */
+/* cos(pi x) as hi + lo for |x| <= 1/4 */
 TRIG_INLINE ff_t
 name(_cospi_ff)(float_t x)
 {

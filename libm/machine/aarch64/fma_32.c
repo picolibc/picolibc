@@ -1,4 +1,4 @@
-/* s_fma.c -- define fma
+/* fma_32.c -- define fmaf
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without
@@ -24,15 +24,17 @@
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
 
-#if __ARM_FP & 0x8
+#if __ARM_FP & 0x4
 #include <math.h>
 
-double
-fma(double x, double y, double z)
+float
+fmaf(float x, float y, float z)
 {
-    double result;
-    __asm__("fmadd\t%d0, %d1, %d2, %d3" : "=w"(result) : "w"(x), "w"(y), "w"(z));
+    float result;
+    __asm__("fmadd\t%s0, %s1, %s2, %s3" : "=w"(result) : "w"(x), "w"(y), "w"(z));
     return result;
 }
 
+#else
+#include "../../fma/fma_32.c"
 #endif

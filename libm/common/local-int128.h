@@ -101,7 +101,7 @@ from_u128(_u128 a)
     return a.lo;
 }
 
-/* An 8-byte long double may lack a 64-bit integer conversion in hardware */
+/* an 8-byte long double may lack hardware 64-bit integer conversion */
 #if __SIZEOF_LONG_DOUBLE__ == 8
 #define _u64_to_ld(x) ((long double)uint64_to_float64(x))
 #else

@@ -34,15 +34,8 @@
  */
 
 /*
- * The 32-bit log core evaluated in double, for targets with double
- * hardware, with the double constants from the 32-bit per-format
- * file. With 53 bits there is room for the rounding errors of the
- * evaluation, so no error terms are tracked.
- *
- * x = 2^k z with z in [LOGD_OFF, 2 LOGD_OFF) in one of 2^LOGD_BITS intervals
- * from the float bits, and log(z) = logc + log(1 + r) with r = z invc
- * - 1, invc near the inverse of the interval center and logc =
- * -log(invc).
+ * 32-bit log core in double, log(z) = logc + log(1 + r), r = z invc - 1;
+ * 53 bits leave room for the rounding errors, so none are tracked
  */
 
 /* the interval holding 1, where invc = 1 */
@@ -101,7 +94,7 @@ static __noinline float_t
 log_dbl_special(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (x == 0)
         return kernel(__math_divzero)(1);
     if (x < 0)
@@ -113,10 +106,7 @@ log_dbl_special(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
                           mhi, mlo, kshi, kslo);
 }
 
-/*
- * k ks + y m for x = 2^k z, y = log(z), as for log_core_inc.c, with the
- * float pairs ks and m summed exactly in double
- */
+/* k ks + y m as for log_core_inc.c, with the pairs summed in double */
 static __always_inline float_t
 log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 {
@@ -127,19 +117,15 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
     return log_dbl_scaled(ix, 0, mhi, mlo, kshi, kslo);
 }
 
-/*
- * log1p(x) for finite x > -1, x != 0: in the interval holding 1, invc
- * = 1 and r = x exactly. Elsewhere 1 + x is exact in double up to 2^52
- * and nearly so above.
- */
+/* log1p(x) for finite x > -1, x != 0; 1 + x is exact in double up to 2^52 */
 static __always_inline float_t
 log1p_core(float_t x)
 {
-    double d = x;
+    double d = (double)x;
 
     /* subnormal: log1p(x) rounds to x; x * x raises underflow and inexact */
     if (unlikely((f_touint(x) & 0x7fffffff) < f_touint(FLOAT_MIN)))
-        return x - x * x;
+        return x - clang_barrier_float(x) * x;
     if (d > (double)f_tofloat(LOGD_OFF + (LOGD_ONE << (23 - LOGD_BITS))) - 1.0
         && d < (double)f_tofloat(LOGD_OFF + ((LOGD_ONE + 1) << (23 - LOGD_BITS))) - 1.0)
         return (float_t)log_dbl_poly(d);

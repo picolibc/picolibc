@@ -34,16 +34,12 @@
  */
 
 #define WANT_FLOAT64
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 
 /* 2^f for the 64-bit fixed point exp, exp2, exp10, expm1, pow and tanh */
-/*
- * 2^(f / 2^64) as Q62, in [2^62, 2^63). With 2^(j/32) from the table
- * and eight terms of the Taylor series of 2^r - 1, r < 1/32, it is
- * within 2^-60 relative.
- */
+/* 2^(f / 2^64) as Q62, in [2^62, 2^63), within 2^-60 relative */
 HIDDEN uint64_t
 __math_exp2_mant(uint64_t f)
 {
@@ -69,21 +65,25 @@ __math_exp2_mant(uint64_t f)
     uint64_t r = f & ((1ULL << 59) - 1);
     uint64_t c = exp2_q62[f >> 59];
     uint64_t p;
-    uint32_t r32 = (uint32_t)(r >> 32);
 
     /*
-     * (ln 2)^n / n! as Q64. r^n < 2^-5n scales the error in the terms
-     * for n from 8 down to 6: sum those in 32 bits
+     * 2^r − 1 for 0 ≤ r ≤ 2^-5, as Q64, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-5];
+     *   p = fpminimax(2^x - 1, [|1,...,7|], [|64,64,64,64,64,64,64|], I, fixed, absolute);
+     *   print("p = " @ coeff(p, 7) * 2^64 @ "ULL;");
+     *   for i from 6 to 1 by -1 do
+     *       print("p = " @ coeff(p, i) * 2^64 @ "ULL + __mulhi64(p, r);");
      */
-    p = 0x0000ffe6U + (uint32_t)(((uint64_t)0x0000162cU * r32) >> 32);
-    p = (uint64_t)(0x000a1849U + (uint32_t)(((uint64_t)(uint32_t)p * r32) >> 32)) << 32;
-    p = 0x005761ff9e299cc4ULL + __mulhi64(p, r);
-    p = 0x0276556df749cee5ULL + __mulhi64(p, r);
-    p = 0x0e35846b82505fc6ULL + __mulhi64(p, r);
-    p = 0x3d7f7bff058b1d51ULL + __mulhi64(p, r);
-    p = 0xb17217f7d1cf79acULL + __mulhi64(p, r);
+    p = 284417074821159ULL;
+    p = 2841295239473321ULL + __mulhi64(p, r);
+    p = 24596077533164178ULL + __mulhi64(p, r);
+    p = 177423166057497137ULL + __mulhi64(p, r);
+    p = 1023870087579786707ULL + __mulhi64(p, r);
+    p = 4431396893595735714ULL + __mulhi64(p, r);
+    p = 12786308645202655662ULL + __mulhi64(p, r);
     p = __mulhi64(p, r);
-    /* 2^(f / 2^64) as Q62, in [2^62, 2^63) */
     return c + __mulhi64(c, p);
 }
 #endif

@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -43,8 +43,11 @@ name(compoundn)(float_t x, long long int k)
 {
     if (isless(x, float_f(-1.0)))
         return kernel(__math_invalid)(x);
-    if (k == 0)
+    if (k == 0) {
+        if (issignaling(x))
+            return clang_barrier_nan(x) + x;
         return 1;
+    }
     if (isnan(x))
         return kernel(__math_invalid)(x);
     if (x == -1) {

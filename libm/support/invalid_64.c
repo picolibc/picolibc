@@ -36,7 +36,7 @@ HIDDEN __float64
 __math_invalid(__float64 x)
 {
     if (isnan(x))
-        return pick_float64_except(x + x, VAL);
+        return pick_float64_except(clang_barrier_nan(x) + x, VAL);
     x = pick_float64_except(VAL / VAL, VAL);
     return __math_with_errno(x, EDOM);
 }

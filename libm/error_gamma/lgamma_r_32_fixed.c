@@ -36,7 +36,7 @@
 #define _ADD_UNDER_R_TO_FUNCS
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
@@ -49,11 +49,7 @@ lg_log(gfx_t v, int *re)
     return __math_lnf_fixed((uint64_t)v.m << 32, v.e + 31, re);
 }
 
-/*
- * lgamma(x) for x in [0.75, 2.25), (x - 1) (x - 2) R(x - c) with R
- * from the per-interval polynomials, keeping the relative precision
- * near the zeros at 1 and 2
- */
+/* lgamma(x) = (x - 1) (x - 2) R(x - c) for x in [0.75, 2.25) */
 static float
 lg_kernel(uint32_t ax)
 {
@@ -75,10 +71,8 @@ lg_kernel(uint32_t ax)
 }
 
 /*
- * lgamma(x) for |x| >= 35, Stirling: (|x| - 1/2) log(|x| / e) + C +
- * W(1/|x|), C = log(2 pi) / 2 - 1/2 and W(t) = t (w0 + w1 t^2) from
- * the polynomial, less a 2^ra for negative x (sign set), all in fixed
- * point and rounded once
+ * stirling for |x| >= 35: (|x| - 1/2) log(|x| / e) + C + W(1/|x|),
+ * less a0 2^ra for negative x
  */
 static float
 lg_stirling(uint32_t ax, int64_t a0, int ra, uint32_t sign)
@@ -125,13 +119,8 @@ lg_stirling(uint32_t ax, int64_t a0, int ra, uint32_t sign)
 }
 
 /*
- * lgamma(x) for 2 < |x| < 10, x not an integer: with n = floor(|x|),
- * y = x + n + 1 in (0, 1) and P = |x (x + 1) ... (x + n + 1)|,
- * |Gamma(x)| = Gamma(1 + y) / P. Each factor is exact as Q22 and P
- * keeps a 64-bit mantissa, R = 1/Gamma(1 + y) comes from the
- * polynomial in 64 bits, and lgamma(x) = -log(R P). Where lgamma(x)
- * is near zero, R P is near 1 and the log core takes R P - 1 to
- * 2^-63, so the error relative to lgamma(x) stays small.
+ * lgamma(x) = -log(R P) for -10 < x < -2, with R = 1/Gamma(1 + y) and
+ * P = |x (x + 1) ... (x + n + 1)|, y = x + n + 1
  */
 static float
 lg_neg_reduce(uint32_t ax, int *signgamp)
@@ -173,21 +162,18 @@ lg_neg_reduce(uint32_t ax, int *signgamp)
     for (j = 0; j < LGR_N64; j++)
         r = lgr_c64[j] + __smul64x32(r, (uint32_t)u) - (u < 0 ? r : 0);
     /* R P = h 2^(pe + 2) */
-    h = (uint64_t)pi_fixed_mulhi(r, pm);
+    h = (uint64_t)__smulhi64u(r, pm);
     sh = (int)stdc_leading_zeros(h);
     r = __math_lnf_fixed(h << sh, pe + 65 - sh, &re);
     return __math_i64_to_float(-r, re);
 }
 
 /*
- * lgamma(x), with Gamma's sign in *signgamp:
- *
  * 0.75 <= x < 2.25: lg_kernel
- * 0 < x < 35 otherwise: log(Gamma(x)) with Gamma(x) from gfx_gamma
- * 35 <= x: lg_stirling
+ * 0 < x < 35: log(gfx_gamma(x))
+ * 35 <= |x|: lg_stirling
  * -10 < x < -2: lg_neg_reduce
- * x < 0 otherwise: log(pi / |x sin(pi x) Gamma(-x)|) the same way below
- *   35, and log(pi / |x sin(pi x)|) - lgamma(-x) above, in lg_stirling
+ * otherwise x < 0: log(pi / |x sin(pi x) Gamma(-x)|)
  */
 float
 _name(name(lgamma), _r)(float x, int *signgamp)

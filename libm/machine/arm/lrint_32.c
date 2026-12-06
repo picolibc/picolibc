@@ -41,10 +41,7 @@ lrintf(float x)
 {
     long i;
 
-    /*
-     * VCVTR converts in the current rounding mode, saturating
-     * and raising FE_INVALID when the result is out of range
-     */
+    /* VCVTR uses the current rounding mode, raising FE_INVALID when out of range */
     __asm__ volatile("vcvtr.s32.f32\t%1, %1\n\tvmov\t%0, %1" : "=r"(i), "+t"(x));
     return i;
 }

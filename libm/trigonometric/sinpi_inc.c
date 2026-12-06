@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Included by the per-format file after math_two.h, trig.h and the
- * per-format sinpi_kernel and cospi_kernel constants
- */
+/* included after the per-format sinpi_kernel and cospi_kernel constants */
 
 #ifdef float_t
 
@@ -54,7 +51,7 @@ name(sinpi)(float_t x)
     if (EXP_IS_NONFINITE(ix))
         return kernel(__math_invalid)(x);
 
-    /* Keep the sign of zero */
+    /* keep the sign of zero */
     if (x == 0)
         return x;
 

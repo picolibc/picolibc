@@ -72,7 +72,7 @@ QUICKREF
 */
 
 #include "local-complex.h"
-#include "../common/fdlibm.h"
+#include "fdlibm.h"
 
 double
 creal(double complex z)

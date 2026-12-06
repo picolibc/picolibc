@@ -35,10 +35,7 @@
 
 #include "ah_inc.h"
 
-/*
- * asinh(x) = log1p(|x| + x^2 / (1 + sqrt(1 + x^2))) below 2,
- * log(|x| + sqrt(x^2 + 1)) above, with the sign of x
- */
+/* log1p(|x| + x^2 / (1 + sqrt(1 + x^2))) below 2, else log(|x| + sqrt(x^2 + 1)) */
 float_t
 name(asinh)(float_t x)
 {
@@ -46,7 +43,7 @@ name(asinh)(float_t x)
 
     if (!isfinite(x) || a < AH_TINY) {
         if (x == 0 || !isfinite(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         return kernel(__math_inexact)(x);
     }
     {

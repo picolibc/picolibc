@@ -42,7 +42,7 @@ fmin64(__float64 x, __float64 y)
 {
     __float64 result;
     if (issignaling(x) || issignaling(y))
-        return x + y;
+        return clang_barrier_nan(x) + y;
 
     __asm__("%0 = dfmin(%1, %2)" : "=r"(result) : "r"(x), "r"(y));
     return result;

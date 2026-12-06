@@ -34,27 +34,15 @@
  */
 
 /*
- * Natural logarithm core shared by log, log2, log10 and log1p.
- *
- * x = 2^k z with z in [LOG_OFF, 2 LOG_OFF), z is in one of LOG_N
- * equal intervals with centers c, except that the interval holding 1
- * uses c = 1, and log(z) = log(c) + log(1 + r) with r = (z - c) / c
- * from z - c, which is exact, times 1/c, adding the rounding error of
- * that product back in, and log(1 + r) = r - r^2/2 + r^3 a(r), a the
- * minimax polynomial log_a in the per-format file.
- *
- * For log1p near 0, log(1 + r) = r - r^2/2 + r^3 b(r) with r exact
- * and r^2/2 computed exactly by splitting r, b the minimax polynomial
- * log_b.
+ * log core shared by log, log2, log10 and log1p: x = 2^k z,
+ * log(z) = log(c) + log(1 + r), r = (z - c) / c
  */
 
 #include "log_near_inc.c"
 
 /*
- * For positive finite x, return k and set *y so that log(x) = k log(2)
- * + y with y a float pair, not renormalized. With LOG_CORE_EXACT, y
- * carries r^2/2 and the rounding of r exactly, for lgamma and tgamma,
- * whose Stirling's series multiplies log(x) by x.
+ * log(x) = k log(2) + y, y an unnormalized pair; LOG_CORE_EXACT carries
+ * r^2/2 exactly for lgamma and tgamma, which multiply log(x) by x
  */
 static __always_inline int
 log_core(float_t x, ff_t *y, int maybe_subnormal)
@@ -70,7 +58,7 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
         k = 0;
         if (maybe_subnormal && ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) {
             /* subnormal */
-            x *= (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
+            x = clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
             ix = f_touint(x);
             k = -FLOAT_MANT_DIG;
         }
@@ -103,11 +91,7 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
     t = f_add_f_fast(log_tab[j].logc_hi, rh);
 #ifdef LOG_CORE_EXACT
     {
-        /*
-         * -r^2/2 exactly and into the high part, and the cross term
-         * -rh rl, keeping y within a few ulp of its low part, for
-         * callers that multiply log(x) by large x
-         */
+        /* -r^2/2 exactly, and the cross term, for callers multiplying by large x */
         ff_t r2 = log_two_prod(rh, rh), u;
 
         u = f_add_f(t.hi, float_f(-0.5) * r2.hi);
@@ -122,10 +106,8 @@ log_core(float_t x, ff_t *y, int maybe_subnormal)
 }
 
 /*
- * k ks + y m for x = 2^k z, y = log(z), with ks and m as float pairs:
- * log(x) with m = 1 and ks = log(2), log2(x) with m = log2(e) and ks =
- * 1, log10(x) with m = log10(e) and ks = log10(2). For k != 0, |k ks|
- * is larger than |y m|.
+ * k ks + y m: log has m = 1, ks = log(2); log2 m = log2(e), ks = 1;
+ * log10 m = log10(e), ks = log10(2)
  */
 static __always_inline float_t
 log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
@@ -144,7 +126,7 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
     if (isnan(x) || x < FLOAT_MIN || isinf(x)) {
 #endif
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x == 0)
             return kernel(__math_divzero)(1);
         if (x < 0)
@@ -169,9 +151,8 @@ log_scaled(float_t x, float_t mhi, float_t mlo, float_t kshi, float_t kslo)
 }
 
 /*
- * log1p(x) for finite x > -1, x != 0: near 0, log(1 + x) directly with
- * x exact. Elsewhere, log(u) + e / u, with u = 1 + x rounded and e the
- * rounding error.
+ * log1p(x) for finite x > -1, x != 0: near 0 directly, else log(u) + e / u
+ * with u = 1 + x rounded and e its rounding error
  */
 static __always_inline float_t
 log1p_core(float_t x)

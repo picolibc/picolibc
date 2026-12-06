@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -79,7 +79,7 @@ exp2_slow(float_t x)
     uint32_t ix = asuint(x) & 0x7fffffff;
 
     if (ix > 0x7f800000)
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (x > float_f(300.0))
         return isinf(x) ? x : kernel(__math_oflow)(0);
     if (x < float_f(-300.0))

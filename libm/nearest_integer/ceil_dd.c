@@ -45,8 +45,9 @@ ceill(long double x)
 
     u.e = x;
     if (u.bits.exp == LDBL_INF_NAN_EXP)
-        return x + x;
+        return clang_barrier_nan(x) + x;
     dh = ceil(u.dbits.dh);
+    /* |dl| <= ulp(dh) / 2, so dl only matters when dh is an integer */
     if (dh != u.dbits.dh)
         dl = 0;
     else

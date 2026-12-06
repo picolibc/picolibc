@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -49,8 +49,8 @@ pow_yint(float_t y)
 }
 
 /*
- * pow(x, y) = exp(y log|x|) with the sign of x when y is odd, from the
- * float pair pown code; the special cases are those of C23 F.10.4.5
+ * exp(y log|x|) from the float pair pown code; special cases per
+ * C23 F.10.4.5
  */
 float_t
 name(pow)(float_t x, float_t y)
@@ -60,11 +60,11 @@ name(pow)(float_t x, float_t y)
 
     if (y == 0 || x == float_f(1.0)) {
         if (issignaling(x) || issignaling(y))
-            return x + y;
+            return clang_barrier_nan(x) + y;
         return float_f(1.0);
     }
     if (isnan(x) || isnan(y))
-        return x + y;
+        return clang_barrier_nan(x) + y;
     yint = pow_yint(y);
     if (signbit(x) && yint == 1)
         neg = 1;

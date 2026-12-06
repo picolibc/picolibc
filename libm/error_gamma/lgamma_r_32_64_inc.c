@@ -34,22 +34,18 @@
  */
 
 /*
- * The 32-bit lgamma_r evaluated in double, for targets with double in
- * hardware: the same per-format constants, stored as double, and steps as
- * lgamma_r_inc.c, with no double-word arithmetic. The logs come from
- * the double evaluation in the 32-bit log core and sin(pi x) from the
- * 32-bit sinpi kernels, both accurate to about 2^-33, so neither the
- * double log nor the double sinpi is linked.
+ * the 32-bit lgamma_r evaluated in double, using the 32-bit log and
+ * sinpi cores (about 2^-33) instead of the double functions
  */
 double name(_lgamma_kernel_dbl)(double x);
 
-/* x in (-LG_NEG_N - 1, 0) uses Gamma(y) for y in (1, 2) and the product */
+/* x in (-LG_NEG_N - 1, 0) uses the product */
 #define LG_NEG_N 9
 
 /* log(2 pi) / 2 - 1/2 to double; LG_W0 is only float */
 #define LG_W0_DBL 0.4189385332046727417803297364056176398614
 
-/* log(x) for finite x > 0, x normal as a double, out of line for size */
+/* out of line for size */
 static __noinline double
 lg_log(double x)
 {
@@ -67,7 +63,7 @@ lg_sinpi(float_t ax)
     return (k & 2) ? -v : v;
 }
 
-/* the per-format file defines LG_KHI as LG_STIR where the kernel reaches it */
+/* LG_KHI is LG_STIR when the kernel reaches that far */
 #ifdef LG_KHI
 #define LG_PRODUCT 0
 #else
@@ -82,14 +78,14 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
     int    neg = 0;
 
     *signgamp = 1;
-    /* LG_LO <= x < LG_HUGE, the usual case, skips the checks */
+    /* LG_LO <= x < LG_HUGE */
     if (asuint(x) - asuint(LG_LO) < asuint(LG_HUGE) - asuint(LG_LO)) {
         xd = (double)x;
         goto positive;
     }
     ax = (double)name(fabs)(x);
     if (!isfinite(x))
-        return x * x;
+        return clang_barrier_nan(x) * x;
     if (x == 0) {
         if (signbit(x))
             *signgamp = -1;
@@ -106,11 +102,8 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
             return kernel(__math_divzero)(0);
         if (x > -LG_NEG_N - 1) {
             /*
-             * x in (-n - 1, -n): Gamma(x) = Gamma(y) / (x (x + 1) ... (x + n
-             * + 1)) with y = x + n + 2 in (1, 2), the factors exact in
-             * double. Near the zeros of lgamma, G = |Gamma(x)| is near 1,
-             * where log keeps the relative precision of G - 1, so Gamma(y)
-             * and the product are carried to double precision.
+             * Gamma(x) = Gamma(y) / (x (x + 1) ... (x + n + 1)), y = x + n + 2,
+             * in double to keep precision near the zeros of lgamma
              */
             double p = xd, g;
             int    n = (int)-x, k;

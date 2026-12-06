@@ -34,8 +34,13 @@
  */
 
 /*
- * Reduce x by a multiple n of pi/2, leaving hi + lo = x - n pi/2,
- * inline below RP_CW_MAX; see rem_pio2_inc.c
+ * x - n pi/2 as hi + lo, inline below RP_CW_MAX (Cody-Waite).
+ * t - n P1 is exact; n P1T, the rest of pi/2 rounded to the format,
+ * is off by about n 2^-(k+p) for k-bit pieces. When cancellation
+ * leaves |hi| under t RP_THRESH1, that error is too large a part of
+ * hi, so subtract n P2 exactly and n P2T instead, and likewise P3
+ * under t RP_THRESH2. The thresholds keep the error 8 or more bits
+ * below an ulp of hi
  */
 TRIG_INLINE trig_rem_t
 name(_rem_pio2)(float_t x)

@@ -39,13 +39,13 @@ scalbnl(long double x, int n)
     if (k == 0) {   /* 0 or subnormal x */
         if ((u.bits.manh | u.bits.manl) == 0)
             return x; /* +-0 */
-        u.e *= 0x1p+128L;
+        u.e = clang_barrier_float(u.e) * 0x1p+128L;
         k = u.bits.exp - 128;
         if (n < -50000)
             return __math_uflowl(u.bits.sign);
     }
     if (k == 0x7fff)
-        return x + x; /* NaN or Inf */
+        return clang_barrier_nan(x) + x; /* NaN or Inf */
 #if __SIZEOF_INT__ > 2
     if (n > 50000)                         /* in case integer overflow in n+k */
         return __math_oflowl(u.bits.sign); /*overflow*/

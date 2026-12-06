@@ -119,7 +119,7 @@ log_inline(uint64_t ix, double_t *tail)
 #if POW_LOG_POLY_ORDER == 8
     p = (ar3 * (A[1] + r * A[2] + ar2 * (A[3] + r * A[4] + ar2 * (A[5] + r * A[6]))));
 #else
-    /* the longer Taylor series for the smaller table, in r */
+    /* the longer polynomial for the smaller table, in r */
     p = A[POW_LOG_POLY_ORDER - 2];
     for (int j = POW_LOG_POLY_ORDER - 3; j >= 1; j--)
         p = A[j] + r * p;
@@ -296,23 +296,6 @@ exp_inline(double x, double xtail, uint32_t sign_bias)
     return scale + scale * tmp;
 }
 
-/* Returns 0 if not int, 1 if odd int, 2 if even int.  The argument is
-   the bit representation of a non-zero finite floating-point value.  */
-static inline int
-checkint(uint64_t iy)
-{
-    int e = iy >> 52 & 0x7ff;
-    if (e < 0x3ff)
-        return 0;
-    if (e > 0x3ff + 52)
-        return 2;
-    if (iy & ((1ULL << (0x3ff + 52 - e)) - 1))
-        return 0;
-    if (iy & (1ULL << (0x3ff + 52 - e)))
-        return 1;
-    return 2;
-}
-
 /* Returns 1 if input is the bit representation of 0, infinity or nan.  */
 static inline int
 zeroinfnan(uint64_t i)
@@ -351,11 +334,11 @@ pow(double x, double y)
                 return 1.0;
             if ((2 * ix < 2 * asuint64(1.0)) == !(iy >> 63))
                 return 0.0; /* |x|<1 && y==inf or |x|>1 && y==-inf.  */
-            return y * y;
+            return clang_barrier_nan(y) * y;
         }
         if (unlikely(zeroinfnan(ix))) {
             double_t x2 = x * x;
-            if (ix >> 63 && checkint(iy) == 1) {
+            if (ix >> 63 && __math_checkint64(iy) == 1) {
                 x2 = -x2;
                 sign_bias = 1;
             }
@@ -368,7 +351,7 @@ pow(double x, double y)
         /* Here x and y are non-zero finite.  */
         if (ix >> 63) {
             /* Finite x < 0.  */
-            int yint = checkint(iy);
+            int yint = __math_checkint64(iy);
             if (yint == 0)
                 return __math_invalid(x);
             if (yint == 1)
@@ -392,7 +375,7 @@ pow(double x, double y)
         }
         if (topx == 0) {
             /* Normalize subnormal x so exponent becomes negative.  */
-            ix = asuint64(x * 0x1p52);
+            ix = asuint64(clang_barrier_float(x) * 0x1p52);
             ix &= 0x7fffffffffffffff;
             ix -= 52ULL << 52;
         }
@@ -429,7 +412,7 @@ _MATH_ALIAS_d_dd(pow)
 #if !defined(__DOUBLE_MATH_FIXED) && __SIZEOF_DOUBLE__ != 8
 /* the 64-bit format as long double, where double is not: the float pair pow */
 #define WANT_FLOAT64
-#include "math_two.h"
+#include "local-libm.h"
 #include "pow_inc.c"
 
 #ifdef float_t

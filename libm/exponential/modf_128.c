@@ -51,10 +51,10 @@ modfl(long double x, long double *iptr)
             }
         }
     } else if (jj0 > 111) { /* no fraction part */
-        *iptr = x * one;
+        *iptr = clang_barrier_nan(x) * one;
         /* We must handle NaNs separately.  */
         if (jj0 == 0x4000 && ((i0 & 0x0000ffffffffffffLL) | i1))
-            return x * one;
+            return clang_barrier_nan(x) * one;
         /* return +-0 */
         SET_LDOUBLE_WORDS64(x, i0 & 0x8000000000000000ULL, 0);
         return x;

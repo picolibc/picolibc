@@ -34,24 +34,12 @@
  */
 
 /*
- * lgamma_r carrying float pairs through the steps that cancel or that
- * the result is close to, for the 32-bit format without double hardware
- * and the 64-bit format:
- *
- * LG_LO <= x < LG_STIR: the kernel
- * 0 < x < LG_LO: lgamma(x + 1) - log(x), x + 1 as a float pair
- * LG_STIR <= x: Stirling, x (log(x) - 1) + log(2 pi) / 2 - (log(x) - 1) / 2
- *   + W(1/x)
- * -LG_NEG_N - 1 < x < 0: log(G), G = |Gamma(x)| from _gamma_ff
- *   (gamma_ff_inc.c) by the recurrence Gamma(x + 1) = x Gamma(x), as a
- *   float pair; near the zeros of lgamma G is near 1 and log(G) =
- *   log1p(G - 1) keeps the relative precision of G - 1. With LG_ZERO_K,
- *   x within lg_zeros[].w of a zero z uses (x - z) P(x - z) instead, z as
- *   three floats so that x - z is exact
+ * 0 < x < LG_LO: lgamma(x + 1) - log(x)
+ * LG_LO <= x < LG_STIR: _lgamma_kernel_ff
+ * LG_STIR <= x: stirling
+ * -LG_NEG_N - 1 < x < 0: log |Gamma(x)| from _gamma_ff, or a polynomial
+ *   near the zeros with LG_ZERO_K
  * x <= -LG_NEG_N - 1: log(pi / |x sin(pi x)|) - lgamma(-x)
- *
- * The per-format file defines LG_NEG_N and LG_LNPI_HI/LO, log(pi) as a
- * pair; the log and Stirling's series come from gamma_ff_inc.c.
  */
 /*
  * The lg_zeros tables come from this nickle program, zgen.5c: nickle
@@ -204,11 +192,8 @@ lg_sub(ff_t a, ff_t b)
 }
 
 /*
- * When built for size, 0 < x < LG_STIR takes log |Gamma(x)| from
- * _gamma_ff, as negative x does, in place of the kernel and its table;
- * within LG_Z12_W of the zeros at 1 and 2, where Gamma(x) - 1 loses
- * relative precision, lgamma(z + d) = c1 d + c2 d^2 + c3 d^3, the
- * Taylor series with c1 = digamma(z) as a pair
+ * when optimizing for size, use _gamma_ff instead of the kernel, with a
+ * taylor series within LG_Z12_W of the zeros at 1 and 2
  */
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
 #define LG_NO_KERNEL
@@ -231,7 +216,7 @@ static const float_t lg_z12[2][4] = {
 #endif
 #endif
 
-/* log |Gamma(x)| as a pair, setting *neg where Gamma(x) is negative */
+/* log |Gamma(x)| as a pair, *neg set when Gamma(x) is negative */
 static ff_t
 lg_log_gamma(float_t x, int *neg)
 {
@@ -256,7 +241,7 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
 
     *signgamp = 1;
 #ifdef LG_NO_KERNEL
-    /* LG_TINY <= x < LG_STIR, the usual case, skips the checks */
+    /* LG_TINY <= x < LG_STIR */
     if (isgreaterequal(x, LG_TINY) && isless(x, LG_STIR)) {
         int z = x < float_f(1.5) ? 1 : 2, neg;
 
@@ -272,14 +257,14 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
         return r.hi + r.lo;
     }
 #else
-    /* LG_LO <= x < LG_STIR, the usual case, skips the checks */
+    /* LG_LO <= x < LG_STIR */
     if (isgreaterequal(x, LG_LO) && isless(x, LG_STIR)) {
         r = name(_lgamma_kernel_ff)(x, float_f(0.0));
         return r.hi + r.lo;
     }
 #endif
     if (!isfinite(x))
-        return x * x;
+        return clang_barrier_nan(x) * x;
     if (x == 0) {
         if (signbit(x))
             *signgamp = -1;
@@ -304,9 +289,9 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
         }
     } else {
 #if FLOAT_LEN == 32
-        if (ax >= LG_INT || x == (float_t)(fint_t)x) /* an integer */
+        if (ax >= LG_INT || x == (float_t)(fint_t)clang_barrier_float(x)) /* an integer */
 #else
-        /* not through a 64-bit integer, which 32-bit targets convert in software */
+        /* avoid 64-bit integer conversion, which may be in software */
         if (ax >= LG_INT || _isint_float_f(x)) /* an integer */
 #endif
             return kernel(__math_divzero)(0);

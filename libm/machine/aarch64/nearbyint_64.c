@@ -1,4 +1,4 @@
-/* s_nearbyint.c -- define nearbyint
+/* nearbyint_64.c -- define nearbyint
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without
@@ -26,17 +26,18 @@
 
 #if __ARM_FP & 0x8
 #include <math.h>
+#include <opt-barrier.h>
 
 double
 nearbyint(double x)
 {
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
 #if defined(FE_INEXACT)
     fenv_t env;
     fegetenv(&env);
 #endif
-    __asm__("frinti\t%d0, %d1" : "=w"(x) : "w"(x));
+    __asm__ __volatile__("frinti\t%d0, %d1" : "=w"(x) : "w"(x));
 #if defined(FE_INEXACT)
     fesetenv(&env);
 #endif
@@ -44,5 +45,5 @@ nearbyint(double x)
 }
 
 #else
-#include "../../math/s_nearbyint.c"
+#include "../../nearest_integer/nearbyint_64.c"
 #endif

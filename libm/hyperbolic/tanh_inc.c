@@ -36,8 +36,10 @@
 #include "exp_core_inc.h"
 
 /*
- * t / (t + 2) with t = expm1(2|x|) as a pair, dividing once and
- * correcting with the exact remainder, until the result is 1
+ * t / (t + 2) with t = expm1(2|x|), corrected with the exact
+ * remainder. Past (p + 3) ln(2) / 2, 1 - tanh |x| = 2 / (e^2|x| + 1)
+ * is under 2^-(p + 1), so the result is 1 less a nudge, which rounds
+ * in the current direction and raises inexact
  */
 float_t
 name(tanh)(float_t x)
@@ -47,8 +49,8 @@ name(tanh)(float_t x)
 
     if (!islessequal(ax, (float_t)(FLOAT_MANT_DIG + 3) * (EXP_LN2_LOW * float_f(0.5)))) {
         if (isnan(x))
-            return x + x;
-        r = float_f(1.0) - FLOAT_MIN;
+            return clang_barrier_nan(x) + x;
+        r = f_nudge(float_f(1.0), -FLOAT_MIN);
         return x < 0 ? -r : r;
     }
     if (x == 0)

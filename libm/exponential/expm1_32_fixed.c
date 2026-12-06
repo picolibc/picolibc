@@ -34,22 +34,11 @@
  */
 
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
 #include "exp_32_fixed.h"
-
-/*
- * (e^x - 1) / x - 1 = c1 x + c2 x^2 + ... for |x| <= 1/4, coefficients scaled by 2^31
- *
- * Sollya:
- *   p = fpminimax((exp(x) - 1)/x - 1, [|1,2,3,4,5,6|],
- *                 [|31,31,31,31,31,31|],
- *                 [-1/4; 1/4], fixed, absolute);
- * absolute error 2^-35.0
- */
-static const int32_t expm1_c[6] = { 427012, 2988195, 17895652, 89478325, 357913942, 1073741825 };
 
 /*
  * expm1(x): for |x| <= 1/4, x (1 + p(x)) with p from the polynomial in
@@ -78,12 +67,12 @@ name(expm1)(float x)
         uint32_t mx = (ax & 0x7fffff) | 0x800000;
         int      e = (int)(ax >> 23) - 127;
         int32_t  xx = (int32_t)(e + 8 >= 0 ? mx << (e + 8) : mx >> -(e + 8)); /* x as Q31 */
-        int32_t  p = expm1_c[0];
+        int32_t  p = name(_expm1_fixed_c)[0];
 
         if (sign)
             xx = -xx;
         for (i = 1; i < 6; i++)
-            p = expm1_c[i] + (int32_t)(((int64_t)p * xx) >> 31);
+            p = name(_expm1_fixed_c)[i] + (int32_t)(((int64_t)p * xx) >> 31);
         p = (int32_t)(((int64_t)p * xx) >> 31);
         return __math_u64_to_float(((uint64_t)mx << 31) + (uint64_t)((int64_t)mx * p), e - 54,
                                    sign);

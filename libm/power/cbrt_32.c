@@ -97,7 +97,7 @@ cbrtf(float x)
     hx ^= sign;
     if (hx - 0x0d800000 >= 0x7e800000 - 0x0d800000) {
         if (!FLT_UWORD_IS_FINITE(hx))
-            return (x + x); /* cbrt(NaN,INF) is itself */
+            return clang_barrier_nan(x) + x; /* cbrt(NaN,INF) is itself */
         if (FLT_UWORD_IS_ZERO(hx))
             return (x); /* cbrt(0) is itself */
         if (hx < 0x0d800000)

@@ -33,47 +33,21 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Reduction of double arguments by pi/2 in integer arithmetic, shared
- * by the fixed point sin, cos and tan (rem_pio2_64_fixed.c) and the
- * fdlibm reduction of huge arguments (s_rem_pio2.c)
- */
+/* reduce double arguments by pi/2 with integer arithmetic */
 
 #ifndef _REM_PIO2_64_FIXED_H_
 #define _REM_PIO2_64_FIXED_H_
 
-/* 2/pi, after 64 zero bits */
-static const uint32_t two_over_pi_bits[40]
-    = { 0x00000000, 0x00000000, 0xa2f9836e, 0x4e441529, 0xfc2757d1, 0xf534ddc0, 0xdb629599,
-        0x3c439041, 0xfe5163ab, 0xdebbc561, 0xb7246e3a, 0x424dd2e0, 0x06492eea, 0x09d1921c,
-        0xfe1deb1c, 0xb129a73e, 0xe88235f5, 0x2ebb4484, 0xe99c7026, 0xb45f7e41, 0x3991d639,
-        0x835339f4, 0x9c845f8b, 0xbdf9283b, 0x1ff897ff, 0xde05980f, 0xef2f118b, 0x5a0a6d1f,
-        0x6d367ecf, 0x27cb09b7, 0x4f463f66, 0x9e5fea2d, 0x7527bac7, 0xebe5f17b, 0x3d0739f7,
-        0x8a5292ea, 0x6bfb5fb1, 0x1f8d5d08, 0x56033046, 0xfc7b6bab };
+#ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC
+#pragma GCC diagnostic ignored "-Wpragmas"
+#pragma GCC diagnostic ignored "-Wunknown-warning-option"
+/* the analyzer loses track of the v and g words set by the loops */
+#pragma GCC diagnostic ignored "-Wanalyzer-use-of-uninitialized-value"
+#endif
 
 /* pi/2 * 2^127 */
 #define PIO2_HI 0xc90fdaa22168c234ULL
 #define PIO2_LO 0xc4c6628b80dc1cd1ULL
-
-/* Return the upper 64-bits of a * b */
-static inline uint64_t
-mul64hi(uint64_t a, uint64_t b)
-{
-#ifdef __SIZEOF_INT128__
-    return ((__uint128_t)a * b) >> 64;
-#else
-    uint32_t ah = a >> 32, al = a;
-    uint32_t bh = b >> 32, bl = b;
-
-    uint64_t hh = (uint64_t)ah * (uint64_t)bh;
-    uint64_t hl = (uint64_t)ah * (uint64_t)bl;
-    uint64_t lh = (uint64_t)al * (uint64_t)bh;
-    uint64_t ll = (uint64_t)al * (uint64_t)bl;
-    uint64_t carry = ((uint64_t)(uint32_t)hl + (uint64_t)(uint32_t)lh + (ll >> 32)) >> 32;
-
-    return hh + (hl >> 32) + (lh >> 32) + carry;
-#endif
-}
 
 /*
  * Reduce finite |x| >= pi/4 with integer arithmetic, returning n mod 8
@@ -87,7 +61,7 @@ rem_pio2_q(__float64 x, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
     uint64_t        m = (ux & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
     uint32_t        ml = (uint32_t)m, mh = (uint32_t)(m >> 32);
     int             pos = e + 9;
-    const uint32_t *t = &two_over_pi_bits[pos >> 5];
+    const uint32_t *t = &__math_two_over_pi_64[pos >> 5];
     int             sh = pos & 31;
     uint32_t        v[7], g[7];
     uint64_t        c, a, b, h, l, mid;
@@ -148,12 +122,12 @@ rem_pio2_q(__float64 x, uint64_t *rh, uint64_t *rl, int *re, int *rneg)
     }
 
     /* Multiply by pi/2, h:l = (a:b * PIO2_HI:PIO2_LO) >> 128 */
-    h = mul64hi(a, PIO2_HI);
+    h = __mulhi64(a, PIO2_HI);
     l = a * PIO2_HI;
-    mid = mul64hi(a, PIO2_LO);
+    mid = __mulhi64(a, PIO2_LO);
     l += mid;
     h += l < mid;
-    mid = mul64hi(b, PIO2_HI);
+    mid = __mulhi64(b, PIO2_HI);
     l += mid;
     h += l < mid;
 

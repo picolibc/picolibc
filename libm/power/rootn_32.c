@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifndef __FLOAT_MATH_FIXED
 #include "rootn_inc.c"

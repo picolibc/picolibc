@@ -35,17 +35,13 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
 #include "gamma_32_fixed.h"
 
-/*
- * Gamma(x) in fixed point. Positive x below the overflow threshold from
- * gfx_gamma; negative x from -pi / (x sin(pi x) Gamma(-x)), underflowing
- * for x <= -50. The quotient is rounded once at the end.
- */
+/* gfx_gamma for x > 0, -pi / (x sin(pi x) Gamma(-x)) for x < 0 */
 float
 name(tgamma)(float x)
 {

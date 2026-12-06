@@ -14,8 +14,6 @@
 
 #if LDBL_MANT_DIG == 113
 
-#include <stdio.h>
-
 float
 nexttowardf(float x, long double y)
 {
@@ -30,7 +28,7 @@ nexttowardf(float x, long double y)
 
     if (ix > 0x7f800000) { /* x is nan */
         (void)opt_barrier_float(opt_barrier_float(y) + y);
-        return x + x;
+        return clang_barrier_nan(x) + x;
     }
     if ((iy >= 0x7fff000000000000LL) && ((iy - 0x7fff000000000000LL) | ly) != 0) { /* y is nan */
         return (float)(y + y);

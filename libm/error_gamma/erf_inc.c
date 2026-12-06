@@ -34,24 +34,13 @@
  */
 
 /*
- * erf(x) and erfc(x), with the minimax polynomials from the
- * per-format file:
- *
- * |x| < ERF_MID_LO: erf(x) = x + x P(x^2), erfc(x) = 1 - erf(x) for x < 0
- *
- * 0 <= x < ERF_TAIL_LO: erfc(x) = e^-x^2 H(x - c), H(x) = e^(x^2) erfc(x)
- * in ERFC_H_K intervals of width 1/ERFC_H_INVW centered at c
- *
- * ERF_MID_LO <= |x| < ERF_TAIL_LO: in ERF_MID_K intervals of width
- * 1/ERF_MID_INVW centered at c, erf(x) = E + Q(x - c) with E = erf(c)
- * rounded and Q small, erfc(x) = (1 + E) + Q(|x| - c) for x < 0
- *
- * ERF_TAIL_LO <= |x|: in ERF_TAIL_K intervals of t = 1/x of width
- * 1/ERF_TAIL_INVW centered at c, erfc(x) = e^-x^2 G(t - c) / x, erf(x) =
- * 1 - erfc(x), with x^2 = h + l exactly and e^-x^2 from the exp core
+ * |x| < ERF_MID_LO: erf(x) = x + x P(x^2)
+ * ERF_MID_LO <= |x| < ERF_TAIL_LO: erf(x) = erf(c) + Q(x - c)
+ * 0 <= x < ERF_TAIL_LO: erfc(x) = e^-x^2 H(x - c)
+ * ERF_TAIL_LO <= |x|: erfc(x) = e^-x^2 G(1/x - c) / x
  */
 
-/* the exp core for erfc's tail, in double for float with double hardware */
+/* float uses double for erfc's exp when available */
 #if FLOAT_LEN == 32
 #include "exp_core_32.h"
 #if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
@@ -89,7 +78,7 @@ erf_mid(float_t ax, float_t *e)
     return q;
 }
 
-/* G(t), less its low constant term c[1], and the coefficients */
+/* G(t - c) less its constant term c[0] + c[1], t = 1/ax in *t, the row in *cp */
 static float_t
 erf_tail_poly(float_t ax, float_t *t, const float_t **cp)
 {
@@ -111,10 +100,7 @@ erf_tail_poly(float_t ax, float_t *t, const float_t **cp)
     return d * q;
 }
 
-/*
- * 1 - erf(ax) for ERF_TAIL_LO <= ax < ERF_ONE, where only its absolute
- * error matters
- */
+/* 1 - erf(ax), only the absolute error matters */
 static float_t
 erf_tail(float_t ax)
 {
@@ -126,11 +112,7 @@ erf_tail(float_t ax)
 }
 
 #if !(FLOAT_LEN == 32 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)
-/*
- * e^-(ax^2) g, rounded once: x^2 = h + l exactly, e^-(h + l) from the
- * exp core as a pair times 2^k, the product with g rounded once in
- * exp_scale, subnormal results included. Shared by erfc_tail and erfc_h
- */
+/* e^-(ax^2) g, rounded once */
 static float_t
 erfc_exp_mul(float_t ax, ff_t g)
 {
@@ -144,11 +126,7 @@ erfc_exp_mul(float_t ax, ff_t g)
 }
 #endif
 
-/*
- * erfc(ax) for ax >= ERF_TAIL_LO, finite: erfc(x) = e^-x^2 G(t) / ax.
- * With double hardware, the float version evaluates it in double;
- * elsewhere G(t) / ax as a pair goes to erfc_exp_mul.
- */
+/* erfc(ax) = e^-x^2 G(t) / ax for finite ax >= ERF_TAIL_LO */
 static float_t
 erfc_tail(float_t ax)
 {
@@ -158,7 +136,7 @@ erfc_tail(float_t ax)
     q = erf_tail_poly(ax, &t, &c);
 #if FLOAT_LEN == 32 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
     {
-        double d = ax;
+        double d = (double)ax;
 
         return (float_t)(expd(-d * d) * (((double)c[0] + (double)c[1] + (double)q) / d));
     }
@@ -171,14 +149,7 @@ erfc_tail(float_t ax)
 #endif
 }
 
-/*
- * erfc(ax) for 0 <= ax < ERF_TAIL_LO: e^-x^2 H(x - c), H(x) = e^(x^2)
- * erfc(x) from the per-format intervals, keeping the relative precision
- * that 1 - erf(x) loses as erfc(x) gets small. As for the tail, the
- * float version evaluates in double with double hardware; elsewhere H
- * carries its constant and linear terms as a pair and the product with
- * e^-x^2 from the exp core rounds once.
- */
+/* erfc(ax) = e^-x^2 H(x - c) for 0 <= ax < ERF_TAIL_LO */
 static float_t
 erfc_h(float_t ax)
 {
@@ -196,18 +167,19 @@ erfc_h(float_t ax)
         q = c[k] + d * q;
 #if FLOAT_LEN == 32 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8
     {
-        double dd = d, h = (double)c[0] + (double)c[1] + dd * ((double)c[2] + dd * (double)q),
-               x = ax;
+        double dd = (double)d,
+               h = (double)c[0] + (double)c[1] + dd * ((double)c[2] + dd * (double)q),
+               x = (double)ax;
 
         return (float_t)(expd(-x * x) * h);
     }
 #else
     {
-        /* H = c0 + c1 d + d^2 q, c0 + c1 d exactly as a pair */
+        /* H = c0 + c1 d + d^2 q */
         ff_t p = f_mul_f(c[2], d), h = f_add_f(c[0], p.hi);
 
         h.lo += c[1] + p.lo + d * (d * q);
-        /* both pairs carry a large low part; normalize one for the product */
+        /* normalize h for the product */
         return erfc_exp_mul(ax, f_add_f_fast(h.hi, h.lo));
     }
 #endif
@@ -232,7 +204,7 @@ name(erf)(float_t x)
     float_t ax = name(fabs)(x), r, e;
 
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (isinf(x))
         return x < 0 ? float_f(-1.0) : float_f(1.0);
     if (ax < ERF_MID_LO) {
@@ -252,7 +224,7 @@ name(erf)(float_t x)
     } else if (ax < ERF_ONE) {
         r = float_f(1.0) - erf_tail(ax);
     } else {
-        r = float_f(1.0) - FLOAT_MIN;
+        r = f_nudge(float_f(1.0), -FLOAT_MIN);
     }
     return x < 0 ? -r : r;
 }
@@ -263,13 +235,13 @@ name(erfc)(float_t x)
     float_t ax = name(fabs)(x), r, e;
 
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (isinf(x))
         return x < 0 ? float_f(2.0) : float_f(0.0);
     if (ax < ERF_TAIL_LO && x >= 0)
         return erfc_h(ax);
     if (ax < ERF_MID_LO) {
-        /* (1 - x) - r with 1 - x exactly as a pair: x < 0, so no cancellation */
+        /* x < 0: (1 - x) - r */
         ff_t u = f_add_f(float_f(1.0), -x);
 
         r = erf_small(x);
@@ -278,7 +250,7 @@ name(erfc)(float_t x)
     if (ax < ERF_TAIL_LO) {
         r = erf_mid(ax, &e);
         {
-            /* x < 0: (1 + e) + r with 1 + e exactly as a pair */
+            /* x < 0: (1 + e) + r */
             ff_t u = f_add_f(float_f(1.0), e);
 
             return u.hi + (u.lo + r);
@@ -286,7 +258,7 @@ name(erfc)(float_t x)
     }
     if (x < 0) {
         if (ax >= ERF_ONE)
-            return float_f(2.0) - FLOAT_MIN;
+            return f_nudge(float_f(2.0), -FLOAT_MIN);
         /* only the absolute error of erfc(ax) matters here */
         return float_f(2.0) - erf_tail(ax);
     }

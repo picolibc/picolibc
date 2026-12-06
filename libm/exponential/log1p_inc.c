@@ -34,7 +34,7 @@
  */
 
 #define _GNU_SOURCE
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -47,17 +47,14 @@
 float_t
 name(log1p)(float_t x)
 {
-    /* x <= -1, zero, infinite or NaN */
+    /* x <= -1, zero, infinite or NaN; for 64 bits, also |x| < LOG1P_TINY */
 #if FLOAT_LEN == 32
     fuint_t ix = f_touint(x);
     fuint_t ax = ix & ~((fuint_t)1 << (sizeof(fuint_t) * 8 - 1));
 
     if (ix >= f_touint(float_f(-1.0)) || ax - 1 >= (fuint_t)FLOAT_EXP_MASK - 1) {
 #elif FLOAT_LEN == 64
-    /*
-     * On the high word: -1, LOG1P_TINY and infinity have zero low words;
-     * this also catches |x| < LOG1P_TINY
-     */
+    /* on the high word: -1, LOG1P_TINY and infinity have zero low words */
     __uint32_t hx = (__uint32_t)(f_touint(x) >> 32), ahx = hx & 0x7fffffff;
 
     if (hx >= (__uint32_t)(f_touint(float_f(-1.0)) >> 32)
@@ -67,7 +64,7 @@ name(log1p)(float_t x)
     if (isnan(x) || x <= float_f(-1.0) || isinf(x) || x == 0) {
 #endif
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x == float_f(-1.0))
             return kernel(__math_divzero)(1);
         if (x < float_f(-1.0))

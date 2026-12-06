@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT64
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifndef __DOUBLE_MATH_FIXED
 #include "rsqrt_inc.c"

@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Included by the per-format file after math_two.h, trig.h and the
- * per-format sinpi_kernel and cospi_kernel constants
- */
+/* included after the per-format sinpi_kernel and cospi_kernel constants */
 
 #ifdef float_t
 
@@ -55,9 +52,8 @@ name(cospi)(float_t x)
         return kernel(__math_invalid)(x);
 
     /*
-     * cos(pi (k/2 + r)) is cos, -sin, -cos, sin (pi r) for k mod 4;
-     * using |x| keeps cospi(x) the same as cospi(-x) in all rounding
-     * modes
+     * cos, -sin, -cos, sin (pi r) for k mod 4; using |x| keeps
+     * cospi(-x) equal to cospi(x) in all rounding modes
      */
     k = pi_reduce(ax, &r);
     if (r == 0 && (k & 1))

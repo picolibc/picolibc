@@ -44,7 +44,7 @@ dsrc_complex = [
   'ccos.c',
   'ccosh.c',
   'cephes_subr.c',
-  'rem_pio2_64.c',
+  'redupi_64.c',
   'cexp.c',
   'cimag.c',
   'clog.c',
@@ -77,7 +77,7 @@ fsrc_complex = [
   'cacoshf.c',
   'catanf.c',
   'cephes_subrf.c',
-  'rem_pio2_32.c',
+  'redupi_32.c',
   'conjf.c',
   'csinf.c',
   'ctanhf.c',
@@ -103,7 +103,8 @@ lsrc_complex = [
   'catanhl.c',
   'catanl.c',
   'cephes_subrl.c',
-  'rem_pio2_ld.c',
+  'redupi_80.c',
+  'redupi_128.c',
   'ccoshl.c',
   'ccosl.c',
   'cexpl.c',
@@ -117,11 +118,5 @@ lsrc_complex = [
 ]
 
 srcs_complex = dsrc_complex + fsrc_complex + lsrc_complex
-
-hdrs_complex = [
-    'cephes_subrf.h',
-    'cephes_subr.h',
-    'cephes_subrl.h',
-]
 
 src_libm_complex = files(srcs_complex)

@@ -35,16 +35,13 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
 #include "pi_32_fixed.h"
 
-/*
- * tan(pi (k/2 + r)) is sin(pi r) / cos(pi r) for even k and
- * -cos(pi r) / sin(pi r) for odd k, dividing with a 32-bit reciprocal
- */
+/* sin(pi r) / cos(pi r) for even k, -cos(pi r) / sin(pi r) for odd k */
 float
 name(tanpi)(float x)
 {
@@ -62,10 +59,10 @@ name(tanpi)(float x)
         return pi_fixed_tiny(ax, ix & 0x80000000, 1);
     k = pi_fixed_reduce(ax, &t);
     if (t == 0) {
-        /* Integers: -0 for odd XOR negative */
+        /* integers: -0 for odd XOR negative */
         if (!(k & 1))
             return asfloat(((uint32_t)k << 30 ^ ix) & 0x80000000);
-        /* Half-integers: infinity, negative when x - 1/2 is odd */
+        /* half-integers: infinity, negative when x - 1/2 is odd */
         return __math_divzerof((ix >> 31) ? (k & 3) == 1 : (k & 3) == 3);
     }
     sign = (ix ^ (t < 0 ? 0x80000000 : 0)) & 0x80000000;

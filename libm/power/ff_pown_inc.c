@@ -34,16 +34,13 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
 /*
- * The non-fixed point pown, rootn and compoundn: base^m = exp(m log(base))
- * for base = |x| or 1 + x (log1p) and m as a pair, the integer k or 1/n.
- * log(base) is a pair from the log core, the product m log(base) a pair
- * good to about twice the precision and its exp a pair from the exp
- * core times 2^k, rounded once.
+ * pown, rootn and compoundn: base^m = exp(m log(base)), base = |x| or
+ * 1 + x and m = k or 1/n, with the log, product and exp as pairs
  */
 
 #if FLOAT_LEN == 32
@@ -79,10 +76,7 @@ name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
         l = log_hp(name(fabs)(x));
     /* m log(base), from the normalized log */
     l = f_add_f_fast(l.hi, l.lo);
-    /*
-     * Beyond 2^16 every format overflows or underflows, and pow's y can
-     * make the product too large to split; then only its sign matters
-     */
+    /* beyond 2^16 every format overflows or underflows; only the sign matters */
     th = l.hi * m.hi;
     if (!(name(fabs)(th) < float_f(65536.0)))
         return th > 0 ? kernel(__math_oflow)(neg) : kernel(__math_uflow)(neg);
@@ -98,43 +92,6 @@ name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
     return exp_scale(exp_kernel_ff(t.hi, t.lo, (int)(n & (EXP_N - 1))), exp_k(n), neg);
 }
 
-#if FLOAT_LEN == 32
-#define POWN_LL_TO_F(k) int64_to_float(k)
-#elif FLOAT_LEN == 64
-#define POWN_LL_TO_F(k) int64_to_float64(k)
-#else
-#define POWN_LL_TO_F(k) ((float_t)(k))
-#endif
-
-/*
- * k as a pair, exact for the double and long double formats: the top
- * FLOAT_MANT_DIG bits of |k| and the rest, each converted by the
- * int64 conversions from math_config.h, which avoid the soft float
- * code 32-bit targets otherwise use for 64-bit integers
- */
-ff_t
-name(_ff_from_ll)(long long int k)
-{
-    unsigned long long int uk = k < 0 ? -(unsigned long long int)k : (unsigned long long int)k;
-    ff_t                   r = { .lo = float_f(0.0) };
-#if FLOAT_MANT_DIG < 64
-    int s = 64 - (int)stdc_leading_zeros(uk) - FLOAT_MANT_DIG;
-
-    if (s > 0) {
-        unsigned long long int hk = uk >> s;
-
-        /* hk has FLOAT_MANT_DIG bits and converts exactly; scale by 2^s */
-        r.hi = POWN_LL_TO_F((long long int)hk)
-            * f_tofloat(f_touint(float_f(1.0)) + ((fuint_t)s << FLOAT_PAYLOAD_DIG));
-        r.lo = POWN_LL_TO_F((long long int)(uk - (hk << s)));
-    } else
-#endif
-        r.hi = POWN_LL_TO_F((long long int)uk);
-    if (k < 0) {
-        r.hi = -r.hi;
-        r.lo = -r.lo;
-    }
-    return r;
-}
+#include "ff_from_ll_inc.c"
 
 #endif

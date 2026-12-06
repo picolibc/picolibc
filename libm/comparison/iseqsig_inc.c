@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_DOUBLE_DOUBLE
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 

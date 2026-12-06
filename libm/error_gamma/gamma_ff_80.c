@@ -34,32 +34,16 @@
  */
 
 #define WANT_FLOAT80
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
 #define LG_W0     float_f(0.4189385332046727417803297364056176398614) /* log(2 pi) / 2 - 1/2 */
 #define LG_STIR_N 13
 
-/*
- * W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2) = t
- * P(t^2), P from Sollya:
- * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13|],
- * [|doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
- * [8.271806125530277e-25; 0.015625], floating, relative), F =
- * W(sqrt(x))/sqrt(x), W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t +
- * log(2 pi)/2), in x = t^2 as a degree 60 Chebyshev interpolant from MPFR
- * relative error 2^-65.0
- */
-static const float_t lg_stir_coef[LG_STIR_N + 1] = {
-    float_f(0x1.5555555555555556p-4),  float_f(-0x1.6c16c16c16c3f3cep-9),
-    float_f(0x1.a01a01a0752a0be4p-11), float_f(-0x1.381382b655ed003cp-11),
-    float_f(0x1.b95569cbfd5c86dep-11), float_f(-0x1.f9446b988fd7dc8p-10),
-    float_f(0x1.2320c472d1782828p-7),  float_f(-0x1.ceda2eee5533f892p-2),
-    float_f(0x1.925fc49d9dc2f96cp+5),  float_f(-0x1.0216adba39ce1a66p+12),
-    float_f(0x1.c448e5fa98d17472p+17), float_f(-0x1.017d7f574deb821ap+23),
-    float_f(0x1.5768444d6eeb32b8p+27), float_f(-0x1.97192b927cf421a2p+30),
-};
+/* the coefficients of P, in lgamma_stir_80.c */
+extern const float_t name(_lgamma_stir)[LG_STIR_N + 1];
+#define lg_stir_coef name(_lgamma_stir)
 
 /* the rest of LG_W0 = log(2 pi) / 2 - 1/2 */
 #define LG_W0_LO float_f(0x1.4bc900144192023cp-68)
@@ -96,31 +80,6 @@ static const float_t lg_gam_d[LG_GAM_N + 1 - LG_GAM_M] = {
     float_f(0x1.2c0157b190fd9c98p-28), float_f(0x1.4923ac0c4be41cb4p-31),
     float_f(0x1.4b7f19e6e3af3288p-34),
 };
-
-/*
- * Gamma(y) for y = GAM_Y0F + 1/2 + s in [4, 5], the first m coefficients
- * as pairs and the rest in the format; lgamma takes all LG_GAM_M as
- * pairs, tgamma, which needs less, fewer
- */
-#define GAM_Y0F 4
-static __always_inline ff_t
-gam_poly(ff_t s, int m)
-{
-    ff_t    q;
-    float_t h;
-    int     k;
-
-    h = lg_gam_d[LG_GAM_N - LG_GAM_M];
-#pragma GCC unroll 32
-    for (k = LG_GAM_N - 1; k >= LG_GAM_M; k--)
-        h = lg_gam_d[k - LG_GAM_M] + s.hi * h;
-    for (; k >= m; k--)
-        h = lg_gam_ff[k].hi + s.hi * h;
-    q = f_to_ff(h);
-    for (k = m - 1; k >= 0; k--)
-        q = ff_add_ff_fast(lg_gam_ff[k], ff_mul_ff_fast(q, s));
-    return q;
-}
 
 /* log(x) to a few ulp of the pair's low part, as Stirling multiplies it by x */
 #define LOG_CORE_EXACT

@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -51,13 +51,13 @@ ITRIG_NAME(atan)(float_t x)
     /* one test for zero, tiny, infinite and NaN arguments */
     if (ia - 0x39800000 >= 0x7f800000 - 0x39800000) {
         if (ia > 0x7f800000) /* NaN */
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (ia < 0x39800000)
         /* in float, so that tiny results raise underflow as they should */
 #ifdef ITRIG_PI_SCALE
             return ITRIG_RET_D((double)x);
 #else
-            return x + x * (x * x) * atan_coef[0];
+            return x + x * (x * clang_barrier_float(x)) * atan_coef[0];
 #endif
         r = 0.5 * ((double)ITRIG_PI_HI + (double)ITRIG_PI_LO);
     } else {

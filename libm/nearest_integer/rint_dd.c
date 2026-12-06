@@ -46,11 +46,11 @@ nearbyintl(long double x)
 
     u.e = x;
     if (u.bits.exp == LDBL_INF_NAN_EXP)
-        return x + x;
+        return clang_barrier_nan(x) + x;
     dh = nearbyint(u.dbits.dh);
     frac = u.dbits.dh - dh;
     if (frac != 0.0) {
-        /* Adjust rounding when upper fraction is 0.5 */
+        /* a tie in dh when rounding to nearest: dl picks the side */
         if (u.dbits.dl > 0 && frac == 0.5)
             dh += 1.0;
         else if (u.dbits.dl < 0 && frac == -0.5)

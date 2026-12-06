@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* Helpers shared by the math_two exp family; included after math_two.h */
+/* helpers shared by the exp family */
 
 #ifndef _EXP_INC_H_
 #define _EXP_INC_H_
@@ -41,17 +41,10 @@
 /* ln(2) */
 #define EXP_LN2 float_f(0.693147180559945309417232121458176568)
 
-/*
- * Just under ln(2) and exact in every format, so that thresholds
- * built from it fold to constants even with -frounding-math
- */
+/* just under ln(2), exact so thresholds fold even with -frounding-math */
 #define EXP_LN2_LOW float_f(0.6875)
 
-/*
- * Where the format's arithmetic, division included, is in hardware,
- * exp(-x) for sinh and cosh comes from the reciprocal of exp(x)
- * rather than a second kernel, and exp_round uses the shift trick
- */
+/* with hardware division, compute exp(-x) as 1/exp(x) */
 #if (FLOAT_LEN == 32 && defined(__FLOAT_HW)) || (FLOAT_LEN == 64 && defined(__DOUBLE_HW)) \
     || FLOAT_LEN == 80
 #define EXP_HW_DIV
@@ -75,11 +68,7 @@ exp_k(int32_t n)
     return (int)((n - (n & 31)) / 32);
 }
 
-/*
- * round x to the nearest integer: with the format in hardware, adding
- * and subtracting 1.5 2^(p-1) rounds in the current rounding mode,
- * which is close enough, unless evaluation carries extra precision
- */
+/* round x to an integer, using the shift trick in hardware */
 #if FLOAT_LEN == 32
 #define EXP_SHIFT float_f(0x1.8p23)
 #elif FLOAT_LEN == 64
@@ -109,7 +98,7 @@ exp_two_sum(float_t a, float_t b)
     return (ff_t) { .hi = s, .lo = (a - (s - bb)) + (b - bb) };
 }
 
-/* a b exactly as hi + lo, for a and b well within range */
+/* a b exactly as hi + lo, no overflow or underflow */
 static __always_inline ff_t
 exp_two_prod(float_t a, float_t b)
 {
@@ -126,10 +115,7 @@ exp_two_prod(float_t a, float_t b)
 #endif
 }
 
-/*
- * (v.hi + v.lo) 2^k, rounded once unless the result is subnormal,
- * reporting overflow and underflow to zero
- */
+/* (v.hi + v.lo) 2^k, reporting overflow and underflow */
 static __always_inline float_t
 exp_scale(ff_t v, int k, uint32_t sign)
 {

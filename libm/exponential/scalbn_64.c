@@ -66,9 +66,8 @@ SEEALSO
 #ifdef _NEED_FLOAT64
 
 /*
- * Without double hardware, normalize subnormal arguments and round
- * subnormal results with integer operations, so that no software
- * multiply is linked
+ * without double hardware, handle subnormals with integer operations so
+ * no software multiply is linked
  */
 #if !defined(__DOUBLE_HW) && defined(__DOUBLE_NOROUND)
 #define SCALBN_INTEGER
@@ -98,7 +97,7 @@ scalbn64(__float64 x, int n)
             k = 1 - s;
         }
 #else
-        x *= two54;
+        x = clang_barrier_float(x) * two54;
         GET_HIGH_WORD(hx, x);
         k = ((hx & 0x7ff00000) >> 20) - 54;
 #endif

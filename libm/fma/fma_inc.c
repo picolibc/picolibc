@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FAST_FMA_F)
 
@@ -73,13 +73,13 @@ name(fma)(float_t x, float_t y, float_t z)
      */
 
     if (!isfinite(z) && isfinite(x) && isfinite(y))
-        return z + z;
+        return clang_barrier_nan(z) + z;
     if (!isfinite(x) || !isfinite(y) || !isfinite(z))
-        return (x * y + z);
+        return clang_barrier_nan(x) * y + z;
     if (x == 0 || y == 0)
-        return (x * y + z);
+        return clang_barrier_float(x) * y + z;
     if (z == 0)
-        return (x * y);
+        return clang_barrier_float(x) * y;
 
 #ifdef FENV_HAS_ROUNDING
     int oround = fegetround();

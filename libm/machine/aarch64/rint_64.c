@@ -1,4 +1,4 @@
-/* s_rint.c -- define rint
+/* rint_64.c -- define rint
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without
@@ -31,10 +31,10 @@ double
 rint(double x)
 {
     double result;
-    __asm__("frintx\t%d0, %d1" : "=w"(result) : "w"(x));
+    __asm__ __volatile__("frintx\t%d0, %d1" : "=w"(result) : "w"(x));
     return result;
 }
 
 #else
-#include "../../math/s_rint.c"
+#include "../../nearest_integer/rint_64.c"
 #endif

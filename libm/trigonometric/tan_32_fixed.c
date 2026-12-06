@@ -34,16 +34,13 @@
  */
 
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
 #include "trig_32_fixed.h"
 
-/*
- * tan(r) = sin(r) / cos(r), or -cos(r) / sin(r) for odd n, dividing
- * with a 32-bit reciprocal
- */
+/* sin(r) / cos(r), or -cos(r) / sin(r) for odd n */
 float
 name(tan)(float x)
 {

@@ -31,7 +31,7 @@ scalblnf(float x, long int n)
     if (k == 0) { /* 0 or subnormal x */
         if (hx == 0)
             return x; /* +-0 */
-        x *= two25;
+        x = clang_barrier_float(x) * two25;
         GET_FLOAT_WORD(ix, x);
         k = ((ix & 0x7f800000) >> 23) - 25;
         if (n < -50000)

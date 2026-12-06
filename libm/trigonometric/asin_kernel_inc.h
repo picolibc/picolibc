@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * fma through the builtin for the format: GCC folds a negated operand
- * into vfms for the builtins but not for fma()
- */
+/* builtins, as GCC folds a negated operand into vfms for them but not for fma() */
 #ifndef itrig_fma
 #if FLOAT_LEN == 32
 #define itrig_fma(a, b, c) __builtin_fmaf(a, b, c)
@@ -49,28 +46,18 @@
 #endif
 #endif
 
-/*
- * Compare non-negative values by the top 32 bits of their
- * representation where those are an integer
- */
+/* compare non-negative values by the top 32 bits of their representation */
 #if FLOAT_LEN == 32 || FLOAT_LEN == 64
 #define ITRIG_KEY(a)   ((uint32_t)(f_touint(a) >> (FLOAT_LEN - 32)))
 #define ITRIG_LT(a, c) (ITRIG_KEY(a) < ITRIG_KEY(c))
-/*
- * ITRIG_LT(a, c) for a test made more than once, for c with zero low
- * 21 bits in its key: the key shifted down, kept in a register through
- * the barrier, so each test compares it with a small constant
- */
+/* ITRIG_LT for repeated tests, keeping the shifted key in a register */
 #define ITRIG_LT_KEEP(a, c) (barrier_int(ITRIG_KEY(a) >> 21) < (ITRIG_KEY(c) >> 21))
 #else
 #define ITRIG_LT(a, c)      isless(a, c)
 #define ITRIG_LT_KEEP(a, c) isless(a, c)
 #endif
 
-/*
- * (asin(sqrt(z)) / sqrt(z) - 1) / z for 0 <= z <= 1/4, the minimax
- * polynomial asin_coef in the per-format file
- */
+/* (asin(sqrt(z)) / sqrt(z) - 1) / z for 0 <= z <= 1/4 */
 static __always_inline float_t
 asin_poly(float_t z)
 {

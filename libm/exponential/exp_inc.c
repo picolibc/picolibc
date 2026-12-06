@@ -43,7 +43,7 @@ exp_slow(float_t x)
     int  k;
 
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (x > (float_t)FLOAT_MAX_EXP * EXP_LN2 + float_f(1.0))
         return isinf(x) ? x : kernel(__math_oflow)(0);
     if (x < (float_t)(3 - FLOAT_MAX_EXP - FLOAT_MANT_DIG - 2) * EXP_LN2)
@@ -53,8 +53,9 @@ exp_slow(float_t x)
 }
 
 /*
- * x = n ln(2)/32 + t with ln(2)/32 in three pieces, the first two
- * short enough that n times them is exact, then 2^(n/32) exp(t)
+ * x = n ln(2)/32 + t, with n times the first two pieces of ln(2)/32
+ * exact, then 2^(n/32) exp(t); below (FLOAT_MAX_EXP - 3) 0.6875, 2^k
+ * and the result stay normal
  */
 float_t
 name(exp)(float_t x)

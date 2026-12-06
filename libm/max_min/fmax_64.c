@@ -38,7 +38,7 @@ fmax64(__float64 x, __float64 y)
 {
     if (issignaling(x) || issignaling(y))
 #ifdef __DOUBLE_HW
-        return x + y;
+        return clang_barrier_nan(x) + y;
 #else
         return __math_quiet64(issignaling(x) ? x : y);
 #endif

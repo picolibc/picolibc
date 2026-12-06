@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -58,7 +58,7 @@ name(sinpi)(float_t x)
     if (EXP_IS_NONFINITE(ix))
         return kernel(__math_invalid)(x);
 
-    /* Keep the sign of zero */
+    /* keep the sign of zero */
     if (x == 0)
         return x;
 

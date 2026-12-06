@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT64
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -100,31 +100,6 @@ static const float_t lg_gam_d[LG_GAM_N + 1 - LG_GAM_M] = {
     float_f(0x1.381a2de518929p-40), float_f(0x1.21fda9a10ad6p-43),  float_f(0x1.ff91856b5996bp-47),
     float_f(0x1.c559171901be3p-50),
 };
-
-/*
- * Gamma(y) for y = GAM_Y0F + 1/2 + s in [4, 5], the first m coefficients
- * as pairs and the rest in the format; lgamma takes all LG_GAM_M as
- * pairs, tgamma, which needs less, fewer
- */
-#define GAM_Y0F 4
-static __always_inline ff_t
-gam_poly(ff_t s, int m)
-{
-    ff_t    q;
-    float_t h;
-    int     k;
-
-    h = lg_gam_d[LG_GAM_N - LG_GAM_M];
-#pragma GCC unroll 32
-    for (k = LG_GAM_N - 1; k >= LG_GAM_M; k--)
-        h = lg_gam_d[k - LG_GAM_M] + s.hi * h;
-    for (; k >= m; k--)
-        h = lg_gam_ff[k].hi + s.hi * h;
-    q = f_to_ff(h);
-    for (k = m - 1; k >= 0; k--)
-        q = ff_add_ff_fast(lg_gam_ff[k], ff_mul_ff_fast(q, s));
-    return q;
-}
 
 #include "../exponential/log_core_64.h"
 #include "gamma_ff_inc.c"

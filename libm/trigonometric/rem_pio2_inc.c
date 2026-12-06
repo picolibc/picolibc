@@ -34,19 +34,11 @@
  */
 
 /*
- * Reduce x by a multiple n of pi/2, leaving y[0] + y[1] = x - n pi/2
- * with |y[0] + y[1]| <= pi/4 or a bit more, and return n, of which
- * only the low two bits are meaningful for large x.
- *
- * Below RP_CW_MAX, subtract n pi/2 in up to three pieces, P1, P2 and
- * P3, each short enough that n Pk is exact, along with the rest of
- * pi/2 as P1T, P2T or P3T, using more pieces when the result is much
- * smaller than x.
- *
- * Above, multiply the RP_L 32-bit words of the significand of x by
- * the RP_WT words of 2/pi from rp_two_over_pi starting at the word
- * which makes the result 4 or less, take n from the integer part and
- * multiply the fraction by pi/2.
+ * x - n pi/2 as hi + lo, |hi + lo| <= pi/4 or a bit more; below RP_CW_MAX
+ * subtract n pi/2 in exact pieces, above multiply by words of 2/pi
+ * (Payne-Hanek): the RP_L-word significand times RP_WT words of 2/pi
+ * leaves t 2/pi mod 8 with more than 2p bits past the worst case
+ * cancellation; RP_CHUNKS 16-bit chunks of that fraction fill a pair
  */
 
 /* bits [lo, lo + 16) of the RP_L + RP_WT word integer a */
@@ -83,10 +75,7 @@ name(_rem_pio2_large)(float_t t)
         f -= (float_t)m[i];
     }
 
-    /*
-     * t 2/pi = m 2^s 2/pi. Words of 2/pi before j0 contribute
-     * multiples of 4, which don't change the result.
-     */
+    /* words of 2/pi before j0 only add multiples of 4 */
     s = e - 32 * RP_L;
     j0 = s >= 2 ? (s - 2) / 32 : 0;
     for (i = 0; i < RP_L + RP_WT; i++)
@@ -112,7 +101,7 @@ name(_rem_pio2_large)(float_t t)
         if (p + i < 32 * (RP_L + RP_WT))
             n |= (a[(p + i) >> 5] >> ((p + i) & 31)) & 1;
     }
-    /* Keep only the fraction */
+    /* keep only the fraction */
     for (i = 0; i < RP_L + RP_WT; i++) {
         int lo = 32 * i;
 
@@ -121,7 +110,7 @@ name(_rem_pio2_large)(float_t t)
         else if (lo + 32 > p)
             a[i] &= ((uint32_t)1 << (p - lo)) - 1;
     }
-    /* Round to the nearest multiple, negating the fraction above 1/2 */
+    /* round to nearest, negating the fraction above 1/2 */
     if ((a[(p - 1) >> 5] >> ((p - 1) & 31)) & 1) {
         uint32_t borrow = 0;
 
@@ -141,7 +130,7 @@ name(_rem_pio2_large)(float_t t)
         }
     }
 
-    /* The fraction as a float pair from its top bits */
+    /* the fraction as a float pair from its top bits */
     for (top = p - 1; top >= 0; top--)
         if ((a[top >> 5] >> (top & 31)) & 1)
             break;

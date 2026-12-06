@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -49,10 +49,7 @@
 #define NP1_SCALE float_f(0x1p112)
 #endif
 
-/*
- * N^x - 1 = expm1(p), p = log(N) x as a pair: from the exp core, so
- * that the rounding of p.hi never reaches the result.
- */
+/* N^x - 1 = expm1(p), p = log(N) x as a pair from the exp core */
 #if FLOAT_LEN == 32
 #include "exp_core_32.h"
 #elif FLOAT_LEN == 64
@@ -75,7 +72,7 @@ name(FUNC)(float_t x)
 
     if (!isfinite(x)) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x < 0)
             return -1;
         return x;
@@ -85,13 +82,10 @@ name(FUNC)(float_t x)
         return x;
     if (name(fabs)(x) > (float_t)FLOAT_MAX_EXP) {
         if (x < 0)
-            return float_f(-1.0) + FLOAT_MIN;
+            return f_nudge(float_f(-1.0), FLOAT_MIN);
         return kernel(__math_oflow)(0);
     }
-    /*
-     * Where N^x - 1 is subnormal or nearly, it is log(N) x; form the
-     * product scaled up so that its low part is exact
-     */
+    /* N^x - 1 is about log(N) x here; scale up so the low product is exact */
     if (name(fabs)(x) < FLOAT_MIN * NP1_SCALE) {
         float_t xs = x * NP1_SCALE, r;
 
@@ -107,13 +101,10 @@ name(FUNC)(float_t x)
         return v.hi + (v.lo + (float_f(1.0) + v.hi) * p.lo);
     }
     if (p.hi < -(float_t)(FLOAT_MANT_DIG + 2) * EXP_LN2)
-        return float_f(-1.0) + FLOAT_MIN;
+        return f_nudge(float_f(-1.0), FLOAT_MIN);
     if (p.hi > (float_t)FLOAT_MAX_EXP * EXP_LN2 + float_f(1.0))
         return kernel(__math_oflow)(0);
-    /*
-     * e^p as a pair times 2^k from the exact reduction, p.lo folded into
-     * the reduced argument; then less 1, exactly, where 1 still counts
-     */
+    /* e^p as a pair times 2^k, then less 1, exactly */
     n = exp_reduce_exact(p.hi, &th, &tl);
     t = f_add_f(th, tl + p.lo);
     v = exp_kernel_ff(t.hi, t.lo, (int)(n & (EXP_N - 1)));

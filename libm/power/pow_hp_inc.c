@@ -34,48 +34,66 @@
  */
 
 /*
- * log(x) and log(1 + x) as float pairs to about 2^-66 relative or
- * better, for pown, rootn and compoundn, which multiply the log by
- * numbers up to 2^63: reduce as log_core does, with r = z / c - 1 as
- * an exact pair, and sum log(c) from the table, -r^2/2 exactly and
- * r^3 (1/3 - r/4 + ...) to 2^-66 of r. Included after the log core.
+ * log(x) and log(1 + x) as pairs to about 2^-66, for pown, rootn and
+ * compoundn, which multiply the log by up to 2^63
  */
 
 /*
- * (-1)^(n+1) / n for n from 3, the Taylor series of log(1 + r), to
- * r^(LOG_HP_N + 2) < 2^-(p + 12) r for |r| < 2^-5.4
+ * (ln(1 + r)/r − 1 + r/2)/r² for |r| < 2^-5.4, n coefficients of b bits, from
+ * Sollya after setting n and b as given for each format below:
+ *
+ *   prec = 300!;
+ *   display = hexadecimal!;
+ *   I = [-2^(-5.4); 2^(-5.4)];
+ *   g = 0;
+ *   for k from 3 to 60 do g = g + (-1)^(k + 1) * x^(k - 3) / k;
+ *   M = [||]; F = [||];
+ *   for i from 0 to n - 1 do { M = M :. i; F = F :. b; };
+ *   p = fpminimax(g, M, F, I, floating, absolute);
+ *   print("static const float_t log_hp_c[LOG_HP_N] = {");
+ *   for i from 0 to n - 1 do print("    float_f(" @ coeff(p, i) @ "),");
+ *   print("};");
  */
-#if FLOAT_LEN <= 64
-#define LOG_HP_N 12
-#elif FLOAT_LEN == 80
-#define LOG_HP_N 14
-#else
-#define LOG_HP_N 22
-#endif
-static const float_t log_hp_c[22] = {
-    float_f(0.3333333333333333333333333333333333333333),
-    float_f(-0.25),
-    float_f(0.2),
-    float_f(-0.1666666666666666666666666666666666666667),
-    float_f(0.1428571428571428571428571428571428571429),
-    float_f(-0.125),
-    float_f(0.1111111111111111111111111111111111111111),
-    float_f(-0.1),
-    float_f(0.09090909090909090909090909090909090909091),
-    float_f(-0.08333333333333333333333333333333333333333),
-    float_f(0.07692307692307692307692307692307692307692),
-    float_f(-0.07142857142857142857142857142857142857143),
-    float_f(0.06666666666666666666666666666666666666667),
-    float_f(-0.0625),
-    float_f(0.05882352941176470588235294117647058823529),
-    float_f(-0.05555555555555555555555555555555555555556),
-    float_f(0.05263157894736842105263157894736842105263),
-    float_f(-0.05),
-    float_f(0.04761904761904761904761904761904761904762),
-    float_f(-0.04545454545454545454545454545454545454545),
-    float_f(0.04347826086956521739130434782608695652174),
-    float_f(-0.04166666666666666666666666666666666666667),
+#if FLOAT_LEN == 32
+#define LOG_HP_N 5
+/* Sollya above with n = 5; b = 24; */
+static const float_t log_hp_c[LOG_HP_N] = {
+    float_f(0x1.555556p-2),  float_f(-0x1.fffffep-3), float_f(0x1.997472p-3),
+    float_f(-0x1.55863ap-3), float_f(0x1.f3b8f6p-3),
 };
+#elif FLOAT_LEN == 64
+#define LOG_HP_N 9
+/* Sollya above with n = 9; b = 53; */
+static const float_t log_hp_c[LOG_HP_N] = {
+    float_f(0x1.5555555555555p-2),  float_f(-0x1.ffffffffffff6p-3), float_f(0x1.999999999d764p-3),
+    float_f(-0x1.5555555590d49p-3), float_f(0x1.249248c3fc894p-3),  float_f(-0x1.fffff4397e44cp-4),
+    float_f(0x1.c7236b8d79edcp-4),  float_f(-0x1.9a078d68f36c1p-4), float_f(0x1.5f0bfaae23fd9p-4),
+};
+#elif FLOAT_LEN == 80
+#define LOG_HP_N 10
+/* Sollya above with n = 10; b = 64; */
+static const float_t log_hp_c[LOG_HP_N] = {
+    float_f(0x1.5555555555555556p-2), float_f(-0x1.0000000000000006p-2),
+    float_f(0x1.999999999997e31ap-3), float_f(-0x1.55555555554fe572p-3),
+    float_f(0x1.24924924f0972518p-3), float_f(-0x1.00000000b76508fep-3),
+    float_f(0x1.c71c637c65959ea6p-4), float_f(-0x1.99998566e2bdafe8p-4),
+    float_f(0x1.74ce7d84e19cb6c4p-4), float_f(-0x1.55d4069a794b837ep-4),
+};
+#else
+#define LOG_HP_N 18
+/* Sollya above with n = 18; b = 113; */
+static const float_t log_hp_c[LOG_HP_N] = {
+    float_f(0x1.5555555555555555555555555555p-2), float_f(-0x1.0000000000000000000000000001p-2),
+    float_f(0x1.99999999999999999999999a367ap-3), float_f(-0x1.555555555555555555555552b507p-3),
+    float_f(0x1.2492492492492492492476d883e6p-3), float_f(-0x1.000000000000000000011539ba22p-3),
+    float_f(0x1.c71c71c71c71c71c6c6e3c213424p-4), float_f(-0x1.99999999999999992e906e4517c4p-4),
+    float_f(0x1.745d1745d1745f72244606437e78p-4), float_f(-0x1.55555555555560b7f5e471836126p-4),
+    float_f(0x1.3b13b13b136d4877046790e26beap-4), float_f(-0x1.249249249190eb94d7cc9b111499p-4),
+    float_f(0x1.11111114dc49bfc6c0db24d36db6p-4), float_f(-0x1.00000007190000521d67a11adb27p-4),
+    float_f(0x1.e1e1a6fdb2216f255f9c04436aaap-5), float_f(-0x1.c71c1e0557d988dccc0067477b09p-5),
+    float_f(0x1.b015ebd6a716a4b6a5b940b1f33bp-5), float_f(-0x1.9aa9466462ffc142a6513babd82bp-5),
+};
+#endif
 
 /* log(1 + rh + rl) for |rh| < 2^-5.4, rl tiny, as a pair */
 static __always_inline ff_t
@@ -109,10 +127,7 @@ log_hp(float_t x)
         k = log_reduce(x, &iz, &tmp, 1);
         z = f_tofloat(iz);
         if (name(fabs)(z - float_f(1.0)) < float_f(0x1p-6)) {
-            /*
-             * Near 1, where log(c) and log(1 + r) would cancel, take r
-             * = z - 1, exact
-             */
+            /* near 1, take r = z - 1, exact */
             lh = ll = 0;
             r.hi = z - float_f(1.0);
             r.lo = 0;
@@ -123,7 +138,7 @@ log_hp(float_t x)
             ll = name(_log_tab_lo)[i];
             /* z invc - 1 exactly: z invc as a pair, then subtract 1 from its high part */
             ph = z * invc;
-            pl = __builtin_fma(z, invc, -ph);
+            pl = fma_f(z, invc, -ph);
             r = f_add_f(ph - float_f(1.0), pl);
         }
     }
@@ -138,7 +153,7 @@ log_hp(float_t x)
 
         k = 0;
         if (ix < ((fuint_t)1 << FLOAT_PAYLOAD_DIG)) { /* subnormal */
-            x *= (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
+            x = clang_barrier_float(x) * (float_t)((fuint_t)1 << FLOAT_MANT_DIG);
             ix = f_touint(x);
             k = -FLOAT_MANT_DIG;
         }

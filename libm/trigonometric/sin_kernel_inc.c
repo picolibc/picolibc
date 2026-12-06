@@ -34,9 +34,8 @@
  */
 
 /*
- * sin(x + y) for |x + y| <= pi/4, with y a correction to x when iy is
- * non-zero: x + x^3 (S1 + x^2 r), with S1 and r from the minimax
- * polynomial sin_coef in the per-format file.
+ * sin(x + y) for |x + y| <= pi/4, using y only when iy is non-zero:
+ * x + x^3 S(x^2), with y added as y cos(x) ~= y (1 - x^2/2)
  */
 TRIG_INLINE float_t
 name(_sin_kernel)(float_t x, float_t y, int iy)

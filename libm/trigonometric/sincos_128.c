@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT128
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 #include "trig.h"

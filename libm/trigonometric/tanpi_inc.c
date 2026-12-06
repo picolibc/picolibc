@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Included by the per-format file after math_two.h, trig.h and the
- * per-format sinpi_kernel and cospi_kernel constants
- */
+/* included after the per-format sinpi_kernel and cospi_kernel constants */
 
 #ifdef float_t
 
@@ -54,26 +51,23 @@ name(tanpi)(float_t x)
     if (EXP_IS_NONFINITE(ix))
         return kernel(__math_invalid)(x);
 
-    /* Keep the sign of zero */
+    /* keep the sign of zero */
     if (x == 0)
         return x;
 
-    /*
-     * tan(pi (k/2 + r)) is tan (pi r) for even k and -1 / tan(pi r)
-     * for odd k
-     */
+    /* tan(pi r) for even k, -1 / tan(pi r) for odd k */
     k = pi_reduce(ax, &r);
     if (r == 0) {
-        /* Integers: -0 for odd XOR negative */
+        /* integers: -0 for odd XOR negative */
         if (!(k & 1))
             return (((k >> 1) & 1) != 0) != (x < 0) ? float_f(-0.0) : float_f(0.0);
-        /* Half-integers: infinity, negative when x - 1/2 is odd */
+        /* half-integers: infinity, negative when x - 1/2 is odd */
         return kernel(__math_divzero)((x < 0 ? (k & 3) == 1 : (k & 3) == 3));
     }
     neg = x < 0;
     {
         ff_t    num, den;
-        float_t q, rc;
+        float_t q;
 #ifndef __FAST_FMA_F
         ff_t p;
 #endif
@@ -92,14 +86,25 @@ name(tanpi)(float_t x)
             num.hi = -num.hi;
             num.lo = -num.lo;
         }
-        rc = float_f(1.0) / den.hi;
-        q = num.hi * rc;
+#if FLOAT_LEN == 128 && defined(__clang__)
+        /*
+         * Work around a compiler-rt bug: its soft binary128 division
+         * (LLVM 19, riscv and aarch64) gets 1 / d wrong for d just below
+         * 1, which is cos(pi r) for tiny r, so divide by den.hi directly
+         */
+#define over_den(v) ((v) / den.hi)
+#else
+        float_t rc = float_f(1.0) / den.hi;
+#define over_den(v) ((v) * rc)
+#endif
+        q = over_den(num.hi);
 #ifdef __FAST_FMA_F
-        return q + (fma_f(-q, den.hi, num.hi) + num.lo - q * den.lo) * rc;
+        return q + over_den(fma_f(-q, den.hi, num.hi) + num.lo - q * den.lo);
 #else
         p = f_mul_f(q, den.hi);
-        return q + (((num.hi - p.hi) - p.lo) + num.lo - q * den.lo) * rc;
+        return q + over_den(((num.hi - p.hi) - p.lo) + num.lo - q * den.lo);
 #endif
+#undef over_den
     }
 }
 

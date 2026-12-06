@@ -36,14 +36,14 @@
 #include <math.h>
 #include "math_config.h"
 
-#ifdef __DOUBLE_FAST_FMA
-double
-fma(double x, double y, double z)
+#ifdef __FLOAT_FAST_FMA
+float
+fmaf(float x, float y, float z)
 {
-    __asm__("vfma.f64 %P0, %P1, %P2" : "+w"(z) : "w"(x), "w"(y));
+    __asm__("vfma.f32 %0, %1, %2" : "+t"(z) : "t"(x), "t"(y));
     return z;
 }
 
-_MATH_ALIAS_d_ddd(fma)
-
+#else
+#include "../../fma/fma_32.c"
 #endif

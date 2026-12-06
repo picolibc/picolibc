@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -45,22 +45,19 @@
 #include "../exponential/log_core_32.h"
 #include "ah_32_64_inc.h"
 
-/*
- * acosh(x) = log1p(d + sqrt(d (x + 1))) with d = x - 1, exact, below
- * 2; log(x + sqrt(x^2 - 1)) above
- */
+/* log1p(d + sqrt(d (x + 1))) with d = x - 1 below 2, else log(x + sqrt(x^2 - 1)) */
 float_t
 name(acosh)(float_t x)
 {
     if (!isgreater(x, float_f(1.0)) || !isfinite(x)) {
         if (isnan(x) || x == (float_t)INFINITY)
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x == float_f(1.0))
             return float_f(0.0);
         return kernel(__math_invalid)(x);
     }
     {
-        double d = x, y;
+        double d = (double)x, y;
 
         if (d < 2.0)
             y = ah_log1p_dbl((d - 1.0) + sqrt((d - 1.0) * (d + 1.0)));

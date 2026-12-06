@@ -13,9 +13,9 @@ fdimf(float x, float y)
         return __math_quiet2f(x, y);
 
 #ifdef __FLOAT_HW
-    float z = x > y ? x - y : 0.0f;
+    float z = x > y ? clang_barrier_float(x) - y : 0.0f;
 #else
-    float z = __math_orderf(x) > __math_orderf(y) ? x - y : 0.0f;
+    float z = __math_orderf(x) > __math_orderf(y) ? clang_barrier_float(x) - y : 0.0f;
 #endif
     if (!isinf(x) && !isinf(y))
         z = check_oflowf(z);

@@ -62,6 +62,11 @@
  * Clang, which otherwise moves or removes operations that raise
  * exceptions, and just x with other compilers, which don't need it.
  *
+ * clang_barrier_nan(x) is barrier_float(x) when compiling with Clang,
+ * even where the target raises no exceptions: Clang also takes the
+ * quiet bit of a NaN to be unobservable and folds x * x or x + x for a
+ * NaN to x, returning a signaling NaN unquieted. Other compilers get x.
+ *
  * Each macro selects a static inline function for the type of x with
  * _Generic. Each function passes the value through an empty asm, with
  * an asm constraint for its type. <machine/opt-barrier.h> may choose
@@ -101,6 +106,7 @@
 #define opt_barrier_float(x)   (x)
 #define opt_barrier_int(x)     (x)
 #define clang_barrier_float(x) (x)
+#define clang_barrier_nan(x)   (x)
 
 #else
 
@@ -319,8 +325,10 @@ __OPT_BARRIER_NONE(__nobarrier_int_ull, unsigned long long)
 
 #ifdef __clang__
 #define clang_barrier_float(x) opt_barrier_float(x)
+#define clang_barrier_nan(x)   barrier_float(x)
 #else
 #define clang_barrier_float(x) (x)
+#define clang_barrier_nan(x)   (x)
 #endif
 
 #endif /* __OPT_BARRIER_GENERIC_SELECTION */

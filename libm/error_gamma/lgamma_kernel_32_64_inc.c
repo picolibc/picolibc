@@ -33,12 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * The 32-bit lgamma kernel evaluated in double, for targets with
- * double in hardware: the same per-format constants as
- * lgamma_kernel_inc.c, with the constant term pair summed exactly and
- * no double-word arithmetic.
- */
+/* the 32-bit lgamma kernel evaluated in double */
 double name(_lgamma_kernel_dbl)(double x);
 
 double

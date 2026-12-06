@@ -1,4 +1,4 @@
-/* sf_lrint.c -- define lrintf
+/* lrint_32.c -- define lrintf
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without
@@ -33,15 +33,15 @@ lrintf(float x)
     long int result;
     float    temp;
     if (sizeof(result) == 8) {
-        __asm__("frintx\t%s1, %s2\n\t"
-                "fcvtzs\t%x0, %s1"
-                : "=r"(result), "=w"(temp)
-                : "w"(x));
+        __asm__ __volatile__("frintx\t%s1, %s2\n\t"
+                             "fcvtzs\t%x0, %s1"
+                             : "=r"(result), "=w"(temp)
+                             : "w"(x));
     } else {
-        __asm__("frintx\t%s1, %s2\n\t"
-                "fcvtzs\t%w0, %s1"
-                : "=r"(result), "=w"(temp)
-                : "w"(x));
+        __asm__ __volatile__("frintx\t%s1, %s2\n\t"
+                             "fcvtzs\t%w0, %s1"
+                             : "=r"(result), "=w"(temp)
+                             : "w"(x));
     }
     return result;
 }

@@ -90,7 +90,7 @@ sqrtl(long double x)
     if (u.bits.exp == LDBL_INF_NAN_EXP) {
         if (u.bits.sign && u.bits.manh == LDBL_NBIT_INF && u.bits.manl == 0)
             return __math_invalidl(x);
-        return x + x;
+        return clang_barrier_nan(x) + x;
     }
 
     /* If x = +-0, then sqrt(x) = +-0. */

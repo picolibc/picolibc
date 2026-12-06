@@ -33,11 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Shared pieces of the fixed point sinpif, cospif and tanpif for
- * targets doing float arithmetic in software without exceptions or
- * rounding modes. Included after math_two.h with WANT_FLOAT32.
- */
+/* shared by the fixed point sinpif, cospif and tanpif */
 
 #ifndef _PI_32_FIXED_H_
 #define _PI_32_FIXED_H_
@@ -47,28 +43,7 @@
 /* pi as 2.62 */
 #define PI_FIXED_Q62 0xc90fdaa22168c235ULL
 
-/* (a * b) >> 64 for signed a and unsigned b */
-static inline int64_t
-pi_fixed_mulhi(int64_t a, uint64_t b)
-{
-    uint64_t ua = (uint64_t)a;
-    uint32_t al = (uint32_t)ua, ah = (uint32_t)(ua >> 32), bl = (uint32_t)b,
-             bh = (uint32_t)(b >> 32);
-    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
-    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
-    uint64_t h = (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
-
-    if (a < 0)
-        h -= b;
-    return (int64_t)h;
-}
-
-/*
- * sin(pi x), or tan(pi x) when tan is 1, for the bits ax of |x| <
- * 2^-13, with sign: pi |x| from the significand times the 32-bit pi,
- * times 1 + p with p from the sin (and cos) polynomials in w = (pi
- * x)^2. Where the result is subnormal, a software multiply.
- */
+/* sin(pi x), or tan(pi x) when tan is set, for |x| < 2^-13 */
 static inline float
 pi_fixed_tiny(uint32_t ax, uint32_t sign, int tan)
 {
@@ -101,10 +76,8 @@ pi_fixed_tiny(uint32_t ax, uint32_t sign, int tan)
 }
 
 /*
- * |x| = k/2 + r, |r| <= 1/4, for the bits ax of finite |x| >= 2^-13,
- * returning k (only its low two bits are meaningful) and pi r as 2.61
- * in *t, zero when x is a multiple of 1/2. 2 |x| = m 2^-s, so k is m
- * rounded at bit s and r the rest, exact.
+ * |x| = k/2 + r, |r| <= 1/4, returning k (low two bits) and pi r as
+ * 2.61 in *t
  */
 static inline int
 pi_fixed_reduce(uint32_t ax, int64_t *t)
@@ -120,7 +93,7 @@ pi_fixed_reduce(uint32_t ax, int64_t *t)
     k = ((int64_t)m + ((int64_t)1 << (s - 1))) >> s;
     f = (int64_t)m - (k << s);
     /* r = f 2^(-s-1) as 1.63, times pi as 2.62 */
-    *t = pi_fixed_mulhi(f * ((int64_t)1 << (62 - s)), PI_FIXED_Q62);
+    *t = __smulhi64u(f * ((int64_t)1 << (62 - s)), PI_FIXED_Q62);
     return (int)(k & 3);
 }
 

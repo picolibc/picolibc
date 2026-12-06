@@ -34,18 +34,13 @@
  */
 
 /*
- * lgamma(x), with Gamma's sign in *signgamp:
- *
- * LG_LO <= x < LG_KHI: the piecewise polynomials of _lgamma_kernel
  * 0 < x < LG_LO: lgamma(x + 1) - log(x)
- * LG_KHI <= x < LG_STIR: lgamma(y) + log(y (y + 1) ... (x - 1)) with
- *   y = x - k in [LG_HI - 1, LG_HI), the product in two parts; when the
- *   kernel reaches LG_STIR, LG_KHI is LG_STIR and this is not needed
- * LG_STIR <= x: Stirling, (x - 1/2)(log(x) - 1) + W(1/x), with W the
- *   minimax polynomial lg_stir_coef in t = 1/x
+ * LG_LO <= x < LG_KHI: _lgamma_kernel
+ * LG_KHI <= x < LG_STIR: lgamma(y) + log(y (y + 1) ... (x - 1))
+ * LG_STIR <= x: stirling
  * x < 0: log(pi / |x sin(pi x)|) - lgamma(-x)
  */
-/* the per-format file defines LG_KHI as LG_STIR where the kernel reaches it */
+/* LG_KHI is LG_STIR when the kernel reaches that far */
 #ifdef LG_KHI
 #define LG_PRODUCT 0
 #else
@@ -60,11 +55,11 @@ _name(name(lgamma), _r)(float_t x, int *signgamp)
     int     neg = 0;
 
     *signgamp = 1;
-    /* LG_LO <= x < LG_HUGE, the usual case, skips the checks */
+    /* LG_LO <= x < LG_HUGE */
     if (isgreaterequal(x, LG_LO) && isless(x, LG_HUGE))
         goto positive;
     if (!isfinite(x))
-        return x * x;
+        return clang_barrier_nan(x) * x;
     if (x == 0) {
         if (signbit(x))
             *signgamp = -1;

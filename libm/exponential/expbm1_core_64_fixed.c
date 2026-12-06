@@ -34,11 +34,11 @@
  */
 
 #define WANT_FLOAT64
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 
-/* The 64-bit fixed point b^x - 1, shared by expm1, exp2m1 and exp10m1 */
+/* 64-bit fixed point b^x - 1, shared by expm1, exp2m1 and exp10m1 */
 HIDDEN __float64
 __math_expbm1(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t l, int ls)
 {

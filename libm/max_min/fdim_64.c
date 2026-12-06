@@ -48,9 +48,9 @@ fdim64(__float64 x, __float64 y)
         return __math_quiet2_64(x, y);
 
 #ifdef __DOUBLE_HW
-    __float64 z = x > y ? x - y : _F_64(0.0);
+    __float64 z = x > y ? clang_barrier_float(x) - y : _F_64(0.0);
 #else
-    __float64 z = __math_order64(x) > __math_order64(y) ? x - y : _F_64(0.0);
+    __float64 z = __math_order64(x) > __math_order64(y) ? clang_barrier_float(x) - y : _F_64(0.0);
 #endif
     if (!isinf(x) && !isinf(y))
         z = check_oflow(z);

@@ -53,6 +53,11 @@ picolibc_sources(
   support/inv_pi_64.c
   support/inv_pi_80.c
   support/inv_pi_128.c
+  support/rsqrt_tab.c
+  support/mulhi64.c
+  support/two_over_pi_32.c
+  support/two_over_pi_64.c
+  support/two_over_pi_ld.c
   trigonometric/rem_half_32.c
   trigonometric/rem_half_64.c
   trigonometric/rem_half_80.c
@@ -309,7 +314,9 @@ picolibc_sources(
   exponential/exp_core_80.c
   exponential/exp_core_128.c
   exponential/log_tab_32.c
+  exponential/log_tab_32_fixed.c
   exponential/log_tab_64.c
+  exponential/log_tab_64_fixed.c
   exponential/log_tab_lo_64.c
   exponential/log_tab_80.c
   exponential/log_tab_128.c
@@ -497,7 +504,6 @@ picolibc_sources(
   support/denorm_32.c
   support/denorm_ld.c
   support/signgam.c
-  support/polevl_ld.c
   exponential/exp_data_64.c
   power/pow_log_data_64.c
   exponential/exp2_data_32.c
@@ -696,6 +702,8 @@ trigonometric/acos_32_64.c
   error_gamma/gamma_ff_64.c
   error_gamma/gamma_ff_80.c
   error_gamma/gamma_ff_128.c
+  error_gamma/lgamma_stir_80.c
+  error_gamma/lgamma_stir_128.c
   error_gamma/lgamma_kernel_32.c
 error_gamma/lgamma_kernel_32_64.c
   error_gamma/lgamma_kernel_64.c

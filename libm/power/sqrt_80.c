@@ -48,13 +48,13 @@
 
 /*
  * binary80 sqrtl using only integer arithmetic, computing the root
- * one bit at a time like sqrt and sqrtf in libm/math. The significand
+ * one bit at a time like the bitwise sqrt and sqrtf. The significand
  * and the partial root are held in the _u128 type from local-int128.h.
  */
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT80
-#include "math_two.h"
+#include "local-libm.h"
 #include "local-int128.h"
 
 #ifdef float_t
@@ -79,8 +79,8 @@ name(sqrt)(float_t x)
     /* take care of Inf and NaN */
     if ((se & EXP_MASK) == EXP_MASK) {
         if ((se & 0x8000) && (mx << 1) == 0)
-            return __math_invalidl(x); /* sqrt(-inf)=sNaN */
-        return x + x;                  /* sqrt(NaN)=NaN, sqrt(+inf)=+inf */
+            return __math_invalidl(x);   /* sqrt(-inf)=sNaN */
+        return clang_barrier_nan(x) + x; /* sqrt(NaN)=NaN, sqrt(+inf)=+inf */
     }
 
     /* take care of zero and -ves */

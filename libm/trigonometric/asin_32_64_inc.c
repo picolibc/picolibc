@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -41,17 +41,13 @@
 
 #include "asin_kernel_double_inc.h"
 
-/*
- * asin(x) in double: x + x^3 R(x^2) below 1/2, with R the polynomial
- * from the per-format file; above, pi/2 - 2 asin(s) with s = sqrt((1
- * - x) / 2).
- */
+/* asin in double: x + x^3 R(x^2) below 1/2, else pi/2 - 2 asin(sqrt((1 - x) / 2)) */
 float_t
 ITRIG_NAME(asin)(float_t x)
 {
     float_t  a = name(fabs)(x);
     uint32_t ia = asuint(a);
-    double   xd = x, z, s, r;
+    double   xd = (double)x, z, s, r;
 
     /* one test for tiny arguments, |x| >= 1 and NaN */
     if (ia - 0x39800000 >= 0x3f800000 - 0x39800000) {
@@ -60,10 +56,10 @@ ITRIG_NAME(asin)(float_t x)
 #ifdef ITRIG_PI_SCALE
             return ITRIG_RET_D((double)x);
 #else
-            return x + x * (x * x) * asin_coef[0];
+            return x + x * (x * clang_barrier_float(x)) * asin_coef[0];
 #endif
         if (ia > 0x7f800000) /* NaN */
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (ia > 0x3f800000)
             return kernel(__math_invalid)(x);
     }

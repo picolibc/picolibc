@@ -33,8 +33,8 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef _MATH_TWO_H_
-#define _MATH_TWO_H_
+#ifndef _LOCAL_LIBM_H_
+#define _LOCAL_LIBM_H_
 
 #include "fdlibm.h"
 #include "math_ld.h"
@@ -277,7 +277,7 @@ typedef long double float128_t;
 
 #define GET_LOW_UINT32(v, x) GET_FLOAT_WORD(v, x)
 
-#include "math_two_inc.h"
+#include "local-libm-inc.h"
 
 #endif
 
@@ -344,7 +344,7 @@ typedef long double float128_t;
 
 #define GET_LOW_UINT32(v, x) GET_LOW_WORD(v, x)
 
-#include "math_two_inc.h"
+#include "local-libm-inc.h"
 
 #endif
 
@@ -403,7 +403,7 @@ typedef ieee_extended_shape_type fuint_t;
 
 #define GET_LOW_UINT32(v, x) GET_LDOUBLE_LSW(v, x)
 
-#include "math_two_inc.h"
+#include "local-libm-inc.h"
 
 static inline fuint_t
 f_touint(float_t x)
@@ -530,7 +530,7 @@ f_is_integer(fuint_t i, int shift)
         (_v) = (uint32_t)_low;         \
     } while (0)
 
-#include "math_two_inc.h"
+#include "local-libm-inc.h"
 
 typedef ieee_quad_shape_type fuint_t;
 
@@ -599,44 +599,6 @@ f_is_integer(fuint_t pi, int shift)
     return (pi.parts64.lsw & (((uint64_t)1 << shift) - 1)) == 0;
 }
 
-static inline fuint_t
-f_and(fuint_t i, fuint_t j)
-{
-    i.parts64.msw &= j.parts64.msw;
-    i.parts64.lsw &= j.parts64.lsw;
-    return i;
-}
-
-static inline fuint_t
-f_or(fuint_t i, fuint_t j)
-{
-    i.parts64.msw |= j.parts64.msw;
-    i.parts64.lsw |= j.parts64.lsw;
-    return i;
-}
-
-static inline fuint_t
-f_xor(fuint_t i, fuint_t j)
-{
-    i.parts64.msw ^= j.parts64.msw;
-    i.parts64.lsw ^= j.parts64.lsw;
-    return i;
-}
-
-static inline fuint_t
-f_exp_or(fuint_t i, uint32_t exp)
-{
-    i.parts32.mswhi |= exp << 16;
-    return i;
-}
-
-static inline fuint_t
-f_exp_and(fuint_t i, uint32_t exp)
-{
-    i.parts32.mswhi &= exp << 16;
-    return i;
-}
-
 #endif /* HAVE_DOUBLE_DOUBLE_128 */
 #endif /* defined(HAVE_FLOAT128) && defined(WANT_FLOAT128) */
 
@@ -683,18 +645,7 @@ narrow_to_double(long double x)
 static inline int
 _isint_float_32(float32_t x)
 {
-    __int32_t hx, ix, j, k;
-    GET_FLOAT_WORD(hx, x);
-    ix = hx & 0x7fffffff;
-    if (ix >= 0x4b800000)
-        return 2; /* even integer */
-    else if (ix >= 0x3f800000) {
-        k = (ix >> 23) - 0x7f; /* exponent */
-        j = ix >> (23 - k);
-        if (lsl(j, (23 - k)) == ix)
-            return 2 - (j & 1);
-    }
-    return 0;
+    return __math_checkint32(asuint(x));
 }
 
 #endif /* HAVE_FLOAT32 */
@@ -704,27 +655,7 @@ _isint_float_32(float32_t x)
 static inline int
 _isint_float_64(float64_t x)
 {
-    __int32_t  hx, ix, j, k;
-    __uint32_t lx;
-
-    EXTRACT_WORDS(hx, lx, x);
-    ix = hx & 0x7fffffff;
-
-    if (ix >= 0x43400000)
-        return 2; /* even integer y */
-    else if (ix >= 0x3ff00000) {
-        k = (ix >> 20) - 0x3ff; /* exponent */
-        if (k > 20) {
-            __uint32_t uj = lx >> (52 - k);
-            if ((uj << (52 - k)) == lx)
-                return 2 - (uj & 1);
-        } else if (lx == 0) {
-            j = ix >> (20 - k);
-            if ((j << (20 - k)) == ix)
-                return 2 - (j & 1);
-        }
-    }
-    return 0;
+    return __math_checkint64(asuint64(x));
 }
 
 #endif /* HAVE_FLOAT64 */
@@ -759,4 +690,4 @@ _isint_float_128(float128_t x)
 
 #endif
 
-#endif /* _MATH_TWO_H_ */
+#endif /* _LOCAL_LIBM_H_ */

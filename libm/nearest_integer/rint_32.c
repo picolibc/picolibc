@@ -26,7 +26,7 @@ float
 rintf(float x)
 {
 #if defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
-    /* Software float: round to nearest even with integer operations */
+    /* soft float: round to nearest even with integer ops */
     uint32_t ux = asuint(x);
     int      e = (int)(ux >> 23) & 0xff;
     if (e >= 150)
@@ -64,7 +64,7 @@ rintf(float x)
         }
     } else {
         if (!FLT_UWORD_IS_FINITE(ix))
-            return opt_barrier_float(x + x); /* inf or NaN */
+            return clang_barrier_nan(x) + x; /* inf or NaN */
         else
             return x; /* x is integral */
     }

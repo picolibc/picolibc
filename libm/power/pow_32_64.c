@@ -129,23 +129,6 @@ exp2_inline(double_t xd, uint32_t sign_bias)
     return y;
 }
 
-/* Returns 0 if not int, 1 if odd int, 2 if even int.  The argument is
-   the bit representation of a non-zero finite floating-point value.  */
-static inline int
-checkint(uint32_t iy)
-{
-    int e = iy >> 23 & 0xff;
-    if (e < 0x7f)
-        return 0;
-    if (e > 0x7f + 23)
-        return 2;
-    if (iy & (((uint32_t)1 << (0x7f + 23 - e)) - 1))
-        return 0;
-    if (iy & ((uint32_t)1 << (0x7f + 23 - e)))
-        return 1;
-    return 2;
-}
-
 static inline int
 zeroinfnan(uint32_t ix)
 {
@@ -177,11 +160,11 @@ powf(float x, float y)
                 return 1.0f;
             if ((2 * ix < 2 * (uint32_t)0x3f800000) == !(iy & (uint32_t)0x80000000))
                 return 0.0f; /* |x|<1 && y==inf or |x|>1 && y==-inf.  */
-            return y * y;
+            return clang_barrier_nan(y) * y;
         }
         if (__builtin_expect(zeroinfnan(ix), 0)) {
             float_t x2 = x * x;
-            if (ix & 0x80000000 && checkint(iy) == 1) {
+            if (ix & 0x80000000 && __math_checkint32(iy) == 1) {
                 x2 = -x2;
                 sign_bias = 1;
             }
@@ -191,12 +174,13 @@ powf(float x, float y)
             if (2 * ix == 0)
                 return __math_divzerof(sign_bias);
 #endif
-            return 1 / x2;
+            /* not a barrier on x2, which clang would hoist from both arms */
+            return clang_barrier_float((float_t)1) / x2;
         }
         /* x and y are non-zero finite.  */
         if (ix & 0x80000000) {
             /* Finite x < 0.  */
-            int yint = checkint(iy);
+            int yint = __math_checkint32(iy);
             if (yint == 0)
                 return __math_invalidf(x);
             if (yint == 1)
@@ -205,7 +189,7 @@ powf(float x, float y)
         }
         if (ix < 0x00800000) {
             /* Normalize subnormal x so exponent becomes negative.  */
-            ix = asuint(x * 0x1p23f);
+            ix = asuint(clang_barrier_float(x) * 0x1p23f);
             ix &= 0x7fffffff;
             ix -= (uint32_t)23 << 23;
         }

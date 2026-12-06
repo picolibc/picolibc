@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 float_t
@@ -45,7 +45,7 @@ name(powr)(float_t x, float_t y)
     }
 
     if (isnan(x) || isnan(y))
-        return x + y;
+        return clang_barrier_nan(x) + y;
 
     x = name(fabs)(x);
     float_t r = name(pow)(x, y);

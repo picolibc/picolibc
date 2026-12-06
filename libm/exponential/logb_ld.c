@@ -46,7 +46,7 @@ logbl(long double x)
     if (u.bits.exp < (LDBL_MAX_EXP << 1) - 1) /* normal */
         return ((long double)(u.bits.exp - LDBL_MAX_EXP + 1));
     else /* +/- inf or nan */
-        return (x * x);
+        return clang_barrier_nan(x) * x;
 }
 
 #endif

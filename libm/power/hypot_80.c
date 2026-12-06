@@ -69,13 +69,13 @@ hypotl(long double x, long double y)
     SET_LDOUBLE_EXP(a, ea); /* a <- |a| */
     SET_LDOUBLE_EXP(b, eb); /* b <- |b| */
     if ((ea - eb) > 0x46) {
-        return a + b;
+        return clang_barrier_float(a) + b;
     } /* x/y > 2**70 */
     k = 0;
     if (ea > 0x5f3f) {      /* a>2**8000 */
         if (ea == 0x7fff) { /* Inf or NaN */
             u_int32_t es, high, low;
-            w = a + b; /* for sNaN */
+            w = clang_barrier_nan(a) + b; /* for sNaN */
             GET_LDOUBLE_WORDS(es, high, low, a);
             (void)es;
             if (((high & 0x7fffffff) | low) == 0 && !issignalingl_inline(b))

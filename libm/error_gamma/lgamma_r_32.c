@@ -36,7 +36,7 @@
 #define _ADD_UNDER_R_TO_FUNCS
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED)     \
     && !(defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)

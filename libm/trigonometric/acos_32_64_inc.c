@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -42,18 +42,18 @@
 #include "asin_kernel_double_inc.h"
 
 /*
- * acos(x) in double: pi/2 - asin(x) below 1/2; above, 2 asin(s) with
- * s = sqrt((1 - |x|) / 2), and pi minus that for negative x.
+ * acos in double: pi/2 - asin(x) below 1/2, else 2 asin(sqrt((1 - |x|) / 2)),
+ * and pi minus that for negative x
  */
 float_t
 ITRIG_NAME(acos)(float_t x)
 {
     float_t a = name(fabs)(x);
-    double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, xd = x, z, s, r;
+    double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, xd = (double)x, z, s, r;
 
     if (asuint(a) > 0x3f800000) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         return kernel(__math_invalid)(x);
     }
     if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */

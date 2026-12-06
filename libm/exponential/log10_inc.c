@@ -33,12 +33,11 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
-/* log10(x) = k log10(2) + y log10(e), with each as a float pair, LOG_LOG10_2_HI short enough that k
- * LOG_LOG10_2_HI is exact */
+/* log10(x) = k log10(2) + y log10(e), with k LOG_LOG10_2_HI exact */
 float_t
 name(log10)(float_t x)
 {

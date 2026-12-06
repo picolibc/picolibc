@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -58,20 +58,17 @@ name(tanpi)(float_t x)
     if (EXP_IS_NONFINITE(ix))
         return kernel(__math_invalid)(x);
 
-    /* Keep the sign of zero */
+    /* keep the sign of zero */
     if (x == 0)
         return x;
 
-    /*
-     * tan(pi (k/2 + r)) is tan (pi r) for even k and -1 / tan(pi r)
-     * for odd k
-     */
+    /* tan(pi r) for even k, -1 / tan(pi r) for odd k */
     k = pi_reduce(ax, &r);
     if (r == 0) {
-        /* Integers: -0 for odd XOR negative */
+        /* integers: -0 for odd XOR negative */
         if (!(k & 1))
             return (((k >> 1) & 1) != 0) != (x < 0) ? float_f(-0.0) : float_f(0.0);
-        /* Half-integers: infinity, negative when x - 1/2 is odd */
+        /* half-integers: infinity, negative when x - 1/2 is odd */
         return kernel(__math_divzero)((x < 0 ? (k & 3) == 1 : (k & 3) == 3));
     }
     neg = x < 0;

@@ -20,15 +20,15 @@ float
 scalbf(float x, float fn)
 {
     if (isnan(fn) || isnan(x))
-        return x + fn;
+        return clang_barrier_nan(x) + fn;
 
     if (isinf(fn)) {
         if ((x == 0.0f && fn > 0.0f) || (isinf(x) && fn < 0.0f))
             return __math_invalidf(fn);
         if (fn > 0.0f)
-            return fn * x;
+            return clang_barrier_float(fn) * x;
         else
-            return x / (-fn);
+            return clang_barrier_float(x) / -fn;
     }
 
     if (rintf(fn) != fn)

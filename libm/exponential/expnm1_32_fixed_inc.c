@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -42,13 +42,9 @@
 
 #include "exp_32_fixed.h"
 
-/* (e^y - 1) / y - 1 for |y| <= 1/4, as for the fixed point expm1f, scaled by 2^31 */
-static const int32_t enm1_c[6] = { 427012, 2988195, 17895652, 89478325, 357913942, 1073741825 };
-
 /*
- * N^x - 1 in fixed point: y = x log(N) exactly in 64 bits; for |y| <=
- * 1/4, y (1 + p(y)) with p as for expm1f; above, 2^(x log2(N)) - 1 from
- * the exp2 code
+ * N^x - 1 with y = x log(N) exact: y (1 + p(y)) for |y| <= 1/4, else
+ * 2^(x log2(N)) - 1 from the exp2 code
  */
 float_t
 name(FUNC)(float_t x)
@@ -79,12 +75,12 @@ name(FUNC)(float_t x)
         return __math_round_float(y, e - 53, sign, 0);
     if (ax <= ENM1_SMALL) {
         /* y as Q31 for the polynomial, then |y| (1 + p) */
-        int32_t yy = (int32_t)(y >> (22 - e)), p = enm1_c[0];
+        int32_t yy = (int32_t)(y >> (22 - e)), p = name(_expm1_fixed_c)[0];
 
         if (sign)
             yy = -yy;
         for (i = 1; i < 6; i++)
-            p = enm1_c[i] + (int32_t)(((int64_t)p * yy) >> 31);
+            p = name(_expm1_fixed_c)[i] + (int32_t)(((int64_t)p * yy) >> 31);
         p = (int32_t)(((int64_t)p * yy) >> 31);
         y += (uint64_t)((((int64_t)(y >> 24)) * p) >> 7);
         return __math_u64_to_float(y, e - 53, sign);

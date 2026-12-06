@@ -36,10 +36,8 @@
 #include "exp_core_inc.h"
 
 /*
- * (exp(|x|) + exp(-|x|)) / 2 as pairs, with exp(-|x|) the corrected
- * reciprocal of exp(|x|) where division is in hardware, else sharing
- * the reduction, until exp(-|x|) no longer matters, then
- * exp(|x|) / 2
+ * (exp(|x|) + exp(-|x|)) / 2, just exp(|x|) / 2 past (p + 6) ln(2) /
+ * 2, as for sinh
  */
 float_t
 name(cosh)(float_t x)
@@ -50,7 +48,7 @@ name(cosh)(float_t x)
 
     if (!islessequal(ax, (float_t)(FLOAT_MANT_DIG + 6) * (EXP_LN2_LOW * float_f(0.5)))) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (ax > (float_t)(FLOAT_MAX_EXP + 1) * EXP_LN2 + float_f(1.0))
             return isinf(x) ? ax : kernel(__math_oflow)(0);
         e = exp_ff(ax, &k);

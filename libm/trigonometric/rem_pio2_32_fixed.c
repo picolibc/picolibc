@@ -34,56 +34,29 @@
  */
 
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
 
 #include "trig_32_fixed.h"
 
-/* 2/pi, 256 bits */
-static const uint32_t two_over_pi[8] = {
-    0xa2f9836e, 0x4e441529, 0xfc2757d1, 0xf534ddc0, 0xdb629599, 0x3c439041, 0xfe5163ab, 0xdebbc561,
-};
-
-/* (a * b) >> 64 for signed a and unsigned b */
-static int64_t
-smulhi64u(int64_t a, uint64_t b)
-{
-    uint64_t ua = (uint64_t)a;
-    uint32_t al = (uint32_t)ua, ah = (uint32_t)(ua >> 32), bl = (uint32_t)b,
-             bh = (uint32_t)(b >> 32);
-    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
-    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
-    uint64_t h = (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
-
-    if (a < 0)
-        h -= b;
-    return (int64_t)h;
-}
-
 /*
- * |x| - n pi/2 as *r in 2.61 fixed point for the bits ax of |x|,
- * finite and at least pi/4. With x = m 2^s, multiply m by the 128
- * bits of 2/pi starting at the word which leaves the product under 4
- * plus a multiple of 4, take n from the two bits above the binary
- * point and 64 bits below it as the fraction, rounded to the nearest
- * multiple, and multiply that by pi/2.
+ * |x| - n pi/2 as 2.61 fixed point for |x| >= pi/4, multiplying the
+ * significand by 128 bits of 2/pi
  */
 int
 name(_rem_pio2_fixed)(uint32_t ax, int64_t *r)
 {
     uint32_t m = (ax & 0x7fffff) | 0x800000;
     int      s = (int)(ax >> 23) - 150;
+    /* words of 2/pi before j0 only add multiples of 4 */
     int      j0 = s >= 2 ? (s - 2) >> 5 : 0;
     uint32_t b[5]; /* b[0] least significant */
     uint64_t acc = 0, f;
     int      i, p, w, sh, n;
 
     if (ax < 0x43000000) {
-        /*
-         * |x| < 128: x 2^24 fits in 32 bits; times 2/pi as 0.64 that
-         * gives the result mod 4 as 2.62 from the middle 64 bits
-         */
+        /* |x| < 128: x 2^24 fits in 32 bits; times 2/pi as 0.64 gives 2.62 mod 4 */
         uint32_t q = m << (s + 24);
         uint64_t q2 = (((uint64_t)q * 0xa2f9836eU) << 6) + (((uint64_t)q * 0x4e441529U) >> 26);
 
@@ -91,7 +64,7 @@ name(_rem_pio2_fixed)(uint32_t ax, int64_t *r)
         f = q2 << 2;
     } else {
         for (i = 3; i >= 0; i--) {
-            acc += (uint64_t)m * two_over_pi[j0 + i];
+            acc += (uint64_t)m * __math_two_over_pi_32[j0 + i];
             b[3 - i] = (uint32_t)acc;
             acc >>= 32;
         }
@@ -112,7 +85,7 @@ name(_rem_pio2_fixed)(uint32_t ax, int64_t *r)
     /* fraction in [-1/2, 1/2) as 0.64, times pi/2 as 2.62 */
     if ((int64_t)f < 0)
         n++;
-    *r = smulhi64u((int64_t)f, 0x6487ed5110b4611aULL) >> 1;
+    *r = __smulhi64u((int64_t)f, 0x6487ed5110b4611aULL) >> 1;
     return n;
 }
 

@@ -36,8 +36,6 @@
 #ifndef _AH_32_64_INC_H_
 #define _AH_32_64_INC_H_
 
-/* For the float asinh, acosh and atanh computed in double, after the 32-bit log core */
-
 /* log1p(t) in double for t >= 0 */
 static __always_inline double
 ah_log1p_dbl(double t)

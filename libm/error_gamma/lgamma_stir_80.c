@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: BSD-3-Clause
  *
- * Copyright © 2020 Keith Packard
+ * Copyright © 2026 Keith Packard
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -33,17 +33,30 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "fdlibm.h"
+#define WANT_FLOAT80
+#include "local-libm.h"
 
-#ifdef __FLOAT_FAST_FMA
-float
-fmaf(float x, float y, float z)
-{
-    float result;
-    __asm__("fmadd.s %0, %1, %2, %3" : "=f"(result) : "f"(x), "f"(y), "f"(z));
-    return result;
-}
+#ifdef float_t
 
-_MATH_ALIAS_f_fff(fma)
+/* Stirling's series for lgamma and the float pair Gamma pieces */
+/*
+ * W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t + log(2 pi) / 2) = t
+ * P(t^2), P from Sollya:
+ * fpminimax(F, [|0,1,2,3,4,5,6,7,8,9,10,11,12,13|],
+ * [|doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended,doubleextended|],
+ * [8.271806125530277e-25; 0.015625], floating, relative), F =
+ * W(sqrt(x))/sqrt(x), W(t) = lgamma(1/t) - ((1/t - 1/2) log(1/t) - 1/t +
+ * log(2 pi)/2), in x = t^2 as a degree 60 Chebyshev interpolant from MPFR
+ * relative error 2^-65.0
+ */
+const float_t name(_lgamma_stir)[13 + 1] = {
+    float_f(0x1.5555555555555556p-4),  float_f(-0x1.6c16c16c16c3f3cep-9),
+    float_f(0x1.a01a01a0752a0be4p-11), float_f(-0x1.381382b655ed003cp-11),
+    float_f(0x1.b95569cbfd5c86dep-11), float_f(-0x1.f9446b988fd7dc8p-10),
+    float_f(0x1.2320c472d1782828p-7),  float_f(-0x1.ceda2eee5533f892p-2),
+    float_f(0x1.925fc49d9dc2f96cp+5),  float_f(-0x1.0216adba39ce1a66p+12),
+    float_f(0x1.c448e5fa98d17472p+17), float_f(-0x1.017d7f574deb821ap+23),
+    float_f(0x1.5768444d6eeb32b8p+27), float_f(-0x1.97192b927cf421a2p+30),
+};
 
 #endif

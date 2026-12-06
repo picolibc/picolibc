@@ -33,16 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * The 32-bit tgamma evaluated in double, for targets with double in
- * hardware, from the per-format constants in tgamma_32.c, stored as double, with no
- * double-word arithmetic. Gamma(y) / (x (x + 1) ... (y - 1)) below 2
- * and Gamma(y) y (y + 1) ... (x - 1) above, y in [2, 3), covers all of
- * float's range; for large negative x, the reflection divides by
- * Stirling's x^(x - 1/2) e^-x S(1/x), computed as an exponential.
- * The float log and exp cores and sinpi kernels in double serve
- * instead of the double functions.
- */
+/* the 32-bit tgamma evaluated in double */
 /* Gamma(y) for y in [2, 3] from the minimax polynomial tg_coef */
 static double
 tgamma_23(double y)
@@ -81,7 +72,7 @@ name(tgamma)(float_t x)
 {
     double ax, r, s;
 
-    /* TG_TINY <= x < TG_MAX, the usual case */
+    /* TG_TINY <= x < TG_MAX */
     if (asuint(x) - asuint(TG_TINY) < asuint(TG_MAX) - asuint(TG_TINY)) {
         float_t f = (float_t)tgamma_pos((double)x);
 
@@ -91,7 +82,7 @@ name(tgamma)(float_t x)
     }
     ax = (double)name(fabs)(x);
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (x == 0)
         return kernel(__math_divzero)(signbit(x) != 0);
     if (ax < (double)TG_TINY) {
@@ -106,11 +97,7 @@ name(tgamma)(float_t x)
 
         if (isinf(x) || ax >= (double)TG_INT || name(rint)(x) == x)
             return kernel(__math_invalid)(x);
-        /*
-         * Gamma(x) = -pi / (x sin(pi x) Gamma(-x)), sin(pi x) =
-         * -sin(pi |x|) from the float reduction, exact, and the double
-         * kernels, as sinpif does
-         */
+        /* Gamma(x) = -pi / (x sin(pi x) Gamma(-x)) */
         {
             float_t r;
             int     k = pi_reduce(name(fabs)(x), &r);
@@ -131,7 +118,7 @@ name(tgamma)(float_t x)
             for (k = TG_STIR_N; k >= 2; k--)
                 q = tg_stir_coef[k] + t * q;
             q = t * q + (tg_stir_coef[0] + tg_stir_coef[1]);
-            /* the result is subnormal, so the float cores in double are ample */
+            /* the result is subnormal, so float accuracy is enough */
             r = s * expd(ax - (ax - 0.5) * log_dbl(asuint64(ax))) / q;
         }
         f = (float_t)r;

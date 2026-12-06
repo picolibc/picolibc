@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -61,7 +61,7 @@ func(float_t x)
     if (isless(x, float_f(0.0)))
         return INVALID((narrow_t)0.0);
     if (!isfinite(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (x == 0)
         return x;
 

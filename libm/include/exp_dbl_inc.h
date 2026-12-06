@@ -33,23 +33,14 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * The 32-bit exp core evaluated in double, for targets with double in
- * hardware. It uses the same per-format constants as the float code
- * in exp_core_32.h: each hi + lo pair and the pieces of ln(2)/32 sum
- * exactly in double, which leaves nothing for double-word error
- * tracking to do; the results round to float once.
- */
+/* the 32-bit exp core evaluated in double */
 
 #ifndef _EXP_DBL_INC_H_
 #define _EXP_DBL_INC_H_
 
 #include "exp_inc.h"
 
-/*
- * The per-format lists as doubles: the polynomial for each function,
- * the table, with each pair summed exactly, defined in exp_core_32.c
- */
+/* the polynomial and table as doubles, pairs summed exactly */
 #define EXPD_POLY_C(c)   (double)(c),
 #define EXPD_TAB_C(h, l) (double)(h) + (double)(l),
 static const double expd_poly_c[EXP_POLY_N] = { EXP_POLY(EXPD_POLY_C) };
@@ -59,13 +50,13 @@ extern const double expd_tab[EXP_N];
 const double expd_tab[EXP_N] = { EXP_TAB(EXPD_TAB_C) };
 #endif
 
-/* ln(2)/32 as one double: the three pieces sum exactly */
+/* ln(2)/32, the pieces sum exactly */
 #define EXPD_LN2N ((double)EXP_LN2N1 + (double)EXP_LN2N2 + (double)EXP_LN2N3)
 
-/* adding this rounds to an integer held in the low bits */
+/* adding this rounds to an integer */
 #define EXPD_SHIFT 0x1.8p52
 
-/* rint is a single instruction */
+/* targets with a rint instruction */
 #if defined(__aarch64__)                                                                       \
     || (defined(__ARM_FP) && (__ARM_FP & 8) && (__ARM_ARCH >= 8 || __ARM_ARCH_PROFILE == 'M'))
 #define EXPD_RINT
@@ -118,10 +109,7 @@ expd_reduce(double x, double *r)
     return n;
 }
 
-/*
- * 2^(n/32) exp(r) / 2^k, k = floor(n / 32), in [1, 2] or a little
- * beyond
- */
+/* 2^(n/32) exp(r) / 2^k, k = floor(n / 32) */
 static __always_inline double
 expd_tp(int32_t n, double r)
 {
@@ -130,17 +118,13 @@ expd_tp(int32_t n, double r)
     return t + t * expd_poly(r);
 }
 
-/*
- * The float value of 2^(n/32) exp(r), with |n/32| < 124 so that the
- * result is normal: round once, then scale exactly in float
- */
+/* 2^(n/32) exp(r) as float, |n/32| < 124 */
 static __always_inline float_t
 expd_float(int32_t n, double r)
 {
     return (float_t)expd_tp(n, r) * asfloat((uint32_t)(exp_k(n) + FLOAT_EXP_BIAS) << 23);
 }
 
-/* exp(x) */
 static __always_inline double
 expd(double x)
 {
@@ -151,7 +135,7 @@ expd(double x)
     return s + s * expd_poly(r);
 }
 
-/* exp(x) - 1, with s - 1 exact enough that cancellation costs nothing */
+/* exp(x) - 1, s - 1 is exact */
 static __always_inline double
 expm1d(double x)
 {

@@ -84,7 +84,7 @@ fmodl(long double x, long double y)
 
     /* determine ix = ilogb(x) */
     if (ux.bits.exp == 0) { /* subnormal x */
-        ux.e *= 0x1.0p512l;
+        ux.e = clang_barrier_float(ux.e) * 0x1.0p512l;
         ix = ux.bits.exp - (BIAS + 512);
     } else {
         ix = ux.bits.exp - BIAS;
@@ -92,7 +92,7 @@ fmodl(long double x, long double y)
 
     /* determine iy = ilogb(y) */
     if (uy.bits.exp == 0) { /* subnormal y */
-        uy.e *= 0x1.0p512l;
+        uy.e = clang_barrier_float(uy.e) * 0x1.0p512l;
         iy = uy.bits.exp - (BIAS + 512);
     } else {
         iy = uy.bits.exp - BIAS;
@@ -143,7 +143,7 @@ fmodl(long double x, long double y)
     ux.bits.manl = lx;
     if (iy < LDBL_MIN_EXP) {
         ux.bits.exp = iy + (BIAS + 512);
-        ux.e *= 0x1p-512l;
+        ux.e = clang_barrier_float(ux.e) * 0x1p-512l;
     } else {
         ux.bits.exp = iy + BIAS;
     }

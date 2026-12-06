@@ -45,13 +45,13 @@ frexpl(long double x, int *ex)
         if ((u.bits.manl | u.bits.manh) == 0) {
             *ex = 0;
         } else {
-            u.e *= 0x1.0p514L;
+            u.e = clang_barrier_float(u.e) * 0x1.0p514L;
             *ex = u.bits.exp - 0x4200;
             u.bits.exp = 0x3ffe;
         }
         break;
     case 0x7fff: /* infinity or NaN; value of *ex is unspecified */
-        return x + x;
+        return clang_barrier_nan(x) + x;
     default: /* normal */
         *ex = u.bits.exp - 0x3ffe;
         u.bits.exp = 0x3ffe;

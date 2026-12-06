@@ -26,10 +26,7 @@
 
 static const __float64 zero = _F_64(0.0);
 
-/*
- * Without hardware float, compare with integer operations. The right
- * side is positive, so the bits compare as signed integers.
- */
+/* soft float: compare as signed integers, fine as the right side is positive */
 #ifdef __DOUBLE_HW
 #define GT(a, b) ((a) > (b))
 #define GE(a, b) ((a) >= (b))
@@ -64,22 +61,24 @@ remainder64(__float64 x, __float64 p)
     if (hp <= 0x7fdfffff)
         x = fmod64(x, p + p); /* now x < 2p */
 
+    /* |x| == |p| (hx, lx still hold the original |x|) */
     if (((hx - hp) | (lx - lp)) == 0)
         return zero * x;
     x = fabs64(x);
     p = fabs64(p);
+    /* p below 2^-1021: 0.5 p may round, compare 2x */
     if (hp < 0x00200000) {
-        if (GT(x + x, p)) {
-            x -= p;
+        if (GT(clang_barrier_float(x) + x, p)) {
+            x = clang_barrier_float(x) - p;
             if (GE(x + x, p))
-                x -= p;
+                x = clang_barrier_float(x) - p;
         }
     } else {
-        p_half = _F_64(0.5) * p;
+        p_half = _F_64(0.5) * clang_barrier_float(p);
         if (GT(x, p_half)) {
-            x -= p;
+            x = clang_barrier_float(x) - p;
             if (GE(x, p_half))
-                x -= p;
+                x = clang_barrier_float(x) - p;
         }
     }
     GET_HIGH_WORD(hx, x);

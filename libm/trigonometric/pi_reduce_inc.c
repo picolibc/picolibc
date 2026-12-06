@@ -33,26 +33,17 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Argument reduction and double evaluation shared by sinpi, cospi
- * and tanpi, included after the per-format constants.
- */
+/* argument reduction and double evaluation for sinpi, cospi and tanpi */
 
 #include "sinpi_kernel_inc.c"
 #include "cospi_kernel_inc.c"
 
-/*
- * ax = k/2 + r, |r| <= 1/4, for finite ax >= 0, returning k mod 4; only
- * the low two bits of k are meaningful for large ax. Below 2^30, k
- * comes from the integer part of 2 ax and its fraction, all exact in
- * any rounding mode. Above, a float is an even integer and the
- * larger formats use _rem_half.
- */
+/* ax = k/2 + r, |r| <= 1/4, returning k, exact in any rounding mode */
 TRIG_INLINE int
 pi_reduce(float_t ax, float_t *r)
 {
     if (ax < float_f(0x1p30)) {
-        float_t t = ax * float_f(2.0);
+        float_t t = clang_barrier_float(ax) * float_f(2.0);
         int32_t k = (int32_t)t;
 
         if (t - (float_t)k > float_f(0.5))

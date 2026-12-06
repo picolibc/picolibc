@@ -24,9 +24,8 @@
 #endif
 
 /*
- * Without float hardware, normalize subnormal arguments and round
- * subnormal results with integer operations, so that no software
- * multiply is linked
+ * without float hardware, handle subnormals with integer operations so
+ * no software multiply is linked
  */
 #if !defined(__FLOAT_HW) && defined(__FLOAT_NOROUND)
 #define SCALBNF_INTEGER
@@ -55,7 +54,7 @@ scalbnf(float x, int n)
             k = 1 - s;
         }
 #else
-        x *= two25;
+        x = clang_barrier_float(x) * two25;
         GET_FLOAT_WORD(ix, x);
         k = ((ix & 0x7f800000) >> 23) - 25;
 #endif

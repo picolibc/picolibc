@@ -71,13 +71,13 @@ hypot64(__float64 x, __float64 y)
     SET_HIGH_WORD(a, ha); /* a <- |a| */
     SET_HIGH_WORD(b, hb); /* b <- |b| */
     if ((ha - hb) > 0x3c00000) {
-        return a + b;
+        return clang_barrier_float(a) + b;
     } /* x/y > 2**60 */
     k = 0;
     if (ha > 0x5f300000) {      /* a>2**500 */
         if (ha >= 0x7ff00000) { /* Inf or NaN */
             __uint32_t low;
-            w = a + b; /* for sNaN */
+            w = clang_barrier_nan(a) + b; /* for sNaN */
             GET_LOW_WORD(low, a);
             if (((ha & 0xfffff) | low) == 0 && !issignaling(b))
                 w = a;

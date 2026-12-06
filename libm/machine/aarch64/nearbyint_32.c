@@ -1,4 +1,4 @@
-/* sf_nearbyint.c -- define nearbyintf
+/* nearbyint_32.c -- define nearbyintf
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without
@@ -26,17 +26,18 @@
 
 #if __ARM_FP & 0x4
 #include <math.h>
+#include <opt-barrier.h>
 
 float
 nearbyintf(float x)
 {
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
 #if defined(FE_INEXACT)
     fenv_t env;
     fegetenv(&env);
 #endif
-    __asm__("frinti\t%s0, %s1" : "=w"(x) : "w"(x));
+    __asm__ __volatile__("frinti\t%s0, %s1" : "=w"(x) : "w"(x));
 #if defined(FE_INEXACT)
     fesetenv(&env);
 #endif

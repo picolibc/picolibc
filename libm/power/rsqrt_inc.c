@@ -34,7 +34,7 @@
  */
 
 #define _ISOC23_SOURCE
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -54,9 +54,9 @@ name(rsqrt)(float_t x)
     if (isless(x, 0))
         return kernel(__math_invalid)(x);
     if (isinf(x))
-        return 1 / x;
+        return float_f(0.0);
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (x == 0)
         return kernel(__math_divzero)(signbit(x));
 

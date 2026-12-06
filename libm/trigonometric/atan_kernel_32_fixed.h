@@ -36,6 +36,13 @@
 #ifndef _ATAN_KERNEL_32_FIXED_H_
 #define _ATAN_KERNEL_32_FIXED_H_
 
+#ifdef __GNUCLIKE_PRAGMA_DIAGNOSTIC
+#pragma GCC diagnostic ignored "-Wpragmas"
+#pragma GCC diagnostic ignored "-Wunknown-warning-option"
+/* the analyzer follows the subnormal paths with normal ay and ax */
+#pragma GCC diagnostic ignored "-Wanalyzer-shift-count-negative"
+#endif
+
 /* the rounding of the result; asinpi and friends divide by pi first */
 #ifndef ITRIG_FIXED_ROUND
 #define ITRIG_FIXED_ROUND(v, e, sign) __math_u64_to_float(v, e, sign)

@@ -36,7 +36,7 @@ roundl(long double x)
     long double t;
 
     if (!isfinite(x))
-        return (x + x);
+        return clang_barrier_nan(x) + x;
 
     if (x >= 0.0L) {
         t = floorl(x);

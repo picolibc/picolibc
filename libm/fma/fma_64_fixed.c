@@ -34,11 +34,11 @@
  */
 
 #define WANT_FLOAT64
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FAST_FMA_F) && defined(__DOUBLE_MATH_FIXED)
 
-/* Compute with integer arithmetic */
+/* compute with integer arithmetic */
 float_t
 name(fma)(float_t x, float_t y, float_t z)
 {

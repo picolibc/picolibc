@@ -47,9 +47,9 @@ name(expm1)(float_t x)
 
     if (!islessequal(name(fabs)(x), (float_t)(FLOAT_MANT_DIG + 6) * EXP_LN2_LOW)) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (x < 0)
-            return float_f(-1.0) + FLOAT_MIN;
+            return f_nudge(float_f(-1.0), FLOAT_MIN);
         /* exp(x) - 1 rounds like exp(x) */
         if (x > (float_t)FLOAT_MAX_EXP * EXP_LN2 + float_f(1.0))
             return isinf(x) ? x : kernel(__math_oflow)(0);

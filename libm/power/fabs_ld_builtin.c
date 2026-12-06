@@ -29,7 +29,6 @@ POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include <math.h>
-#include "local.h"
 
 #ifdef _NEED_FLOAT_HUGE
 

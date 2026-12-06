@@ -34,12 +34,8 @@
  */
 
 /*
- * atan(a) for 0 < a < inf in double, for the 32-bit functions on
- * targets with double hardware, using the float coefficients and
- * table from the per-format file, the hi + lo pairs summed as one
- * double. Reduce with atan(a) = atan(c) + atan((a - c) / (1 + a c))
- * for c = 1/2, 1, 3/2 and inf above 7/16, 11/16, 19/16 and 39/16,
- * choosing the interval from the high word of a.
+ * atan(a) for 0 < a < inf in double, reducing with
+ * atan(a) = atan(c) + atan((a - c) / (1 + a c)) for c = 1/2, 1, 3/2, inf
  */
 static __always_inline double
 atan_double(double a)

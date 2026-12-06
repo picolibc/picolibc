@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -54,7 +54,7 @@ name(sin)(float_t x)
     if (ax <= asuint(RP_PIO4_HI)) {
         if (ax == 0)
             return x;
-        /* Below 2^-12, x - x^3/6 rounds to x; in float, for the exceptions */
+        /* x - x^3/6 rounds to x below 2^-12; in float for the exceptions */
         if (ax < 0x39800000)
             return x - x * x * x * 0x1.555556p-3f;
         return (float)trig_double_sin((double)x);

@@ -115,9 +115,9 @@ fmod64(__float64 x, __float64 y)
 #if defined(__ARM_FEATURE_IDIV) || defined(__riscv_div)
     {
         /*
-         * With a 32-bit hardware divide, compute X * 2^n mod Y eight
-         * bits at a time. The quotient of the top bits of r and Y is
-         * within one of the quotient, so one step corrects it.
+         * hardware divide, eight bits at a time: the top 32 bits of
+         * r over the top 24 bits of y estimate the quotient off by at
+         * most one, which the compare after the subtraction fixes
          */
         uint64_t yy = ((uint64_t)(__uint32_t)hy << 32) | ly;
         uint64_t r = ((uint64_t)(__uint32_t)hx << 32) | lx;

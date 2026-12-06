@@ -34,7 +34,7 @@ scalbln64(__float64 x, long int n)
     if (k == 0) {                /* 0 or subnormal x */
         if ((lx | (hx & 0x7fffffff)) == 0)
             return x; /* +-0 */
-        x *= two54;
+        x = clang_barrier_float(x) * two54;
         GET_HIGH_WORD(hx, x);
         k = ((hx & 0x7ff00000) >> 20) - 54;
         if (n < -50000)

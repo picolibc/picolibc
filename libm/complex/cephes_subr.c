@@ -54,49 +54,16 @@ _cchsh(double x, double *c, double *s)
     }
 }
 
-/* Subtract the nearest integer multiple of pi from x */
+#define MACHEP 1.1e-16
 
-/* pi/2 split into two doubles */
-#define PIO2_HI 0x1.921fb54442d18p+0
-#define PIO2_LO 0x1.1a62633145c07p-54
-
-#define MACHEP  1.1e-16
-
+/* with 32-bit double, the nearest multiple of pi as for float */
+#if __SIZEOF_DOUBLE__ == 4
 double
 _redupi(double x)
 {
-#if __SIZEOF_DOUBLE__ == 4
     return _redupif(x);
-#else
-    double y[2];
-    int    n;
-
-    /* Within (-pi/2, pi/2), x is its own remainder */
-    if (fabs(x) < PIO2_HI)
-        return x;
-
-    if (!isfinite(x))
-        return x - x;
-
-    /* x = n * pi/2 + y[0] + y[1], with |y| <= pi/4 */
-    n = __rem_pio2(x, y);
-
-    /*
-     * For odd n, x is pi/2 + y past a multiple of pi; step to the
-     * nearer one
-     */
-    if (n & 1) {
-        if (y[0] > 0) {
-            y[0] -= PIO2_HI;
-            y[1] -= PIO2_LO;
-        } else {
-            y[0] += PIO2_HI;
-            y[1] += PIO2_LO;
-        }
-    }
-    return y[0] + y[1];
-#endif
 }
+#endif
 
 /* Taylor series expansion for cosh(2y) - cos(2x) */
 

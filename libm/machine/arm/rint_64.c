@@ -1,4 +1,4 @@
-/* s_rint.c -- define rint
+/* rint_64.c -- define rint
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without

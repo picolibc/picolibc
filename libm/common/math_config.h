@@ -193,22 +193,27 @@ _asint32(float f)
     return (int32_t)asuint(f);
 }
 
+/* 0 if the float with bits iy is not an integer, 1 if odd, 2 if even */
 static __always_inline int
-_sign32(int32_t ix)
+__math_checkint32(uint32_t iy)
 {
-    return ((uint32_t)ix) >> 31;
+    int e = iy >> 23 & 0xff;
+
+    if (e < 0x7f)
+        return 0;
+    if (e > 0x7f + 23)
+        return 2;
+    if (iy & (((uint32_t)1 << (0x7f + 23 - e)) - 1))
+        return 0;
+    if (iy & ((uint32_t)1 << (0x7f + 23 - e)))
+        return 1;
+    return 2;
 }
 
 static __always_inline int
 _exponent32(int32_t ix)
 {
     return (ix >> 23) & 0xff;
-}
-
-static __always_inline int32_t
-_significand32(int32_t ix)
-{
-    return ix & 0x7fffff;
 }
 
 static __always_inline float
@@ -226,16 +231,12 @@ issignalingf_inline(float x)
     return 2 * (ix ^ 0x00400000u) > 0xFF800000u;
 }
 
-/*
- * Return x + x for x infinite or NaN, quieting a signaling NaN. Where
- * arithmetic raises no exceptions, as with software float, set the
- * quiet bit directly instead of linking the software adder.
- */
+/* x + x for inf or NaN, setting the quiet bit directly without exceptions */
 static __always_inline float
 __math_quietf(float x)
 {
 #if !defined(__FLOAT_NOEXCEPT) || !_IEEE_754_2008_SNAN
-    return x + x;
+    return clang_barrier_nan(x) + x;
 #else
     uint32_t ix = asuint(x);
     if ((ix & 0x7fffffff) > 0x7f800000)
@@ -245,11 +246,7 @@ __math_quietf(float x)
 }
 
 #if defined(__FLOAT_NOEXCEPT) && defined(__FLOAT_NOROUND)
-/*
- * Round the magnitude of the float with bits ux, which must be below
- * 2^23 (biased exponent below 150), to the nearest integer, ties to
- * even, as software float targets do in every rounding mode.
- */
+/* round |x| < 2^23 to the nearest integer, ties to even */
 static __always_inline uint32_t
 __math_rint_magf(uint32_t ux)
 {
@@ -266,7 +263,7 @@ __math_rint_magf(uint32_t ux)
     return q;
 }
 
-/* An integer below 2^24 as a float with the given sign bit */
+/* q < 2^24 as a float with the given sign bit */
 static __always_inline float
 __math_exact_utof(uint32_t q, uint32_t sign)
 {
@@ -277,10 +274,7 @@ __math_exact_utof(uint32_t q, uint32_t sign)
 }
 #endif
 
-/*
- * Map the bits of a non-NaN float to an integer with the same order, so
- * software float targets can compare without libgcc. -0 orders below +0.
- */
+/* map a non-NaN float to an integer with the same order, -0 below +0 */
 static __always_inline int32_t
 __math_orderf(float x)
 {
@@ -288,26 +282,18 @@ __math_orderf(float x)
     return i ^ (int32_t)((uint32_t)(i >> 31) >> 1);
 }
 
-/*
- * Return x + y where x or y is NaN: a quiet NaN, raising FE_INVALID for
- * a signaling one. Where arithmetic raises no exceptions, quiet the NaN
- * directly instead of linking the software adder.
- */
+/* x + y where x or y is NaN, avoiding the software adder without exceptions */
 static __always_inline float
 __math_quiet2f(float x, float y)
 {
 #if !defined(__FLOAT_NOEXCEPT) || !_IEEE_754_2008_SNAN
-    return x + y;
+    return clang_barrier_nan(x) + y;
 #else
     return __math_quietf((asuint(x) & 0x7fffffff) > 0x7f800000 ? x : y);
 #endif
 }
 
-/*
- * Convert i, which must fit in 24 bits, to float. Without hardware
- * float, build the bits instead of calling libgcc's conversion, which
- * shares an object with the software adder.
- */
+/* convert i, which must fit in 24 bits, to float without libgcc */
 static __always_inline float
 __math_exact_itof(int32_t i)
 {
@@ -324,14 +310,9 @@ __math_exact_itof(int32_t i)
 }
 
 /*
- * Convert a 64-bit integer to float. 32-bit targets usually convert
- * 64-bit integers with libgcc's software code, which pulls in the
- * software float adder with float in hardware, and on Thumb-1 targets
- * the software double adder and multiplier. Instead, shift
- * the value to fit in 32 bits, setting the low bit when any bits
- * shifted out are set. With 31 bits, rounding that to odd first
- * rounds the same as converting directly, in any rounding mode. Then
- * convert with the 32-bit conversion and scale by the shift.
+ * convert a 64-bit integer to float through a 32-bit conversion,
+ * avoiding libgcc's soft float code; a sticky bit keeps the rounding
+ * correct
  */
 #if (defined(__FLOAT_HW) || (defined(__thumb__) && !defined(__thumb2__))) && __SIZEOF_LONG__ < 8 \
     && !defined(__i386__) && !defined(__hexagon__)
@@ -344,19 +325,15 @@ int64_to_float(int64_t i)
     if (hi == (int32_t)lo >> 31)
         return (float)(int32_t)lo;
 
-    /*
-     * x holds the bits of the high word that aren't copies of the
-     * sign, so bit 31 is clear and m is in 0..31, with the 33-bit
-     * values (x == 0) giving 31. The shift is 32 - m.
-     */
+    /* the shift is 32 - m, m in 0..31 */
     uint32_t x = (uint32_t)(hi ^ (hi >> 31));
     int      m = (int)stdc_leading_zeros(x) - 1;
 
-    /* i >> (32 - m), with the low bits of lo going into a sticky bit */
+    /* i >> (32 - m) with a sticky bit */
     uint32_t t = ((uint32_t)hi << m) | ((lo >> 1) >> (31 - m));
     t |= (lo << m) != 0;
 
-    /* Convert and scale by 2^(32 - m), adjusting the exponent */
+    /* convert and scale by 2^(32 - m) */
     return asfloat(asuint((float)(int32_t)t) + ((uint32_t)(32 - m) << 23));
 }
 #else
@@ -364,11 +341,7 @@ int64_to_float(int64_t i)
 #endif
 
 #ifdef _NEED_FLOAT64
-/*
- * Convert a 64-bit integer to __float64. Each 32-bit half converts
- * exactly, as does the high half scaled by 2^32, so adding them rounds
- * once, the same as the direct conversion in any rounding mode.
- */
+/* convert a 64-bit integer to __float64 in two exact halves, rounding once */
 #if defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8 && __SIZEOF_LONG__ < 8 && !defined(__i386__) \
     && !defined(__hexagon__)
 static __always_inline __float64
@@ -390,21 +363,9 @@ uint64_to_float64(uint64_t u)
 
 #ifdef _NEED_FLOAT64
 static __always_inline int
-_sign64(int64_t ix)
-{
-    return ((uint64_t)ix) >> 63;
-}
-
-static __always_inline int
 _exponent64(int64_t ix)
 {
     return (ix >> 52) & 0x7ff;
-}
-
-static __always_inline int64_t
-_significand64(int64_t ix)
-{
-    return ix & 0xfffffffffffffLL;
 }
 
 static __always_inline uint64_t
@@ -421,6 +382,23 @@ asuint64(__float64 f)
     } u = { f };
     return u.i;
 #endif
+}
+
+/* 0 if the double with bits iy is not an integer, 1 if odd, 2 if even */
+static __always_inline int
+__math_checkint64(uint64_t iy)
+{
+    int e = (int)(iy >> 52 & 0x7ff);
+
+    if (e < 0x3ff)
+        return 0;
+    if (e > 0x3ff + 52)
+        return 2;
+    if (iy & ((1ULL << (0x3ff + 52 - e)) - 1))
+        return 0;
+    if (iy & (1ULL << (0x3ff + 52 - e)))
+        return 1;
+    return 2;
 }
 
 static __always_inline __float64
@@ -460,12 +438,12 @@ issignaling64_inline(__float64 x)
     return 2 * (ix ^ 0x0008000000000000ULL) > 2 * 0x7ff8000000000000ULL;
 }
 
-/* As __math_quietf, for __float64 */
+/* __math_quietf for __float64 */
 static __always_inline __float64
 __math_quiet64(__float64 x)
 {
 #if !defined(__DOUBLE_NOEXCEPT) || !_IEEE_754_2008_SNAN
-    return x + x;
+    return clang_barrier_nan(x) + x;
 #else
     uint64_t ix = asuint64(x);
     if ((ix & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL)
@@ -475,7 +453,7 @@ __math_quiet64(__float64 x)
 }
 
 #if defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
-/* As __math_rint_magf, for __float64 below 2^52 (biased exponent below 1075) */
+/* __math_rint_magf for __float64 below 2^52 */
 static __always_inline uint64_t
 __math_rint_mag64(uint64_t ix)
 {
@@ -492,7 +470,7 @@ __math_rint_mag64(uint64_t ix)
     return q;
 }
 
-/* An integer below 2^53 as __float64 with the given sign bit */
+/* q < 2^53 as __float64 with the given sign bit */
 static __always_inline __float64
 __math_exact_utod(uint64_t q, uint64_t sign)
 {
@@ -503,7 +481,7 @@ __math_exact_utod(uint64_t q, uint64_t sign)
 }
 #endif
 
-/* As __math_orderf, for __float64 */
+/* __math_orderf for __float64 */
 static __always_inline int64_t
 __math_order64(__float64 x)
 {
@@ -511,18 +489,18 @@ __math_order64(__float64 x)
     return i ^ (int64_t)((uint64_t)(i >> 63) >> 1);
 }
 
-/* As __math_quiet2f, for __float64 */
+/* __math_quiet2f for __float64 */
 static __always_inline __float64
 __math_quiet2_64(__float64 x, __float64 y)
 {
 #if !defined(__DOUBLE_NOEXCEPT) || !_IEEE_754_2008_SNAN
-    return x + y;
+    return clang_barrier_nan(x) + y;
 #else
     return __math_quiet64((asuint64(x) & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL ? x : y);
 #endif
 }
 
-/* As __math_exact_itof, for __float64, where any int32_t is exact */
+/* __math_exact_itof for __float64, any int32_t is exact */
 static __always_inline __float64
 __math_exact_itod(int32_t i)
 {
@@ -1613,8 +1591,6 @@ __float64 __math_denorm(__float64 x);
 HIDDEN long double __math_oflowl(uint32_t);
 /* The result underflows to 0 in nearest rounding mode.  */
 HIDDEN long double __math_uflowl(uint32_t);
-/* The result underflows to 0 in some directed rounding mode only.  */
-HIDDEN long double __math_may_uflowl(uint32_t);
 /* Division by zero.  */
 HIDDEN long double __math_divzerol(uint32_t);
 /* Invalid input unless it is a quiet NaN.  */
@@ -1666,6 +1642,16 @@ long double __math_denorml(long double x);
 
 #endif /* __HAVE_LONG_DOUBLE */
 
+/* 2/π as 32-bit words, for the π/2 reductions, in support/two_over_pi_*.c */
+extern const uint32_t __math_two_over_pi_32[9] HIDDEN;
+extern const uint32_t __math_two_over_pi_64[41] HIDDEN;
+extern const uint32_t __math_two_over_pi_ld[523] HIDDEN;
+
+/* the fixed point log tables, in exponential/log_tab_*_fixed.c */
+extern const uint32_t __math_logf_fixed_c[32] HIDDEN;
+extern const int64_t  __math_logf_fixed_t[32] HIDDEN;
+extern const uint16_t __math_log_fixed_c[32] HIDDEN;
+
 /* Shared between expf, exp2f and powf.  */
 #define EXP2F_TABLE_BITS 5
 #define EXP2F_POLY_ORDER 3
@@ -1677,25 +1663,6 @@ extern const struct exp2f_data {
     double   invln2_scaled;
     double   poly_scaled[EXP2F_POLY_ORDER];
 } __exp2f_data HIDDEN;
-
-#define LOGF_TABLE_BITS 4
-#define LOGF_POLY_ORDER 4
-extern const struct logf_data {
-    struct {
-        double invc, logc;
-    } tab[1 << LOGF_TABLE_BITS];
-    double ln2;
-    double poly[LOGF_POLY_ORDER - 1]; /* First order coefficient is 1.  */
-} __logf_data HIDDEN;
-
-#define LOG2F_TABLE_BITS 4
-#define LOG2F_POLY_ORDER 4
-extern const struct log2f_data {
-    struct {
-        double invc, logc;
-    } tab[1 << LOG2F_TABLE_BITS];
-    double poly[LOG2F_POLY_ORDER];
-} __log2f_data HIDDEN;
 
 #define POWF_LOG2_TABLE_BITS 4
 #define POWF_LOG2_POLY_ORDER 5
@@ -1712,7 +1679,7 @@ extern const struct powf_log2_data {
     double poly[POWF_LOG2_POLY_ORDER];
 } __powf_log2_data HIDDEN;
 
-/* ARM exp tables for pow: 16 entries and a longer polynomial when optimizing for size */
+/* fewer table entries and a longer polynomial when optimizing for size */
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
 #define EXP_TABLE_BITS 4
 #define EXP_POLY_ORDER 8
@@ -1739,46 +1706,10 @@ extern const struct exp_data {
     uint64_t tab[2 * (1 << EXP_TABLE_BITS)];
 } __exp_data HIDDEN;
 
-#define LOG_TABLE_BITS  7
-#define LOG_POLY_ORDER  6
-#define LOG_POLY1_ORDER 12
-extern const struct log_data {
-    double ln2hi;
-    double ln2lo;
-    double poly[LOG_POLY_ORDER - 1]; /* First coefficient is 1.  */
-    double poly1[LOG_POLY1_ORDER - 1];
-    struct {
-        double invc, logc;
-    } tab[1 << LOG_TABLE_BITS];
-#ifndef __DOUBLE_FAST_FMA
-    struct {
-        double chi, clo;
-    } tab2[1 << LOG_TABLE_BITS];
-#endif
-} __log_data HIDDEN;
-
-#define LOG2_TABLE_BITS  6
-#define LOG2_POLY_ORDER  7
-#define LOG2_POLY1_ORDER 11
-extern const struct log2_data {
-    double invln2hi;
-    double invln2lo;
-    double poly[LOG2_POLY_ORDER - 1];
-    double poly1[LOG2_POLY1_ORDER - 1];
-    struct {
-        double invc, logc;
-    } tab[1 << LOG2_TABLE_BITS];
-#ifndef __DOUBLE_FAST_FMA
-    struct {
-        double chi, clo;
-    } tab2[1 << LOG2_TABLE_BITS];
-#endif
-} __log2_data HIDDEN;
-
-/* ARM pow log table: 64 entries without padding and a longer polynomial when optimizing for size */
+/* smaller table and a longer polynomial when optimizing for size */
 #if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
 #define POW_LOG_TABLE_BITS 6
-#define POW_LOG_POLY_ORDER 11
+#define POW_LOG_POLY_ORDER 10
 #else
 #define POW_LOG_TABLE_BITS 7
 #define POW_LOG_POLY_ORDER 8
@@ -1797,12 +1728,6 @@ extern const struct pow_log_data {
         double logc, logctail;
     } tab[1 << POW_LOG_TABLE_BITS];
 } __pow_log_data HIDDEN;
-
-HIDDEN float     __math_lgammaf_r(float y, int *signgamp, int *divzero);
-
-#ifdef _NEED_FLOAT64
-HIDDEN __float64 __math_lgamma_r(__float64 y, int *signgamp, int *divzero);
-#endif
 
 #ifdef __weak_reference
 extern int __signgam;
@@ -1949,15 +1874,12 @@ long double _cosl(long double);
 #endif /* __strong_reference */
 
 /*
- * libm builds with -fsignaling-nans, so math.h's classification macros
- * call functions, as the compiler's builtins could raise FE_INVALID for
- * a signaling NaN. Test the bits inline instead, keeping the compiler
- * from turning the integer tests back into floating point ones. Results
- * match the functions. Long double still uses the functions.
+ * with -fsignaling-nans, the classification macros call functions;
+ * test the bits inline instead (not for long double)
  */
 #ifdef __SUPPORT_SNAN__
 
-/* Magnitude bits of a float */
+/* magnitude bits, the barrier keeps the tests in integer */
 static __always_inline uint32_t
 __absbitsf(float x)
 {
@@ -2013,10 +1935,7 @@ __fpclassifyf_inline(float x)
 }
 
 #if __SIZEOF_DOUBLE__ == 8
-/*
- * Split a double into its magnitude's high word and a low word, so
- * 32-bit targets mostly test one word
- */
+/* split |x| into high and low words so 32-bit targets mostly test one */
 #define __absbits(x, hi, lo)                           \
     uint64_t __ix = opt_barrier_int(asuint64(x));      \
     uint32_t hi = (uint32_t)(__ix >> 32) & 0x7fffffff; \

@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -43,7 +43,7 @@
 
 #include "exp_dbl_inc.h"
 
-/* (e + 1/e) / 2 with e = exp(|x|), evaluated in double; |x| >= 64 checks the limits */
+/* (e + 1/e) / 2 with e = exp(|x|), in double */
 float_t
 name(cosh)(float_t x)
 {
@@ -52,7 +52,7 @@ name(cosh)(float_t x)
 
     if (ix >= 0x42800000) {
         if (ix > 0x7f800000)
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (ix >= 0x42c80000)
             return isinf(x) ? name(fabs)(x) : kernel(__math_oflow)(0);
         e = expd((double)name(fabs)(x));

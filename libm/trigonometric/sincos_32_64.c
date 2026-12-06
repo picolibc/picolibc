@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -58,7 +58,7 @@ name(sincos)(float_t x, float_t *s, float_t *c)
             *c = 1.0f;
             return;
         }
-        /* Below 2^-12, sin rounds to x and cos to 1; in float, for the exceptions */
+        /* sin rounds to x and cos to 1 below 2^-12; in float for the exceptions */
         if (ax < 0x39800000) {
             *s = x - x * x * x * 0x1.555556p-3f;
             *c = 1.0f - x * x * 0.5f;

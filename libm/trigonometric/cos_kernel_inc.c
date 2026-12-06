@@ -34,9 +34,8 @@
  */
 
 /*
- * cos(x + y) for |x + y| <= pi/4: 1 - x^2/2 + x^4 c(x^2), with c the
- * minimax polynomial cos_coef in the per-format file, adding 1 -
- * x^2/2 so that its rounding error doesn't spoil the result.
+ * cos(x + y) for |x + y| <= pi/4; 1 - x^2/2 is added separately so
+ * its rounding error doesn't spoil the result, and y as -x y
  */
 TRIG_INLINE float_t
 name(_cos_kernel)(float_t x, float_t y)

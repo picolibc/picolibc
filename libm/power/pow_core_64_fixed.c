@@ -34,13 +34,13 @@
  */
 
 #define WANT_FLOAT64
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && defined(__DOUBLE_MATH_FIXED)
 
 /*
- * The 64-bit fixed point log2, log2(1 + z) and 2^(y log2(x)) of pow,
- * shared by pow, pown, rootn and compoundn
+ * 64-bit fixed point log2, log2(1 + z) and 2^(y log2(x)), shared by pow,
+ * pown, rootn and compoundn
  */
 HIDDEN int
 __math_log2_l(uint64_t ix, __u128 *l)

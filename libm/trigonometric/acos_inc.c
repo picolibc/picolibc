@@ -33,7 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "math_two.h"
+#include "local-libm.h"
 
 #ifdef float_t
 
@@ -42,9 +42,8 @@
 #include "asin_kernel_inc.h"
 
 /*
- * acos(x) = pi/2 - asin(x) below 1/2, using the asin polynomial R from
- * the per-format file. Above, acos(|x|) = 2 asin(s) with s = sqrt((1 -
- * |x|) / 2), and acos(x) = pi - acos(|x|) for negative x.
+ * pi/2 - asin(x) below 1/2, else 2 asin(sqrt((1 - |x|) / 2)), and pi
+ * minus that for negative x
  */
 float_t
 ITRIG_NAME(acos)(float_t x)
@@ -56,16 +55,13 @@ ITRIG_NAME(acos)(float_t x)
 
     if (!small && !ITRIG_LT(a, float_f(1.0))) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (a > float_f(1.0))
             return kernel(__math_invalid)(x);
         return x > 0 ? float_f(0.0) : ITRIG_PI_TIMES(1, pi.hi, pi.lo);
     }
-    /*
-     * One polynomial evaluation for both ranges keeps the compiler from
-     * hoisting the coefficients of two copies
-     */
-    z = small ? x * x : (float_f(1.0) - a) * float_f(0.5);
+    /* one polynomial call, so the compiler doesn't hoist two sets of coefficients */
+    z = small ? clang_barrier_float(x) * x : (float_f(1.0) - a) * float_f(0.5);
     r = asin_poly(z);
     if (small)
     /* |x| is under 0.48 of the result, so it needs no exact sum */

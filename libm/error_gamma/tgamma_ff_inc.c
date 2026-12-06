@@ -34,29 +34,15 @@
  */
 
 /*
- * tgamma carrying float pairs, with the pieces in gamma_ff_inc.c:
- *
- * -TG_NEG_N - 1 < x < TG_PROD: Gamma(x) from _gamma_ff, the recurrence
- *   from Gamma on the kernel interval, rounded once
- * TG_PROD <= x: exp(lgamma(x)), lgamma(x) from Stirling's series as a
- *   pair and its exp as a pair times 2^k, rounded once
- * x <= -TG_NEG_N - 1: -pi / (x sin(pi x) Gamma(-x)) = pi / (|x sin(pi
- *   x)|) exp(-lgamma(-x)) with the sign of -sin(pi |x|), zero beyond
- *   TG_UFLOW
- *
- * Included after the per-format constants TG_TINY, TG_INT, TG_MAX,
- * TG_PROD, TG_NEG_N, TG_UFLOW and TG_EULER, Euler's constant, and the exp core, trig and sinpi and
- * cospi kernels for the format.
+ * |x| < TG_TINY: 1/x - Euler's constant
+ * -TG_NEG_N - 1 < x < TG_PROD: _gamma_ff
+ * TG_PROD <= x: exp(lgamma(x)) using stirling
+ * x <= -TG_NEG_N - 1: -pi / (x sin(pi x) Gamma(-x))
  */
 ff_t name(_gamma_ff)(float_t x, int *neg, int m);
 ff_t name(_gamma_stirling_ff)(float_t x);
 
-/*
- * exp(l.hi + l.lo) as (hi + lo) 2^*k. The kernel takes tl as a
- * remainder small enough that tl th drops out, so fold l.lo, up to
- * half an ulp of lgamma, into th; l comes from log_core's pairs, which
- * are not normalized, so normalize it first
- */
+/* exp(l.hi + l.lo) as (hi + lo) 2^*k; l isn't normalized */
 static ff_t
 tg_exp(ff_t l, int *k)
 {
@@ -78,26 +64,22 @@ name(tgamma)(float_t x)
     ff_t    g, s;
     int     neg, k;
 
-    /* TG_TINY <= x < TG_PROD, the usual case */
+    /* TG_TINY <= x < TG_PROD */
     if (isgreaterequal(x, TG_TINY) && isless(x, TG_PROD)) {
         g = name(_gamma_ff)(x, &neg, TG_GAM_PAIRS);
         return g.hi + g.lo;
     }
     if (isnan(x))
-        return x + x;
+        return clang_barrier_nan(x) + x;
     if (x == 0)
         return kernel(__math_divzero)(signbit(x) != 0);
     if (ax < TG_TINY) {
-        /*
-         * Gamma(x) = 1/x - gamma + O(x), gamma Euler's constant. 1/x as
-         * a pair keeps gamma in the rounding, down to where it drops
-         * below the pair's precision
-         */
+        /* Gamma(x) = 1/x - gamma + O(x) */
         r = float_f(1.0) / x;
         if (isinf(r))
             return kernel(__math_oflow)(x < 0);
         if (ax > TG_TINY * TG_TINY) {
-            g = ff_div_ff_fast(f_to_ff(float_f(1.0)), f_to_ff(x));
+            g = ff_div_ff_fast(f_to_ff(float_f(1.0)), f_to_ff(clang_barrier_float(x)));
             r = g.hi + (g.lo - TG_EULER);
         }
         return r;
@@ -112,7 +94,7 @@ name(tgamma)(float_t x)
             r = g.hi + g.lo;
             return neg ? -r : r;
         }
-        /* sin(pi |x|), whose sign is the opposite of Gamma(x); zero at integers */
+        /* sin(pi |x|) has the opposite sign of Gamma(x) */
         k = pi_reduce(ax, &r);
         if (r == 0 && !(k & 1))
             return kernel(__math_invalid)(x);

@@ -33,11 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Pieces shared by the log cores: an exact product, and log(1 + r) for
- * |r| < LOG_NEAR as r - r^2/2 + r^3 b(r) with r^2/2 exact by splitting
- * r, b the minimax polynomial log_b in the per-format file
- */
+/* shared by the log cores: an exact product and log(1 + r), |r| < LOG_NEAR */
 
 /* a * b exactly as a float pair, for finite products away from underflow */
 static inline ff_t

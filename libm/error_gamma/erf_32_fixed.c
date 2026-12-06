@@ -34,9 +34,11 @@
  */
 
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && defined(__FLOAT_MATH_FIXED)
+
+#include "exp_32_fixed.h"
 
 /*
  * the tables below are printed by this Sollya script followed by the call
@@ -161,9 +163,9 @@ erf_fixed(uint32_t ix, int erfc)
         uint32_t mh = (uint32_t)(m2 >> 32), ml = (uint32_t)m2;
         uint64_t h = ((uint64_t)mh * 0xb8aa3b29U << 16) + (((uint64_t)ml * 0xb8aa3b29U) >> 16)
             + (((uint64_t)mh * 0x5c17f0bcU) >> 16);
-        int32_t        k;
+        int            k;
         /* e^-x^2 = em 2^(k - 30) */
-        uint32_t       em = __math_exp2f_mant(-(int64_t)(h >> (29 - 2 * e)), &k);
+        uint32_t       em = exp2_fixed_hp(-(int64_t)(h >> (29 - 2 * e)), &k);
         int32_t        u = (int32_t)(m - (e < 3 ? 0xc00000 : 9489613)) * 512;
         const int32_t *c = erfc_c[e];
 

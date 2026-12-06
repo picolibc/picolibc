@@ -33,10 +33,7 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * Included by the per-format file after math_two.h, trig.h and the
- * per-format constants (sin_kernel, cos_kernel, rem_pio2)
- */
+/* included after the per-format sin_kernel, cos_kernel and rem_pio2 constants */
 
 #ifdef float_t
 

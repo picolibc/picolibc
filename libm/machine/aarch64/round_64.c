@@ -1,4 +1,4 @@
-/* s_round.c -- define round
+/* round_64.c -- define round
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without
@@ -36,5 +36,5 @@ round(double x)
 }
 
 #else
-#include "../../math/s_round.c"
+#include "../../nearest_integer/round_64.c"
 #endif

@@ -36,7 +36,7 @@ picolibc_sources(
   copysign_64.c
   fabs_64.c
   finite_64.c
-  s_fma.c
+  fma_64.c
   fmax_64.c
   fmin_64.c
   fpclassify_64.c
@@ -50,7 +50,7 @@ picolibc_sources(
   copysign_32.c
   fabs_32.c
   finite_32.c
-  sf_fma.c
+  fma_32.c
   fmax_32.c
   fmin_32.c
   fpclassify_32.c

@@ -45,7 +45,7 @@ floorl(long double x)
         }
     } else if (jj0 > 111) {
         if (jj0 == 0x4000)
-            return x + x; /* inf or NaN */
+            return clang_barrier_nan(x) + x; /* inf or NaN */
         else
             return x; /* x is integral */
     } else {

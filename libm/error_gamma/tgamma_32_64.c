@@ -35,7 +35,7 @@
 
 #define _GNU_SOURCE
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -64,11 +64,9 @@
  *
  * relative error 2^-38.4
  */
-#define TG_STIR_COEF_LIST                                                         \
-    float_f(0x1.40d932p+1), float_f(-0x1.3344p-32), float_f(0x1.abcc42p-3),       \
-        float_f(0x1.1d3862p-7), float_f(-0x1.bad984p-8), float_f(0x1.d178eep-12), \
-        float_f(-0x1.cae9a4p-7), float_f(0x1.2166ccp-3), float_f(-0x1.518a36p-1), \
-        float_f(0x1.41e334p+0),
+#define TG_STIR_COEF_LIST                                                                       \
+    0x1.40d932p+1, -0x1.3344p-32, 0x1.abcc42p-3, 0x1.1d3862p-7, -0x1.bad984p-8, 0x1.d178eep-12, \
+        -0x1.cae9a4p-7, 0x1.2166ccp-3, -0x1.518a36p-1, 0x1.41e334p+0,
 
 /*
  * Gamma(x) for x in [2, 3] = G(x - 5/2), its constant term to twice the
@@ -79,11 +77,10 @@
  * relative error 2^-32.9
  */
 #define TG_N 10
-#define TG_COEF_LIST                                                              \
-    float_f(0x1.544fa6p+0), float_f(0x1.a7dee8p-25), float_f(0x1.de9586p-1),      \
-        float_f(0x1.4f224ep-1), float_f(0x1.03f6cep-2), float_f(0x1.c13812p-4),   \
-        float_f(0x1.d0ad6ep-6), float_f(0x1.54c1e8p-7), float_f(0x1.a47c82p-10),  \
-        float_f(0x1.7bae02p-11), float_f(0x1.222a5p-18), float_f(0x1.d5606ap-14),
+#define TG_COEF_LIST                                                                           \
+    0x1.544fa6p+0, 0x1.a7dee8p-25, 0x1.de9586p-1, 0x1.4f224ep-1, 0x1.03f6cep-2, 0x1.c13812p-4, \
+        0x1.d0ad6ep-6, 0x1.54c1e8p-7, 0x1.a47c82p-10, 0x1.7bae02p-11, 0x1.222a5p-18,           \
+        0x1.d5606ap-14,
 
 /* With double in hardware, evaluate in double */
 /* evaluated in double */

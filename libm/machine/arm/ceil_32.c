@@ -1,4 +1,4 @@
-/* sf_ceil.c -- define ceilf
+/* ceil_32.c -- define ceilf
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without

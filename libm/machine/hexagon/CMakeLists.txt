@@ -36,8 +36,8 @@
 picolibc_sources(
   sqrt_64.c
   sqrt_32.c
-  sf_fma.c
-  s_fma.c
+  fma_32.c
+  fma_64.c
   fmin_64.c
   fmin_32.c
   fmax_64.c

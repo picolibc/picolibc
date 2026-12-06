@@ -36,11 +36,10 @@
 #include "exp_core_inc.h"
 
 /*
- * Below 1/2, the polynomial sinh_poly in the per-format file. Then
- * (exp(|x|) - exp(-|x|)) / 2 as pairs, with exp(-|x|) the corrected
- * reciprocal of exp(|x|) where division is in hardware, else sharing
- * the reduction, until exp(-|x|) no longer matters, then
- * exp(|x|) / 2.
+ * polynomial below 1/2, then (exp(|x|) - exp(-|x|)) / 2. Past (p + 6)
+ * ln(2) / 2, with EXP_LN2_LOW <= ln(2), e^-|x| is below 2^-(p + 5)
+ * e^|x| and is dropped; past (FLOAT_MAX_EXP + 1) ln(2) + 1 the result
+ * overflows, and exp_scale catches the overflows below that
  */
 float_t
 name(sinh)(float_t x)
@@ -60,7 +59,7 @@ name(sinh)(float_t x)
     }
     if (!islessequal(ax, (float_t)(FLOAT_MANT_DIG + 6) * (EXP_LN2_LOW * float_f(0.5)))) {
         if (isnan(x))
-            return x + x;
+            return clang_barrier_nan(x) + x;
         if (ax > (float_t)(FLOAT_MAX_EXP + 1) * EXP_LN2 + float_f(1.0))
             return isinf(x) ? x : kernel(__math_oflow)(sign);
         e = exp_ff(ax, &k);

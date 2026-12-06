@@ -35,7 +35,7 @@
 
 #define _ISOC23_SOURCE
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -59,9 +59,8 @@ name(cospi)(float_t x)
         return kernel(__math_invalid)(x);
 
     /*
-     * cos(pi (k/2 + r)) is cos, -sin, -cos, sin (pi r) for k mod 4;
-     * using |x| keeps cospi(x) the same as cospi(-x) in all rounding
-     * modes
+     * cos, -sin, -cos, sin (pi r) for k mod 4; using |x| keeps
+     * cospi(-x) equal to cospi(x) in all rounding modes
      */
     k = pi_reduce(ax, &r);
     if (r == 0 && (k & 1))

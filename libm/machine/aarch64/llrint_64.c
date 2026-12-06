@@ -1,4 +1,4 @@
-/* s_llrint.c -- define llrint
+/* llrint_64.c -- define llrint
    Copyright (c) 2011, 2012 ARM Ltd.  All rights reserved.
 
    Redistribution and use in source and binary forms, with or without
@@ -32,10 +32,10 @@ llrint(double x)
 {
     long long int result;
     double        temp;
-    __asm__("frintx\t%d1, %d2\n\t"
-            "fcvtzs\t%x0, %d1"
-            : "=r"(result), "=w"(temp)
-            : "w"(x));
+    __asm__ __volatile__("frintx\t%d1, %d2\n\t"
+                         "fcvtzs\t%x0, %d1"
+                         : "=r"(result), "=w"(temp)
+                         : "w"(x));
     return result;
 }
 

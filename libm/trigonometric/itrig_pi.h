@@ -34,10 +34,8 @@
  */
 
 /*
- * asin, acos, atan and atan2 include this to build either themselves
- * or, with ITRIG_PI_SCALE, asinpi, acospi, atanpi and atan2pi: the
- * result as hi + lo, or (hi + lo) / pi rounded once, in a pair or, for
- * the float code with double hardware, in double
+ * with ITRIG_PI_SCALE, build asinpi, acospi, atanpi and atan2pi,
+ * dividing the result by pi before rounding
  */
 #ifndef _ITRIG_PI_H_
 #define _ITRIG_PI_H_
@@ -88,13 +86,13 @@ itrig_inv_pi(float_t h, float_t l)
 #define ITRIG_NAME(f)                 name(f)
 #define ITRIG_RET(h, l)               ((h) + (l))
 #define ITRIG_RET_D(d)                ((float_t)(d))
-#define ITRIG_PI_TIMES(k, pihi, pilo) ((float_t)(k) * (pihi) + (float_t)(k) * (pilo))
+#define ITRIG_PI_TIMES(k, pihi, pilo) f_nudge((float_t)(k) * (pihi), (float_t)(k) * (pilo))
 #endif
 
 #if FLOAT_LEN == 32 && defined(__FLOAT_MATH_FIXED) && defined(ITRIG_PI_SCALE)
 /*
- * v 2^e / pi for the fixed point kernels: the high 64 bits of v times
- * 1/pi as Q64, short of the low products, an error of at most 3 in v
+ * v 2^e / pi for the fixed point kernels, error at most 3 in v; ch:cl
+ * is 2^64/pi rounded to nearest
  */
 static __always_inline float
 itrig_fixed_inv_pi(uint64_t v, int e, uint32_t sign)

@@ -34,7 +34,7 @@
  */
 
 #define WANT_FLOAT32
-#include "math_two.h"
+#include "local-libm.h"
 
 #if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
     && __SIZEOF_DOUBLE__ == 8
@@ -43,7 +43,7 @@
 
 #include "exp_dbl_inc.h"
 
-/* t / (t + 2) with t = expm1(2|x|), evaluated in double, until the result is 1, from 16 on */
+/* t / (t + 2) with t = expm1(2|x|), in double */
 float_t
 name(tanh)(float_t x)
 {
@@ -55,11 +55,11 @@ name(tanh)(float_t x)
         float_t r;
 
         if (ix > 0x7f800000)
-            return x + x;
-        r = float_f(1.0) - FLOAT_MIN;
+            return clang_barrier_nan(x) + x;
+        r = f_nudge(float_f(1.0), -FLOAT_MIN);
         return sign ? -r : r;
     }
-    if (ix < 0x39800000) { /* |x| < 2^-12: x - x^3/3, raising underflow in float */
+    if (ix < 0x39800000) { /* |x| < 2^-12, x - x^3/3 raises underflow */
         if (ix == 0)
             return x;
         return x - x * (x * x) * float_f(0x1.555556p-2);

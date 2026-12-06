@@ -50,27 +50,160 @@ __math_shl64(int64_t a, int s)
     return (int64_t)((uint64_t)a << s);
 }
 
+/* (a * b) >> 32 */
+static __always_inline uint32_t
+__mulhi32(uint32_t a, uint32_t b)
+{
+    return (uint32_t)(((uint64_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for signed a and b */
+static __always_inline int32_t
+__smulhi32(int32_t a, int32_t b)
+{
+    return (int32_t)(((int64_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for signed a and unsigned b */
+static __always_inline int32_t
+__sumulhi32(int32_t a, uint32_t b)
+{
+    return (int32_t)(((int64_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for signed 64-bit a and unsigned 32-bit b */
+static __always_inline int64_t
+__smul64x32(int64_t a, uint32_t b)
+{
+    return (int64_t)(a >> 32) * b + (int64_t)(((uint64_t)(uint32_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for signed 64-bit a and signed 32-bit b */
+static __always_inline int64_t
+__smul64x32s(int64_t a, int32_t b)
+{
+    return (a >> 32) * b + (((int64_t)(uint32_t)a * b) >> 32);
+}
+
+/* (a * b) >> 32 for unsigned 64-bit a and 32-bit b */
+static __always_inline uint64_t
+__umul64x32hi(uint64_t a, uint32_t b)
+{
+    return (a >> 32) * b + (((a & 0xffffffff) * b) >> 32);
+}
+
+/*
+ * Targets without a 32x32 → 64-bit multiply instruction: Thumb-1 code
+ * (Cortex-M0, M0+ and M23, and older cores in Thumb state), RISC-V
+ * without M or Zmmul, AVR, MSP430, and m68k other than the 68020, 68030,
+ * 68040 and CPU32
+ */
+#if (defined(__thumb__) && !defined(__thumb2__))                                                  \
+    || (defined(__riscv) && !defined(__riscv_mul) && !defined(__riscv_zmmul)) || defined(__AVR__) \
+    || defined(__MSP430__)                                                                        \
+    || (defined(__m68k__) && !defined(__mc68020__) && !defined(__mc68030__)                       \
+        && !defined(__mc68040__))
+#define __MATH_NO_MUL32X64
+#endif
+
+/*
+ * Without that multiply, (a * b) >> 64 is a long sequence of calls or
+ * partial products, so when optimizing for size, or always on 16-bit
+ * MSP430, keep it and __smulhi64 out of line, in support/mulhi64.c
+ */
+#if defined(__MATH_NO_MUL32X64)                                                                 \
+    && (defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__) || defined(__MSP430__))
+#define __MATH_MUL_OUT_OF_LINE
+#endif
+
+#ifdef __MATH_MUL_OUT_OF_LINE
+HIDDEN uint64_t __mulhi64(uint64_t a, uint64_t b);
+HIDDEN int64_t  __smulhi64(int64_t a, int64_t b);
+#define __math_mul_inline HIDDEN
+#else
+#define __math_mul_inline static __always_inline
+#endif
+
+#if !defined(__MATH_MUL_OUT_OF_LINE) || defined(__MATH_MUL_DEFINE)
+
+/* (a * b) >> 64 */
+__math_mul_inline uint64_t
+__mulhi64(uint64_t a, uint64_t b)
+{
+#ifdef __SIZEOF_INT128__
+    return (uint64_t)(((unsigned __int128)a * b) >> 64);
+#else
+    uint32_t ah = a >> 32, al = (uint32_t)a, bh = b >> 32, bl = (uint32_t)b;
+    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
+    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
+
+    return (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
+#endif
+}
+
+/* (a * b) >> 64 for signed a and b */
+__math_mul_inline int64_t
+__smulhi64(int64_t a, int64_t b)
+{
+    uint64_t h = __mulhi64((uint64_t)a, (uint64_t)b);
+
+    if (a < 0)
+        h -= (uint64_t)b;
+    if (b < 0)
+        h -= (uint64_t)a;
+    return (int64_t)h;
+}
+#endif
+
+/* (a * b) >> 64 for a signed a below 2^31 in magnitude, within 1 */
+static __always_inline int64_t
+__smulhi32x64(int64_t a, uint64_t b)
+{
+    return ((int64_t)(int32_t)a * (uint32_t)(b >> 32)) >> 32;
+}
+
+/* (a * b) >> 64 for signed a and unsigned b */
+static __always_inline int64_t
+__smulhi64u(int64_t a, uint64_t b)
+{
+    uint64_t h = __mulhi64((uint64_t)a, b);
+
+    if (a < 0)
+        h -= b;
+    return (int64_t)h;
+}
+
+/* 1/√a in Q15 at the middle of each eighth of [1, 4), in rsqrt_tab.c */
+extern const uint16_t __math_rsqrt_tab[24] HIDDEN;
+
+/*
+ * 1/√(a / 2³⁰) as Q31, good to 29 bits, for a in [2³⁰, 2³²): the table
+ * value and three Newton steps r = r (3 - a r²) / 2
+ */
+static __always_inline uint32_t
+__math_rsqrt32(uint32_t a)
+{
+    uint32_t r = (uint32_t)__math_rsqrt_tab[(a >> 27) - 8] << 16;
+    int      i;
+
+    for (i = 0; i < 3; i++) {
+        uint32_t r2 = (uint32_t)(((uint64_t)r * r) >> 31);
+        uint32_t ar2 = (uint32_t)(((uint64_t)a * r2) >> 31);
+
+        r = (uint32_t)(((uint64_t)r * (0xc0000000u - ar2)) >> 31);
+    }
+    return r;
+}
+
 /* floor(sqrt(s)) for s in [2^62, 2^64) */
 static __always_inline uint32_t
 __math_isqrt64(uint64_t s)
 {
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
     /* from 1/sqrt(s / 2^62) to 29 bits */
     uint32_t aa = (uint32_t)(s >> 32);
-    uint32_t rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
+    uint32_t rr = __math_rsqrt32(aa);
     uint32_t q;
-    int      i;
 
-    for (i = 0; i < 3; i++) {
-        uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-        uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-
-        rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-    }
     q = (uint32_t)(((uint64_t)aa * rr) >> 30); /* about sqrt(s), in [2^31, 2^32) */
     /* correct q with the exact remainder */
     while ((uint64_t)q * q > s)
@@ -117,64 +250,6 @@ __math_cbrt_rsqrt3(uint32_t u, int r)
     && __SIZEOF_DOUBLE__ == 8
 #define __FLOAT_MATH_FIXED
 
-/* (a * b) >> 32 */
-static __always_inline uint32_t
-__mulhi32(uint32_t a, uint32_t b)
-{
-    return (uint32_t)(((uint64_t)a * b) >> 32);
-}
-
-/*
- * 2^(t / 2^32) as m 2^(*kp - 30), m in [2^30, 2^31). With 2^(j/32)
- * from the table and the Taylor polynomial for 2^r - 1, r < 1/32, m
- * is within 2^-29 relative.
- */
-static __always_inline uint32_t
-__math_exp2f_mant(int64_t t, int32_t *kp)
-{
-    uint32_t              f = (uint32_t)t;
-    /* 2^(j/32) as Q30 */
-    static const uint32_t exp2_q30[32]
-        = { 0x40000000, 0x4166c34c, 0x42d561b4, 0x444c0740, 0x45cae0f2, 0x47521cc6, 0x48e1e9ba,
-            0x4a7a77d4, 0x4c1bf829, 0x4dc69cdd, 0x4f7a9930, 0x51382182, 0x52ff6b55, 0x54d0ad5a,
-            0x56ac1f75, 0x5891fac1, 0x5a82799a, 0x5c7dd7a4, 0x5e8451d0, 0x60962665, 0x62b39509,
-            0x64dcdec3, 0x6712460b, 0x69540ec9, 0x6ba27e65, 0x6dfddbcc, 0x70666f76, 0x72dc8374,
-            0x75606374, 0x77f25cce, 0x7a92be8b, 0x7d41d96e };
-    uint32_t r = f & 0x07ffffff;
-    uint32_t c = exp2_q30[f >> 27];
-    uint32_t p;
-
-    /* (ln 2)^n / n! as Q32 */
-    p = 0x0e35846cU + __mulhi32(0x0276556eU, r);
-    p = 0x3d7f7bffU + __mulhi32(p, r);
-    p = 0xb17217f8U + __mulhi32(p, r);
-    p = __mulhi32(p, r);
-    /* m = 2^(f / 2^32) as Q30, in [2^30, 2^31) */
-    *kp = (int32_t)(t >> 32);
-    return c + __mulhi32(c, p);
-}
-
-/*
- * 2^(t / 2^32) as a float, rounded to nearest, for t from -150 * 2^32
- * to 128 * 2^32
- */
-static __always_inline float
-__math_exp2f_q32(int64_t t)
-{
-    int32_t  k;
-    uint32_t m = __math_exp2f_mant(t, &k);
-    int      s;
-
-    if (k >= -126)
-        return asfloat(((uint32_t)(k + 126) << 23) + ((m + 0x40) >> 7));
-    /* Subnormal result */
-    s = 7 - 126 - k;
-    m = s > 31 ? 0 : (m + ((uint32_t)1 << (s - 1))) >> s;
-    if (m == 0)
-        return __math_uflowf(0);
-    return asfloat(m);
-}
-
 /*
  * The float with bits ix times c, which is scaled by 2^(62 - sh), as
  * Q32, for |x c| < 2^31
@@ -190,27 +265,6 @@ __math_mulf_q32(uint32_t ix, uint64_t c, int sh)
 
     return (ix >> 31) ? -t : t;
 }
-/* (a * b) >> 32 for signed a and b */
-static __always_inline int32_t
-__smulhi32(int32_t a, int32_t b)
-{
-    return (int32_t)(((int64_t)a * b) >> 32);
-}
-
-/* (a * b) >> 32 for signed 64-bit a and unsigned 32-bit b */
-static __always_inline int64_t
-__smul64x32(int64_t a, uint32_t b)
-{
-    return (int64_t)(a >> 32) * b + (int64_t)(((uint64_t)(uint32_t)a * b) >> 32);
-}
-
-/* (a * b) >> 32 for unsigned 64-bit a and 32-bit b */
-static __always_inline uint64_t
-__umul64x32hi(uint64_t a, uint32_t b)
-{
-    return (a >> 32) * b + (((a & 0xffffffff) * b) >> 32);
-}
-
 /* The float nearest a * 2^e, with sign, for non-zero a */
 static __always_inline float
 __math_u64_to_float(uint64_t a, int e, uint32_t sign)
@@ -232,7 +286,7 @@ __math_i64_to_float(int64_t v, int e)
     return __math_u64_to_float(v < 0 ? -(uint64_t)v : (uint64_t)v, e, v < 0 ? 0x80000000 : 0);
 }
 
-/* log_b(m 2^(e - 31)), m in [2^31, 2^32), in sf_log.c */
+/* log_b(m 2^(e - 31)), m in [2^31, 2^32), in log_32_fixed.c */
 HIDDEN float   __math_logf_core(uint32_t m, int e, uint32_t k, uint32_t g);
 
 /* ln(m 2^(e - 63)), m in [2^63, 2^64), as v 2^*re, in log_32_fixed.c */
@@ -264,295 +318,7 @@ __math_logf_fixed(float x, uint32_t k, uint32_t g)
     }
     return __math_logf_core(((ix & 0x007fffff) | 0x00800000) << 8, e, k, g);
 }
-extern int __rem_pio2f_fixed(float x, int64_t *r);
 
-/* (a * b) >> 32 for signed a and unsigned b */
-static __always_inline int32_t
-__sumulhi32(int32_t a, uint32_t b)
-{
-    return (int32_t)(((int64_t)a * b) >> 32);
-}
-
-/*
- * sin(x), or cos(x) when cosine is 1. Reduce x to r = x - n pi/2,
- * |r| <= pi/4, as 2.61 fixed point and evaluate the Taylor series of
- * sin(r) / r - 1 or cos(r) - 1 in w = r^2 as 0.32 fixed point. Keeping
- * r normalized for sin, the error before rounding is under 2^-30
- * relative.
- */
-static __always_inline float
-__math_sinf_fixed(float x, int cosine)
-{
-    uint32_t ix = asuint(x);
-    uint32_t ax = ix & 0x7fffffff;
-    uint32_t u, w, sign;
-    int64_t  r;
-    uint64_t a;
-    int32_t  p;
-    int      n;
-
-    if (ax >= 0x7f800000) {
-        if (ax == 0x7f800000)
-            return __math_invalidf(x);
-        return __math_quietf(x);
-    }
-    if (ax < 0x39800000) /* |x| < 2^-12 */
-        return cosine ? 1.0f : x;
-    if (ax < 0x3f490fdb) { /* |x| < pi/4 */
-        int e = (int)(ax >> 23) - 127;
-
-        r = (int64_t)(((ax & 0x7fffff) | 0x800000)) << (e + 38);
-        if (ix >> 31)
-            r = -r;
-        n = 0;
-    } else {
-        n = __rem_pio2f_fixed(x, &r);
-    }
-    n += cosine;
-    sign = (uint32_t)(n & 2) << 30;
-    a = r < 0 ? -(uint64_t)r : (uint64_t)r;
-    u = (uint32_t)(a >> 29); /* |r| as 0.32 */
-    w = __mulhi32(u, u);
-    if (n & 1) {
-        /* cos(r) - 1 */
-        p = -1184;
-        p = 106522 + __sumulhi32(p, w);
-        p = -5965232 + __sumulhi32(p, w);
-        p = 178956971 + __sumulhi32(p, w);
-        p = (int32_t)0x80000000 + __sumulhi32(p, w);
-        p = __sumulhi32(p, w);
-        return __math_u64_to_float(((uint64_t)1 << 32) + (int64_t)p, -32, sign);
-    }
-    /* sin(r) / r - 1 */
-    p = -108;
-    p = 11836 + __sumulhi32(p, w);
-    p = -852176 + __sumulhi32(p, w);
-    p = 35791394 + __sumulhi32(p, w);
-    p = -715827883 + __sumulhi32(p, w);
-    p = __sumulhi32(p, w);
-    a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
-    if (r < 0)
-        sign ^= 0x80000000;
-    return __math_u64_to_float(a, -61, sign);
-}
-
-/* sinf(x) and cosf(x), sharing the reduction */
-static __always_inline void
-__math_sincosf_fixed(float x, float *sinx, float *cosx)
-{
-    uint32_t ix = asuint(x);
-    uint32_t ax = ix & 0x7fffffff;
-    uint32_t u, w, sign, ss, sc, rs;
-    int64_t  r;
-    uint64_t a;
-    int32_t  p;
-    int      n;
-    float    c, sn;
-
-    if (ax >= 0x7f800000) {
-        *sinx = *cosx = ax == 0x7f800000 ? __math_invalidf(x) : __math_quietf(x);
-        return;
-    }
-    if (ax < 0x39800000) { /* |x| < 2^-12 */
-        *sinx = x;
-        *cosx = 1.0f;
-        return;
-    }
-    if (ax < 0x3f490fdb) { /* |x| < pi/4 */
-        int e = (int)(ax >> 23) - 127;
-
-        r = (int64_t)(((ax & 0x7fffff) | 0x800000)) << (e + 38);
-        if (ix >> 31)
-            r = -r;
-        n = 0;
-    } else {
-        n = __rem_pio2f_fixed(x, &r);
-    }
-    a = r < 0 ? -(uint64_t)r : (uint64_t)r;
-    rs = r < 0 ? 0x80000000 : 0;
-    u = (uint32_t)(a >> 29); /* |r| as 0.32 */
-    w = __mulhi32(u, u);
-    /* cos(r) - 1 */
-    p = -1184;
-    p = 106522 + __sumulhi32(p, w);
-    p = -5965232 + __sumulhi32(p, w);
-    p = 178956971 + __sumulhi32(p, w);
-    p = (int32_t)0x80000000 + __sumulhi32(p, w);
-    p = __sumulhi32(p, w);
-    c = __math_u64_to_float(((uint64_t)1 << 32) + (int64_t)p, -32, 0);
-    /* sin(r) / r - 1 */
-    p = -108;
-    p = 11836 + __sumulhi32(p, w);
-    p = -852176 + __sumulhi32(p, w);
-    p = 35791394 + __sumulhi32(p, w);
-    p = -715827883 + __sumulhi32(p, w);
-    p = __sumulhi32(p, w);
-    a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
-    sn = __math_u64_to_float(a, -61, 0);
-    /* sin is +-sn for even n, +-c for odd n; cos is sin shifted by one */
-    sign = (uint32_t)(n & 2) << 30;
-    ss = (n & 1) ? asuint(c) ^ sign : asuint(sn) ^ sign ^ rs;
-    n++;
-    sign = (uint32_t)(n & 2) << 30;
-    sc = (n & 1) ? asuint(c) ^ sign : asuint(sn) ^ sign ^ rs;
-    *sinx = asfloat(ss);
-    *cosx = asfloat(sc);
-}
-/*
- * atan2(y, x) given the bits ay and ax of |y| and |x|, finite and not
- * zero, whether x is negative and the sign bit of y. Divide the smaller
- * by the larger with the 32-bit divide, eight bits at a time, giving t
- * in [0, 1], then compute atan(t) = t (1 + g(t^2)) with a degree 12
- * polynomial g fitted to Chebyshev nodes, and add pi/2 or pi as needed
- * in fixed point. The error before rounding is under 2^-30 relative.
- */
-static __always_inline float
-__math_atan2f_fixed(uint32_t ay, uint32_t ax, uint32_t xneg, uint32_t ysign)
-{
-    /* atan(t) / t - 1 = t^2 (c0 + c1 t^2 + ...), as Q32 */
-    static const int32_t atan_p[12]
-        = { -1431655751, 858992615, -613547352, 476984302, -388743386, 322218389,
-            -259353693,  188561404, -112835573, 49831612,  -14007981,  1847545 };
-    int      sw = 0, ea, eb, d, i;
-    uint32_t ma, mb, r, q, s, t;
-    int32_t  p;
-    uint64_t v;
-
-    if (ay > ax) {
-        uint32_t tmp = ay;
-        ay = ax;
-        ax = tmp;
-        sw = 1;
-    }
-    /* ay <= ax: mantissas and exponents */
-    if (ay < 0x00800000) {
-        int sh = (int)stdc_leading_zeros(ay) - 8;
-        ma = ay << sh;
-        ea = 1 - sh;
-    } else {
-        ma = (ay & 0x7fffff) | 0x800000;
-        ea = (int)(ay >> 23);
-    }
-    if (ax < 0x00800000) {
-        int sh = (int)stdc_leading_zeros(ax) - 8;
-        mb = ax << sh;
-        eb = 1 - sh;
-    } else {
-        mb = (ax & 0x7fffff) | 0x800000;
-        eb = (int)(ax >> 23);
-    }
-    d = eb - ea;
-    /* q = ma 2^31 / mb, in (2^30, 2^32) */
-    r = ma;
-    q = 0;
-    for (i = 0; i < 4; i++) {
-        uint32_t qd;
-
-        r <<= i ? 8 : 7;
-        qd = r / mb;
-        r -= qd * mb;
-        q = (q << 8) | qd;
-    }
-    /* t = q 2^(-31 - d); s = t^2 as Q31 */
-    t = d >= 32 ? 0 : q >> d;
-    v = ((uint64_t)t * t) >> 30;
-    s = v > 0xffffffff ? 0xffffffff : (uint32_t)v; /* t^2 as Q32 */
-    /* atan(t) = t (1 + g(t^2)) */
-    p = atan_p[11];
-    for (i = 10; i >= 0; i--)
-        p = atan_p[i] + (int32_t)(((int64_t)p * s) >> 32);
-    p = (int32_t)(((int64_t)p * s) >> 32);
-    /* q (1 + p) as Q31 relative to q */
-    v = ((uint64_t)q << 31) + (uint64_t)(((int64_t)q * p) >> 1);
-    if (!sw && !xneg) {
-        int e = -62 - d;
-
-        if (e + 63 - (int)stdc_leading_zeros(v) >= -126)
-            return __math_u64_to_float(v, e, ysign);
-        /* Subnormal result, in units of 2^-149 */
-        e = -149 - e;
-        v = e > 64 ? 0 : e == 64 ? v >> 63 : (v >> e) + ((v >> (e - 1)) & 1);
-        if (v == 0)
-            return __math_uflowf(ysign != 0);
-        return asfloat(ysign | (uint32_t)v);
-    }
-    /* As Q62 */
-    v = d >= 64 ? 0 : v >> d;
-    if (sw)
-        v = 0x6487ed5110b4611aULL - v;
-    if (xneg)
-        v = 0xc90fdaa22168c235ULL - v;
-    return __math_u64_to_float(v, -62, ysign);
-}
-/*
- * asin(x), or acos(x) when acos is 1, for the bits of x. For |x| < 1/2,
- * asin(x) = x (1 + g(4 x^2)); otherwise asin(|x|) = pi/2 - 2 asin(w),
- * w = sqrt(z), z = (1 - |x|) / 2 exactly, with asin(w) = w (1 + g(4 z)).
- * g is a degree 7 polynomial fitted to Chebyshev nodes to 2^-35, and
- * sqrt uses Newton's method on 1/sqrt. For 2^-12 <= |x| < 1.
- */
-static __always_inline float
-__math_asinf_fixed(uint32_t ix, int acos)
-{
-    /* asin(sqrt(s/4)) / sqrt(s/4) - 1 = s (c1 + c2 s + ...), as Q32 */
-    static const uint32_t asin_c[7] = { 178956979, 20132497, 2997195, 504930, 103550, 7646, 9142 };
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
-    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    uint32_t m = (ax & 0x7fffff) | 0x800000, s, p;
-    uint64_t a64, v;
-    int      e = (int)(ax >> 23) - 127, i;
-
-    if (ax < 0x3f000000) {
-        /* s = 4 x^2 as Q32 */
-        s = 12 - 2 * e >= 64 ? 0 : (uint32_t)(((uint64_t)m * m) >> (12 - 2 * e));
-        p = asin_c[6];
-        for (i = 5; i >= 0; i--)
-            p = asin_c[i] + (uint32_t)(((uint64_t)p * s) >> 32);
-        p = (uint32_t)(((uint64_t)p * s) >> 32);
-        /* asin(x) = x (1 + p) = a64 2^(e - 55) */
-        a64 = ((uint64_t)m << 32) + (uint64_t)m * p;
-        if (!acos)
-            return __math_u64_to_float(a64, e - 55, sign);
-        v = e + 7 >= 0 ? a64 << (e + 7) : a64 >> -(e + 7);
-        v = sign ? 0x6487ed5110b4611aULL + v : 0x6487ed5110b4611aULL - v;
-        return __math_u64_to_float(v, -62, 0);
-    }
-    {
-        uint32_t n = 0x1000000 - m; /* z = n 2^-25 */
-        int      k = (int)stdc_leading_zeros(n), h;
-        uint32_t aa, rr, sq;
-
-        s = n >= 0x800000 ? 0xffffffff : n << 9; /* 4 z as Q32 */
-        if ((5 - k) & 1)
-            k--;
-        aa = n << k; /* a in [2^30, 2^32), z = a 2^(5 - k - 30) */
-        h = (5 - k) / 2;
-        rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
-        for (i = 0; i < 3; i++) {
-            uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-            uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-            rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-        }
-        sq = (uint32_t)(((uint64_t)aa * rr) >> 31); /* sqrt(a / 2^30) as Q30 */
-        p = asin_c[6];
-        for (i = 5; i >= 0; i--)
-            p = asin_c[i] + (uint32_t)(((uint64_t)p * s) >> 32);
-        p = (uint32_t)(((uint64_t)p * s) >> 32);
-        /* asin(w) = a64 2^(h - 62) */
-        a64 = ((uint64_t)sq << 32) + (uint64_t)sq * p;
-        if (acos && !sign)
-            return __math_u64_to_float(a64, h - 61, 0);
-        /* 2 asin(w) as Q62 */
-        v = a64 >> -(h + 1);
-        if (acos)
-            return __math_u64_to_float(0xc90fdaa22168c235ULL - v, -62, 0);
-        return __math_u64_to_float(0x6487ed5110b4611aULL - v, -62, sign);
-    }
-}
 /* 2^63 / d for d in [2^31, 2^32), within 2^-30 relative, as Q31 of 1/d' */
 static __always_inline uint32_t
 __recip32(uint32_t d)
@@ -573,16 +339,24 @@ __recip32(uint32_t d)
 }
 
 /*
- * atanhf(x) for |x| in [2^-12, 1). Below 1/4, x (1 + s/3 + ... +
- * s^6/13) with s = x^2; otherwise ln((1 + x) / (1 - x)) / 2 with the
+ * atanhf(x) for |x| in [2^-12, 1). Below 1/4, x (1 + p) from a
+ * polynomial in s = x^2; otherwise ln((1 + x) / (1 - x)) / 2 with the
  * quotient to 32 bits, from the logf core with base e^2
  */
 static __always_inline float
 __math_atanhf_fixed(uint32_t ix)
 {
-    /* 1 / (2n + 1) as Q32, n from 6 down to 1 */
-    static const uint32_t atanh_c[6]
-        = { 0x13b13b14, 0x1745d174, 0x1c71c71c, 0x24924925, 0x33333333, 0x55555555 };
+    /*
+     * atanh(x)/x − 1 in s = x² ≤ 2^-4, as Q32, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-4];
+     *   f = atanh(sqrt(x)) / sqrt(x) - 1;
+     *   p = fpminimax(f, [|1,...,5|], [|32,32,32,32,32|], I, fixed, absolute);
+     *   for i from 5 to 1 by -1 do print(round(coeff(p, i) * 2^32, 300, RN));
+     */
+    static const uint32_t atanh_c[5]
+        = { 458335748U, 472379734U, 613720981U, 858991321U, 1431655775U };
     uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
     uint32_t m = (ax & 0x7fffff) | 0x800000, a, b, q;
     int      e = (int)(ax >> 23) - 127, la, lb, i;
@@ -593,7 +367,7 @@ __math_atanhf_fixed(uint32_t ix)
         uint32_t s = __mulhi32(xx, xx);
         uint32_t p = atanh_c[0];
 
-        for (i = 1; i < 6; i++)
+        for (i = 1; i < 5; i++)
             p = atanh_c[i] + __mulhi32(p, s);
         p = __mulhi32(p, s);
         return __math_u64_to_float(((uint64_t)m << 32) + (uint64_t)m * p, e - 55, sign);
@@ -614,71 +388,6 @@ __math_atanhf_fixed(uint32_t ix)
     return __math_logf_core(q, lb - la, 0x58b90bfc, 0x40000000);
 }
 
-/*
- * tan(x): reduce as for sinf and cosf, then tan(r) = sin(r) / cos(r)
- * or -cos(r) / sin(r) for odd n, dividing with a 32-bit reciprocal
- */
-static __always_inline float
-__math_tanf_fixed(float x)
-{
-    uint32_t ix = asuint(x);
-    uint32_t ax = ix & 0x7fffffff;
-    uint32_t u, w, sign, c, sn, rc;
-    int64_t  r;
-    uint64_t a;
-    int32_t  p;
-    int      n, lz;
-
-    if (ax >= 0x7f800000) {
-        if (ax == 0x7f800000)
-            return __math_invalidf(x);
-        return __math_quietf(x);
-    }
-    if (ax < 0x39800000) /* |x| < 2^-12 */
-        return x;
-    if (ax < 0x3f490fdb) { /* |x| < pi/4 */
-        int e = (int)(ax >> 23) - 127;
-
-        r = (int64_t)(((ax & 0x7fffff) | 0x800000)) << (e + 38);
-        if (ix >> 31)
-            r = -r;
-        n = 0;
-    } else {
-        n = __rem_pio2f_fixed(x, &r);
-    }
-    sign = r < 0 ? 0x80000000 : 0;
-    a = r < 0 ? -(uint64_t)r : (uint64_t)r;
-    u = (uint32_t)(a >> 29); /* |r| as 0.32 */
-    w = __mulhi32(u, u);
-    /* cos(r) as 1.31 */
-    p = -1184;
-    p = 106522 + __sumulhi32(p, w);
-    p = -5965232 + __sumulhi32(p, w);
-    p = 178956971 + __sumulhi32(p, w);
-    p = (int32_t)0x80000000 + __sumulhi32(p, w);
-    p = __sumulhi32(p, w);
-    c = 0x80000000U + (uint32_t)(p >> 1); /* in [2^30.5, 2^31] */
-    /* sin(r) / r - 1 */
-    p = -108;
-    p = 11836 + __sumulhi32(p, w);
-    p = -852176 + __sumulhi32(p, w);
-    p = 35791394 + __sumulhi32(p, w);
-    p = -715827883 + __sumulhi32(p, w);
-    p = __sumulhi32(p, w);
-    /* |sin(r)| = a (1 + p) as 2.61, normalized to 32 bits */
-    a += __smul64x32((int64_t)a, (uint32_t)p) - (p < 0 ? (int64_t)a : 0);
-    lz = (int)stdc_leading_zeros(a);
-    sn = (uint32_t)((a << lz) >> 32); /* sin = sn 2^(32 - lz - 61) */
-    if (n & 1) {
-        /* -cos / sin: c 2^-31 / (sn 2^(-29 - lz)), with 2^63 / sn */
-        rc = __recip32(sn);
-        sign ^= 0x80000000;
-        return __math_u64_to_float((uint64_t)c * rc, lz - 65, sign);
-    }
-    /* sin / cos: sn 2^(-29 - lz) / (c 2^-31), with 2^63 / (2 c) */
-    rc = __recip32(c >= 0x80000000U ? 0xffffffffU : c << 1);
-    return __math_u64_to_float((uint64_t)sn * rc, -60 - lz, sign);
-}
 /*
  * hypot(x, y) for the bits of |x| and |y|, finite, |x| >= |y| > 0.
  * Sum the squares of the mantissas in 64 bits, take the integer square
@@ -768,21 +477,28 @@ __math_logf_sum(uint32_t m, uint32_t q, int e, int sh)
 }
 
 /*
- * asinhf(x) for |x| >= 2^-12. Below 1/4, x (1 + p) from the series in
+ * asinhf(x) for |x| >= 2^-12. Below 1/4, x (1 + p) from a polynomial in
  * s = x^2; up to 2^12, ln(|x| + sqrt(x^2 + 1)) with x^2 + 1 exact and
  * its square root to 32 bits; beyond, ln(2 |x|)
  */
 static __always_inline float
 __math_asinhf_fixed(uint32_t ix)
 {
-    /* (-1)^n (2n)! / (4^n (n!)^2 (2n + 1)) as Q31, n from 6 down to 1 */
-    static const int32_t asinh_c[6]
-        = { 37264778, -48043846, 65244729, -95869806, 161061274, -357913941 };
-    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    uint32_t m = (ax & 0x7fffff) | 0x800000;
-    int      e = (int)(ax >> 23) - 127, i, sh;
-    uint64_t n;
-    float    r;
+    /*
+     * asinh(x)/x − 1 in s = x² ≤ 2^-4, as Q31, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-4];
+     *   f = asinh(sqrt(x)) / sqrt(x) - 1;
+     *   p = fpminimax(f, [|1,...,4|], [|31,31,31,31|], I, fixed, absolute);
+     *   for i from 4 to 1 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     */
+    static const int32_t asinh_c[4] = { 58464942, -95522875, 161054183, -357913896 };
+    uint32_t             ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t             m = (ax & 0x7fffff) | 0x800000;
+    int                  e = (int)(ax >> 23) - 127, i, sh;
+    uint64_t             n;
+    float                r;
 
     if (e < -2) {
         /* x as Q32, s = x^2 as Q32 */
@@ -790,7 +506,7 @@ __math_asinhf_fixed(uint32_t ix)
         uint32_t s = __mulhi32(xx, xx);
         int32_t  p = asinh_c[0];
 
-        for (i = 1; i < 6; i++)
+        for (i = 1; i < 4; i++)
             p = asinh_c[i] + __sumulhi32(p, s);
         p = __sumulhi32(p, s);
         return __math_u64_to_float(((uint64_t)m << 31) + (uint64_t)((int64_t)m * p), e - 54, sign);
@@ -807,15 +523,23 @@ __math_asinhf_fixed(uint32_t ix)
 }
 
 /*
- * acoshf(x) for finite x > 1. Below 1 + 2^-5, sqrt(2d) (1 + p) from the
- * series in d = x - 1; up to 2^12, ln(x + sqrt(x^2 - 1)) with x^2 - 1
+ * acoshf(x) for finite x > 1. Below 1 + 2^-5, sqrt(2d) (1 + p) from a
+ * polynomial in d = x - 1; up to 2^12, ln(x + sqrt(x^2 - 1)) with x^2 - 1
  * exact and its square root to 32 bits; beyond, ln(2x)
  */
 static __always_inline float
 __math_acoshf_fixed(uint32_t ix)
 {
-    /* acosh(1 + d) / sqrt(2d) - 1 = d (b1 + b2 d + ...): b_n as Q31, n from 5 down to 1 */
-    static const int32_t acosh_c[5] = { -1501370, 4077796, -11983726, 40265318, -178956971 };
+    /*
+     * acosh(1 + d)/√(2d) − 1 for d ≤ 2^-5, as Q31, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-5];
+     *   f = acosh(1 + x) / sqrt(2 * x) - 1;
+     *   p = fpminimax(f, [|1,...,4|], [|31,31,31,31|], I, fixed, absolute);
+     *   for i from 4 to 1 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     */
+    static const int32_t acosh_c[4] = { 4020272, -11984322, 40265359, -178956971 };
     uint32_t             m = (ix & 0x7fffff) | 0x800000;
     int                  e = (int)(ix >> 23) - 127, i, sh;
     uint64_t             n;
@@ -828,7 +552,7 @@ __math_acoshf_fixed(uint32_t ix)
 
         sh = (int)stdc_leading_zeros((uint64_t)k) & ~1;
         q = __math_isqrt64((uint64_t)k << sh);
-        for (i = 1; i < 5; i++)
+        for (i = 1; i < 4; i++)
             p = acosh_c[i] + __sumulhi32(p, d);
         p = __sumulhi32(p, d);
         return __math_u64_to_float(((uint64_t)q << 31) + (uint64_t)((int64_t)q * p), -42 - sh / 2,
@@ -843,60 +567,29 @@ __math_acoshf_fixed(uint32_t ix)
     return __math_logf_core(m << 8, e + 1, 0xb17217f8, 0);
 }
 /*
- * expm1(x) for |x| < 18.7. For |x| < 1, x (1 + p(x)) from the Taylor
- * series of (e^x - 1) / x - 1 in 1.31 fixed point, keeping the relative
- * precision; otherwise e^x from the exp2f code as fixed point, minus 1.
- */
-static __always_inline float
-__math_expm1f_fixed(uint32_t ix)
-{
-    /* 1 / (n + 1)! as Q31, n from 12 down to 1 */
-    static const int32_t expm1_c[12] = {
-        0, 4, 54, 592, 5918, 53261, 426088, 2982616, 17895697, 89478485, 357913941, 1073741824
-    };
-    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    uint32_t m = (ax & 0x7fffff) | 0x800000;
-    int      e = (int)(ax >> 23) - 127, i;
-
-    if (e < 0) {
-        /* x as Q31 */
-        int32_t  xx = (int32_t)(e + 8 >= 0 ? m << (e + 8) : m >> -(e + 8));
-        int32_t  p = expm1_c[0];
-        uint64_t a;
-
-        if (sign)
-            xx = -xx;
-        for (i = 1; i < 12; i++)
-            p = expm1_c[i] + (int32_t)(((int64_t)p * xx) >> 31);
-        p = (int32_t)(((int64_t)p * xx) >> 31);
-        /* |x| (1 + p) */
-        a = ((uint64_t)m << 31) + (uint64_t)((int64_t)m * p);
-        return __math_u64_to_float(a, e - 54, sign);
-    }
-    {
-        int32_t  k;
-        uint32_t mm = __math_exp2f_mant(__math_mulf_q32(ix, 0x5c551d94ae0bf85eULL, 0), &k);
-        int64_t  v
-            = (int64_t)(k + 2 >= 0 ? (uint64_t)mm << (k + 2) : mm >> -(k + 2)) - ((int64_t)1 << 32);
-
-        return __math_u64_to_float(v < 0 ? (uint64_t)-v : (uint64_t)v, -32, v < 0 ? 0x80000000 : 0);
-    }
-}
-/*
  * log1p(x) for 2^-24 <= |x|, x > -1, finite. For |x| < 2^-5, x (1 + d)
- * from the series of log(1 + x) / x - 1 in 1.31 fixed point; otherwise
+ * from a polynomial for log(1 + x) / x - 1 in 1.31 fixed point; otherwise
  * 1 + x, exact in 25.39 fixed point, rounded to 32 bits for the logf
  * code.
  */
 static __always_inline float
 __math_logbp1f_fixed(uint32_t ix, uint32_t k, uint32_t g)
 {
-    /* (-1)^n / (n + 1) as Q31, n from 8 down to 1 */
-    static const int32_t log1p_c[8] = { 238609294, -268435456, 306783378, -357913941,
-                                        429496730, -536870912, 715827883, -1073741824 };
-    uint32_t             ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    uint32_t             m = (ax & 0x7fffff) | 0x800000;
-    int                  e = (int)(ax >> 23) - 127, i;
+    /*
+     * ln(1 + x)/x − 1 for |x| ≤ 2^-5, as Q31, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [-2^-5; 2^-5];
+     *   f = 0;
+     *   for n from 2 to 30 do f = f + (-1)^(n + 1) * x^(n - 1) / n;
+     *   p = fpminimax(f, [|1,...,6|], [|31,31,31,31,31,31|], I, fixed, absolute);
+     *   for i from 6 to 1 by -1 do print(round(coeff(p, i) * 2^31, 300, RN));
+     */
+    static const int32_t log1p_c[6]
+        = { 307821512, -358308014, 429495615, -536870777, 715827883, -1073741824 };
+    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
+    uint32_t m = (ax & 0x7fffff) | 0x800000;
+    int      e = (int)(ax >> 23) - 127, i;
 
     if (e < -5) {
         /* x as Q31 */
@@ -906,7 +599,7 @@ __math_logbp1f_fixed(uint32_t ix, uint32_t k, uint32_t g)
 
         if (sign)
             xx = -xx;
-        for (i = 1; i < 8; i++)
+        for (i = 1; i < 6; i++)
             p = log1p_c[i] + (int32_t)(((int64_t)p * xx) >> 31);
         p = (int32_t)(((int64_t)p * xx) >> 31);
         /* |x| (1 + p) */
@@ -947,45 +640,6 @@ static __always_inline float
 __math_log1pf_fixed(uint32_t ix)
 {
     return __math_logbp1f_fixed(ix, 0xb17217f8, 0);
-}
-/*
- * tanh(|x|) with x's sign, for 2^-12 <= |x| < 9. For |x| < 0.3, x (1 + p)
- * from the Taylor series of tanh(x) / x - 1 in x^2; otherwise
- * 1 - 2 / (e^(2|x|) + 1) with e^(2|x|) from the exp2f code and a 32-bit
- * reciprocal.
- */
-static __always_inline float
-__math_tanhf_fixed(uint32_t ix)
-{
-    /* tanh(x) / x - 1 = x^2 (c1 + c2 x^2 + ...), as Q32, from c6 down */
-    static const int32_t tanh_c[6]
-        = { 15428072, -38067307, 93928738, -231791886, 572662306, -1431655765 };
-    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    uint32_t m = (ax & 0x7fffff) | 0x800000;
-    int      e = (int)(ax >> 23) - 127, i, lz;
-
-    if (ax < 0x3e99999a) {
-        /* x as Q31, w = x^2 as Q32 */
-        uint32_t xx = e + 8 >= 0 ? m << (e + 8) : m >> -(e + 8);
-        uint32_t w = (uint32_t)(((uint64_t)xx * xx) >> 30);
-        int32_t  p = tanh_c[0];
-
-        for (i = 1; i < 6; i++)
-            p = tanh_c[i] + __sumulhi32(p, w);
-        p = __sumulhi32(p, w);
-        return __math_u64_to_float(((uint64_t)m << 32) + (uint64_t)((int64_t)m * p), e - 55, sign);
-    }
-    {
-        int32_t  k;
-        uint32_t mm = __math_exp2f_mant(__math_mulf_q32(ax, 0x5c551d94ae0bf85eULL, 0) * 2, &k);
-        /* d = e^(2|x|) + 1 as Q30, 2 / d as Q32 */
-        uint64_t d = ((uint64_t)mm << k) + (1ULL << 30);
-        uint32_t q;
-
-        lz = (int)stdc_leading_zeros(d) & 63;
-        q = __recip32((uint32_t)((d << lz) >> 32)) >> (32 - lz);
-        return __math_u64_to_float((1ULL << 32) - q, -32, sign);
-    }
 }
 /*
  * cbrt(x) for the bits of finite, non-zero x. Write |x| = a 2^(3q),
@@ -1046,46 +700,6 @@ __math_cbrtf_fixed(uint32_t ix)
         if (hi < ah)
             yy++;
         return asfloat(sign | ((((uint32_t)(q + 126)) << 23) + yy));
-    }
-}
-/*
- * sinh(x), or cosh(x) when cosh is 1, for 2^-12 <= |x| <= 89.4. For
- * sinh with |x| < 1, x (1 + p) from the Taylor series of sinh(x) / x - 1;
- * otherwise (e^|x| +- e^-|x|) / 2 with e^|x| from the exp2f code and
- * e^-|x| from a 32-bit reciprocal.
- */
-static __always_inline float
-__math_sinhf_fixed(uint32_t ix, int cosh)
-{
-    /* x^(2n) / (2n + 1)! as Q32, n from 6 down to 1 */
-    static const uint32_t sinh_c[6] = { 1, 108, 11836, 852176, 35791394, 715827883 };
-    uint32_t              ax = ix & 0x7fffffff, sign = cosh ? 0 : ix & 0x80000000;
-    uint32_t              m = (ax & 0x7fffff) | 0x800000;
-    int                   e = (int)(ax >> 23) - 127, i;
-    float                 r;
-
-    if (!cosh && e < 0) {
-        /* x as Q31, w = x^2 as Q32 */
-        uint32_t xx = e + 8 >= 0 ? m << (e + 8) : m >> -(e + 8);
-        uint32_t w = (uint32_t)(((uint64_t)xx * xx) >> 30);
-        uint32_t p = sinh_c[0];
-
-        for (i = 1; i < 6; i++)
-            p = sinh_c[i] + __mulhi32(p, w);
-        p = __mulhi32(p, w);
-        return __math_u64_to_float(((uint64_t)m << 32) + (uint64_t)m * p, e - 55, sign);
-    }
-    {
-        int32_t  k;
-        uint32_t mm = __math_exp2f_mant(__math_mulf_q32(ax, 0x5c551d94ae0bf85eULL, 0), &k);
-        /* e^-|x| in units of 2^(k - 30), from 2^62 / mm */
-        uint32_t rr = 2 + 2 * k >= 32 ? 0 : __recip32(mm << 1) >> (2 + 2 * k);
-        uint64_t s = cosh ? (uint64_t)mm + rr : (uint64_t)mm - rr;
-
-        r = __math_u64_to_float(s, k - 31, sign);
-        if ((asuint(r) & 0x7fffffff) >= 0x7f800000)
-            return __math_oflowf(sign != 0);
-        return r;
     }
 }
 /*
@@ -1198,92 +812,6 @@ __math_fmaf_fixed(float x, float y, float z)
     return __math_round_float(p, ep, sp, 0);
 }
 
-/* (a * b) >> 32 for signed 64-bit a and signed 32-bit b */
-static __always_inline int64_t
-__smul64x32s(int64_t a, int32_t b)
-{
-    return (a >> 32) * b + (((int64_t)(uint32_t)a * b) >> 32);
-}
-
-/*
- * erf(x), or erfc(x) when erfc is set, for finite non-zero x. Below 1,
- * erf(x) = x P(x^2) from the Taylor series. Above, erfc(x) = e^(-x^2)
- * F(x) with F(x) 2^(e+1) from a polynomial over each binade [2^e,
- * 2^(e+1)), and erf(x) = 1 - erfc(x)
- */
-static __always_inline float
-__math_erff_fixed(uint32_t ix, int erfc)
-{
-    /* 2/sqrt(pi) (-1)^n / (n! (2n + 1)) as Q30, n from 11 down to 0 */
-    static const int32_t erf_c[12]
-        = { -1,      16,      -176,      1768,      -16026,     129443,
-            -917870, 5609203, -28847331, 121158791, -403862635, 1211587905 };
-    /*
-     * erfc(x) e^(x^2) 2^(e+1) as Q31, polynomials in u = (m - c) / 2^22,
-     * c = 3 2^22 (9.05 2^20 for e = 3, which covers [8, 10.1])
-     */
-    static const int32_t erfc_c[4][13] = {
-        { 2,      -16,     96,     -608,     3747,    -22211,   126576,   -690678,   3590953,  -17679645, 81766556,  -351377540,
-         1381198847                                                                                                                         },
-        { 153,    -673,    2451,   -10463,   44231,   -180378,  717716,   -2784194,  10505827, -38478022, 136445709,
-         -467054157,                                                                                                             1537608181 },
-        { 1394,   -4754,   11876,  -40615,   142222,  -473910,  1560672,  -5095982,  16459394, -52563314,
-         165919524,                                                                                                  -517469804, 1593889298 },
-        { 117385, -178610, 409171, -1006259, 2409063, -5731938, 13570535, -31957258, 74847778,
-         -174336422,                                                                                      403792135, -929923764, 2129189570 },
-    };
-    uint32_t ax = ix & 0x7fffffff, sign = ix & 0x80000000;
-    int      e, i;
-    uint32_t m = __math_unpackf(ax, &e); /* |x| = m 2^(e - 23) */
-    uint64_t r, v;
-    int64_t  p;
-
-    if (e < 0) {
-        /* x as Q32, s = x^2 as Q32 */
-        uint32_t xx = e + 9 >= 0 ? m << (e + 9) : -(e + 9) < 32 ? m >> -(e + 9) : 0;
-        uint32_t s = __mulhi32(xx, xx);
-
-        p = (int64_t)erf_c[0] << 32;
-        for (i = 1; i < 12; i++)
-            p = ((int64_t)erf_c[i] << 32) + __smul64x32(p, s);
-        /* erf |x| = r 2^(e - 54) */
-        r = (uint64_t)m * (uint32_t)(p >> 31);
-        if (!erfc)
-            return __math_round_float(r, e - 54, sign, 1);
-        /* erfc(x) = 1 -+ erf |x|, as Q60 */
-        v = e + 6 >= 0 ? r << (e + 6) : -(e + 6) < 64 ? r >> -(e + 6) : 0;
-        return __math_round_float(sign ? (1ULL << 60) + v : (1ULL << 60) - v, -60, 0, 1);
-    }
-    if (e >= 2 && (!erfc || sign)) /* erf(x) rounds to +-1, erfc(x) to 2 */
-        return erfc ? 2.0f : asfloat(sign | 0x3f800000);
-    if (ax >= 0x41219999) /* erfc(x) < 2^-150 */
-        return __math_uflowf(0);
-    {
-        /* x^2 log2(e) = h 2^(2e - 61), with log2(e) as Q63 */
-        uint64_t m2 = (uint64_t)m * m;
-        uint32_t mh = (uint32_t)(m2 >> 32), ml = (uint32_t)m2;
-        uint64_t h = ((uint64_t)mh * 0xb8aa3b29U << 16) + (((uint64_t)ml * 0xb8aa3b29U) >> 16)
-            + (((uint64_t)mh * 0x5c17f0bcU) >> 16);
-        int32_t        k;
-        /* e^-x^2 = em 2^(k - 30) */
-        uint32_t       em = __math_exp2f_mant(-(int64_t)(h >> (29 - 2 * e)), &k);
-        int32_t        u = (int32_t)(m - (e < 3 ? 0xc00000 : 9489613)) * 512;
-        const int32_t *c = erfc_c[e];
-
-        p = (int64_t)c[0] << 31;
-        for (i = 1; i < 13; i++)
-            p = ((int64_t)c[i] << 31) + 2 * __smul64x32s(p, u);
-        /* erfc |x| = r 2^(k - 62 - e) */
-        r = (uint64_t)em * (uint32_t)(p >> 31);
-        if (erfc && !sign)
-            return __math_round_float(r, k - 62 - e, 0, 1);
-        /* erf |x| = 1 - erfc |x|, erfc(-|x|) = 1 + erf |x| = 2 - erfc |x|, as Q60 */
-        v = e + 2 - k >= 64 ? 0 : r >> (e + 2 - k);
-        if (erfc)
-            return __math_round_float((2ULL << 60) - v, -60, 0, 1);
-        return __math_round_float((1ULL << 60) - v, -60, sign, 1);
-    }
-}
 #endif
 
 #ifdef _NEED_FLOAT64
@@ -1294,21 +822,6 @@ __math_erff_fixed(uint32_t ix, int erfc)
  */
 #if !defined(__DOUBLE_HW) && defined(__DOUBLE_NOEXCEPT) && defined(__DOUBLE_NOROUND)
 #define __DOUBLE_MATH_FIXED
-/* (a * b) >> 64 */
-static __always_inline uint64_t
-__mulhi64(uint64_t a, uint64_t b)
-{
-#ifdef __SIZEOF_INT128__
-    return (uint64_t)(((unsigned __int128)a * b) >> 64);
-#else
-    uint32_t ah = a >> 32, al = (uint32_t)a, bh = b >> 32, bl = (uint32_t)b;
-    uint64_t ll = (uint64_t)al * bl, lh = (uint64_t)al * bh, hl = (uint64_t)ah * bl;
-    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
-
-    return (uint64_t)ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
-#endif
-}
-
 /* 2^(f / 2^64) as Q62, in [2^62, 2^63), in exp2_mant_64_fixed.c */
 HIDDEN uint64_t __math_exp2_mant(uint64_t f);
 
@@ -1365,24 +878,6 @@ __math_mul_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, int *k)
 /* |x| - n pi/2 as u 2^e, in rem_pio2_64_fixed.c */
 extern int __rem_pio2_fixed(__float64 x, uint64_t *r, int *e, int *neg);
 
-/* (a * b) >> 64 for a signed a below 2^31 in magnitude, within 1 */
-static __always_inline int64_t
-__smulhi32x64(int64_t a, uint64_t b)
-{
-    return ((int64_t)(int32_t)a * (uint32_t)(b >> 32)) >> 32;
-}
-
-/* (a * b) >> 64 for signed a and unsigned b */
-static __always_inline int64_t
-__smulhi64u(int64_t a, uint64_t b)
-{
-    uint64_t h = __mulhi64((uint64_t)a, b);
-
-    if (a < 0)
-        h -= b;
-    return (int64_t)h;
-}
-
 /* The double nearest a * 2^e, with sign, for non-zero a */
 static __always_inline __float64
 __math_u64_to_double(uint64_t a, int e, uint64_t sign)
@@ -1428,38 +923,49 @@ __math_u64_to_double_pi(int pi, uint64_t a, int e, uint64_t sign)
     return __math_u64_to_double(a, e, sign);
 }
 
-/*
- * sin(r + n pi/2) for r = u 2^e, u normalized to 64 bits, negative if
- * neg, |r| <= pi/4 (or u = 0 and e = -64): the Taylor series of sin(r) /
- * r - 1 or cos(r) - 1 in w = r^2 with 64-bit fixed point
- */
-static __always_inline __float64
-__math_sin_kernel_fixed(uint64_t u, int e, int neg, int n)
+/* r² as Q64 for r = u 2^e, u normalized to 64 bits, |r| <= π/4 */
+static __always_inline uint64_t
+__math_r2_fixed(uint64_t u, int e)
 {
-    uint64_t w, sign;
-    int64_t  p;
-    int      s;
+    uint64_t w = __mulhi64(u, u);
+    int      s = -(2 * e + 128);
 
-    /* r = u 2^e, w = r^2 as Q64 */
-    w = __mulhi64(u, u);
-    s = -(2 * e + 128);
-    w = s >= 64 ? 0 : w >> s;
-    sign = (uint64_t)(n & 2) << 62;
-    if (n & 1) {
-        /* cos(r) - 1 */
-        p = -1441;
-        p = 440829 + __smulhi32x64(p, w);
-        p = -105798954 + __smulhi32x64(p, w);
-        p = 19255409662 + __smulhi32x64(p, w);
-        p = -2541714075412 + __smulhi64u(p, w);
-        p = 228754266787073 + __smulhi64u(p, w);
-        p = -12810238940076078 + __smulhi64u(p, w);
-        p = 384307168202282325 + __smulhi64u(p, w);
-        p = -4611686018427387904 + __smulhi64u(p, w);
-        p = __smulhi64u(p, w);
-        return __math_u64_to_double(((uint64_t)1 << 63) + (uint64_t)p, -63, sign);
-    }
-    /* sin(r) / r - 1 */
+    return s >= 64 ? 0 : w >> s;
+}
+
+/* cos(r) − 1 as Q63 for w = r² as Q64 */
+static __always_inline int64_t
+__math_cosm1_fixed(uint64_t w)
+{
+    int64_t p;
+
+    /*
+     * cos(r) − 1 in w = r² ≤ (π/4)², as Q63, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; (pi/4)^2];
+     *   f = cos(sqrt(x)) - 1;
+     *   p = fpminimax(f, [|1,...,8|], [|63,63,63,63,63,63,63,63|], I, fixed, absolute);
+     *   for i from 8 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     */
+    p = 437349;
+    p = -105795512 + __smulhi32x64(p, w);
+    p = 19255407864 + __smulhi32x64(p, w);
+    p = -2541714074876 + __smulhi64u(p, w);
+    p = 228754266786981 + __smulhi64u(p, w);
+    p = -12810238940076069 + __smulhi64u(p, w);
+    p = 384307168202282325 + __smulhi64u(p, w);
+    p = -4611686018427387904 + __smulhi64u(p, w);
+    return __smulhi64u(p, w);
+}
+
+/* sin(r) = u (1 + p) 2^e for r = u 2^e and w = r² as Q64 */
+static __always_inline uint64_t
+__math_sinu_fixed(uint64_t u, uint64_t w)
+{
+    int64_t p;
+
+    /* sin(r)/r − 1 = Σ (−1)ⁿ wⁿ/(2n + 1)!, n from 8 down to 1, as Q63 */
     p = 25931;
     p = -7053264 + __smulhi32x64(p, w);
     p = 1481185359 + __smulhi32x64(p, w);
@@ -1470,21 +976,63 @@ __math_sin_kernel_fixed(uint64_t u, int e, int neg, int n)
     p = -1537228672809129301 + __smulhi64u(p, w);
     p = __smulhi64u(p, w);
     u += (uint64_t)__smulhi64u(p, u) * 2;
+    return u;
+}
+
+/*
+ * Reduce finite |x| >= 2^-27 to r = x − n π/2 = (−1)^neg u 2^e, |r| <=
+ * π/4, u normalized to 64 bits, returning n
+ */
+static __always_inline int
+__math_sin_reduce_fixed(__float64 x, uint64_t *u, int *e, int *neg)
+{
+    uint64_t ux = asuint64(x);
+    uint64_t ax = ux & 0x7fffffffffffffffULL;
+    int      n;
+
+    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
+        *u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
+        *e = (int)(ax >> 52) - 1023 - 63;
+        *neg = (int)(ux >> 63);
+        return 0;
+    }
+    n = __rem_pio2_fixed(x, u, e, neg);
+    *e += 64;
+    if (ux >> 63) {
+        n = -n;
+        *neg ^= 1;
+    }
+    return n;
+}
+
+/*
+ * sin(r + n pi/2) for r = u 2^e, u normalized to 64 bits, negative if
+ * neg, |r| <= pi/4 (or u = 0 and e = -64): the Taylor series of sin(r) /
+ * r - 1 or a minimax polynomial for cos(r) - 1 in w = r^2 with 64-bit
+ * fixed point
+ */
+static __always_inline __float64
+__math_sin_kernel_fixed(uint64_t u, int e, int neg, int n)
+{
+    uint64_t w = __math_r2_fixed(u, e), sign = (uint64_t)(n & 2) << 62;
+
+    if (n & 1) /* cos(r) */
+        return __math_u64_to_double(((uint64_t)1 << 63) + (uint64_t)__math_cosm1_fixed(w), -63,
+                                    sign);
     if (neg)
         sign ^= 0x8000000000000000ULL;
-    return __math_u64_to_double(u, e, sign);
+    return __math_u64_to_double(__math_sinu_fixed(u, w), e, sign);
 }
 
 /*
  * sin(x), or cos(x) when cosine is 1. Reduce x to r = x - n pi/2,
- * |r| <= pi/4, as a normalized 64-bit value and evaluate the Taylor
- * series. The error before rounding is under 2^-60 relative.
+ * |r| <= pi/4, as a normalized 64-bit value and evaluate the
+ * polynomials. The error before rounding is under 2^-60 relative.
  */
 static __always_inline __float64
 __math_sin_fixed(__float64 x, int cosine)
 {
-    uint64_t ux = asuint64(x);
-    uint64_t ax = ux & 0x7fffffffffffffffULL;
+    uint64_t ax = asuint64(x) & 0x7fffffffffffffffULL;
     uint64_t u;
     int      n, e, neg;
 
@@ -1495,19 +1043,7 @@ __math_sin_fixed(__float64 x, int cosine)
     }
     if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
         return cosine ? 1.0 : x;
-    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
-        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
-        e = (int)(ax >> 52) - 1023 - 63;
-        neg = (int)(ux >> 63);
-        n = 0;
-    } else {
-        n = __rem_pio2_fixed(x, &u, &e, &neg);
-        e += 64;
-        if (ux >> 63) {
-            n = -n;
-            neg ^= 1;
-        }
-    }
+    n = __math_sin_reduce_fixed(x, &u, &e, &neg);
     return __math_sin_kernel_fixed(u, e, neg, n + cosine);
 }
 
@@ -1515,12 +1051,10 @@ __math_sin_fixed(__float64 x, int cosine)
 static __always_inline void
 __math_sincos_fixed(__float64 x, __float64 *sinx, __float64 *cosx)
 {
-    uint64_t  ux = asuint64(x);
-    uint64_t  ax = ux & 0x7fffffffffffffffULL;
+    uint64_t  ax = asuint64(x) & 0x7fffffffffffffffULL;
     uint64_t  u, w, sign, sc, ss;
     __float64 c, sn;
-    int64_t   p;
-    int       n, e, neg, s;
+    int       n, e, neg;
 
     if (ax >= 0x7ff0000000000000ULL) {
         *sinx = *cosx = ax == 0x7ff0000000000000ULL ? __math_invalid(x) : __math_quiet64(x);
@@ -1531,47 +1065,10 @@ __math_sincos_fixed(__float64 x, __float64 *sinx, __float64 *cosx)
         *cosx = 1.0;
         return;
     }
-    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
-        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
-        e = (int)(ax >> 52) - 1023 - 63;
-        neg = (int)(ux >> 63);
-        n = 0;
-    } else {
-        n = __rem_pio2_fixed(x, &u, &e, &neg);
-        e += 64;
-        if (ux >> 63) {
-            n = -n;
-            neg ^= 1;
-        }
-    }
-    /* r = u 2^e, w = r^2 as Q64 */
-    w = __mulhi64(u, u);
-    s = -(2 * e + 128);
-    w = s >= 64 ? 0 : w >> s;
-    /* cos(r) - 1 */
-    p = -1441;
-    p = 440829 + __smulhi32x64(p, w);
-    p = -105798954 + __smulhi32x64(p, w);
-    p = 19255409662 + __smulhi32x64(p, w);
-    p = -2541714075412 + __smulhi64u(p, w);
-    p = 228754266787073 + __smulhi64u(p, w);
-    p = -12810238940076078 + __smulhi64u(p, w);
-    p = 384307168202282325 + __smulhi64u(p, w);
-    p = -4611686018427387904 + __smulhi64u(p, w);
-    p = __smulhi64u(p, w);
-    c = __math_u64_to_double(((uint64_t)1 << 63) + (uint64_t)p, -63, 0);
-    /* sin(r) / r - 1 */
-    p = 25931;
-    p = -7053264 + __smulhi32x64(p, w);
-    p = 1481185359 + __smulhi32x64(p, w);
-    p = -231064915947 + __smulhi32x64(p, w);
-    p = 25417140754119 + __smulhi64u(p, w);
-    p = -1830034134296583 + __smulhi64u(p, w);
-    p = 76861433640456465 + __smulhi64u(p, w);
-    p = -1537228672809129301 + __smulhi64u(p, w);
-    p = __smulhi64u(p, w);
-    u += (uint64_t)__smulhi64u(p, u) * 2;
-    sn = __math_u64_to_double(u, e, 0);
+    n = __math_sin_reduce_fixed(x, &u, &e, &neg);
+    w = __math_r2_fixed(u, e);
+    c = __math_u64_to_double(((uint64_t)1 << 63) + (uint64_t)__math_cosm1_fixed(w), -63, 0);
+    sn = __math_u64_to_double(__math_sinu_fixed(u, w), e, 0);
     /* sin is +-sn for even n, +-c for odd n; cos is sin shifted by one */
     sign = (uint64_t)(n & 2) << 62;
     ss = (n & 1) ? asuint64(c) ^ sign : asuint64(sn) ^ sign ^ ((uint64_t)neg << 63);
@@ -1581,45 +1078,40 @@ __math_sincos_fixed(__float64 x, __float64 *sinx, __float64 *cosx)
     *sinx = asfloat64(ss);
     *cosx = asfloat64(sc);
 }
-/* (a * b) >> 64 for signed a and b */
-static __always_inline int64_t
-__smulhi64(int64_t a, int64_t b)
-{
-    uint64_t h = __mulhi64((uint64_t)a, (uint64_t)b);
-
-    if (a < 0)
-        h -= (uint64_t)b;
-    if (b < 0)
-        h -= (uint64_t)a;
-    return (int64_t)h;
-}
-
 /* ln(1 + z) / z - 1 as Q63, for z as Q63, |z| <= 2^-5 */
 static __always_inline int64_t
 __math_log_series(int64_t z)
 {
-    /* (-1)^(n+1) / n as Q63, n from 12 down to 3 */
-    static const int64_t log_d[10]
-        = { -768614336404564651LL,  838488366986797801LL,   -922337203685477581LL,
-            1024819115206086201LL,  -1152921504606846976LL, 1317624576693539401LL,
-            -1537228672809129301LL, 1844674407370955162LL,  -2305843009213693952LL,
-            3074457345618258603LL };
+    /*
+     * ln(1 + z)/z − 1 + z/2 for |z| ≤ 2^-5, as Q63, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [-2^-5; 2^-5];
+     *   f = 0;
+     *   for n from 3 to 40 do f = f + (-1)^(n + 1) * x^(n - 1) / n;
+     *   p = fpminimax(f, [|2,...,10|], [|63,63,63,63,63,31,31,31,31|], I, fixed, absolute);
+     *   for i from 10 to 2 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     */
+    static const int64_t log_d[9]
+        = { 840485345609908224LL,   -924282343693221888LL,  1024817082732118016LL,
+            -1152919773735026688LL, 1317624577577131602LL,  -1537228673437229884LL,
+            1844674407370813990LL,  -2305843009213618399LL, 3074457345618258605LL };
     int64_t d;
     int     i;
 
     /*
-     * An error in the coefficient of z^(n-1) is scaled by |z|^(n-1) <=
-     * 2^-5(n-1): sum the terms for n from 12 down to 8 in 32 bits
+     * An error in the coefficient of z^k is scaled by |z|^k <= 2^-5k:
+     * sum the terms for z^10 down to z^7, fit as Q31, in 32 bits
      */
     {
         int32_t z32 = (int32_t)(z >> 32);
         int32_t d32 = (int32_t)(log_d[0] >> 32);
 
-        for (i = 1; i < 5; i++)
+        for (i = 1; i < 4; i++)
             d32 = (int32_t)(log_d[i] >> 32) + (int32_t)(((int64_t)d32 * z32) >> 31);
         d = __math_shl64(d32, 32);
     }
-    for (; i < 10; i++)
+    for (; i < 9; i++)
         d = log_d[i] + __math_shl64(__smulhi64(d, z), 1);
     d = -(z >> 1) + __math_shl64(__smulhi64(z, __math_shl64(__smulhi64(d, z), 1)), 1);
     return d;
@@ -1629,7 +1121,7 @@ __math_log_series(int64_t z)
  * log_b(x), where k is log_b(e) as Q62, or 0 for b = e. Write x = 2^e v
  * with v in [0.75, 1.5), pick c near 1 / v from an 11-bit table so v c
  * = 1 + z exactly, |z| <= 2^-5, and sum e ln(2), -ln(c) from a second
- * table and ln(1 + z) = z (1 + d) from twelve terms of its series in
+ * table and ln(1 + z) = z (1 + d) from eleven terms of a polynomial in
  * 64.64 fixed point. Near 1, where c is 1, compute z (1 + d) with z
  * normalized to keep the relative precision. Away from 1, add c, as
  * Q63, |c| < 1, to ln(x). The error before rounding is under 2^-56
@@ -1638,11 +1130,7 @@ __math_log_series(int64_t z)
 static __always_inline __float64
 __math_log_fixed(__float64 x, uint64_t k, int64_t c)
 {
-    static const uint16_t log_c[32]
-        = { 1024, 978,  950,  923,  898,  874,  851,  830,  809,  790,  771,
-            753,  736,  720,  705,  690,  1351, 1324, 1298, 1273, 1248, 1225,
-            1202, 1181, 1160, 1140, 1120, 1101, 1083, 1066, 1049, 1024 };
-    /* -ln(c) as Q63 */
+    /* −ln c as Q63 */
     static const int64_t log_t[32] = { 0LL,
                                        423925875920989854LL,
                                        691843485545768373LL,
@@ -1702,9 +1190,9 @@ __math_log_fixed(__float64 x, uint64_t k, int64_t c)
     /* z = v c - 1 as Q63, exact */
     if (j >= 16) { /* v = m 2^-53 */
         e++;
-        z = (int64_t)(m * log_c[j] - (1ULL << 63));
+        z = (int64_t)(m * __math_log_fixed_c[j] - (1ULL << 63));
     } else { /* v = m 2^-52 */
-        z = (int64_t)((m * log_c[j] - (1ULL << 62)) << 1);
+        z = (int64_t)((m * __math_log_fixed_c[j] - (1ULL << 62)) << 1);
     }
 
     d = __math_log_series(z);
@@ -1884,7 +1372,7 @@ __recip64(uint64_t b)
 static __always_inline __float64
 __math_atanh_fixed(uint64_t ix)
 {
-    /* 1 / (2n + 1) as Q63, n from 6 down to 1 */
+    /* 1/(2n + 1) as Q63, n from 6 down to 1 */
     static const uint64_t atanh_c[6]
         = { 709490156681136601ULL,  838488366986797801ULL,  1024819115206086201ULL,
             1317624576693539401ULL, 1844674407370955162ULL, 3074457345618258603ULL };
@@ -1995,11 +1483,18 @@ __math_log_xsqrt(uint64_t x, uint64_t h, uint64_t l, int e, int eh)
 static __always_inline __float64
 __math_asinh_fixed(uint64_t ix)
 {
-    /* (-1)^n (2n)! / (4^n (n!)^2 (2n + 1)) as Q63, n from 7 down to 1 */
-    static const int64_t asinh_c[7]
-        = { -128802949342796186LL, 160051002141936089LL,  -206346746563157271LL,
-            280223976814164196LL,  -411757680216731063LL, 691752902764108186LL,
-            -1537228672809129301LL };
+    /*
+     * asinh(x)/x − 1 in s = x² ≤ 2^-8, as Q63, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-8];
+     *   f = asinh(sqrt(x)) / sqrt(x) - 1;
+     *   p = fpminimax(f, [|1,...,6|], [|63,63,63,63,63,63|], I, fixed, absolute);
+     *   for i from 6 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     */
+    static const int64_t asinh_c[6]
+        = { 158334336779103511LL,  -206337777272279298LL, 280223953805409248LL,
+            -411757680187032060LL, 691752902764090735LL,  -1537228672809129298LL };
     uint64_t  ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
     uint64_t  m = (ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
     int       e = (int)(ax >> 52) - 1023, i, eh;
@@ -2012,7 +1507,7 @@ __math_asinh_fixed(uint64_t ix)
         uint64_t s = __mulhi64(xx, xx) << 2;
         int64_t  p = asinh_c[0];
 
-        for (i = 1; i < 7; i++)
+        for (i = 1; i < 6; i++)
             p = asinh_c[i] + __smulhi64u(p, s);
         p = __smulhi64u(p, s);
         /* |x| (1 + p), x = m 2^(e - 62) */
@@ -2050,14 +1545,22 @@ __math_asinh_fixed(uint64_t ix)
 static __always_inline __float64
 __math_acosh_fixed(uint64_t ix)
 {
-    /* (-1)^n (2n)! / (8^n (n!)^2 (2n + 1)) as Q63, n from 10 down to 1 */
-    static const int64_t acosh_c[10]
-        = { 75573426451407LL,     -175849524152859LL,   416197489690504LL,   -1006273041740595LL,
-            2500796908467751LL,   -6448335830098665LL,  17513998550885262LL, -51469710027091383LL,
-            172938225691027046LL, -768614336404564651LL };
-    uint64_t m = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
-    int      e = (int)(ix >> 52) - 1023, i, sh;
-    uint64_t x, h, l;
+    /*
+     * acosh(1 + d)/√(2d) − 1 for d ≤ 2^-4, as Q63, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-4];
+     *   f = acosh(1 + x) / sqrt(2 * x) - 1;
+     *   p = fpminimax(f, [|1,...,8|], [|63,63,63,63,63,63,63,63|], I, fixed, absolute);
+     *   for i from 8 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     */
+    static const int64_t acosh_c[8] = { 370391434474068LL,    -1001079972638013LL,
+                                        2500476630870404LL,   -6448324316857768LL,
+                                        17513998309089164LL,  -51469710024277098LL,
+                                        172938225691011178LL, -768614336404564620LL };
+    uint64_t             m = (ix & 0x000fffffffffffffULL) | 0x0010000000000000ULL;
+    int                  e = (int)(ix >> 52) - 1023, i, sh;
+    uint64_t             x, h, l;
 
     if (ix < 0x3ff1000000000000ULL) {
         /* d = k 2^-52, d as Q64; sqrt(2d) = sqrt(2k 2^sh) 2^(-26 - sh/2) */
@@ -2067,7 +1570,7 @@ __math_acosh_fixed(uint64_t ix)
 
         sh = (int)stdc_leading_zeros(2 * k) & ~1;
         q = __math_isqrt128((2 * k) << sh, 0);
-        for (i = 1; i < 10; i++)
+        for (i = 1; i < 8; i++)
             p = acosh_c[i] + __smulhi64u(p, d);
         p = __smulhi64u(p, d);
         q += (uint64_t)__smulhi64u(p, q) * 2;
@@ -2086,20 +1589,28 @@ __math_acosh_fixed(uint64_t ix)
 static __always_inline int64_t
 __math_atan_series(uint64_t s)
 {
-    /* (-1)^n / (2n + 1) as Q63, n from 6 down to 1 */
-    static const int64_t atan_c[6]
-        = { 709490156681136601LL,   -838488366986797801LL, 1024819115206086201LL,
-            -1317624576693539401LL, 1844674407370955162LL, -3074457345618258603LL };
-    /* s <= 2^-8 scales the error in the terms for s^6 down to s^4: sum those in 32 bits */
+    /*
+     * atan(u)/u − 1 in s = u² ≤ 2^-8, as Q63, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 2^-8];
+     *   f = atan(sqrt(x)) / sqrt(x) - 1;
+     *   p = fpminimax(f, [|1,...,5|], [|63,63,63,31,31|], I, fixed, absolute);
+     *   for i from 5 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     */
+    static const int64_t atan_c[5]
+        = { -830370328260640768LL, 1024784415210864640LL, -1317624509295117559LL,
+            1844674407313802896LL, -3074457345618242862LL };
+    /* s <= 2^-8 scales the error in the terms for s^5 and s^4: sum those, fit as Q31, in 32 bits */
     uint32_t s32 = (uint32_t)(s >> 32);
     int32_t  p32 = (int32_t)(atan_c[0] >> 32);
     int64_t  p;
     int      i;
 
-    for (i = 1; i < 3; i++)
+    for (i = 1; i < 2; i++)
         p32 = (int32_t)(atan_c[i] >> 32) + (int32_t)(((int64_t)p32 * s32) >> 32);
     p = __math_shl64(p32, 32);
-    for (; i < 6; i++)
+    for (; i < 5; i++)
         p = atan_c[i] + __smulhi64u(p, s);
     return __smulhi64u(p, s);
 }
@@ -2201,37 +1712,12 @@ __math_atan2_fixed(uint64_t ay, uint64_t ax, int xneg, uint64_t ysign)
 static __always_inline __float64
 __math_tan_kernel_fixed(uint64_t u, int e, int neg, int n)
 {
-    uint64_t w, c, sign;
-    int64_t  p;
-    int      s, lz;
+    uint64_t w = __math_r2_fixed(u, e), c, sign = (uint64_t)(neg ^ (n & 1)) << 63;
+    int      lz;
 
-    sign = (uint64_t)(neg ^ (n & 1)) << 63;
-    /* r = u 2^e, w = r^2 as Q64 */
-    w = __mulhi64(u, u);
-    s = -(2 * e + 128);
-    w = s >= 64 ? 0 : w >> s;
-    /* cos(r) as Q63 */
-    p = -1441;
-    p = 440829 + __smulhi32x64(p, w);
-    p = -105798954 + __smulhi32x64(p, w);
-    p = 19255409662 + __smulhi32x64(p, w);
-    p = -2541714075412 + __smulhi64u(p, w);
-    p = 228754266787073 + __smulhi64u(p, w);
-    p = -12810238940076078 + __smulhi64u(p, w);
-    p = 384307168202282325 + __smulhi64u(p, w);
-    p = -4611686018427387904 + __smulhi64u(p, w);
-    c = ((uint64_t)1 << 63) + (uint64_t)__smulhi64u(p, w);
-    /* |sin(r)| = u (1 + p) 2^e, normalized */
-    p = 25931;
-    p = -7053264 + __smulhi32x64(p, w);
-    p = 1481185359 + __smulhi32x64(p, w);
-    p = -231064915947 + __smulhi32x64(p, w);
-    p = 25417140754119 + __smulhi64u(p, w);
-    p = -1830034134296583 + __smulhi64u(p, w);
-    p = 76861433640456465 + __smulhi64u(p, w);
-    p = -1537228672809129301 + __smulhi64u(p, w);
-    p = __smulhi64u(p, w);
-    u += (uint64_t)__smulhi64u(p, u) * 2;
+    /* cos(r) as Q63 and |sin(r)| = u 2^e, normalized */
+    c = ((uint64_t)1 << 63) + (uint64_t)__math_cosm1_fixed(w);
+    u = __math_sinu_fixed(u, w);
     lz = (int)stdc_leading_zeros(u);
     u <<= lz;
     e -= lz;
@@ -2250,8 +1736,7 @@ __math_tan_kernel_fixed(uint64_t u, int e, int neg, int n)
 static __always_inline __float64
 __math_tan_fixed(__float64 x)
 {
-    uint64_t ux = asuint64(x);
-    uint64_t ax = ux & 0x7fffffffffffffffULL;
+    uint64_t ax = asuint64(x) & 0x7fffffffffffffffULL;
     uint64_t u;
     int      n, e, neg;
 
@@ -2262,19 +1747,7 @@ __math_tan_fixed(__float64 x)
     }
     if (ax < 0x3e40000000000000ULL) /* |x| < 2^-27 */
         return x;
-    if (ax < 0x3fe921fb54442d18ULL) { /* |x| < pi/4 */
-        u = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 11;
-        e = (int)(ax >> 52) - 1023 - 63;
-        neg = (int)(ux >> 63);
-        n = 0;
-    } else {
-        n = __rem_pio2_fixed(x, &u, &e, &neg);
-        e += 64;
-        if (ux >> 63) {
-            n = -n;
-            neg ^= 1;
-        }
-    }
+    n = __math_sin_reduce_fixed(x, &u, &e, &neg);
     return __math_tan_kernel_fixed(u, e, neg, n);
 }
 /*
@@ -2285,17 +1758,30 @@ __math_tan_fixed(__float64 x)
 static __always_inline __float64
 __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
 {
-    /* asin(sqrt(s/4)) / sqrt(s/4) - 1 = s (c1 + c2 s + ...), as Q63 */
+    /*
+     * asin(√s/2)/(√s/2) − 1 = s (c₁ + c₂ s + …), as Q63: interpolate at
+     * 14, 13, … Chebyshev nodes in turn, each fixing the top coefficient
+     * left, from Sollya:
+     *
+     *   prec = 400!;
+     *   h = (asin(sqrt(x) / 2) / (sqrt(x) / 2) - 1) / x;
+     *   C = [||];
+     *   for m from 14 to 1 by -1 do {
+     *     X = [||]; Y = [||];
+     *     for k from 0 to m - 1 do {
+     *       s = round((1 + cos(k * pi / m)) / 2, prec, RN);
+     *       X = X :. s; Y = Y :. round(h(s), prec, RN);
+     *     };
+     *     c = round(coeff(interpolate(X, Y), m - 1), prec, RN);
+     *     h = h - c * x^(m - 1); C = nearestint(c * 2^63) .: C;
+     *   };
+     *   for c in C do print(c);
+     */
     static const int64_t asin_c[14]
-        = { 384307168202282091, 43234556422774114, 6433713752880682, 1094624917134931,
-            201510424176394,    39075371604942,    7859800502915,    1630651370876,
+        = { 384307168202282128, 43234556422773863, 6433713752881327, 1094624917134215,
+            201510424176680,    39075371604942,    7859800502915,    1630651370876,
             333519414376,       88227919929,       1363845434,       13716018790,
             -3613816054,        1158611895 };
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
     uint64_t ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
     uint64_t m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
     uint64_t s, v, w;
@@ -2332,13 +1818,7 @@ __math_asin_pi_fixed(uint64_t ix, int acos, int pi)
         h = (8 - k) / 2;
         /* 1/sqrt(a / 2^62) to 29 bits, then one 64-bit Newton step */
         aa = (uint32_t)(a >> 32);
-        rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
-        for (i = 0; i < 3; i++) {
-            uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-            uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-
-            rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-        }
+        rr = __math_rsqrt32(aa);
         y = (uint64_t)rr << 32; /* Q63 */
         y += (uint64_t)__smulhi64u((int64_t)((1ULL << 60) - __mulhi64(a, __mulhi64(y, y))), y) << 3;
         w = __mulhi64(a, y); /* sqrt(a / 2^62) as Q61, w = sqrt(z) 2^(61 - h) */
@@ -2420,30 +1900,53 @@ __s128_mulq126(__u128 a, __u128 b)
 static __always_inline __u128
 __math_log2p1_q126(__u128 zz, int64_t z)
 {
-    /* log2(e) (-1)^n / (n + 1) as Q126, n from 14 down to 0 */
-    static const __u128 pow_q[15] = {
-        { 0x0627cec5a533ff7dULL, 0xb98d1106f26fe87cULL },
-        { 0xf967a275614849b0ULL, 0x26e8db788e881932ULL },
-        { 0x071a3d5a34c5d807ULL, 0x388f13a58de39619ULL },
-        { 0xf84e3d88f17f00a2ULL, 0xd80faab750f41d65ULL },
-        { 0x0864d424ca011694ULL, 0x2b91d166906a0e7bULL },
-        { 0xf6c449d7883200c3ULL, 0x69ac667594582346ULL },
-        { 0x0a42589ebe01547cULL, 0x354071b63eba8379ULL },
-        { 0xf4755c4d6a3e80f4ULL, 0x44178012f96e2c17ULL },
-        { 0x0d30bb153d6f6c9fULL, 0xb22e490ee2efcd9cULL },
-        { 0xf09c7b11e2fe0145ULL, 0xb01f556ea1e83acaULL },
-        { 0x12776c50ef9bfe79ULL, 0x2ca73314d74fb974ULL },
-        { 0xe8eab89ad47d01e8ULL, 0x882f0025f2dc582fULL },
-        { 0x1ec709dc3a03fd74ULL, 0x9fc15522bc2f8a6cULL },
-        { 0xd1d57135a8fa03d1ULL, 0x105e004be5b8b05eULL },
-        { 0x5c551d94ae0bf85dULL, 0xdf43ff68348e9f44ULL },
+    /*
+     * log₂(1 + z)/z for |z| ≤ 2^-5, as Q126, from Sollya:
+     *
+     *   prec = 400!;
+     *   I = [-2^-5; 2^-5];
+     *   f = 0;
+     *   for n from 0 to 50 do f = f + (-1)^n * x^n / (n + 1);
+     *   f = f / log(2);
+     *   F = [|126,126,126,126,126,63,63,63,63,63,31,31,31|];
+     *   p = fpminimax(f, [|0,...,12|], F, I, fixed, absolute);
+     *   H = [|"0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f"|];
+     *   procedure hex(v) {
+     *     var s, i, d;
+     *     s = "";
+     *     for i from 15 to 0 by -1 do {
+     *       d = floor(round(v / 16^i, 300, RN)); v = v - d * 16^i; s = s @ H[d];
+     *     };
+     *     return "0x" @ s @ "ULL";
+     *   };
+     *   for i from 12 to 0 by -1 do {
+     *     v = round(coeff(p, i) * 2^126, 400, RN);
+     *     if v < 0 then v = v + 2^128;
+     *     h = floor(round(v / 2^64, 400, RN));
+     *     print("{", hex(h) @ ",", hex(v - h * 2^64), "},");
+     *   };
+     */
+    static const __u128 pow_q[13] = {
+        { 0x0720059880000000ULL, 0x0000000000000000ULL },
+        { 0xf848df5e00000000ULL, 0x0000000000000000ULL },
+        { 0x0864d1ff80000000ULL, 0x0000000000000000ULL },
+        { 0xf6c44b8534eaa70bULL, 0x8000000000000000ULL },
+        { 0x0a42589f23dfcc7dULL, 0x8000000000000000ULL },
+        { 0xf4755c4d29c63e15ULL, 0x0000000000000000ULL },
+        { 0x0d30bb153d65a181ULL, 0x0000000000000000ULL },
+        { 0xf09c7b11e302b4eaULL, 0x8000000000000000ULL },
+        { 0x12776c50ef9bfeedULL, 0x5c9ac7d765465f94ULL },
+        { 0xe8eab89ad47d01c2ULL, 0xe9ecdf0a6bfb1c3cULL },
+        { 0x1ec709dc3a03fd74ULL, 0x9db44f2d8cdfc01dULL },
+        { 0xd1d57135a8fa03d1ULL, 0x10b3fe1ac4b314c7ULL },
+        { 0x5c551d94ae0bf85dULL, 0xdf4400f38cea48b9ULL },
     };
     __u128 q;
     int    i;
 
     /*
      * |z| <= 2^-5 scales the error in the coefficient of z^n by 2^-5n:
-     * sum the terms from z^14 down in 32 bits, from z^11 in 64 bits and
+     * sum the terms from z^12 down in 32 bits, from z^9 in 64 bits and
      * only from z^4 in 128 bits
      */
     {
@@ -2454,11 +1957,11 @@ __math_log2p1_q126(__u128 zz, int64_t z)
         for (i = 1; i < 3; i++)
             q32 = (int32_t)((int64_t)pow_q[i].hi >> 31) + (int32_t)(((int64_t)q32 * z32) >> 31);
         q64 = __math_shl64(q32, 32);
-        for (; i < 10; i++)
+        for (; i < 8; i++)
             q64 = (int64_t)((pow_q[i].hi << 1) | (pow_q[i].lo >> 63)) + 2 * __smulhi64(q64, z);
         q.hi = (uint64_t)(q64 >> 1);
         q.lo = (uint64_t)q64 << 63;
-        for (; i < 15; i++)
+        for (; i < 13; i++)
             q = __u128_add(pow_q[i], __s128_mulq126(q, zz));
     }
     q = __s128_mulq126(q, zz);
@@ -2476,11 +1979,7 @@ __math_log2p1_q126(__u128 zz, int64_t z)
 static __always_inline int
 __math_log2_q(uint64_t ix, __u128 *l)
 {
-    static const uint16_t pow_c[32]
-        = { 1024, 978,  950,  923,  898,  874,  851,  830,  809,  790,  771,
-            753,  736,  720,  705,  690,  1351, 1324, 1298, 1273, 1248, 1225,
-            1202, 1181, 1160, 1140, 1120, 1101, 1083, 1066, 1049, 1024 };
-    /* -log2(c) as Q116 */
+    /* −log₂ c as Q116 */
     static const __u128 pow_t[32] = {
         { 0x0000000000000000ULL, 0x0000000000000000ULL },
         { 0x00010f9a634663adULL, 0xccbd61136d37f123ULL },
@@ -2534,9 +2033,9 @@ __math_log2_q(uint64_t ix, __u128 *l)
     /* z = v c - 1 as Q63, exact */
     if (j >= 16) {
         e++;
-        z = (int64_t)(m * pow_c[j] - (1ULL << 63));
+        z = (int64_t)(m * __math_log_fixed_c[j] - (1ULL << 63));
     } else {
-        z = (int64_t)((m * pow_c[j] - (1ULL << 62)) << 1);
+        z = (int64_t)((m * __math_log_fixed_c[j] - (1ULL << 62)) << 1);
     }
     /* z as Q126 */
     zz.hi = (uint64_t)(z >> 1);
@@ -2560,23 +2059,6 @@ __math_log2_q(uint64_t ix, __u128 *l)
 HIDDEN int       __math_log2_l(uint64_t ix, __u128 *l);
 HIDDEN __u128    __math_log2p1_l(__u128 zz, int64_t z);
 HIDDEN __float64 __math_pow_l(__u128 l, int sh, uint64_t my, int ey, int yneg, uint64_t sign);
-
-/* 0 if iy is not an integer, 1 if odd, 2 if even */
-static __always_inline int
-__math_checkint64(uint64_t iy)
-{
-    int e = (int)(iy >> 52 & 0x7ff);
-
-    if (e < 0x3ff)
-        return 0;
-    if (e > 0x3ff + 52)
-        return 2;
-    if (iy & ((1ULL << (0x3ff + 52 - e)) - 1))
-        return 0;
-    if (iy & (1ULL << (0x3ff + 52 - e)))
-        return 1;
-    return 2;
-}
 
 /*
  * 2^(y l 2^-sh) with sign, for l a signed 128-bit log2 and y = my
@@ -2801,11 +2283,6 @@ __math_log2p1_q(uint64_t ix, __u128 *l)
 static __always_inline __float64
 __math_rsqrt_fixed(uint64_t ix)
 {
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
     uint64_t m, a, r;
     uint32_t aa, rr;
     int      e, i;
@@ -2827,13 +2304,7 @@ __math_rsqrt_fixed(uint64_t ix)
     }
     a = m << 10; /* A as Q62, x = A 2^(e + 52) */
     aa = (uint32_t)(a >> 32);
-    rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
-    for (i = 0; i < 3; i++) {
-        uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-        uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-
-        rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-    }
+    rr = __math_rsqrt32(aa);
     /* r += r (1 - A r^2) / 2, r as Q63 */
     r = (uint64_t)rr << 32;
     for (i = 0; i < 2; i++) {
@@ -2911,7 +2382,7 @@ __math_pow_fixed(__float64 x, __float64 y)
  * b^x - 1 for x with bits ix, x != 0, where b^x is finite and above
  * 2^-60, c_hi:c_lo 2^(sh - 127) is log2(b) and l 2^(ls - 64) is ln(b),
  * or l is 0 for b = e, which takes |x| >= 2^-54. With y = x ln(b), for
- * |y| < 1/2, y (1 + p(y)) from sixteen terms of the Taylor series of
+ * |y| < 1/2, y (1 + p(y)) from a thirteen-term minimax polynomial for
  * (e^y - 1) / y - 1 in 1.63 fixed point; otherwise b^x from the exp2
  * code in 64.64 fixed point, minus 1. With l, x may be subnormal and so
  * may the result.
@@ -2919,27 +2390,26 @@ __math_pow_fixed(__float64 x, __float64 y)
 static __always_inline __float64
 __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t l, int ls)
 {
-    /* 1 / (n + 1)! as Q63, n from 16 down to 1 */
-    static const int64_t expm1_c[16] = { 25931LL,
-                                         440829LL,
-                                         7053264LL,
-                                         105798954LL,
-                                         1481185359LL,
-                                         19255409662LL,
-                                         231064915947LL,
-                                         2541714075412LL,
-                                         25417140754119LL,
-                                         228754266787073LL,
-                                         1830034134296583LL,
-                                         12810238940076078LL,
-                                         76861433640456465LL,
-                                         384307168202282325LL,
-                                         1537228672809129301LL,
-                                         4611686018427387904LL };
-    uint64_t             ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
-    uint64_t             m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
-    int                  e = (int)(ax >> 52) - 1023, i, k, lz;
-    uint64_t             f, hi, lo;
+    /*
+     * (eʸ − 1)/y − 1 for |y| ≤ 1/2, as Q63, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [-1/2; 1/2];
+     *   f = 0; t = 1;
+     *   for k from 1 to 40 do { t = t / (k + 1); f = f + t * x^k; };
+     *   F = [||]; for k from 1 to 13 do F = F :. 63;
+     *   p = fpminimax(f, [|1,...,13|], F, I, fixed, absolute);
+     *   for i from 13 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     */
+    static const int64_t expm1_c[13]
+        = { 106216380LL,          1487290996LL,        19255252842LL,        231062852035LL,
+            2541714105006LL,      25417141097209LL,    228754266784164LL,    1830034134267751LL,
+            12810238940076215LL,  76861433640457579LL, 384307168202282323LL, 1537228672809129287LL,
+            4611686018427387904LL };
+    uint64_t ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
+    uint64_t m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
+    int      e = (int)(ax >> 52) - 1023, i, k, lz;
+    uint64_t f, hi, lo;
 
     if (l) {
         /* y = x ln(b) = m 2^(e - 62), m in [2^62, 2^63) */
@@ -2964,7 +2434,7 @@ __math_expbm1_fixed(uint64_t ix, uint64_t c_hi, uint64_t c_lo, int sh, uint64_t 
 
         if (sign)
             xx = -xx;
-        for (i = 1; i < 16; i++)
+        for (i = 1; i < 13; i++)
             p = expm1_c[i] + __math_shl64(__smulhi64(p, xx), 1);
         p = __math_shl64(__smulhi64(p, xx), 1);
         /* |y| (1 + p), y = m 2^(e - 62) */
@@ -3017,11 +2487,6 @@ __math_expm1_fixed(uint64_t ix)
 static __always_inline __float64
 __math_hypot_fixed(uint64_t ax, uint64_t ay)
 {
-    /* 1/sqrt(a) in Q15 for a in [1, 4), by eighths */
-    static const uint16_t rsqrt_tab[24]
-        = { 0x7c2e, 0x7576, 0x6fba, 0x6ac2, 0x6666, 0x6289, 0x5f13, 0x5bf5,
-            0x5921, 0x568b, 0x542c, 0x51fc, 0x4ff6, 0x4e14, 0x4c53, 0x4aaf,
-            0x4925, 0x47b2, 0x4654, 0x450a, 0x43d1, 0x42a8, 0x418e, 0x4082 };
     uint64_t ma, mb, sh, sl, bh, bl, y, q, r;
     uint32_t aa, rr;
     int      ea, eb, d, i, sticky, e, n;
@@ -3067,13 +2532,7 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
     sl <<= n;
     /* 1/sqrt(s / 2^126) to 29 bits, then one 64-bit Newton step */
     aa = (uint32_t)(sh >> 32);
-    rr = (uint32_t)rsqrt_tab[(aa >> 27) - 8] << 16;
-    for (i = 0; i < 3; i++) {
-        uint32_t r2 = (uint32_t)(((uint64_t)rr * rr) >> 31);
-        uint32_t ar2 = (uint32_t)(((uint64_t)aa * r2) >> 31);
-
-        rr = (uint32_t)(((uint64_t)rr * (0xc0000000u - ar2)) >> 31);
-    }
+    rr = __math_rsqrt32(aa);
     y = (uint64_t)rr << 32; /* Q63 */
     for (i = 0; i < 2; i++)
         y += (uint64_t)__smulhi64u((int64_t)((1ULL << 60) - __mulhi64(sh, __mulhi64(y, y))), y)
@@ -3125,19 +2584,25 @@ __math_hypot_fixed(uint64_t ax, uint64_t ay)
 }
 /*
  * tanh(|x|) with x's sign, for 2^-27 <= |x| < 22. As for tanhf, with
- * thirteen terms of the series for |x| < 0.3 and the exp2 code and the
- * 64-bit reciprocal otherwise.
+ * a nine-term minimax polynomial for |x| < 0.3 and the exp2 code and
+ * the 64-bit reciprocal otherwise.
  */
 static __always_inline __float64
 __math_tanh_fixed(uint64_t ix)
 {
-    /* tanh(x) / x - 1 = x^2 (c1 + c2 x^2 + ...), as Q63, from c13 down */
-    static const int64_t tanh_c[13]
-        = { -59506329902154LL,     146825983873795LL,     -362278594159910LL,
-            893886601860598LL,     -2205576785511833LL,   5442042599794500LL,
-            -13427702175820741LL,  33131533285324671LL,   -81748918742557641LL,
-            201710429024689982LL,  -497769284528670440LL, 1229782938247303441LL,
-            -3074457345618258603LL };
+    /*
+     * tanh(x)/x − 1 in w = x² < 0.09, as Q63, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 0.09];
+     *   f = tanh(sqrt(x)) / sqrt(x) - 1;
+     *   p = fpminimax(f, [|1,...,9|], [|63,63,63,63,63,63,63,63,63|], I, fixed, absolute);
+     *   for i from 9 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     */
+    static const int64_t tanh_c[9]
+        = { -1844723974576668LL,   5375944790425729LL,    -13420895698547913LL,
+            33131108068332390LL,   -81748902323473745LL,  201710428641089888LL,
+            -497769284523595255LL, 1229782938247270499LL, -3074457345618258529LL };
     uint64_t ax = ix & 0x7fffffffffffffffULL, sign = ix & 0x8000000000000000ULL;
     uint64_t m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
     int      e = (int)(ax >> 52) - 1023, i, k, lz;
@@ -3148,7 +2613,7 @@ __math_tanh_fixed(uint64_t ix)
         uint64_t w = __mulhi64(xx, xx) << 2;
         int64_t  p = tanh_c[0];
 
-        for (i = 1; i < 13; i++)
+        for (i = 1; i < 9; i++)
             p = tanh_c[i] + __smulhi64u(p, w);
         p = __smulhi64u(p, w);
         m += (uint64_t)__smulhi64u(p, m) * 2;
@@ -3255,22 +2720,26 @@ __math_cbrt_fixed(uint64_t ix)
 }
 /*
  * sinh(x), or cosh(x) when cosh is 1, for 2^-27 <= |x| <= 710.47. As for
- * sinhf, with nine terms of the series and the 64-bit exp2 code and
- * reciprocal.
+ * sinhf, with a seven-term minimax polynomial for |x| < 1 and the 64-bit
+ * exp2 code and reciprocal.
  */
 static __always_inline __float64
 __math_sinh_fixed(uint64_t ix, int cosh)
 {
-    /* x^(2n) / (2n + 1)! as Q63, n from 9 down to 1 */
-    static const uint64_t sinh_c[9] = { 76,
-                                        25931,
-                                        7053264,
-                                        1481185359,
-                                        231064915947,
-                                        25417140754119,
-                                        1830034134296583,
-                                        76861433640456465,
-                                        1537228672809129301 };
+    /*
+     * sinh(x)/x − 1 in w = x² < 1, as Q63, from Sollya:
+     *
+     *   prec = 300!;
+     *   I = [2^-60; 1];
+     *   f = sinh(sqrt(x)) / sqrt(x) - 1;
+     *   r = remez(f, [|1,...,7|], I);
+     *   c = (nearestint(round(coeff(r, 1) * 2^63, 300, RN)) + 4) * 2^-63;
+     *   p = c * x + fpminimax(f - c * x, [|2,...,7|], [|63,63,63,63,63,63|], I, fixed, absolute);
+     *   for i from 7 to 1 by -1 do print(round(coeff(p, i) * 2^63, 300, RN));
+     */
+    static const uint64_t sinh_c[7]
+        = { 7157639,          1481016009,        231065058166,       25417140688522,
+            1830034134312757, 76861433640454575, 1537228672809129376 };
     uint64_t  ax = ix & 0x7fffffffffffffffULL, sign = cosh ? 0 : ix & 0x8000000000000000ULL;
     uint64_t  m = ((ax & 0x000fffffffffffffULL) | 0x0010000000000000ULL) << 10;
     int       e = (int)(ax >> 52) - 1023, i, k;
@@ -3282,7 +2751,7 @@ __math_sinh_fixed(uint64_t ix, int cosh)
         uint64_t w = __mulhi64(xx, xx) << 2;
         uint64_t p = sinh_c[0];
 
-        for (i = 1; i < 9; i++)
+        for (i = 1; i < 7; i++)
             p = sinh_c[i] + __mulhi64(p, w);
         p = __mulhi64(p, w);
         m += __mulhi64(m, p) * 2;
