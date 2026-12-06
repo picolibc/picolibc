@@ -22,8 +22,13 @@ __fpclassifyl(long double x)
     if (esx == 0 && hx == 0 && lx == 0)
         return FP_ZERO;
     else if (esx == 0)
+#ifdef __m68k__
+        /* m68k values with a zero exponent and the integer bit are normal */
+        return (hx & 0x80000000) ? FP_NORMAL : FP_SUBNORMAL;
+#else
         /* zero is already handled above */
         return FP_SUBNORMAL;
+#endif
 #ifndef __m68k__
     /*
      * x86 treats values without the explicit integer bit as invalid;
