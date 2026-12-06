@@ -44,6 +44,9 @@ pair_t[] test_values = {
 	{ .x = 0x1.254bc333c9c37p+73, .y = -11, },
 	{ .x = 0x1.000002p+0, .y = 0x1fffffff },
 	{ .x = 0x1.001p0, .y = 10000000000 },
+	{ .x = 0x1.fffffffffffffp-1, .y = 4607546926049152001 },
+	{ .x = 0x1.75cf2eef7c7e4p+0, .y = 1851 },
+	{ .x = 0x1.4f0efc363b0d3p-1, .y = 1672 },
 };
 
 bool

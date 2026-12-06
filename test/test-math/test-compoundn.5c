@@ -43,6 +43,9 @@ typedef struct {
 pair_t[] test_values = {
 	{ .x = 0.5, .y = 0 },
 	{ .x = 0x1p-75, .y = 0x7fffffffffffffff },
+	{ .x = -0x1.1b01d1424b1cp-54, .y = -4585653314708016640 },
+	{ .x = -0x1.0e92638dc2d86p-5, .y = -20472 },
+	{ .x = -0x1.d3040c4855476p-6, .y = 20280 },
 };
 
 bool
