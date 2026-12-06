@@ -94,14 +94,14 @@ bes_n_step(two_t a, two_t b, int k, two_t xi)
     return two_add_two(two_mul_two_special(two_mul_f(xi, (float_t)(2 * k)), b), bes_n_neg(a));
 }
 
-/* 1/x as a pair, where splitting x can't overflow */
+/* 1/x as a pair, where neither splitting x nor 1/x can overflow */
 static two_t
 bes_n_recip(float_t x)
 {
     int e;
 
     name(frexp)(x, &e);
-    if (e > BES_N_BIG)
+    if (e > BES_N_BIG || e < -BES_N_BIG)
         return f_to_two(float_f(1.0) / x);
     return two_div_two(f_to_two(float_f(1.0)), f_to_two(x));
 }
@@ -154,6 +154,9 @@ name(yn)(int n, float_t x)
     }
     for (k = 1; k < n; k++) {
         c = bes_n_step(a, b, k, xi);
+        /* 2k/x b overflowed in one step: |Yn| only grows, with the sign of b */
+        if (!isfinite(c.hi))
+            return kernel(__math_oflow)((b.hi < 0) != neg);
         a = b;
         b = c;
         if (bes_n_big(b)) {
@@ -221,9 +224,14 @@ name(jn)(int n, float_t x)
     if (k > 0)
         m = n + (2 * FLOAT_MANT_DIG + k - 1) / k;
     b = f_to_two(float_f(0.0));
-    for (k = m; k >= n; k--)
-        b = two_div_two(f_to_two(float_f(1.0)),
-                        two_add_two(two_mul_f(xi, (float_t)(2 * k)), bes_n_neg(b)));
+    for (k = m; k >= n; k--) {
+        two_t d = two_add_two(two_mul_f(xi, (float_t)(2 * k)), bes_n_neg(b));
+
+        /* 2k/x overflowed, so x < 2k/max and (x/2)^n/n! underflows */
+        if (!isfinite(d.hi))
+            return kernel(__math_uflow)(neg);
+        b = two_div_two(f_to_two(float_f(1.0)), d);
+    }
 
     /* backward from J(n) = b, J(n-1) = 1 to J(1), J(0), each scaled */
     c = b;
