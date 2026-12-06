@@ -38,14 +38,15 @@
 
 #include "bessel_fixed.h"
 
-#if defined(float_t) && defined(BES_FIXED_32)
+#if defined(float_t) && BES_PATH_32 == BES_IN_FIXED
 
 /*
  * The tables from bgen.5c, as j0_64.c describes, each coefficient c =
  * (-1)^(es & 1) m 2^(es >> 1), with 128 bits (m 2^64 + lo) for the
  * first np. The bounds and centers are the bits of the doubles with
- * the float values, and a_c, m_c and a_hi those of BES_A_C, BES_M_C
- * and BES_A_HI in bessel_32.c, with no a_mid (an_c = a_c, unused).
+ * the float values: a_c and m_c the phase and modulus centers of
+ * j1_32.c, a_hi BES_A_HI of bessel_32.c, with no a_mid (an_c = a_c,
+ * unused).
  */
 
 /*

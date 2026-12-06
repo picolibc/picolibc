@@ -39,7 +39,7 @@
 #include "../trigonometric/trig_64_fixed.h"
 #include "bessel_fixed.h"
 
-#if (defined(float_t) && defined(__DOUBLE_MATH_FIXED)) || defined(BES_FIXED_N)
+#if BES_FIXED_CODE
 
 #include "../trigonometric/rem_pio2_64_fixed.h"
 
@@ -563,7 +563,7 @@ __bes_y_fixed(uint64_t ux, const __rodata bes_xtab_t *t)
     return xf_add(l, g);
 }
 
-#ifdef BES_FIXED_N
+#if BES_PATH_N32 == BES_IN_FIXED
 
 /*
  * jn and yn as bessel_n_inc.c computes them, for float: each operation

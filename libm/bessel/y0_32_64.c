@@ -36,10 +36,9 @@
 #define _GNU_SOURCE
 #define WANT_FLOAT64
 #include "local-math.h"
-#include "bessel_fixed.h"
+#include "bessel_path.h"
 
-#if defined(float_t) && defined(HAVE_FLOAT32) && defined(_NEED_FLOAT64)          \
-    && (defined(__FLOAT64_HW) || !defined(__FLOAT_HW)) && !defined(BES_FIXED_32)
+#if defined(float_t) && defined(HAVE_FLOAT32) && BES_PATH_32 == BES_IN_64
 
 #define BES(a) a##_32_64
 #include "bessel.h"

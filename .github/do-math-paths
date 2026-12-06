@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+HERE=`dirname "$0"`
+"$HERE"/do-native-math "$@"
+# msp430 has 16-bit int, which the fixed point code must handle; on
+# its own it takes the float path, so test the fixed path here. At -O2
+# test-math-funcs and test-tgmath overflow its flash.
+case "$*" in
+    *-Dmath-float-path=fixed*minsize*)
+	"$HERE"/do-test msp430-unknown-elf "$@"
+	;;
+esac
