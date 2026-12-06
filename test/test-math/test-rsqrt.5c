@@ -40,6 +40,54 @@ real[...] test_values = {
 	-0x1p100000,
 	0x1p-100000,
 	-0x1p-100000,
+
+	/* closest to rounding midpoints, binary32 */
+	0x1.da646p+0,
+	0x1.745472p+0,
+	0x1.fffffcp+1,
+	0x1.a4411ep+0,
+	0x1.7431c6p+1,
+	0x1.13e07p+1,
+
+	/* closest to rounding midpoints, binary64 */
+	0x1.ffffffffffffep637,
+	0x1.ffffffffffffap-1,
+	0x1.ffffffffffff6p-1,
+	0x1.ffffffffffff2p-197,
+	0x1.fffffffffffeep-955,
+	0x1.42a8e35042829p-697,
+	0x1.c770a8abb9c32p982,
+	0x1.abc083ba4be1cp-2,
+	0x1.fffffdp-1049,
+	0x1.ffffffp-1047,
+	0x1.28cda79b977p-1024,
+
+	/* misrounded by the 64-bit fixed-point code before its midpoint check */
+	0x1.435df577d7386p+1,
+	0x1.bec018c5d5906p+1,
+	0x1.fc5b2431ea0e0p+31,
+	0x1.1d8p-1065,
+	0x1.ffffffc1p-1042,
+
+	/* closest to rounding midpoints, binary80 */
+	0x1.fffffffffffffffcp5855,
+	0x1.fffffffffffffff4p-1,
+	0x1.ffffffffffffffecp-1,
+	0x1.ffffffffffffffdcp-11825,
+	0x1.6ee7e18d448aaa18p2199,
+	0x1.4bef1fe81053d176p-7538,
+	0x1.00000006p-16412,
+	0x1.0000000ap-16414,
+
+	/* closest to rounding midpoints, binary128 */
+	0x1.ffffffffffffffffffffffffffeap-2101,
+	0x1.fffffffffffffffffffffffffffap-549,
+	0x1.fffffffffffffffffffffffffff2p-1,
+	0x1.fffffffffffffffffffffffffffep-16305,
+	0x1.7f4d6dab6665a3579d97e2b709e9p-14817,
+	0x1.537452492c47457450d392904fdfp-7929,
+	0x1.fffffffffffffcp-16437,
+	0x1.ffffffffffffecp-16439,
 };
 
 real
