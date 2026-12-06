@@ -4,6 +4,7 @@ cpp = ['avr-gcc', '-nostdlib', '-D__COMPILING_AVR_LIBC__']
 ar = 'avr-ar'
 as = 'avr-as'
 nm = 'avr-nm'
+objdump = 'avr-objdump'
 strip = 'avr-strip'
 exe_wrapper = ['env', 'run-avr']
 

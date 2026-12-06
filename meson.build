@@ -2160,6 +2160,28 @@ elif host_cpu_family == 'avr'
   endforeach
 endif
 
+# avr-gcc swaps bytes 2 and 3 when it loads a 4-byte __flash value into
+# r28..r31 (lpm r0,Z+; lpm r30,Z; mov r31,r0). libm's tables are in
+# __flash on avr, so fail the build if any library object has that
+# sequence rather than return wrong results.
+if host_cpu_family == 'avr'
+  avr_objdump = find_program('objdump', required: false)
+  if not avr_objdump.found()
+    message('no objdump found, skipping avr lpm check')
+  else
+    foreach params : targets
+      target = params['name']
+      _lib = get_variable('lib_c_link' + target)
+      custom_target('check-avr-lpm' + target,
+                    output: 'check-avr-lpm' + target,
+                    input: _lib,
+                    command: [find_program('scripts/check-avr-lpm'), avr_objdump,
+                              '@OUTPUT@', '@INPUT@'],
+                    build_by_default: true)
+    endforeach
+  endif
+endif
+
 if enable_tests
   subdir('test')
 endif

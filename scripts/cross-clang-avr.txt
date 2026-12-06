@@ -5,6 +5,7 @@ c_ld = 'lld'
 cpp_ld = 'lld'
 ar = 'avr-ar'
 nm = 'avr-nm'
+objdump = 'avr-objdump'
 strip = 'avr-strip'
 
 [host_machine]
