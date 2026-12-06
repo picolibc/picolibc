@@ -323,6 +323,14 @@
 #define __declare_extern_inline(type) extern __inline type __attribute((gnu_inline, always_inline))
 #endif
 
+#if __has_attribute(gnu_inline)
+/*
+ * When this macro is defined, use it to declare inline versions of extern
+ * functions which the compiler may call out of line instead.
+ */
+#define __declare_extern_maybe_inline(type) extern __inline type __attribute((gnu_inline))
+#endif
+
 #if __has_attribute(__alias__)
 #define __strong_reference(sym, aliassym)                                   \
     extern __typeof(sym) aliassym __attribute__((__alias__(__STRING(sym))))
