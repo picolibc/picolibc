@@ -71,6 +71,25 @@ typedef TEST_INT_TYPE test_int_t;
 #define SPECIAL_CAST80(x)  (x)
 #define SPECIAL_CAST128(x) (x)
 
+/*
+ * The value of an integral y in range of test_int_t, converted 16
+ * bits at a time: RX's libgcc __fixsfdi gets values from 2^32 up
+ * wrong
+ */
+#define TEST_INT_VALUE(y)                                              \
+    ({                                                                 \
+        __typeof__(y)      _y = (y);                                   \
+        __typeof__(y)      _a = _y < 0 ? -_y : _y;                     \
+        __typeof__(y)      _p = 0x1p48;                                \
+        unsigned long long _u = 0;                                     \
+        for (int _i = 0; _i < 4; _i++, _p *= (__typeof__(y))0x1p-16) { \
+            int32_t _c = (int32_t)(_a / _p);                           \
+            _a -= (__typeof__(y))_c * _p;                              \
+            _u = (_u << 16) | (uint32_t)_c;                            \
+        }                                                              \
+        (test_int_t)(_y < 0 ? 0ULL - _u : _u);                         \
+    })
+
 #ifdef TEST_INT_BOOL
 #define INT_RESULT(r) ((test_int_t)((r) != 0))
 #else
@@ -158,7 +177,7 @@ want_special_int(bool nan, int inf, bool in_range, int sign, test_int_t value, t
         test_int_t _want = 0;                                                                     \
         bool       _check = !(v->flags & F_ANY)                                                   \
             && want_special_int(isnan(_w), isinf(_w) ? (_w < 0 ? -1 : 1) : 0, _in_range,          \
-                                _w < 0 ? -1 : 1, _in_range ? (test_int_t)_w : 0, &_want);         \
+                                _w < 0 ? -1 : 1, _in_range ? TEST_INT_VALUE(_w) : 0, &_want);     \
         errno = 0;                                                                                \
         feclearexcept(FE_ALL_EXCEPT);                                                             \
         test_int_t _got = INT_RESULT(TEST_CALL(func, SPECIAL_CAST##T(_x)));                       \
@@ -225,7 +244,7 @@ test_binary32(void)
             continue;
         }
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
-                      in_range ? (test_int_t)y : 0, &want))
+                      in_range ? TEST_INT_VALUE(y) : 0, &want))
             continue;
         test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_32, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
@@ -301,7 +320,7 @@ test_binary64(void)
             continue;
         }
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
-                      in_range ? (test_int_t)y : 0, &want))
+                      in_range ? TEST_INT_VALUE(y) : 0, &want))
             continue;
         test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_64, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
@@ -379,7 +398,7 @@ test_binary80(void)
             continue;
         }
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
-                      in_range ? (test_int_t)y : 0, &want))
+                      in_range ? TEST_INT_VALUE(y) : 0, &want))
             continue;
         test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_80, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
@@ -452,7 +471,7 @@ test_binary128(void)
             continue;
         }
         if (!want_int(isnan(y), isinf(y) ? (y < 0 ? -1 : 1) : 0, in_range,
-                      in_range ? (test_int_t)y : 0, &want))
+                      in_range ? TEST_INT_VALUE(y) : 0, &want))
             continue;
         test_int_t got = INT_RESULT(TEST_CALL(TEST_FUNC_128, x));
         ulp_t      ulp = got == want ? 0 : MAX_ULP;
