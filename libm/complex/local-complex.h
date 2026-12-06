@@ -265,6 +265,82 @@ cfloat_t name(_cx_csinh)(cfloat_t z, int hyp_cos);
 #define CX_SCALE_LN2_LO float_f(0x1.646f66d4ac08bcc4af33b7967c44p-103)
 #endif
 
+/*
+ * Products below CX_MUL_TINY are recomputed scaled up by
+ * 2^CX_MUL_S so that subnormal results round once
+ */
+#if FLOAT_LEN == 32
+#define CX_MUL_TINY float_f(0x1p-102)
+#define CX_MUL_S    64
+#define CX_MUL_2S   float_f(0x1p64)
+#elif FLOAT_LEN == 64
+#define CX_MUL_TINY float_f(0x1p-969)
+#define CX_MUL_S    512
+#define CX_MUL_2S   float_f(0x1p512)
+#elif FLOAT_LEN == 80
+#define CX_MUL_TINY float_f(0x1p-16318)
+#define CX_MUL_S    8192
+#define CX_MUL_2S   float_f(0x1p8192)
+#else
+#define CX_MUL_TINY float_f(0x1p-16269)
+#define CX_MUL_S    8192
+#define CX_MUL_2S   float_f(0x1p8192)
+#endif
+
+/* (hi + lo) 2^e, |hi| > |lo| non-zero, rounded once */
+static inline float_t
+cx_scale_f(float_t hi, float_t lo, int e)
+{
+    float_t c, w, r, rem;
+    two_t   v;
+
+    if (e >= 0)
+        return e ? name(scalbn)(hi + lo, e) : hi + lo;
+    /* far below the subnormals */
+    if (e < 3 - 2 * FLOAT_MAX_EXP)
+        return name(scalbn)(hi, e);
+    /* round at the subnormal spacing scaled by 2^-e, as f_scale_tiny */
+    c = name(copysign)(name(scalbn)(FLOAT_MIN, -e), hi);
+    if (name(fabs)(hi) >= name(fabs)(c))
+        return name(scalbn)(hi + lo, e);
+    v = f_add_f_ord(c, hi);
+    w = v.lo + lo;
+    r = v.hi + w;
+    rem = w - (r - v.hi);
+    return name(scalbn)((r - c) + rem * float_f(0.5), e);
+}
+
+/*
+ * a b 2^e rounded once, for a below 2^(p/2 + 8) and b at most one, so
+ * that the Dekker split stays finite
+ */
+static inline float_t
+cx_mul_scale_f(two_t a, two_t b, int e)
+{
+#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
+    /* in double, where the pairs are exact and nothing underflows */
+    double d = ((double)a.hi + (double)a.lo) * ((double)b.hi + (double)b.lo);
+
+    /* beyond 2^400 any result overflows, below 2^-400 any result is zero */
+    if (e > 400)
+        e = 400;
+    if (e < -400)
+        e = -400;
+    return (float_t)(d * u64_to_f64((uint64_t)(e + 1023) << 52));
+#else
+    two_t p = two_mul_two(a, b);
+
+    if (name(fabs)(p.hi) < CX_MUL_TINY) {
+        p = two_mul_two((two_t) { a.hi * CX_MUL_2S, a.lo * CX_MUL_2S }, b);
+        /* still tiny, the result rounds to zero */
+        if (name(fabs)(p.hi) < CX_MUL_TINY)
+            return name(scalbn)(a.hi * b.hi, e);
+        e -= CX_MUL_S;
+    }
+    return cx_scale_f(p.hi, p.lo, e);
+#endif
+}
+
 #endif
 
 #endif /* _LOCAL_COMPLEX_H_ */

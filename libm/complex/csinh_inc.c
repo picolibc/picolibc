@@ -37,61 +37,11 @@
  * csinh(z) = sinh x cos y + i cosh x sin y and ccosh(z) = cosh x cos y
  * + i sinh x sin y, each product of hi + lo pairs rounded once. The
  * pairs for large |x| carry a power of two, so a small cos y or sin y
- * under a cosh x beyond the format still comes out finite; products
- * below CX_SH_TINY are recomputed scaled up by 2^CX_SH_S so that
- * subnormal results round once.
+ * under a cosh x beyond the format still comes out finite.
  */
 
 #include "../hyperbolic/sinhcosh_ff.h"
 #include "../trigonometric/sincos_ff.h"
-
-#if FLOAT_LEN == 32
-#define CX_SH_TINY float_f(0x1p-102)
-#define CX_SH_S    64
-#define CX_SH_2S   float_f(0x1p64)
-#elif FLOAT_LEN == 64
-#define CX_SH_TINY float_f(0x1p-969)
-#define CX_SH_S    512
-#define CX_SH_2S   float_f(0x1p512)
-#elif FLOAT_LEN == 80
-#define CX_SH_TINY float_f(0x1p-16318)
-#define CX_SH_S    8192
-#define CX_SH_2S   float_f(0x1p8192)
-#else
-#define CX_SH_TINY float_f(0x1p-16269)
-#define CX_SH_S    8192
-#define CX_SH_2S   float_f(0x1p8192)
-#endif
-
-/* a b 2^e, rounded once, for a below 2^(p/2 + 8) and b at most one */
-static float_t
-name(cx_sh_mul)(two_t a, two_t b, int e)
-{
-#if FLOAT_LEN == 32 && defined(__HAVE_HW_DOUBLE) && __SIZEOF_DOUBLE__ == 8
-    /* in double, where the pairs are exact and nothing underflows */
-    double d = ((double)a.hi + (double)a.lo) * ((double)b.hi + (double)b.lo);
-
-    /* beyond 2^300 any result overflows */
-    if (e > 300)
-        e = 300;
-    return (float_t)(d * u64_to_f64((uint64_t)(e + 1023) << 52));
-#else
-    two_t p = two_mul_two(a, b);
-
-    if (name(fabs)(p.hi) < CX_SH_TINY) {
-        p = two_mul_two((two_t) { a.hi * CX_SH_2S, a.lo * CX_SH_2S }, b);
-        /* still tiny, the result rounds to zero */
-        if (name(fabs)(p.hi) < CX_SH_TINY)
-            return a.hi * b.hi;
-        e -= CX_SH_S;
-    }
-    if (e < 0)
-        return f_scale_tiny(p.hi, p.lo, name(scalbn)(float_f(1.0), -e));
-    if (e > 0)
-        return name(scalbn)(p.hi + p.lo, e);
-    return p.hi + p.lo;
-#endif
-}
 
 /* csinh(z), or ccosh(z) when hyp_cos is set, shared by csin, ccos, csinh and ccosh */
 cfloat_t
@@ -130,11 +80,11 @@ name(_cx_csinh)(cfloat_t z, int hyp_cos)
     if (x < 0)
         sh = (two_t) { -sh.hi, -sh.lo };
     if (hyp_cos) {
-        re = name(cx_sh_mul)(ch, c, k);
-        im = y == 0 ? name(copysign)(float_f(0.0), x) * y : name(cx_sh_mul)(sh, s, k);
+        re = cx_mul_scale_f(ch, c, k);
+        im = y == 0 ? name(copysign)(float_f(0.0), x) * y : cx_mul_scale_f(sh, s, k);
     } else {
-        re = name(cx_sh_mul)(sh, c, k);
-        im = y == 0 ? y : name(cx_sh_mul)(ch, s, k);
+        re = cx_mul_scale_f(sh, c, k);
+        im = y == 0 ? y : cx_mul_scale_f(ch, s, k);
     }
     return cmplx_f(re, im);
 }
