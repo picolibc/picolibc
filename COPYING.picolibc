@@ -1563,6 +1563,14 @@ Files: empty-libs/meson.build
  libm/exponential/exp_core_32_fixed.c
  libm/exponential/exp_core_64.c
  libm/exponential/exp_core_80.c
+ libm/exponential/exp_ff_128.c
+ libm/exponential/exp_ff_32.c
+ libm/exponential/exp_ff_32_64.c
+ libm/exponential/exp_ff_32_fixed.c
+ libm/exponential/exp_ff_64.c
+ libm/exponential/exp_ff_64_fixed.c
+ libm/exponential/exp_ff_80.c
+ libm/exponential/exp_ff_inc.c
  libm/exponential/exp_inc.c
  libm/exponential/expbm1_core_64_fixed.c
  libm/exponential/expm1_128.c
@@ -1730,6 +1738,7 @@ Files: empty-libs/meson.build
  libm/exponential/exp_64_fixed.h
  libm/exponential/expm1_64_fixed.h
  libm/exponential/expm1_ff.h
+ libm/exponential/exp_ff.h
  libm/exponential/log_32_fixed.h
  libm/exponential/log_64_fixed.h
  libm/hyperbolic/log_xsqrt_64_fixed.h

@@ -590,9 +590,11 @@ picolibc_sources(
   exponential/exp10_64_fixed.c
   exponential/expm1_32_fixed.c
   exponential/expm1_ff_32_fixed.c
+  exponential/exp_ff_32_fixed.c
   hyperbolic/sinhcosh_ff_32_fixed.c
   exponential/expm1_64_fixed.c
   exponential/expm1_ff_64_fixed.c
+  exponential/exp_ff_64_fixed.c
   hyperbolic/sinhcosh_ff_64_fixed.c
   hyperbolic/sinh_32_fixed.c
   hyperbolic/sinh_64_fixed.c
@@ -623,18 +625,23 @@ picolibc_sources(
   exponential/exp10_128.c
   exponential/expm1_32.c
   exponential/expm1_ff_32.c
+  exponential/exp_ff_32.c
   hyperbolic/sinhcosh_ff_32.c
   exponential/expm1_32_64.c
   exponential/expm1_ff_32_64.c
+  exponential/exp_ff_32_64.c
   hyperbolic/sinhcosh_ff_32_64.c
   exponential/expm1_64.c
   exponential/expm1_ff_64.c
+  exponential/exp_ff_64.c
   hyperbolic/sinhcosh_ff_64.c
   exponential/expm1_80.c
   exponential/expm1_ff_80.c
+  exponential/exp_ff_80.c
   hyperbolic/sinhcosh_ff_80.c
   exponential/expm1_128.c
   exponential/expm1_ff_128.c
+  exponential/exp_ff_128.c
   hyperbolic/sinhcosh_ff_128.c
   hyperbolic/sinh_32.c
   hyperbolic/sinh_32_64.c
