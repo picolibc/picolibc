@@ -189,9 +189,34 @@ real[] worst_values = {
 	-0x1.8016b25897c8ced81f0b65b458e2p2,
 };
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	/* test-lgamma-r also checks lgamma_r with these vectors */
+	string glibc_r = "defined(TEST_LGAMMA_R) && !defined(__PICOLIBC__) && (SPECIAL_FORMAT == 80 || SPECIAL_FORMAT == 128) && (defined(__x86_64) || defined(__i386) || defined(__aarch64__))";
+
+	special_real_one(nan_arg, nan_arg, 0, 0, 0);
+	special_real_one(snan_arg, nan_arg, E_INVALID, 0, 0);
+	special_real_one(1, plus_zero, 0, 0, 0);
+	special_real_one(2, plus_zero, 0, 0, 0);
+	special_real_one(plus_zero, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_one(minus_zero, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_one(-1, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_one(-2, plus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_one(big_arg, plus_inf, E_OVERFLOW, ERR_ERANGE, 0);
+	special_real_one(real func(int i) { return max_value(i) * 0x1p-20; }, plus_zero, 0, 0, F_ANY);
+	special_if("!(" + glibc_r + ")", void func() { special_real_one(neg_arg(big_arg), plus_inf, E_DIVBYZERO, ERR_ERANGE, 0); });
+	/* glibc's long double lgamma_r overflows too */
+	special_if(glibc_r, void func() { special_real_one(neg_arg(big_arg), plus_inf, E_DIVBYZERO | E_OVERFLOW | E_INEXACT, ERR_ERANGE, 0); });
+	special_real_one(plus_inf, plus_inf, 0, 0, 0);
+	special_real_one(minus_inf, plus_inf, 0, 0, 0);
+}
+
 void
 main()
 {
+	specials();
 	worst_real_one(worst_values, lgamma);
 	for (int i = 0; i < dim(test_values); i++)
 		compute_real_one(test_values[i], lgamma);

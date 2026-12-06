@@ -98,7 +98,9 @@ tests_dirs = {
   'error_gamma': [
     'test-erf',
     'test-erfc',
+    'test-gamma',
     'test-lgamma',
+    'test-lgamma-r',
     'test-tgamma',
   ],
   'nearest_integer': [

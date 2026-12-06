@@ -117,8 +117,6 @@ FLOAT_T makemathname(scalb)(FLOAT_T, FLOAT_T);
         .flags = (fl),                        \
     }
 
-static int _signgam;
-
 #ifndef SIMPLE_MATH_ONLY
 
 static FLOAT_T
@@ -207,42 +205,6 @@ static FLOAT_T
 makemathname(test_drem_neg1_2)(void)
 {
     return makemathname(drem)(-makemathname(one), makemathname(two));
-}
-
-static FLOAT_T
-makemathname(test_erf_qnan)(void)
-{
-    return makemathname(erf)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_erf_snan)(void)
-{
-    return makemathname(erf)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_erf_0)(void)
-{
-    return makemathname(erf)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_erf_neg0)(void)
-{
-    return makemathname(erf)(-makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_erf_inf)(void)
-{
-    return makemathname(erf)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_erf_neginf)(void)
-{
-    return makemathname(erf)(-makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_erf_small)(void)
-{
-    return makemathname(erf)(makemathname(small));
 }
 
 #endif /* SIMPLE_MATH_ONLY */
@@ -2008,253 +1970,7 @@ makemathname(test_roundeven_m3_5)(void)
 
 /* This is mostly here to make sure sincos doesn't infinite loop due to compiler optimization */
 
-static FLOAT_T
-makemathname(test_tgamma_qnan)(void)
-{
-    return makemathname(tgamma)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_tgamma_snan)(void)
-{
-    return makemathname(tgamma)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_tgamma_0)(void)
-{
-    return makemathname(tgamma)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_tgamma_neg0)(void)
-{
-    return makemathname(tgamma)(makemathname(negzero));
-}
-static FLOAT_T
-makemathname(test_tgamma_neg1)(void)
-{
-    return makemathname(tgamma)(-makemathname(one));
-}
-static FLOAT_T
-makemathname(test_tgamma_big)(void)
-{
-    return makemathname(tgamma)(makemathname(big));
-}
-static FLOAT_T
-makemathname(test_tgamma_negbig)(void)
-{
-    return makemathname(tgamma)(makemathname(-big));
-}
-static FLOAT_T
-makemathname(test_tgamma_inf)(void)
-{
-    return makemathname(tgamma)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_tgamma_neginf)(void)
-{
-    return makemathname(tgamma)(-makemathname(infval));
-}
-#if defined(__PICOLIBC__) && defined(TEST_LONG_DOUBLE) && __LDBL_MANT_DIG__ == 113
-#else
-static FLOAT_T
-makemathname(test_tgamma_small)(void)
-{
-    return makemathname(tgamma)(makemathname(small));
-}
-static FLOAT_T
-makemathname(test_tgamma_negsmall)(void)
-{
-    return makemathname(tgamma)(-makemathname(small));
-}
-#endif
-
-static FLOAT_T
-makemathname(test_lgamma_qnan)(void)
-{
-    return makemathname(lgamma)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_lgamma_snan)(void)
-{
-    return makemathname(lgamma)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_lgamma_1)(void)
-{
-    return makemathname(lgamma)(makemathname(one));
-}
-static FLOAT_T
-makemathname(test_lgamma_2)(void)
-{
-    return makemathname(lgamma)(makemathname(two));
-}
-static FLOAT_T
-makemathname(test_lgamma_inf)(void)
-{
-    return makemathname(lgamma)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_lgamma_neginf)(void)
-{
-    return makemathname(lgamma)(-makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_lgamma_0)(void)
-{
-    return makemathname(lgamma)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_lgamma_neg0)(void)
-{
-    return makemathname(lgamma)(makemathname(negzero));
-}
-static FLOAT_T
-makemathname(test_lgamma_neg1)(void)
-{
-    return makemathname(lgamma)(-makemathname(one));
-}
-static FLOAT_T
-makemathname(test_lgamma_neg2)(void)
-{
-    return makemathname(lgamma)(-makemathname(two));
-}
-static FLOAT_T
-makemathname(test_lgamma_big)(void)
-{
-    return makemathname(lgamma)(makemathname(big));
-}
 /* finite, but 1/x squared underflows */
-static FLOAT_T
-makemathname(test_lgamma_huge)(void)
-{
-    return makemathname(lgamma)(makemathname(max_val) * (FLOAT_T)0x1p-20);
-}
-static FLOAT_T
-makemathname(test_lgamma_negbig)(void)
-{
-    return makemathname(lgamma)(makemathname(-big));
-}
-
-static FLOAT_T
-makemathname(test_lgamma_r_qnan)(void)
-{
-    return makemathname_r(lgamma)(makemathname(qnanval), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_snan)(void)
-{
-    return makemathname_r(lgamma)(makemathname(snanval), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_1)(void)
-{
-    return makemathname_r(lgamma)(makemathname(one), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_2)(void)
-{
-    return makemathname_r(lgamma)(makemathname(two), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_inf)(void)
-{
-    return makemathname_r(lgamma)(makemathname(infval), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_neginf)(void)
-{
-    return makemathname_r(lgamma)(-makemathname(infval), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_0)(void)
-{
-    return makemathname_r(lgamma)(makemathname(zero), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_neg0)(void)
-{
-    return makemathname_r(lgamma)(makemathname(negzero), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_neg1)(void)
-{
-    return makemathname_r(lgamma)(-makemathname(one), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_neg2)(void)
-{
-    return makemathname_r(lgamma)(-makemathname(two), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_big)(void)
-{
-    return makemathname_r(lgamma)(makemathname(big), &_signgam);
-}
-static FLOAT_T
-makemathname(test_lgamma_r_negbig)(void)
-{
-    return makemathname_r(lgamma)(makemathname(-big), &_signgam);
-}
-
-static FLOAT_T
-makemathname(test_gamma_qnan)(void)
-{
-    return makemathname(gamma)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_gamma_snan)(void)
-{
-    return makemathname(gamma)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_gamma_1)(void)
-{
-    return makemathname(gamma)(makemathname(one));
-}
-static FLOAT_T
-makemathname(test_gamma_2)(void)
-{
-    return makemathname(gamma)(makemathname(two));
-}
-static FLOAT_T
-makemathname(test_gamma_inf)(void)
-{
-    return makemathname(gamma)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_gamma_neginf)(void)
-{
-    return makemathname(gamma)(-makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_gamma_0)(void)
-{
-    return makemathname(gamma)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_gamma_neg0)(void)
-{
-    return makemathname(gamma)(makemathname(negzero));
-}
-static FLOAT_T
-makemathname(test_gamma_neg1)(void)
-{
-    return makemathname(gamma)(-makemathname(one));
-}
-static FLOAT_T
-makemathname(test_gamma_neg2)(void)
-{
-    return makemathname(gamma)(-makemathname(two));
-}
-static FLOAT_T
-makemathname(test_gamma_big)(void)
-{
-    return makemathname(gamma)(makemathname(big));
-}
-static FLOAT_T
-makemathname(test_gamma_negbig)(void)
-{
-    return makemathname(gamma)(makemathname(-big));
-}
 
 #endif
 
@@ -2509,15 +2225,6 @@ TEST_CONST struct {
     TEST(drem_1_2, (FLOAT_T)1.0, 0, 0),
     TEST(drem_neg1_2, -(FLOAT_T)1.0, 0, 0),
 
-    TEST(erf_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(erf_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(erf_0, (FLOAT_T)0, 0, 0),
-    TEST(erf_neg0, -(FLOAT_T)0, 0, 0),
-    TEST(erf_inf, (FLOAT_T)1.0, 0, 0),
-    TEST(erf_neginf, -(FLOAT_T)1.0, 0, 0),
-    TESTF(erf_small, (FLOAT_T)2.0 * (FLOAT_T)SMALL / (FLOAT_T)1.772453850905516027298167,
-          FE_UNDERFLOW, 0, FLAG_DENORM),
-
 #endif
 
 #ifndef SIMPLE_MATH_ONLY
@@ -2697,19 +2404,6 @@ TEST_CONST struct {
     TEST(fmod_0_1, (FLOAT_T)0.0, 0, 0),
     TEST(fmod_neg0_1, -(FLOAT_T)0.0, 0, 0),
 
-    TEST(gamma_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(gamma_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(gamma_1, (FLOAT_T)0.0, 0, 0),
-    TEST(gamma_2, (FLOAT_T)0.0, 0, 0),
-    TEST(gamma_0, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(gamma_neg0, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(gamma_neg1, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(gamma_neg2, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(gamma_big, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
-    TEST(gamma_negbig, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(gamma_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(gamma_neginf, (FLOAT_T)INFINITY, 0, 0),
-
     TESTF(fromfp_1_0, (FLOAT_T)NAN, FE_INVALID, EDOM, FLAG_CHECK_INEXACT),
     TESTF(fromfp_inf_1, (FLOAT_T)NAN, FE_INVALID, EDOM, FLAG_CHECK_INEXACT),
     TESTF(fromfp_3_1, (FLOAT_T)NAN, FE_INVALID, EDOM, FLAG_CHECK_INEXACT),
@@ -2745,38 +2439,11 @@ TEST_CONST struct {
 
 #ifndef SIMPLE_MATH_ONLY
 
-    TEST(lgamma_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(lgamma_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(lgamma_1, (FLOAT_T)0.0, 0, 0),
-    TEST(lgamma_2, (FLOAT_T)0.0, 0, 0),
-    TEST(lgamma_0, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(lgamma_neg0, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(lgamma_neg1, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(lgamma_neg2, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(lgamma_big, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
-    TESTF(lgamma_huge, (FLOAT_T)0.0, 0, 0, FLAG_ANY_VALUE),
-    TEST(lgamma_negbig, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(lgamma_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(lgamma_neginf, (FLOAT_T)INFINITY, 0, 0),
-
-    TEST(lgamma_r_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(lgamma_r_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(lgamma_r_1, (FLOAT_T)0.0, 0, 0),
-    TEST(lgamma_r_2, (FLOAT_T)0.0, 0, 0),
-    TEST(lgamma_r_0, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(lgamma_r_neg0, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(lgamma_r_neg1, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(lgamma_r_neg2, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(lgamma_r_big, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
 #if !defined(__PICOLIBC__) && defined(TEST_LONG_DOUBLE)               \
     && (defined(__x86_64) || defined(__i386) || defined(__aarch64__))
-    /* glibc gets this wrong */
-    TEST(lgamma_r_negbig, (FLOAT_T)INFINITY, FE_DIVBYZERO | FE_OVERFLOW | FE_INEXACT, ERANGE),
+/* glibc gets this wrong */
 #else
-    TEST(lgamma_r_negbig, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
 #endif
-    TEST(lgamma_r_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(lgamma_r_neginf, (FLOAT_T)INFINITY, 0, 0),
 
 #endif
 
@@ -2902,21 +2569,7 @@ TEST_CONST struct {
 
 #ifndef SIMPLE_MATH_ONLY
 
-    TEST(tgamma_0, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(tgamma_neg0, -(FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(tgamma_neg1, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(tgamma_big, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
-    TEST(tgamma_negbig, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(tgamma_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(tgamma_neginf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(tgamma_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(tgamma_snan, (FLOAT_T)NAN, FE_INVALID, 0),
 /* ld128 tgamma sits atop lgamma which is not accurate for this value */
-#if defined(__PICOLIBC__) && defined(TEST_LONG_DOUBLE) && __LDBL_MANT_DIG__ == 113
-#else
-    TESTF(tgamma_small, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE, FLAG_DENORM),
-    TESTF(tgamma_negsmall, -(FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE, FLAG_DENORM),
-#endif
 
 #ifndef NO_BESSEL_TESTS
     TEST(y0_inf, (FLOAT_T)0.0, 0, 0),

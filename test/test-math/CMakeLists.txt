@@ -101,7 +101,9 @@ set(tests_power
 set(tests_error_gamma
   test-erf
   test-erfc
+  test-gamma
   test-lgamma
+  test-lgamma-r
   test-tgamma
 )
 
