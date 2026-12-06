@@ -76,6 +76,9 @@
 { .x1 = 4, .x2 = REAL(FN32(-0x1.c87faap4), FN64(-0x1.c87fa9084230ep4), FN80(-0x1.c87fa9084230e17cp4), FN80M(-0x1.c87fa9084230e17cp4), FN128(-0x1.c87fa9084230e17b2de95f641a85p4)), .y = REAL(FN32(-0x1.29af9ep-3), FN64(-0x1.29af98d0cf24bp-3), FN80(-0x1.29af98d0cf24affap-3), FN80M(-0x1.29af98d0cf24affap-3), FN128(-0x1.29af98d0cf24aff59c537345aa23p-3)) },
 { .x1 = 4, .x2 = REAL(FN32(0x1.39d7c4p8), FN64(0x1.39d7c435ad81ap8), FN80(0x1.39d7c435ad819b04p8), FN80M(0x1.39d7c435ad819b04p8), FN128(0x1.39d7c435ad819b04af907194d23bp8)), .y = REAL(FN32(0x1.5def2ap-6), FN64(0x1.5defb2a1b85d3p-6), FN80(0x1.5defb2a1b8508afcp-6), FN80M(0x1.5defb2a1b8508afcp-6), FN128(0x1.5defb2a1b8508cb97bc382bea6cap-6)) },
 { .x1 = 4, .x2 = REAL(FN32(-0x1.39d7c4p8), FN64(-0x1.39d7c435ad81ap8), FN80(-0x1.39d7c435ad819b04p8), FN80M(-0x1.39d7c435ad819b04p8), FN128(-0x1.39d7c435ad819b04af907194d23bp8)), .y = REAL(FN32(0x1.5def2ap-6), FN64(0x1.5defb2a1b85d3p-6), FN80(0x1.5defb2a1b8508afcp-6), FN80M(0x1.5defb2a1b8508afcp-6), FN128(0x1.5defb2a1b8508cb97bc382bea6cap-6)) },
+{ .x1 = 16390, .x2 = REAL(FN32(0x1.388p14), FN64(0x1.388p14), FN80(0x1.388p14), FN80M(0x1.388p14), FN128(0x1.388p14)), .y = REAL(FN32(0x1.160eeep-8), FN64(0x1.160eed9445f27p-8), FN80(0x1.160eed9445f277fcp-8), FN80M(0x1.160eed9445f277fcp-8), FN128(0x1.160eed9445f277fb9b3c1180b3adp-8)) },
+{ .x1 = 16390, .x2 = REAL(FN32(0x1.9p6), FN64(0x1.9p6), FN80(0x1.9p6), FN80M(0x1.9p6), FN128(0x1.9p6)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)) },
+{ .x1 = 32700, .x2 = REAL(FN32(0x1.9p6), FN64(0x1.9p6), FN80(0x1.9p6), FN80M(0x1.9p6), FN128(0x1.9p6)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)) },
 /*
  * SPDX-License-Identifier: BSD-3-Clause
  *

@@ -46,6 +46,10 @@ main()
 			compute_int_real(j, -ri, yn);
 		}
 	}
+	/* many rescales before overflow, and n past 2^14 */
+	compute_int_real(70, 1e-150, yn);
+	compute_int_real(100, 1e-150, yn);
+	compute_int_real(16390, 20000, yn);
 }
 
 main();

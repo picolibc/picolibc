@@ -46,6 +46,10 @@ main()
 			compute_int_real(j, -ri, jn);
 		}
 	}
+	/* n past 2^14, where 2n overflows a 16-bit int */
+	compute_int_real(16390, 20000, jn);
+	compute_int_real(16390, 100, jn);
+	compute_int_real(32700, 100, jn);
 }
 
 main();
