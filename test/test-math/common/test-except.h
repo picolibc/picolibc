@@ -143,7 +143,7 @@ check_except(int exc, int err, int want_exc, int want_err, int flags, bool noexc
 {
     int bad = 0;
 
-    if ((math_errhandling & MATH_ERREXCEPT) && !noexcept) {
+    if ((math_errhandling & MATH_ERREXCEPT) != 0 && !noexcept) {
         int mask = TEST_EXCEPT;
 
         /* a tiny result rounded only from the wider format may not underflow */
