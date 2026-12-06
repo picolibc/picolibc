@@ -50,6 +50,17 @@
 #include "../../test-denorm.h"
 #include "test-math-group.h"
 
+/*
+ * avr's binary64 (double with -mdouble=64, long double otherwise)
+ * comes from libgcc's libf7, which isn't IEEE: it flushes subnormals,
+ * has a single NaN for which x != NaN is false, truncates double to
+ * float and rounds int64 to double within 1 ulp. Test only binary32
+ * there.
+ */
+#if defined(__AVR__) && !defined(SKIP_BINARY64)
+#define SKIP_BINARY64
+#endif
+
 #if ((__GNUC__ == 4 && __GNUC_MINOR__ >= 2) || __GNUC__ > 4)
 #pragma GCC diagnostic ignored "-Wpragmas"
 #pragma GCC diagnostic ignored "-Wunknown-warning-option"
