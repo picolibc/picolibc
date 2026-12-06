@@ -149,7 +149,15 @@ set(tests_manipulation
 set(tests_max_min
   test-fdim
   test-fmax
+  test-fmaximum
+  test-fmaximum-mag
+  test-fmaximum-mag-num
+  test-fmaximum-num
   test-fmin
+  test-fminimum
+  test-fminimum-mag
+  test-fminimum-mag-num
+  test-fminimum-num
 )
 
 set(tests_fma

@@ -101,7 +101,15 @@ MANIPULATION = \
 MAX_MIN = \
 	max_min/test-fdim.h \
 	max_min/test-fmax.h \
-	max_min/test-fmin.h
+	max_min/test-fmaximum.h \
+	max_min/test-fmaximum-mag.h \
+	max_min/test-fmaximum-mag-num.h \
+	max_min/test-fmaximum-num.h \
+	max_min/test-fmin.h \
+	max_min/test-fminimum.h \
+	max_min/test-fminimum-mag.h \
+	max_min/test-fminimum-mag-num.h \
+	max_min/test-fminimum-num.h
 
 FMA = \
 	fma/test-fma-vec.h
@@ -166,12 +174,22 @@ all: $(TEST_FILES) .clang-format-ignore
 
 $(TEST_FILES): common/test-complex.5c common/test-float.5c common/math-test-copyright
 
+$(filter max_min/test-fmaximum% max_min/test-fminimum%,$(MAX_MIN)): max_min/test-fmaximum-common.5c
+
 # Generated vectors kept clang-formatted instead of ignored
 FORMAT_FILES = \
 	complex/test-clog10.h \
 	power/test-fabs.h \
 	manipulation/test-canonicalize-vec.h \
-	manipulation/test-nexttoward.h
+	manipulation/test-nexttoward.h \
+	max_min/test-fmaximum.h \
+	max_min/test-fmaximum-mag.h \
+	max_min/test-fmaximum-mag-num.h \
+	max_min/test-fmaximum-num.h \
+	max_min/test-fminimum.h \
+	max_min/test-fminimum-mag.h \
+	max_min/test-fminimum-mag-num.h \
+	max_min/test-fminimum-num.h
 
 .DELETE_ON_ERROR:
 
