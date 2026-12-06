@@ -78,7 +78,8 @@ llround64(__float64 x)
         return (long long)x;
     }
 
-    return sign * result;
+    /* the magnitude of LLONG_MIN overflows a signed product */
+    return sign < 0 ? (long long int)(0ULL - (unsigned long long int)result) : result;
 }
 
 _MATH_ALIAS_k_d(llround)
