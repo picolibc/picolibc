@@ -63,6 +63,13 @@ FN(is_quiet)(const volatile T *r)
     return true;
 }
 
+/* (long long)*x, raising invalid for a NaN */
+static NO_CAST_CHECK long long
+FN(to_ll)(const volatile T *x)
+{
+    return (long long)*x;
+}
+
 /* a computational operation: invalid and a quiet NaN */
 static void
 FN(check_comp)(const char *name, const volatile T *r, int e)
@@ -207,7 +214,7 @@ TEST_FN(void)
     COMP("x - 0", s - zero);
     INT("x == 1", s == one);
     INT("x < 1", s < one);
-    INT("(long long)x", (long long)s);
+    INT("(long long)x", FN(to_ll)(&s));
 #if NARROW_OPS == 0
     {
         volatile double _d;
