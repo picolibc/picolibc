@@ -83,6 +83,51 @@ case "$machine" in
         ;;
 esac
 
+# Does $qemu's ELPM read flash above 64 KB? Build a probe whose byte
+# at 0x10000 must come back through ELPM with RAMPZ = 1.
+elpm_ok() {
+    tmp=$(mktemp -d) || return 1
+    cat > "$tmp/p.S" <<'EOS'
+        .text
+        .global _start
+_start: ldi r16, 0x08
+        sts 0xc1, r16           ; UCSR0B = TXEN0
+        ldi r16, 1
+        out 0x3b, r16           ; RAMPZ = 1
+        clr r30
+        clr r31
+        elpm r24, Z             ; 0x5a only if 0x10000 is read
+        ldi r16, 0xe9
+        sts 0xc6, r16
+        ldi r16, 'e'
+        sts 0xc6, r16
+        ldi r16, 'x'
+        sts 0xc6, r16
+        ldi r16, 'i'
+        sts 0xc6, r16
+        ldi r16, 't'
+        sts 0xc6, r16
+        ldi r16, ' '
+        sts 0xc6, r16
+        ldi r16, '1'
+        cpi r24, 0x5a
+        brne 2f
+        ldi r16, '0'
+2:      sts 0xc6, r16
+        ldi r16, '\n'
+        sts 0xc6, r16
+1:      rjmp 1b
+        .fill 0x10000 - (. - _start), 1, 0xff
+        .byte 0x5a
+EOS
+    avr-gcc -mmcu=atmega2560 -nostartfiles -nostdlib -o "$tmp/p.elf" "$tmp/p.S" &&
+        timeout 10 "$dir"/monitor-e9 "$qemu" -machine mega2560 -nographic \
+            -monitor none -serial stdio -bios "$tmp/p.elf" > /dev/null 2>&1
+    status=$?
+    rm -rf "$tmp"
+    return $status
+}
+
 flags=$(avr-readelf -h "$elf" | awk '/Flags/ { sub(",", "", $2); print $2 }')
 
 if [ $((flags & 0x7f)) -ne $arch ]; then
@@ -100,15 +145,23 @@ if [ "$flash" -gt "$flash_size" ]; then
     exit 77
 fi
 
-# qemu's ELPM doesn't read flash above 64 KB, which breaks copying
-# .data when its load image lies there
+# qemu's ELPM may not read flash above 64 KB, which breaks copying
+# .data when its load image lies there. Ask each qemu binary once.
 data_end=$(avr-objdump -h "$elf" | awk '
     $2 == ".data" || $2 == ".rodata" { end = "0x" $5 " + 0x" $3 }
     END { print end }')
 data_end=$((${data_end:-0}))
 if [ "$data_end" -gt 65536 ]; then
-    echo "Skipping $elf: .data loads from flash above 64 KB, which $qemu can't read"
-    exit 77
+    qemu_path=$(command -v "$qemu")
+    cache="${TMPDIR:-/tmp}/run-avr-elpm-$(stat -c %Y-%i "$qemu_path" | tr -c '0-9a-z\n' -)-$(echo "$qemu_path" | cksum | cut -d' ' -f1)"
+    if [ ! -f "$cache" ]; then
+        if elpm_ok; then echo ok; else echo bad; fi > "$cache.$$"
+        mv "$cache.$$" "$cache"
+    fi
+    if [ "$(cat "$cache")" != ok ]; then
+        echo "Skipping $elf: .data loads from flash above 64 KB, which $qemu can't read"
+        exit 77
+    fi
 fi
 
 # picolibc.ld puts the stack at the end of the RAM the program was
