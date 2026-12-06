@@ -35,6 +35,26 @@
 
 load "../common/test-complex.5c"
 
+/* Worst cases found by an accuracy search against MPFR */
+complex[] worst_values = {
+	/* subnormal imaginary parts, where halving lost bits or the sign */
+	cmplx(0, 0x1.c0000000000000p-1072),
+	cmplx(0, -0x1.000000p-149),
+	cmplx(-0x1.d7dc52p+111, -0x1.000000p-148),
+	cmplx(-0x1.7c4f398b64ed20p+2, -0x1.00000000000000p-1073),
+	/* worst cases with the pairs */
+	cmplx(0x1.00000000000000000000317ae6450p+0, 0x1.711f6a9743053fe2189100740cc30p-135),
+	cmplx(0x1.fffffffffffffffep-1, 0x1.97c20d680cf12650p-134),
+	/*
+	 * binary32 parts 0.7 to 0.95 ulp above a float, where truncating
+	 * the binary64 result instead of rounding it gives the float below
+	 */
+	cmplx(-0x1.445a4p+14, 0x1.2200d2p-10),
+	cmplx(0x1.3135a4p+2, -0x1.da039ap-14),
+	cmplx(-0x1.a6c93ap-16, -0x1.0d2b5ep+13),
+	cmplx(-0x1.176dcp+6, -0x1.49b72cp-8),
+};
+
 void
 main()
 {
@@ -48,6 +68,8 @@ main()
 			compute_complex_one(x, Complex::sqrt);
 		}
 	}
+	for (int i = 0; i < dim(worst_values); i++)
+		compute_complex_one(worst_values[i], Complex::sqrt);
 }
 
 main();

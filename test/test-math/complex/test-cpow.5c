@@ -51,6 +51,12 @@ complex[*][2] worst_values = {
 	{ cmplx(-0x1.99df8ad3500790p+1, -0x1.74fc0a11bf1fa0p-6), cmplx(0x1.b0000000000000p+4, 0) },
 	{ cmplx(0x1.caf270c8e869f0p-1, -0x1.b2a68d47b90370p+2), cmplx(-0x1.62c976605c6290p-3, 0x1.507c5d82a87160p-5) },
 	{ cmplx(0x1.d23f27258421d0p-2, -0x1.c7d91e31f4b630p-1), cmplx(-0x1.17bb59157d0800p+6, 0) },
+	/* worst cases before exp, cos and sin were pairs */
+	{ cmplx(-0x1.1c7932p-1, 0x1.a9b2b6p-1), cmplx(-0x1.000000p+4, 0) },
+	{ cmplx(0x1.20b5abef9bd8d0p+0, 0), cmplx(0x1.09c4fade9dc180p-21, -0x1.5382a9c0ab3190p-5) },
+	/* worst cases with the pairs */
+	{ cmplx(-0x1.f946c080523410p+0, 0x1.3c36346a302890p+2), cmplx(0x1.b97a72f8e81200p+2, -0x1.0fe58c170fa5a0p+4) },
+	{ cmplx(-0x1.9a7e5f2503f865ecp+2, -0x1.00000000000012f0p+0), cmplx(0x1.e0p+3, 0) },
 };
 
 void

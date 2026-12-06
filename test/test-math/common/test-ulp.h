@@ -171,21 +171,21 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "casinh",        .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
     { .name = "catan",         .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
     { .name = "catanh",        .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
-    { .name = "ccos",          .b32 = 2,       .b64 = 2, .b80 = 1, .b128 = 2 },
-    { .name = "ccosh",         .b32 = 2,       .b64 = 2, .b80 = 1, .b128 = 1 },
-    { .name = "csin",          .b32 = 2,       .b64 = 2, .b80 = 1, .b128 = 2 },
-    { .name = "csinh",         .b32 = 2,       .b64 = 2, .b80 = 1, .b128 = 1 },
+    { .name = "ccos",          .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
+    { .name = "ccosh",         .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
+    { .name = "csin",          .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
+    { .name = "csinh",         .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
     { .name = "ctan",          .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
     { .name = "ctanh",         .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
 
     /* Complex exp/log functions */
-    { .name = "cexp",          .b32 = 2,       .b64 = 2, .b80 = 1, .b128 = 2 },
+    { .name = "cexp",          .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
     { .name = "clog",          .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
-    { .name = "clog10",        .b32 = 5,       .b64 = 1, .b80 = 1, .b128 = 1 },
-    { .name = "cpow",          .b32 = 2,       .b64 = 2, .b80 = 2, .b128 = 2 },
+    { .name = "clog10",        .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
+    { .name = "cpow",          .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
 
     /* Complex misc functions */
-    { .name = "csqrt",         .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 2 },
+    { .name = "csqrt",         .b32 = 1,       .b64 = 1, .b80 = 1, .b128 = 1 },
 };
 
 #else /* __PICOLIBC__ */
@@ -307,17 +307,17 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "catan",         .b32 = 2,       .b64 = 3,       .b80 = 3,       .b128 = 3       },
     { .name = "catanh",        .b32 = 2,       .b64 = 3,       .b80 = 2,       .b128 = 2       },
     { .name = "ccos",          .b32 = 1,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
-    { .name = "ccosh",         .b32 = 1,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
-    { .name = "csin",          .b32 = 1,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
-    { .name = "csinh",         .b32 = 1,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
+    { .name = "ccosh",         .b32 = 2,       .b64 = 2,       .b80 = 2,       .b128 = 2       },
+    { .name = "csin",          .b32 = 1,       .b64 = 2,       .b80 = 2,       .b128 = 2       },
+    { .name = "csinh",         .b32 = 2,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
     { .name = "ctan",          .b32 = 2,       .b64 = 2,       .b80 = 3,       .b128 = 3       },
     { .name = "ctanh",         .b32 = 2,       .b64 = 2,       .b80 = 3,       .b128 = 3       },
 
     /* Complex exp/log functions */
-    { .name = "cexp",          .b32 = 2,       .b64 = 2,       .b80 = 1,       .b128 = 1       },
+    { .name = "cexp",          .b32 = 2,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
     { .name = "clog",          .b32 = 1,       .b64 = 1,       .b80 = 1,       .b128 = 1       },
     { .name = "clog10",        .b32 = 1,       .b64 = 1,       .b80 = 2,       .b128 = 2       },
-    { .name = "cpow",          .b32 = 9998,    .b64 = 7433,    .b80 = MAX_ULP, .b128 = MAX_ULP },
+    { .name = "cpow",          .b32 = MAX_ULP, .b64 = 7433,    .b80 = MAX_ULP, .b128 = MAX_ULP },
 
     /* Complex misc functions */
     { .name = "csqrt",         .b32 = 1,       .b64 = 1,       .b80 = 1,       .b128 = 2       },

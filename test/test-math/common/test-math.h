@@ -108,6 +108,10 @@
 
 /* TEST_ZERO_SIGN makes the ulp functions check the sign of zero results */
 
+/*
+ * Without subnormals, a subnormal part reads as zero, so skip it. That
+ * is all: the complex functions keep their intermediate values normal
+ */
 #define SKIP_CDENORM32(z)  (SKIP_DENORM32(creal32(z)) || SKIP_DENORM32(cimag32(z)))
 #define SKIP_CDENORM64(z)  (SKIP_DENORM64(creal64(z)) || SKIP_DENORM64(cimag64(z)))
 #define SKIP_CDENORM80(z)  (SKIP_DENORM80(creal80(z)) || SKIP_DENORM80(cimag80(z)))

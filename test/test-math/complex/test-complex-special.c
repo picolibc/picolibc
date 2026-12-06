@@ -48,12 +48,22 @@ static int errors;
 
 #define SAME(r, w, s) (isnan(w) ? isnan(r) : (r) == (w) && (!(s) || !signbit(r) == !signbit(w)))
 
+/*
+ * gcc can rematerialize a zero want as fldi0 after a call, while the sh
+ * FPU is in double precision mode where fldi0 is illegal
+ */
+#ifdef __sh__
+#define WANT_VOLATILE volatile
+#else
+#define WANT_VOLATILE
+#endif
+
 #define CHECKS_(type, func, re, im, want_re, want_im, s)                                       \
     do {                                                                                       \
         type _Complex z = __builtin_complex((type)(re), (type)(im));                           \
         type _Complex r = func(z);                                                             \
-        type r_re = __real__ r, r_im = __imag__ r;                                             \
-        type w_re = (type)(want_re), w_im = (type)(want_im);                                   \
+        type               r_re = __real__ r, r_im = __imag__ r;                               \
+        WANT_VOLATILE type w_re = (type)(want_re), w_im = (type)(want_im);                     \
         if (!(s)) {                                                                            \
             r_re = r_re < 0 ? -r_re : r_re;                                                    \
             r_im = r_im < 0 ? -r_im : r_im;                                                    \
@@ -97,6 +107,16 @@ static int errors;
         CHECK(type, ctan##s, 0.0, -0.0, 0.0, -0.0);     \
         CHECK(type, ctan##s, 1.0, 1e4, 0.0, 1.0);       \
         CHECK(type, ctan##s, 2.0, -1e4, -0.0, -1.0);    \
+        CHECK(type, csinh##s, 0.0, 0.0, 0.0, 0.0);      \
+        CHECK(type, csinh##s, -0.0, 0.0, -0.0, 0.0);    \
+        CHECK(type, csinh##s, 0.0, -0.0, 0.0, -0.0);    \
+        CHECK(type, ccosh##s, 0.0, 0.0, 1.0, 0.0);      \
+        CHECK(type, ccosh##s, -0.0, 0.0, 1.0, -0.0);    \
+        CHECK(type, ccosh##s, 0.0, -0.0, 1.0, -0.0);    \
+        CHECK(type, csin##s, 0.0, 0.0, 0.0, 0.0);       \
+        CHECK(type, csin##s, -0.0, 0.0, -0.0, 0.0);     \
+        CHECK(type, ccos##s, 0.0, 0.0, 1.0, -0.0);      \
+        CHECK(type, ccos##s, -0.0, 0.0, 1.0, 0.0);      \
     } while (0)
 
 /*
@@ -219,6 +239,45 @@ static int errors;
         CHECK(type, ctan##s, inf, 2.0, nan, nan);       \
         CHECK(type, ctan##s, nan, 0.0, nan, 0.0);       \
         CHECK(type, ctan##s, 0.0, nan, 0.0, nan);       \
+        /* G.6.2.4 */                                   \
+        CHECKU(type, ccosh##s, 0.0, inf, nan, 0.0);     \
+        CHECKU(type, ccosh##s, 0.0, nan, nan, 0.0);     \
+        CHECK(type, ccosh##s, 2.0, inf, nan, nan);      \
+        CHECK(type, ccosh##s, 2.0, nan, nan, nan);      \
+        CHECK(type, ccosh##s, inf, 0.0, inf, 0.0);      \
+        CHECK(type, ccosh##s, -inf, 0.0, inf, -0.0);    \
+        CHECK(type, ccosh##s, inf, 2.0, -inf, inf);     \
+        CHECK(type, ccosh##s, -inf, 2.0, -inf, -inf);   \
+        CHECKU(type, ccosh##s, inf, inf, inf, nan);     \
+        CHECK(type, ccosh##s, inf, nan, inf, nan);      \
+        CHECKU(type, ccosh##s, nan, 0.0, nan, 0.0);     \
+        CHECK(type, ccosh##s, nan, 2.0, nan, nan);      \
+        CHECK(type, ccosh##s, nan, nan, nan, nan);      \
+        CHECK(type, ccosh##s, 1e30, -0.0, inf, -0.0);   \
+        /* G.6.2.5 */                                   \
+        CHECKU(type, csinh##s, 0.0, inf, 0.0, nan);     \
+        CHECKU(type, csinh##s, 0.0, nan, 0.0, nan);     \
+        CHECK(type, csinh##s, 2.0, inf, nan, nan);      \
+        CHECK(type, csinh##s, 2.0, nan, nan, nan);      \
+        CHECK(type, csinh##s, inf, 0.0, inf, 0.0);      \
+        CHECK(type, csinh##s, inf, 2.0, -inf, inf);     \
+        CHECK(type, csinh##s, -inf, 2.0, inf, inf);     \
+        CHECKU(type, csinh##s, inf, inf, inf, nan);     \
+        CHECKU(type, csinh##s, inf, nan, inf, nan);     \
+        CHECK(type, csinh##s, nan, 0.0, nan, 0.0);      \
+        CHECK(type, csinh##s, nan, -0.0, nan, -0.0);    \
+        CHECK(type, csinh##s, nan, 2.0, nan, nan);      \
+        CHECK(type, csinh##s, nan, nan, nan, nan);      \
+        CHECK(type, csinh##s, -1e30, 0.0, -inf, 0.0);   \
+        /* csin(z) = -i csinh(iz) */                    \
+        CHECK(type, csin##s, 2.0, inf, inf, -inf);      \
+        CHECK(type, csin##s, inf, 2.0, nan, nan);       \
+        CHECK(type, csin##s, 0.0, nan, 0.0, nan);       \
+        /* ccos(z) = ccosh(iz) */                       \
+        CHECK(type, ccos##s, 0.0, inf, inf, -0.0);      \
+        CHECK(type, ccos##s, 2.0, inf, -inf, -inf);     \
+        CHECKU(type, ccos##s, nan, 0.0, nan, 0.0);      \
+        CHECK(type, ccos##s, inf, 2.0, nan, nan);       \
     } while (0)
 #endif
 
@@ -239,6 +298,15 @@ static int errors;
 int
 main(void)
 {
+#if defined(__SH4__) && !__GNUC_PREREQ(16, 1)
+    /*
+     * gcc before 16.1 still loads some constants with fldi0/fldi1
+     * while the sh4 FPU is in double precision mode, where they are
+     * illegal; the volatile wants don't avoid all of them
+     */
+    printf("skipped: gcc fldi bug on sh4\n");
+    return 77;
+#endif
     CHECKS(double, );
     CHECKS(float, f);
 /*
