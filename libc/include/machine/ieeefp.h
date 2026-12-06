@@ -25,8 +25,8 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
    _FLT_NO_DENORMALS
 
-        Defined if the float format does not support IEEE denormals.  Every
-        float with a zero exponent is taken to be a zero representation.
+        Never defined: <float.h> sets FLT_HAS_SUBNORM (and DBL_HAS_SUBNORM
+        and LDBL_HAS_SUBNORM) to 0 where the hardware flushes subnormals.
 
    ??? At the moment, there are no equivalent macros above for doubles and
    the macros are not fully supported by --enable-newlib-hw-fp.
