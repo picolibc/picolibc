@@ -315,6 +315,41 @@ f_split(float_t x)
 #endif
 }
 
+#define f_mul_f_err name(f_mul_f_err_)
+
+/* x y - hi exactly, for hi = x y rounded, |hi| <= FLOAT_MAX / 2, no underflow */
+static libm_inline float_t
+f_mul_f_err(float_t x, float_t y, float_t hi)
+{
+    two_t xs = f_split(x);
+    two_t ys = f_split(y);
+
+    return ((xs.hi * ys.hi - hi) + xs.hi * ys.lo + xs.lo * ys.hi) + xs.lo * ys.lo;
+}
+
+#define f_mul_f_err_small name(f_mul_f_err_small_)
+
+/* f_mul_f_err for |x|, |y| <= SPLIT_MAX */
+static libm_inline float_t
+f_mul_f_err_small(float_t x, float_t y, float_t hi)
+{
+    two_t xs = f_split_small(x);
+    two_t ys = f_split_small(y);
+
+    return ((xs.hi * ys.hi - hi) + xs.hi * ys.lo + xs.lo * ys.hi) + xs.lo * ys.lo;
+}
+
+/* true when x y fits f_mul_f_err_small with hi = x y rounded */
+#ifdef SPLIT_BITS
+/* soft-float raises no exceptions, so ordered compares are fine and cheaper */
+#define f_quiet_ge(a, b)        ((a) >= (b))
+#define f_mul_f_small(x, y, hi) (name(fabs)(hi) <= FLOAT_MAX / 2)
+#else
+#define f_quiet_ge(a, b) isgreaterequal(a, b)
+#define f_mul_f_small(x, y, hi)                                                          \
+    (islessequal(name(fabs)(hi), FLOAT_MAX / 2) && islessequal(name(fabs)(x), SPLIT_MAX) \
+     && islessequal(name(fabs)(y), SPLIT_MAX))
+#endif
 #endif
 
 /* x + y exactly as hi + lo, for |x| >= |y| or x zero: Fast2Sum */
@@ -401,32 +436,13 @@ two_add_two(two_t x, two_t y)
     return f_add_f_ord(v.hi, w);
 }
 
-/*
- * x y as hi + lo: 2MultFMA, or Dekker's TwoProduct on Veltkamp halves
- * scaled to avoid overflow; zero, infinite and NaN products have lo zero
- */
-#define f_mul_f_special name(f_mul_f_special_)
+#ifndef __HAVE_FAST_FMA_F
+#define f_mul_f_scaled name(f_mul_f_scaled_)
 
-static libm_inline two_t
-f_mul_f_special(float_t x, float_t y)
+/* f_mul_f_special near overflow and underflow, scaling the factors with frexp */
+static __noinline __unused two_t
+f_mul_f_scaled(float_t x, float_t y)
 {
-    /* Preserve zero signs */
-    if (x == 0 || y == 0)
-        return (two_t) { .hi = x * y, .lo = 0 };
-#ifdef __HAVE_FAST_FMA_F
-    /* 2mul with FMA */
-    float_t hi = x * y;
-    float_t lo;
-    if (!isfinite(hi))
-        lo = 0;
-    else
-        lo = fma_f(x, y, -hi);
-    return (two_t) {
-        .hi = hi,
-        .lo = lo,
-    };
-#else
-    /* 2mul using Dekker's algorithm */
     int     xexp, yexp;
     float_t xi = frexp_f(x, &xexp);
     float_t yi = frexp_f(y, &yexp);
@@ -452,6 +468,42 @@ f_mul_f_special(float_t x, float_t y)
             lo = ldexp_no_errno_f(r2, xexp + yexp);
     }
     return (two_t) { .hi = hi, .lo = lo };
+}
+#endif
+
+/*
+ * x y as hi + lo: 2MultFMA, or Dekker's TwoProduct on Veltkamp halves
+ * scaled to avoid overflow; zero, infinite and NaN products have lo zero
+ */
+#define f_mul_f_special name(f_mul_f_special_)
+
+static libm_inline two_t
+f_mul_f_special(float_t x, float_t y)
+{
+    /* Preserve zero signs */
+    if (x == 0 || y == 0)
+        return (two_t) { .hi = x * y, .lo = 0 };
+#ifdef __HAVE_FAST_FMA_F
+    /* 2mul with FMA */
+    float_t hi = x * y;
+    float_t lo;
+    if (!isfinite(hi))
+        lo = 0;
+    else
+        lo = fma_f(x, y, -hi);
+    return (two_t) {
+        .hi = hi,
+        .lo = lo,
+    };
+#else
+    /* 2mul using Dekker's algorithm, out of line near overflow and underflow */
+    float_t p = x * y;
+    if (__builtin_expect(
+            f_quiet_ge(name(fabs)(p), FLOAT_MIN * (4 * float_f(SPLIT_VAL) * float_f(SPLIT_VAL)))
+                && f_mul_f_small(x, y, p),
+            1))
+        return (two_t) { .hi = p, .lo = f_mul_f_err_small(x, y, p) };
+    return f_mul_f_scaled(x, y);
 #endif
 }
 
@@ -497,21 +549,44 @@ two_mul_two_special(two_t x, two_t y)
 
 /* float pair operations without special cases, for finite values in range */
 
+#ifndef __HAVE_FAST_FMA_F
+#define f_mul_f_big name(f_mul_f_big_)
+
+/* f_mul_f for huge factors or products */
+static __noinline __unused two_t
+f_mul_f_big(float_t x, float_t y, float_t hi)
+{
+    if (!isfinite(hi))
+        return (two_t) { .hi = hi, .lo = 0 };
+    if (name(fabs)(hi) <= FLOAT_MAX / 2)
+        return (two_t) { .hi = hi, .lo = f_mul_f_err(x, y, hi) };
+    /* halve the larger factor so the partial products can't overflow */
+    if (name(fabs)(x) >= name(fabs)(y))
+        x *= float_f(0.5);
+    else
+        y *= float_f(0.5);
+    return (two_t) { .hi = hi, .lo = f_mul_f_err(x, y, hi * float_f(0.5)) * 2 };
+}
+#endif
+
 #define f_mul_f name(f_mul_f_)
 
-/* x y exactly as hi + lo: 2MultFMA, or TwoProduct on Veltkamp halves */
+/*
+ * x y as hi + lo: 2MultFMA, or TwoProduct on Veltkamp halves; exact
+ * unless the product underflows, lo = 0 when hi isn't finite
+ */
 static libm_inline two_t
 f_mul_f(float_t x, float_t y)
 {
     float_t hi = x * y;
 #ifdef __HAVE_FAST_FMA_F
+    if (__builtin_expect(!isfinite(hi), 0))
+        return (two_t) { .hi = hi, .lo = 0 };
     return (two_t) { .hi = hi, .lo = fma_f(x, y, -hi) };
 #else
-    two_t xs = f_split(x);
-    two_t ys = f_split(y);
-
-    return (two_t) { .hi = hi,
-                     .lo = ((xs.hi * ys.hi - hi) + xs.hi * ys.lo + xs.lo * ys.hi) + xs.lo * ys.lo };
+    if (__builtin_expect(f_mul_f_small(x, y, hi), 1))
+        return (two_t) { .hi = hi, .lo = f_mul_f_err_small(x, y, hi) };
+    return f_mul_f_big(x, y, hi);
 #endif
 }
 
@@ -521,12 +596,21 @@ f_mul_f(float_t x, float_t y)
 static libm_inline two_t
 two_mul_f(two_t x, float_t y)
 {
-    two_t c = f_mul_f(x.hi, y);
 #ifdef __HAVE_FAST_FMA_F
-    return f_add_f_ord(c.hi, fma_f(x.lo, y, c.lo));
+    /* one test for a product or sum past overflow, where lo would be NaN */
+    float_t h = x.hi * y;
+    two_t   r = f_add_f_ord(h, fma_f(x.lo, y, fma_f(x.hi, y, -h)));
+
+    if (__builtin_expect(!isfinite(r.hi), 0))
+        r = (two_t) { .hi = h + x.lo * y, .lo = 0 };
 #else
-    return f_add_f_ord(c.hi, c.lo + x.lo * y);
+    two_t c = f_mul_f(x.hi, y);
+    two_t r = f_add_f_ord(c.hi, c.lo + x.lo * y);
+
+    if (__builtin_expect(!isfinite(r.hi), 0))
+        r.lo = 0;
 #endif
+    return r;
 }
 
 /* x y: DWTimesDW */
@@ -535,9 +619,21 @@ two_mul_f(two_t x, float_t y)
 static libm_inline two_t
 two_mul_two(two_t x, two_t y)
 {
-    two_t c = f_mul_f(x.hi, y.hi);
+    float_t t = x.hi * y.lo + x.lo * y.hi;
+#ifdef __HAVE_FAST_FMA_F
+    float_t h = x.hi * y.hi;
+    two_t   r = f_add_f_ord(h, fma_f(x.hi, y.hi, -h) + t);
 
-    return f_add_f_ord(c.hi, c.lo + (x.hi * y.lo + x.lo * y.hi));
+    if (__builtin_expect(!isfinite(r.hi), 0))
+        r = (two_t) { .hi = h + t, .lo = 0 };
+#else
+    two_t c = f_mul_f(x.hi, y.hi);
+    two_t r = f_add_f_ord(c.hi, c.lo + t);
+
+    if (__builtin_expect(!isfinite(r.hi), 0))
+        r.lo = 0;
+#endif
+    return r;
 }
 
 #define two_add_two_sloppy name(two_add_two_sloppy_)
