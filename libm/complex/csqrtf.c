@@ -32,79 +32,21 @@
  * Marco Atzeri <marco_atzeri@yahoo.it>
  */
 
+#define CX_FLOAT
 #include "local-complex.h"
 
-float complex
-csqrtf(float complex z)
+#ifdef CX_IMPL
+
+#include "csqrt_inc.c"
+
+cfloat_t
+name(csqrt)(cfloat_t z)
 {
-    float complex w;
-    float         x, y, r, t, scale;
-
-    x = crealf(z);
-    y = cimagf(z);
-
-    /* Infinite and NaN parts, as csqrtl handles them */
-    if (isinf(y))
-        return CMPLXF(INFINITY, y);
-    if (isnan(x)) {
-        r = clang_barrier_float(y) - y;
-        return CMPLXF(x, r / r); /* NaN + NaN i, invalid unless y is NaN */
-    }
-    if (isinf(x)) {
-        if (signbit(x))
-            return CMPLXF(fabsf(y - y), copysignf(x, y));
-        else
-            return CMPLXF(x, copysignf(y - y, y));
-    }
-
-    if (y == 0.0f) {
-        if (x < 0.0f) {
-            /* The sign of zero picks the side of the branch cut */
-            w = CMPLXF(0, copysignf(sqrtf(-x), y));
-        } else if (x == 0.0f) {
-            w = CMPLXF(0, y);
-        } else {
-            w = CMPLXF(sqrtf(x), y);
-        }
-        return w;
-    }
-
-    if (x == 0.0f) {
-        r = fabsf(y);
-        r = sqrtf(0.5f * r);
-        if (y > 0)
-            w = CMPLXF(r, r);
-        else
-            w = CMPLXF(r, -r);
-        return w;
-    }
-
-    /* Rescale to avoid internal overflow or underflow.  */
-    if ((fabsf(x) > 4.0f) || (fabsf(y) > 4.0f)) {
-        t = 0.25f;
-        scale = 2.0f;
-    } else {
-        t = 6.7108864e7f;        /* 2^26 */
-        scale = 1.220703125e-4f; /* 2^-13 */
-    }
-    /* one multiply after the test, so it can't overflow for an untaken branch */
-    x *= t;
-    y *= t;
-    w = CMPLXF(x, y);
-    r = cabsf(w);
-    if (x > 0) {
-        t = sqrtf(0.5f * r + 0.5f * x);
-        r = scale * fabsf((0.5f * y) / t);
-        t *= scale;
-    } else {
-        r = sqrtf(0.5f * r - 0.5f * x);
-        t = scale * fabsf((0.5f * y) / r);
-        r *= scale;
-    }
-
-    if (y < 0)
-        w = CMPLXF(t, -r);
-    else
-        w = CMPLXF(t, r);
-    return w;
+    return name(cx_csqrt)(z);
 }
+
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(csqrt)
+
+#endif

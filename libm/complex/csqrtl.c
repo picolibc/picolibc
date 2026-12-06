@@ -24,86 +24,21 @@
  * SUCH DAMAGE.
  */
 
-#define _GNU_SOURCE
+#define CX_LONG_DOUBLE
 #include "local-complex.h"
-#include <float.h>
-#include <stdbool.h>
 
-#ifdef __HAVE_LONG_DOUBLE
+#ifdef CX_IMPL
 
-/*
- * gcc doesn't implement complex multiplication or division correctly,
- * so we need to handle infinities specially. We turn on this pragma to
- * notify conforming c99 compilers that the fast-but-incorrect code that
- * gcc generates is acceptable, since the special cases have already been
- * handled.
- */
-// #pragma	STDC CX_LIMITED_RANGE	ON
+#include "csqrt_inc.c"
 
-/* We risk spurious overflow for components >= LDBL_MAX / (1 + sqrt(2)). */
-#define THRESH (LDBL_MAX / 2.41421356237309504880168872420969808L)
-
-long double complex
-csqrtl(long double complex z)
+cfloat_t
+name(csqrt)(cfloat_t z)
 {
-    long double complex result;
-    long double         a, b;
-    long double         t;
-    bool                scale;
-
-    a = creall(z);
-    b = cimagl(z);
-
-    /* Handle special cases. */
-    if (z == 0.0L)
-        return (CMPLXL((long double)0.0L, b));
-    if (isinf(b))
-        return (CMPLXL((long double)INFINITY, b));
-    if (isnan(a)) {
-        t = clang_barrier_float(b) - b;
-        t = t / t;             /* raise invalid if b is not a NaN */
-        return (CMPLXL(a, t)); /* return NaN + NaN i */
-    }
-    if (isinf(a)) {
-        /*
-         * csqrt(inf + NaN i)  = inf +  NaN i
-         * csqrt(inf + y i)    = inf +  0 i
-         * csqrt(-inf + NaN i) = NaN +- inf i
-         * csqrt(-inf + y i)   = 0   +  inf i
-         */
-        if (signbit(a))
-            return (CMPLXL(fabsl(b - b), copysignl(a, b)));
-        else
-            return (CMPLXL(a, copysignl(b - b, b)));
-    }
-    /*
-     * The remaining special case (b is NaN) is handled just fine by
-     * the normal code path below.
-     */
-
-    /* Scale to avoid overflow. */
-    if (fabsl(a) >= THRESH || fabsl(b) >= THRESH) {
-        a = clang_barrier_float(a) * 0.25L;
-        b = clang_barrier_float(b) * 0.25L;
-        scale = true;
-    } else {
-        scale = false;
-    }
-
-    /* Algorithm 312, CACM vol 10, Oct 1967. */
-    if (a >= 0L) {
-        t = sqrtl((a + hypotl(a, b)) * 0.5L);
-        result = CMPLXL(t, b / (2.0L * t));
-    } else {
-        t = sqrtl((-a + hypotl(a, b)) * 0.5L);
-        result = CMPLXL(fabsl(b) / (2.0L * t), copysignl(t, b));
-    }
-
-    /* Rescale. */
-    if (scale)
-        return (result * 2.0L);
-    else
-        return (result);
+    return name(cx_csqrt)(z);
 }
 
-#endif /* __HAVE_LONG_DOUBLE */
+#elif defined(CX_ALIAS)
+
+CX_ALIAS(csqrt)
+
+#endif
