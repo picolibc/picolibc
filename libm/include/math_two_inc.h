@@ -48,7 +48,18 @@
 
 #define ff_t                   name(ff)
 
-#ifdef __lm32__
+/*
+ * The float pair helpers are a few instructions each where the format
+ * is in hardware, so inline them even when optimizing for size, which
+ * makes calls slower and often larger; in software, inlining them
+ * multiplies the calls to the soft float code. Not in ARM (A32) code,
+ * where GCC 15 fails to split conditional VFP double moves in acosh for
+ * armv5te+fp.
+ */
+#if defined(__lm32__)                                                            \
+    || (((FLOAT_LEN == 32 && defined(__FLOAT_HW))                                \
+         || (FLOAT_LEN == 64 && defined(__DOUBLE_HW) && __SIZEOF_DOUBLE__ == 8)) \
+        && !(defined(__arm__) && !defined(__thumb2__)))
 #define math_two_inline __always_inline
 #else
 #define math_two_inline inline

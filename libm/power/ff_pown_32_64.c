@@ -70,15 +70,38 @@ name(_ff_pown)(float_t x, int log1p, ff_t m, int neg)
     return neg ? -r : r;
 }
 
-/* k as a pair: exact for the double and long double formats */
+#if FLOAT_LEN == 32
+#define POWN_LL_TO_F(k) int64_to_float(k)
+#elif FLOAT_LEN == 64
+#define POWN_LL_TO_F(k) int64_to_float64(k)
+#else
+#define POWN_LL_TO_F(k) ((float_t)(k))
+#endif
+
+/*
+ * k as a pair, exact for the double and long double formats: the top
+ * FLOAT_MANT_DIG bits of |k| and the rest, each converted by the
+ * int64 conversions from math_config.h, which avoid the soft float
+ * code 32-bit targets otherwise use for 64-bit integers
+ */
 ff_t
 name(_ff_from_ll)(long long int k)
 {
     unsigned long long int uk = k < 0 ? -(unsigned long long int)k : (unsigned long long int)k;
-    float_t                hi = (float_t)uk;
-    long long int          rest = (long long int)(uk - (unsigned long long int)hi);
-    ff_t                   r = { .hi = hi, .lo = (float_t)rest };
+    ff_t                   r = { .lo = float_f(0.0) };
+#if FLOAT_MANT_DIG < 64
+    int s = 64 - (int)stdc_leading_zeros(uk) - FLOAT_MANT_DIG;
 
+    if (s > 0) {
+        unsigned long long int hk = uk >> s;
+
+        /* hk has FLOAT_MANT_DIG bits and converts exactly; scale by 2^s */
+        r.hi = POWN_LL_TO_F((long long int)hk)
+            * f_tofloat(f_touint(float_f(1.0)) + ((fuint_t)s << FLOAT_PAYLOAD_DIG));
+        r.lo = POWN_LL_TO_F((long long int)(uk - (hk << s)));
+    } else
+#endif
+        r.hi = POWN_LL_TO_F((long long int)uk);
     if (k < 0) {
         r.hi = -r.hi;
         r.lo = -r.lo;

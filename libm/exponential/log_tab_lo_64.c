@@ -41,7 +41,7 @@
 
 #include "log_core_64.h"
 
-#ifdef __FAST_FMA_F
+#ifdef LOG_FMA_TABLE
 /*
  * -log(invc) - logc for each entry of _log_tab, which takes log_core's
  * pairs from the 2^-61 of the rounded logc to the 2^-66 the rest of the

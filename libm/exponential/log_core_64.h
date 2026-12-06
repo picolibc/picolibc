@@ -35,7 +35,16 @@
 
 /* Constants for the 64-bit log functions, included by log_64.c and friends */
 
-#ifdef __FAST_FMA_F
+/*
+ * The 128-entry table and fma core where fma is fast, unless the
+ * library is built for size, when the 32-entry table is about 2 KB
+ * smaller
+ */
+#if defined(__FAST_FMA_F) && !defined(__PREFER_SIZE_OVER_SPEED) && !defined(__OPTIMIZE_SIZE__)
+#define LOG_FMA_TABLE
+#endif
+
+#ifdef LOG_FMA_TABLE
 
 /* |z - 1| < LOG_NEAR uses log_b, so that elsewhere |log(z)| > 2^-4.1 */
 #define LOG_NEAR float_f(0x1.09p-4)
@@ -140,11 +149,28 @@ static const float_t log_a[LOG_A_N] = {
 };
 #endif
 
-/* interval centers c, 1/c rounded, log(c) as a float pair; entry LOG_N repeats LOG_N - 1, in
- * log_tab_64.c */
+/*
+ * interval centers c, 1/c rounded, log(c) as a float pair; entry LOG_N repeats LOG_N - 1,
+ * in log_tab_64.c. When the library is built for size, c is computed, LOG_OFF + (2 j + 1)
+ * LOG_HALFW, or 1 for the interval LOG_ONE holding 1, and the low parts of log(c) are floats
+ */
+#if defined(__PREFER_SIZE_OVER_SPEED) || defined(__OPTIMIZE_SIZE__)
+#define LOG_ONE       14
+#define LOG_HALFW     float_f(0x1.6p-7)
+#define LOG_TAB_C(j)  ((j) == LOG_ONE ? float_f(1.0) : LOG_OFF + (float_t)(2 * (j) + 1) * LOG_HALFW)
+extern const struct log_entry {
+    float_t invc, logc_hi;
+} name(_log_tab)[LOG_N + 1];
+/* the low parts of log(c), as floats, kept apart so they pack */
+extern const float name(_log_tab_lof)[LOG_N + 1];
+#define LOG_TAB_LO(j) ((float_t)name(_log_tab_lof)[j])
+#else
+#define LOG_TAB_C(j)  (log_tab[j].c)
+#define LOG_TAB_LO(j) (log_tab[j].logc_lo)
 extern const struct log_entry {
     float_t c, invc, logc_hi, logc_lo;
 } name(_log_tab)[LOG_N + 1];
+#endif
 #define log_tab name(_log_tab)
 
 #endif
@@ -154,7 +180,7 @@ extern const struct log_entry {
 #define LOG_LN2_LO float_f(0x1.ef35793c7673p-45)
 
 #ifndef LOG_TAB_DEFINE
-#ifdef __FAST_FMA_F
+#ifdef LOG_FMA_TABLE
 #include "log_core_fma_inc.c"
 #else
 #include "log_core_inc.c"

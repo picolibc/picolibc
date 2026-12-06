@@ -43,10 +43,21 @@ name(lgamma)(float_t x)
     return _name(name(lgamma), _r)(x, &__signgam);
 }
 
+/* gamma is the old name for lgamma */
+#ifdef __strong_reference
+#if defined(__GNUCLIKE_PRAGMA_DIAGNOSTIC)
+#pragma GCC diagnostic ignored "-Wpragmas"
+#pragma GCC diagnostic ignored "-Wunknown-warning-option"
+#pragma GCC diagnostic ignored "-Wattribute-alias="
+#pragma GCC diagnostic ignored "-Wmissing-attributes"
+#endif
+__strong_reference(name(lgamma), name(gamma));
+#else
 float_t
 name(gamma)(float_t x)
 {
-    return _name(name(lgamma), _r)(x, &__signgam);
+    return name(lgamma)(x);
 }
+#endif
 
 #endif

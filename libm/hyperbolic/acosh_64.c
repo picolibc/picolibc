@@ -36,6 +36,16 @@
 #define WANT_FLOAT64
 #include "math_two.h"
 
+/*
+ * GCC 15 fails to split a conditional VFP double move here ("could not
+ * split insn", cond_exec *movdi_vfp) at -O2 for armv5te+fp and the
+ * Thumb-2 v7-A softfp targets; the second if-conversion pass makes it
+ */
+#if defined(__arm__) && defined(__GNUC__) && !defined(__clang__) && defined(__ARM_FP) \
+    && (__ARM_FP & 8)
+#pragma GCC optimize("no-if-conversion2")
+#endif
+
 #if defined(float_t) && !defined(__DOUBLE_MATH_FIXED)
 
 #define AH_TINY float_f(0x1p-28)

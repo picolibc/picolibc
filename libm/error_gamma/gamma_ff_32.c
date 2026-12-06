@@ -111,8 +111,11 @@ gam_poly(ff_t s, int m)
     t = f_add_f(s.hi, float_f(0.5));
     t.lo += s.lo;
     q.hi = lg_gam_f[LG_GAM_N - LG_GAM_M];
-    for (k = LG_GAM_N - 1; k >= m; k--)
-        q.hi = (k >= LG_GAM_M ? lg_gam_f[k - LG_GAM_M] : lg_gam_ff[k].hi) + sq * q.hi;
+#pragma GCC unroll 32
+    for (k = LG_GAM_N - 1; k >= LG_GAM_M; k--)
+        q.hi = lg_gam_f[k - LG_GAM_M] + sq * q.hi;
+    for (; k >= m; k--)
+        q.hi = lg_gam_ff[k].hi + sq * q.hi;
     q.lo = float_f(0.0);
     for (k = m - 1; k >= 0; k--)
         q = ff_add_ff_fast(lg_gam_ff[k], ff_mul_f_fast(q, sq));
