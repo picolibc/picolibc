@@ -106,12 +106,7 @@ exp_two_prod(float_t a, float_t b)
 #ifdef __HAVE_FAST_FMA_F
     return (two_t) { .hi = p, .lo = fma_f(a, b, -p) };
 #else
-    const float_t c = (float_t)SPLIT_VAL + float_f(1.0);
-    float_t       ca = c * a, cb = c * b;
-    float_t       ah = ca - (ca - a), bh = cb - (cb - b);
-    float_t       al = a - ah, bl = b - bh;
-
-    return (two_t) { .hi = p, .lo = ((ah * bh - p) + ah * bl + al * bh) + al * bl };
+    return (two_t) { .hi = p, .lo = f_mul_f_err(a, b, p) };
 #endif
 }
 
