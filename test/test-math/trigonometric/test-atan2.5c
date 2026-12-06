@@ -162,6 +162,10 @@ worst_pair_t[] worst_values = {
 	{ .x = 0x1.84ad648c04b1794d49c8bc2210f8p-5063, .y = -0x1.7972b2736ad905b9564e920e1a4cp-5067 },
 	{ .x = 0x1.831e553a9c6235e7bc5d170fb1dap-12562, .y = -0x1.f76ca8849839ed17e951bd66bf49p-12564 },
 	{ .x = -0x1.c2d382465ea38d3849fc4abd1adep7001, .y = 0x1.b34090e3176bc59453ca9ce06b85p7003 },
+	/* binary128 divisors with all ones significands, which some compiler-rt divisions botch */
+	{ .x = -0x1.7fffffffffffffffffffffffffffp0, .y = 0x1.ffffffffffffffffffffffffffffp0 },
+	{ .x = 0x1.8p-2, .y = -0x1.ffffffffffffffffffffffffffffp-1 },
+	{ .x = -0x1.7fffffffffffffffffffffffffffp16325, .y = 0x1.ffffffffffffffffffffffffffffp16325 },
 };
 
 /* Special cases, with the exceptions and errno they raise */
