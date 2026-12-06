@@ -35,6 +35,7 @@
 
 #include "ubsan.h"
 #include <stdio.h>
+#include <string.h>
 
 void
 __ubsan_val_to_string(char str[static VAL_STR_LEN], struct type_descriptor *type, void *value)
@@ -52,20 +53,35 @@ __ubsan_val_to_string(char str[static VAL_STR_LEN], struct type_descriptor *type
                      width);
         }
         break;
-    case type_kind_float:
+    case type_kind_float: {
+        /* floats that fit in a pointer are passed by value, not by address */
+        const char *addr = value;
         width = type_float_width(type);
+        if ((size_t)width <= sizeof(value) * 8) {
+            addr = (const char *)&value;
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+            addr += sizeof(value) - width / 8;
+#endif
+        }
         if (width == sizeof(float) * 8) {
-            snprintf(str, VAL_STR_LEN, "%af", (double)*(float *)value);
+            float f;
+            memcpy(&f, addr, sizeof(f));
+            snprintf(str, VAL_STR_LEN, "%af", (double)f);
         } else if (width == sizeof(double) * 8) {
-            snprintf(str, VAL_STR_LEN, "%a", *(double *)value);
+            double d;
+            memcpy(&d, addr, sizeof(d));
+            snprintf(str, VAL_STR_LEN, "%a", d);
 #ifdef __SIZEOF_LONG_DOUBLE__
         } else if (width == sizeof(long double) * 8) {
-            snprintf(str, VAL_STR_LEN, "%Lal", *(long double *)value);
+            long double l;
+            memcpy(&l, addr, sizeof(l));
+            snprintf(str, VAL_STR_LEN, "%Lal", l);
 #endif
         } else {
             snprintf(str, VAL_STR_LEN, "float %d bits", width);
         }
         break;
+    }
     default:
         snprintf(str, VAL_STR_LEN, "kind %d\n", type->type_kind);
         break;
