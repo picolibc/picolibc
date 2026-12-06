@@ -217,6 +217,7 @@ set(tests_common
   test-math-funcs
   test-math_h
   test-rounding-mode
+  test-snan
   test-tgmath
 )
 
@@ -239,14 +240,41 @@ set(tests_dirs
   common
 )
 
+# With TEST_MATH_GROUP, each section directory but common builds one
+# program running all of its tests, named on the command line or all
+option(TEST_MATH_GROUP "Build one math test program per section" ON)
+
 foreach(dir IN LISTS tests_dirs)
-  foreach(test IN LISTS tests_${dir})
-    picolibc_test(${test} DIR ${dir})
-    target_include_directories(${test} PRIVATE
-      ${CMAKE_CURRENT_SOURCE_DIR}/${dir}
-      ${CMAKE_CURRENT_SOURCE_DIR}/common)
-  endforeach()
+  if(TEST_MATH_GROUP AND NOT dir STREQUAL "common")
+    set(group "")
+    set(group_objs "")
+    foreach(test IN LISTS tests_${dir})
+      string(SUBSTRING ${test} 5 -1 id)
+      string(REPLACE "-" "_" id ${id})
+      string(APPEND group "T(${id})")
+      add_library(${test} OBJECT ${dir}/${test}.c)
+      target_compile_options(${test} PRIVATE -fno-builtin ${PICOLIBC_COMPILE_OPTIONS}
+        -D_TEST_LONG_DOUBLE -DTEST_MATH_MAIN=test_math_${id})
+      target_link_libraries(${test} PRIVATE ${PICOLIBC_TEST_LINK_LIBRARIES})
+      target_include_directories(${test} PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/${dir}
+        ${CMAKE_CURRENT_SOURCE_DIR}/common)
+      list(APPEND group_objs $<TARGET_OBJECTS:${test}>)
+    endforeach()
+    picolibc_test(test-math-${dir} SOURCE common/test-math-group.c ${group_objs})
+    target_compile_definitions(test-math-${dir} PRIVATE "TEST_MATH_GROUP=${group}")
+  else()
+    foreach(test IN LISTS tests_${dir})
+      picolibc_test(${test} DIR ${dir})
+      target_include_directories(${test} PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/${dir}
+        ${CMAKE_CURRENT_SOURCE_DIR}/common)
+    endforeach()
+  endif()
 endforeach()
+
+# test-snan calls the functions, not their builtins
+target_compile_options(test-snan PRIVATE -fno-builtin)
 
 # test-rounding-mode needs a second source file
 target_sources(test-rounding-mode PRIVATE common/test-rounding-mode-sub.c)

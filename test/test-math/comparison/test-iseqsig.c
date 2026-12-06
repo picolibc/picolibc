@@ -39,6 +39,7 @@
 #include <math.h>
 #include <float.h>
 #include <fenv.h>
+#include "test-math-group.h"
 #include "../../test-denorm.h"
 
 /* The mixed-type checks rely on implicit promotion to the wider type */

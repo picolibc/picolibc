@@ -112,6 +112,26 @@ same(long double a, long double b)
 #define CHECK_LCVAL(expr, ref) ((void)0)
 #endif
 
+/*
+ * With split-large-tests, parts 0 and 2 check the real values of the
+ * one-argument functions and of the rest, and part 1 the complex ones,
+ * so that each fits on small targets
+ */
+#if defined(TEST_PART) && (TEST_PART == 0 || TEST_PART == 2)
+#undef CHECK_CVAL
+#define CHECK_CVAL(expr, ref) ((void)0)
+#elif defined(TEST_PART) && TEST_PART == 1
+#undef CHECK_VAL
+#define CHECK_VAL(expr, ref) ((void)0)
+#endif
+
+#if !defined(TEST_PART) || TEST_PART != 2
+#define TEST_FIRST_HALF
+#endif
+#if !defined(TEST_PART) || TEST_PART != 0
+#define TEST_SECOND_HALF
+#endif
+
 static volatile float       xf = 0.5f;
 static volatile double      xd = 0.5;
 static volatile long double xl = 0.5L;
@@ -209,15 +229,18 @@ static volatile long double _Complex cl = 0.5L + 0.25L * I;
  * GCC inlines sqrt as fsqrt with a floating point branch to the errno
  * path, so keep it out of test_tables for the same reason as same().
  */
+#ifdef TEST_FIRST_HALF
 static void
 test_sqrt(void)
 {
     TEST_REAL_COMPLEX1(sqrt, csqrt);
 }
+#endif
 
 static void
 test_tables(void)
 {
+#ifdef TEST_FIRST_HALF
     /* One-argument functions with real and complex versions */
     TEST_REAL_COMPLEX1(acos, cacos);
     TEST_REAL_COMPLEX1(asin, casin);
@@ -269,7 +292,9 @@ test_tables(void)
     TEST_REAL1(sinpi);
     TEST_REAL1(tanpi);
     TEST_REAL1(fabs);
+#endif
 
+#ifdef TEST_SECOND_HALF
     /* One-argument real-only functions returning an integer type */
     TEST_REAL1_INT(ilogb, int);
     TEST_REAL1_INT(llogb, long);
@@ -307,8 +332,10 @@ test_tables(void)
     /* Complex-only functions returning a complex type */
     TEST_COMPLEX_COMPLEX(conj);
     TEST_COMPLEX_COMPLEX(cproj);
+#endif
 }
 
+#ifdef TEST_SECOND_HALF
 static void
 test_special(void)
 {
@@ -493,14 +520,20 @@ test_single_evaluation(void)
     }
 }
 
+#endif
+
 int
 main(void)
 {
     test_tables();
+#ifdef TEST_FIRST_HALF
     test_sqrt();
+#endif
+#ifdef TEST_SECOND_HALF
     test_special();
     test_extensions();
     test_single_evaluation();
+#endif
     if (errors)
         printf("%d tgmath errors\n", errors);
     else

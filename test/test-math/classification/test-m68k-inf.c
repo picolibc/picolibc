@@ -42,6 +42,7 @@
 #include <limits.h>
 #include <math.h>
 #include <float.h>
+#include "test-math-group.h"
 
 /*
  * An m68k extended infinity may have the explicit integer bit set or

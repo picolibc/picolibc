@@ -120,114 +120,6 @@ FLOAT_T makemathname(scalb)(FLOAT_T, FLOAT_T);
 static int _signgam;
 
 #ifndef SIMPLE_MATH_ONLY
-static FLOAT_T
-makemathname(test_acos_2)(void)
-{
-    return makemathname(acos)(makemathname(two));
-}
-static FLOAT_T
-makemathname(test_acos_qnan)(void)
-{
-    return makemathname(acos)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_acos_snan)(void)
-{
-    return makemathname(acos)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_acos_inf)(void)
-{
-    return makemathname(acos)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_acos_minf)(void)
-{
-    return makemathname(acos)(makemathname(minfval));
-}
-
-static FLOAT_T
-makemathname(test_acosh_half)(void)
-{
-    return makemathname(acosh)(makemathname(one) / makemathname(two));
-}
-static FLOAT_T
-makemathname(test_acosh_qnan)(void)
-{
-    return makemathname(acosh)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_acosh_snan)(void)
-{
-    return makemathname(acosh)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_acosh_inf)(void)
-{
-    return makemathname(acosh)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_acosh_minf)(void)
-{
-    return makemathname(acosh)(makemathname(minfval));
-}
-
-static FLOAT_T
-makemathname(test_asin_2)(void)
-{
-    return makemathname(asin)(makemathname(two));
-}
-static FLOAT_T
-makemathname(test_asin_qnan)(void)
-{
-    return makemathname(asin)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_asin_snan)(void)
-{
-    return makemathname(asin)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_asin_inf)(void)
-{
-    return makemathname(asin)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_asin_minf)(void)
-{
-    return makemathname(asin)(makemathname(minfval));
-}
-
-static FLOAT_T
-makemathname(test_asinh_0)(void)
-{
-    return makemathname(asinh)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_asinh_neg0)(void)
-{
-    return makemathname(asinh)(makemathname(negzero));
-}
-static FLOAT_T
-makemathname(test_asinh_qnan)(void)
-{
-    return makemathname(asinh)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_asinh_snan)(void)
-{
-    return makemathname(asinh)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_asinh_inf)(void)
-{
-    return makemathname(asinh)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_asinh_minf)(void)
-{
-    return makemathname(asinh)(makemathname(minfval));
-}
 
 static FLOAT_T
 makemathname(test_atan2_qnanx)(void)
@@ -260,36 +152,6 @@ makemathname(test_atan2_nottiny)(void)
     return makemathname(atan2)(makemathname(min_val), (FLOAT_T)-0x8p-20);
 }
 
-static FLOAT_T
-makemathname(test_atanh_qnan)(void)
-{
-    return makemathname(atanh)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_atanh_snan)(void)
-{
-    return makemathname(atanh)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_atanh_1)(void)
-{
-    return makemathname(atanh)(makemathname(one));
-}
-static FLOAT_T
-makemathname(test_atanh_neg1)(void)
-{
-    return makemathname(atanh)(-makemathname(one));
-}
-static FLOAT_T
-makemathname(test_atanh_2)(void)
-{
-    return makemathname(atanh)(makemathname(two));
-}
-static FLOAT_T
-makemathname(test_atanh_neg2)(void)
-{
-    return makemathname(atanh)(-makemathname(two));
-}
 static FLOAT_T
 makemathname(test_canonicalize_1)(void)
 {
@@ -355,74 +217,6 @@ static FLOAT_T
 makemathname(test_cbrt_snan)(void)
 {
     return makemathname(cbrt)(makemathname(snanval));
-}
-
-static FLOAT_T
-makemathname(test_cos_inf)(void)
-{
-    return makemathname(cos)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_cos_qnan)(void)
-{
-    return makemathname(cos)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_cos_snan)(void)
-{
-    return makemathname(cos)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_cos_0)(void)
-{
-    return makemathname(cos)(makemathname(zero));
-}
-
-static FLOAT_T
-makemathname(test_cospi_inf)(void)
-{
-    return makemathname(cospi)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_cospi_qnan)(void)
-{
-    return makemathname(cospi)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_cospi_snan)(void)
-{
-    return makemathname(cospi)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_cospi_0)(void)
-{
-    return makemathname(cospi)(makemathname(zero));
-}
-
-static FLOAT_T
-makemathname(test_cosh_big)(void)
-{
-    return makemathname(cosh)(makemathname(big));
-}
-static FLOAT_T
-makemathname(test_cosh_negbig)(void)
-{
-    return makemathname(cosh)(makemathname(big));
-}
-static FLOAT_T
-makemathname(test_cosh_inf)(void)
-{
-    return makemathname(cosh)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_cosh_qnan)(void)
-{
-    return makemathname(cosh)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_cosh_snan)(void)
-{
-    return makemathname(cosh)(makemathname(snanval));
 }
 
 static FLOAT_T
@@ -2683,78 +2477,6 @@ makemathname(test_roundeven_m3_5)(void)
     return makemathname(roundeven)(-(makemathname(three) + makemathname(half)));
 }
 
-static FLOAT_T
-makemathname(test_sin_inf)(void)
-{
-    return makemathname(sin)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_sin_qnan)(void)
-{
-    return makemathname(sin)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_sin_snan)(void)
-{
-    return makemathname(sin)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_sin_pio2)(void)
-{
-    return makemathname(sin)(makemathname(pio2));
-}
-static FLOAT_T
-makemathname(test_sin_small)(void)
-{
-    return makemathname(sin)(makemathname(small));
-}
-static FLOAT_T
-makemathname(test_sin_0)(void)
-{
-    return makemathname(sin)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_sin_neg0)(void)
-{
-    return makemathname(sin)(makemathname(negzero));
-}
-
-static FLOAT_T
-makemathname(test_sinpi_inf)(void)
-{
-    return makemathname(sinpi)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_sinpi_qnan)(void)
-{
-    return makemathname(sinpi)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_sinpi_snan)(void)
-{
-    return makemathname(sinpi)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_sinpi_0)(void)
-{
-    return makemathname(sinpi)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_sinpi_neg0)(void)
-{
-    return makemathname(sinpi)(makemathname(negzero));
-}
-static FLOAT_T
-makemathname(test_sinpi_1)(void)
-{
-    return makemathname(sinpi)(makemathname(one));
-}
-static FLOAT_T
-makemathname(test_sinpi_neg1)(void)
-{
-    return makemathname(sinpi)(-makemathname(one));
-}
-
 /* This is mostly here to make sure sincos doesn't infinite loop due to compiler optimization */
 static FLOAT_T
 makemathname(test_sincos)(void)
@@ -2784,42 +2506,6 @@ makemathname(test_sincos_snan)(void)
     FLOAT_T s, c;
     makemathname(sincos)(makemathname(snanval), &s, &c);
     return s + c;
-}
-
-static FLOAT_T
-makemathname(test_sinh_qnan)(void)
-{
-    return makemathname(sinh)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_sinh_negqnan)(void)
-{
-    return makemathname(sinh)(-makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_sinh_snan)(void)
-{
-    return makemathname(sinh)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_sinh_0)(void)
-{
-    return makemathname(sinh)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_sinh_neg0)(void)
-{
-    return makemathname(sinh)(-makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_sinh_inf)(void)
-{
-    return makemathname(sinh)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_sinh_neginf)(void)
-{
-    return makemathname(sinh)(-makemathname(infval));
 }
 
 static FLOAT_T
@@ -3788,123 +3474,6 @@ makemathname(test_sqrt_4)(void)
 
 #ifndef SIMPLE_MATH_ONLY
 
-static FLOAT_T
-makemathname(test_tan_qnan)(void)
-{
-    return makemathname(tan)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_tan_snan)(void)
-{
-    return makemathname(tan)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_tan_inf)(void)
-{
-    return makemathname(tan)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_tan_neginf)(void)
-{
-    return makemathname(tan)(-makemathname(infval));
-}
-
-#if 0
-static FLOAT_T makemathname(test_tan_pio2)(void) { return makemathname(tan)(makemathname(pio2)); }
-#endif
-
-static FLOAT_T
-makemathname(test_tanh_qnan)(void)
-{
-    return makemathname(tanh)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_tanh_snan)(void)
-{
-    return makemathname(tanh)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_tanh_0)(void)
-{
-    return makemathname(tanh)(makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_tanh_neg0)(void)
-{
-    return makemathname(tanh)(-makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_tanh_inf)(void)
-{
-    return makemathname(tanh)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_tanh_neginf)(void)
-{
-    return makemathname(tanh)(-makemathname(infval));
-}
-
-static FLOAT_T
-makemathname(test_tanpi_qnan)(void)
-{
-    return makemathname(tanpi)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_tanpi_snan)(void)
-{
-    return makemathname(tanpi)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_tanpi_inf)(void)
-{
-    return makemathname(tanpi)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_tanpi_neginf)(void)
-{
-    return makemathname(tanpi)(-makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_tanpi_2)(void)
-{
-    return makemathname(tanpi)(makemathname(two));
-}
-static FLOAT_T
-makemathname(test_tanpi_3)(void)
-{
-    return makemathname(tanpi)(makemathname(three));
-}
-static FLOAT_T
-makemathname(test_tanpi_m2)(void)
-{
-    return makemathname(tanpi)(-makemathname(two));
-}
-static FLOAT_T
-makemathname(test_tanpi_m3)(void)
-{
-    return makemathname(tanpi)(-makemathname(three));
-}
-static FLOAT_T
-makemathname(test_tanpi_2_5)(void)
-{
-    return makemathname(tanpi)((FLOAT_T)2.5);
-}
-static FLOAT_T
-makemathname(test_tanpi_3_5)(void)
-{
-    return makemathname(tanpi)((FLOAT_T)3.5);
-}
-static FLOAT_T
-makemathname(test_tanpi_m2_5)(void)
-{
-    return makemathname(tanpi)((FLOAT_T)-2.5);
-}
-static FLOAT_T
-makemathname(test_tanpi_m3_5)(void)
-{
-    return makemathname(tanpi)((FLOAT_T)-3.5);
-}
-
 #ifndef NO_BESSEL_TESTS
 static FLOAT_T
 makemathname(test_y0_qnan)(void)
@@ -4106,41 +3675,6 @@ makemathname(test_scalbn_tiny)(void)
  * when the function simply returns a tiny argument.
  */
 static FLOAT_T
-makemathname(test_tan_small)(void)
-{
-    return makemathname(tan)(makemathname(small));
-}
-static FLOAT_T
-makemathname(test_asin_small)(void)
-{
-    return makemathname(asin)(makemathname(small));
-}
-static FLOAT_T
-makemathname(test_atan_small)(void)
-{
-    return makemathname(atan)(makemathname(small));
-}
-static FLOAT_T
-makemathname(test_sinh_small)(void)
-{
-    return makemathname(sinh)(makemathname(small));
-}
-static FLOAT_T
-makemathname(test_tanh_small)(void)
-{
-    return makemathname(tanh)(makemathname(small));
-}
-static FLOAT_T
-makemathname(test_asinh_small)(void)
-{
-    return makemathname(asinh)(makemathname(small));
-}
-static FLOAT_T
-makemathname(test_atanh_small)(void)
-{
-    return makemathname(atanh)(makemathname(small));
-}
-static FLOAT_T
 makemathname(test_expm1_small)(void)
 {
     return makemathname(expm1)(makemathname(small));
@@ -4204,30 +3738,6 @@ TEST_CONST struct {
     int     flags;
 } makemathname(tests)[] = {
 #ifndef SIMPLE_MATH_ONLY
-    TEST(acos_2, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(acos_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(acos_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(acos_inf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(acos_minf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-
-    TEST(acosh_half, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(acosh_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(acosh_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(acosh_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(acosh_minf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-
-    TEST(asin_2, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(asin_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(asin_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(asin_inf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(asin_minf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-
-    TEST(asinh_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(asinh_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(asinh_0, (FLOAT_T)0.0, 0, 0),
-    TEST(asinh_neg0, (FLOAT_T)-0.0, 0, 0),
-    TEST(asinh_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(asinh_minf, (FLOAT_T)-INFINITY, 0, 0),
 
     TEST(atan2_qnanx, (FLOAT_T)NAN, 0, 0),
     TEST(atan2_qnany, (FLOAT_T)NAN, 0, 0),
@@ -4235,13 +3745,6 @@ TEST_CONST struct {
     TEST(atan2_snany, (FLOAT_T)NAN, FE_INVALID, 0),
     TESTF(atan2_tiny, (FLOAT_T)0.0, FE_UNDERFLOW | FE_INEXACT, ERANGE, FLAG_DENORM),
     TESTF(atan2_nottiny, PI_VAL, 0, 0, FLAG_DENORM),
-
-    TEST(atanh_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(atanh_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(atanh_1, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(atanh_neg1, -(FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(atanh_2, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(atanh_neg2, (FLOAT_T)NAN, FE_INVALID, EDOM),
 
     TEST(canonicalize_1, (FLOAT_T)1.0, 0, 0),
     TEST(canonicalize_inf, (FLOAT_T)INFINITY, 0, 0),
@@ -4254,22 +3757,6 @@ TEST_CONST struct {
     TEST(cbrt_neginf, -(FLOAT_T)INFINITY, 0, 0),
     TEST(cbrt_qnan, (FLOAT_T)NAN, 0, 0),
     TEST(cbrt_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-
-    TEST(cos_inf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(cos_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(cos_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(cos_0, (FLOAT_T)1.0, 0, 0),
-
-    TEST(cospi_inf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(cospi_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(cospi_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(cospi_0, (FLOAT_T)1.0, 0, 0),
-
-    TEST(cosh_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(cosh_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(cosh_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(cosh_big, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
-    TEST(cosh_negbig, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
 
     TEST(drem_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
     TEST(drem_qnan_1, (FLOAT_T)NAN, 0, 0),
@@ -4915,34 +4402,10 @@ TEST_CONST struct {
     TESTF(roundeven_m2_5, (FLOAT_T)-2.0, 0, 0, FLAG_ZEROSIGN),
     TESTF(roundeven_m3_5, (FLOAT_T)-4.0, 0, 0, FLAG_ZEROSIGN),
 
-    TEST(sin_inf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(sin_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(sin_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(sin_pio2, (FLOAT_T)1.0, FE_INEXACT, 0),
-    TESTF(sin_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0, FLAG_UFLOW_ERRNO | FLAG_DENORM),
-    TESTF(sin_0, (FLOAT_T)0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(sin_neg0, (FLOAT_T)-0.0, 0, 0, FLAG_ZEROSIGN),
-
-    TEST(sinpi_inf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(sinpi_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(sinpi_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TESTF(sinpi_0, (FLOAT_T)0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(sinpi_neg0, (FLOAT_T)-0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(sinpi_1, (FLOAT_T)0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(sinpi_neg1, (FLOAT_T)-0.0, 0, 0, FLAG_ZEROSIGN),
-
     TEST(sincos, (FLOAT_T)1.0, 0, 0),
     TEST(sincos_inf, (FLOAT_T)NAN, FE_INVALID, EDOM),
     TEST(sincos_qnan, (FLOAT_T)NAN, 0, 0),
     TEST(sincos_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-
-    TEST(sinh_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(sinh_negqnan, (FLOAT_T)NAN, 0, 0),
-    TEST(sinh_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(sinh_0, (FLOAT_T)0.0, 0, 0),
-    TEST(sinh_neg0, (FLOAT_T)-0.0, 0, 0),
-    TEST(sinh_inf, (FLOAT_T)INFINITY, 0, 0),
-    TEST(sinh_neginf, (FLOAT_T)-INFINITY, 0, 0),
 
 #endif
 
@@ -4958,35 +4421,6 @@ TEST_CONST struct {
     TESTF(sqrt_4, (FLOAT_T)2.0, 0, 0, FLAG_CHECK_INEXACT),
 
 #ifndef SIMPLE_MATH_ONLY
-
-    TEST(tan_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(tan_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(tan_inf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(tan_neginf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-#if 0
-        /* alas, we aren't close enough to π/2 to overflow */
-        TEST(tan_pio2, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
-#endif
-
-    TEST(tanh_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(tanh_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(tanh_0, (FLOAT_T)0.0, 0, 0),
-    TEST(tanh_neg0, (FLOAT_T)-0.0, 0, 0),
-    TEST(tanh_inf, (FLOAT_T)1.0, 0, 0),
-    TEST(tanh_neginf, (FLOAT_T)-1.0, 0, 0),
-
-    TESTF(tanpi_qnan, (FLOAT_T)NAN, 0, 0, FLAG_ZEROSIGN),
-    TESTF(tanpi_snan, (FLOAT_T)NAN, FE_INVALID, 0, FLAG_ZEROSIGN),
-    TESTF(tanpi_inf, (FLOAT_T)NAN, FE_INVALID, EDOM, FLAG_ZEROSIGN),
-    TESTF(tanpi_neginf, (FLOAT_T)NAN, FE_INVALID, EDOM, FLAG_ZEROSIGN),
-    TESTF(tanpi_2, (FLOAT_T)0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(tanpi_3, (FLOAT_T)-0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(tanpi_m2, (FLOAT_T)-0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(tanpi_m3, (FLOAT_T)0.0, 0, 0, FLAG_ZEROSIGN),
-    TESTF(tanpi_2_5, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE, FLAG_ZEROSIGN),
-    TESTF(tanpi_3_5, (FLOAT_T)-INFINITY, FE_DIVBYZERO, ERANGE, FLAG_ZEROSIGN),
-    TESTF(tanpi_m2_5, (FLOAT_T)-INFINITY, FE_DIVBYZERO, ERANGE, FLAG_ZEROSIGN),
-    TESTF(tanpi_m3_5, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE, FLAG_ZEROSIGN),
 
     TEST(tgamma_0, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
     TEST(tgamma_neg0, -(FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
@@ -5029,15 +4463,6 @@ TEST_CONST struct {
 #endif
 
 #ifndef SIMPLE_MATH_ONLY
-    TESTF(tan_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0, FLAG_UFLOW_ERRNO | FLAG_DENORM),
-    TESTF(asin_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0, FLAG_UFLOW_ERRNO | FLAG_DENORM),
-    TESTF(atan_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0, FLAG_UFLOW_ERRNO | FLAG_DENORM),
-    TESTF(sinh_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0, FLAG_UFLOW_ERRNO | FLAG_DENORM),
-    TESTF(tanh_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0, FLAG_UFLOW_ERRNO | FLAG_DENORM),
-    TESTF(asinh_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0,
-          FLAG_UFLOW_ERRNO | FLAG_DENORM),
-    TESTF(atanh_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0,
-          FLAG_UFLOW_ERRNO | FLAG_DENORM),
     TESTF(expm1_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0,
           FLAG_UFLOW_ERRNO | FLAG_DENORM),
     TESTF(log1p_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0,

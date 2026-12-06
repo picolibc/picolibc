@@ -40,6 +40,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <fenv.h>
+#include "test-math-group.h"
 #include "../../test-denorm.h"
 
 #ifdef __sh__

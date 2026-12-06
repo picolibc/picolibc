@@ -144,6 +144,13 @@ main(void)
 
         uint32_t ulp = compare_ulp32(fy, fdy);
 
+        /*
+         * fdy is rounded twice; when dy lands on the midpoint between
+         * two floats, a correctly rounded fy may be the other one
+         */
+        if (ulp == 1 && (binary64)fy - dy == dy - (binary64)fdy)
+            ulp = 0;
+
         if (ulp) {
             bin = ulp - 1;
             if (bin >= ULP_BINS)

@@ -13,4 +13,6 @@ cpu = 'avr'
 endian = 'little'
 
 [properties]
+# too little memory for grouped math tests
+test_math_group = false
 skip_sanity_check = true

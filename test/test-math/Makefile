@@ -164,8 +164,9 @@ $(TEST_FILES): common/test-complex.5c common/test-float.5c common/math-test-copy
 
 .DELETE_ON_ERROR:
 
+# Generators loading test-float.5c print their vectors from vectors_end
 .5c.h:
-	(cd $(@D) && $(NICKLE) $(<F) && cat ../common/math-test-copyright) > $@
+	(cd $(@D) && if grep -q '^load' $(<F); then $(NICKLE) -f $(<F) -e 'vectors_end()'; else $(NICKLE) $(<F); fi < /dev/null && cat ../common/math-test-copyright) > $@
 
 # Ignore all but *.c and *.h without '!', which clang-format 23 changed
 .clang-format-ignore: Makefile

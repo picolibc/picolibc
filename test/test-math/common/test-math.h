@@ -48,6 +48,7 @@
 #include <assert.h>
 #include <fenv.h>
 #include "../../test-denorm.h"
+#include "test-math-group.h"
 
 #if ((__GNUC__ == 4 && __GNUC_MINOR__ >= 2) || __GNUC__ > 4)
 #pragma GCC diagnostic ignored "-Wpragmas"
@@ -127,7 +128,7 @@ typedef const struct {
 
 static TEST_CONST math_ulps_t math_ulps[];
 
-ulp_t                         max_ulp;
+static ulp_t                  max_ulp __attribute__((__unused__));
 
 /*
  * Without subnormals, a subnormal result comes back as a zero of
@@ -903,5 +904,7 @@ TEST_FUNC_128(binary128 x, binary128 y)
 #endif
 
 #endif /* TEST_FUNC_REMQUO_QUO */
+
+#include "test-except.h"
 
 #endif /* _TEST_MATH_H_ */

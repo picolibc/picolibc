@@ -75,10 +75,12 @@ set(tests_fail
   test-hosted-exit-fail
   )
   
-# picolibc_test(name [DIR dir] [extra sources...]) builds [dir/]name.c
+# picolibc_test(name [DIR dir | SOURCE src] [extra sources...]) builds [dir/]name.c or src
 function(picolibc_test test)
-  cmake_parse_arguments(PARSE_ARGV 1 arg "" "DIR" "")
-  if(arg_DIR)
+  cmake_parse_arguments(PARSE_ARGV 1 arg "" "DIR;SOURCE" "")
+  if(arg_SOURCE)
+    set(src ${arg_SOURCE})
+  elseif(arg_DIR)
     set(src ${arg_DIR}/${test}.c)
   else()
     set(src ${test}.c)

@@ -98,6 +98,24 @@ case "$elfbase" in
         ;;
 esac
 
+# qemu 11.1.3 misses underflow on tiny 68040/68060 results; skip the
+# tests that check it until CI gets a fixed qemu
+case "$elf" in
+    *test-math-errhandling_m680[46]0|*test-math-hyperbolic_m680[46]0|*test-math-trigonometric_m680[46]0)
+        echo "Skipping $elf: qemu misses 68040/68060 underflow"
+        exit 77
+        ;;
+esac
+
+# qemu doesn't decode the ColdFire FBcc.L that gcc uses for branches
+# past 32k in large test functions
+case "$elf" in
+    *test-math-complex_m5475)
+        echo "Skipping $elf: qemu lacks ColdFire FBcc.L"
+        exit 77
+        ;;
+esac
+
 echo "$stdin" | $qemu \
   -chardev stdio,id=stdio0,mux=on \
   -machine virt \

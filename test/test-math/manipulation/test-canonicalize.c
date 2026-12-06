@@ -42,6 +42,7 @@
 #include <math.h>
 #include <float.h>
 #include <fenv.h>
+#include "test-math-group.h"
 
 /*
  * A signaling NaN is canonical, and canonicalizel turns it into a quiet
