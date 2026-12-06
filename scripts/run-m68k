@@ -102,6 +102,7 @@ esac
 # tests that check it until CI gets a fixed qemu
 case "$elf" in
     *test-math-errhandling_m680[46]0|*test-math-exponential_m680[46]0|*test-math-hyperbolic_m680[46]0|*test-math-trigonometric_m680[46]0)
+        echo "Skipping $elf: qemu misses 68040/68060 underflow"
         exit 77
         ;;
 esac
