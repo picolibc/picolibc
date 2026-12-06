@@ -57,6 +57,25 @@ map_complex(complex x, real(real) conv)
 	return cmplx(conv(creal(x)), conv(cimag(x)));
 }
 
+/*
+ * Finite argument components too large for a format become its largest
+ * value, so that inputs chosen for a wider format stay finite in
+ * narrower ones
+ */
+real
+clamp_complex_part(real x, int i)
+{
+	if (abs(x) > real_convs[i].max && abs(x) < plus_inf)
+		x = copysign(real_convs[i].max, x);
+	return real_convs[i].conv(x);
+}
+
+complex
+complex_arg(complex x, int i)
+{
+	return cmplx(clamp_complex_part(creal(x), i), clamp_complex_part(cimag(x), i));
+}
+
 complex
 complex32(complex x)
 {
@@ -138,7 +157,7 @@ compute_complex_one(complex x, complex(complex) f)
 	complex[ncomplex]		xp;
 	complex_result_t[ncomplex]	yp;
 	for (int i = 0; i < ncomplex; i++) {
-		xp[i] = complex_convs[i](x);
+		xp[i] = complex_arg(x, i);
 		try {
 			try {
 				yp[i] = complex_result(complex_convs[i](f(imprecise(xp[i], prec))));
@@ -189,8 +208,8 @@ compute_complex_complex(complex x1, complex x2, complex(complex, complex) f)
 	complex[ncomplex]		x2p;
 	complex_result_t[ncomplex]	yp;
 	for (int i = 0; i < ncomplex; i++) {
-		x1p[i] = complex_convs[i](x1);
-		x2p[i] = complex_convs[i](x2);
+		x1p[i] = complex_arg(x1, i);
+		x2p[i] = complex_arg(x2, i);
 		try {
 			try {
 				yp[i] = complex_result(complex_convs[i](f(imprecise(x1p[i], prec),

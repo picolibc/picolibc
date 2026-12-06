@@ -39,9 +39,28 @@ real[] test_values = {
 	0x1.d7cefap+1,
 };
 
+/* Worst cases found by searching each format, see worst_real_one */
+real[] worst_values = {
+	/* binary32 */
+	0x1.5f6fecp+4,
+	0x1.b6db2ep+1,
+	/* binary64 */
+	-0x1.7fc1fd9bcfd89p+458,
+	0x1.665a855729a64p+914,
+	0x1.56ae5bfa7a0d1p+3,
+	-0x1.54af66ae11adap+3,
+	-0x1.635ab5a8baf45p+26,
+	-0x1.67b5541c7d8b7p+7,
+	0x1.ea75575af6f09p+1,
+	0x1.45f3066f80258p+325,
+	0x1.99caa5236feeap+75,
+	0x1.aa5baf310e5a2p+3,
+};
+
 void
 main()
 {
+	worst_real_one(worst_values, j1);
 	for (int i = 0; i < dim(test_values); i++)
 		compute_real_one(test_values[i], j1);
 	for (real r = 1e-38; r < 1000; r *= 4.5) {

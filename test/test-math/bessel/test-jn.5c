@@ -36,9 +36,31 @@
 load "../common/test-float.5c"
 
 
+/* Worst cases found by searching each format, as worst_real_int */
+worst_int_t[] worst_values = {
+	/* binary32 */
+	{ .x = 0x1.5a43e4p+4, .n = 7 },
+	{ .x = 0x1.fa36d6p+7, .n = 173 },
+	/* binary64 */
+	{ .x = 0x1.5a43e34ffa33ep+4, .n = 7 },
+	{ .x = 0x1.73d4d01e13488p+6, .n = -31 },
+	/* binary80 */
+	{ .x = 0x1.45229b84e8e3b006p+4, .n = -6 },
+	{ .x = 0x1.110e2b780e060004p+8, .n = 56 },
+	/* binary128 */
+	{ .x = 0x1.45229b84e8e3b0069045d1cb40f8p+4, .n = -6 },
+};
+
 void
 main()
 {
+	clamp_args = true;
+	for (int i = 0; i < dim(worst_values); i++) {
+		prec = worst_prec(worst_values[i].x);
+		compute_int_real(worst_values[i].n, worst_values[i].x, jn);
+	}
+	prec = 2048;
+	clamp_args = false;
 	for (int j = 2; j < 5; j++) {
 		for (real r = 1e-10; r < 1000; r *= 11) {
 			real ri = imprecise(r, prec);
