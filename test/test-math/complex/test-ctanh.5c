@@ -47,9 +47,18 @@ complex[] worst_values = {
 	cmplx(-0x1.515c906adb9e00p-15, 0x1.a4f931b69c3e40p+6),
 	cmplx(-0x1.b5a428c4fbfb50p-31, -0x1.857f7b7c1f98f0p+5),
 	cmplx(-0x1.3c22bad58d8180p-44, -0x1.1475cc9eee5580p+4),
+	/* worst cases with tan and expm1 as pairs */
+	cmplx(-0x1.35e948p+4, -0x1.f0e81ap+53),
+	cmplx(-0x1.090eb0p+3, -0x1.d6118cp-44),
+	cmplx(-0x1.852f68p-127, -0x1.728dfcp-2),
+	cmplx(-0x1.9bb8d80a868050p+6, -0x1.adc9a8e4c97660p-1),
+	cmplx(-0x1.e737338428c8c0p+3, -0x1.ffffffcf4986b0p-1),
+	cmplx(0x1.d2caeb75deffd0p-14, -0x1.fc5ba09067d120p-1),
 	/* large |x|, where the old code returned NaN */
 	cmplx(0x1.7cda0eb72c9cep+10, -0x1.54d1588c9e78ep+15),
 	cmplx(0x1.79cc7a69f11f30p+2, 0x1.b560372d29c870p+86),
+	/* binary32 near a pole with |x| = 11, where the split of the denominator overflowed */
+	cmplx(0x1.6p+3, 0x1.f37c8ap+95),
 };
 
 void

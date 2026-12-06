@@ -164,8 +164,8 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "ccosh",         .b32 = 2, .b64 = 2, .b80 = 1, .b128 = 1 },
     { .name = "csin",          .b32 = 2, .b64 = 2, .b80 = 1, .b128 = 2 },
     { .name = "csinh",         .b32 = 2, .b64 = 2, .b80 = 1, .b128 = 1 },
-    { .name = "ctan",          .b32 = 3, .b64 = 3, .b80 = 2, .b128 = 2 },
-    { .name = "ctanh",         .b32 = 3, .b64 = 3, .b80 = 2, .b128 = 2 },
+    { .name = "ctan",          .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
+    { .name = "ctanh",         .b32 = 1, .b64 = 1, .b80 = 1, .b128 = 1 },
 
     /* Complex exp/log functions */
     { .name = "cexp",          .b32 = 2, .b64 = 2, .b80 = 1, .b128 = 2 },
@@ -299,8 +299,8 @@ static TEST_CONST math_ulps_t math_ulps[] = {
     { .name = "ccosh",         .b32 = 1,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
     { .name = "csin",          .b32 = 1,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
     { .name = "csinh",         .b32 = 1,       .b64 = 2,       .b80 = 1,       .b128 = 2       },
-    { .name = "ctan",          .b32 = 2,       .b64 = 2,       .b80 = 3,       .b128 = 2       },
-    { .name = "ctanh",         .b32 = 2,       .b64 = 2,       .b80 = 3,       .b128 = 2       },
+    { .name = "ctan",          .b32 = 2,       .b64 = 2,       .b80 = 3,       .b128 = 3       },
+    { .name = "ctanh",         .b32 = 2,       .b64 = 2,       .b80 = 3,       .b128 = 3       },
 
     /* Complex exp/log functions */
     { .name = "cexp",          .b32 = 2,       .b64 = 2,       .b80 = 1,       .b128 = 1       },
