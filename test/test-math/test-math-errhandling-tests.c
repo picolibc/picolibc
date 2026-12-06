@@ -2792,6 +2792,11 @@ makemathname(test_sinh_qnan)(void)
     return makemathname(sinh)(makemathname(qnanval));
 }
 static FLOAT_T
+makemathname(test_sinh_negqnan)(void)
+{
+    return makemathname(sinh)(-makemathname(qnanval));
+}
+static FLOAT_T
 makemathname(test_sinh_snan)(void)
 {
     return makemathname(sinh)(makemathname(snanval));
@@ -2930,6 +2935,12 @@ static FLOAT_T
 makemathname(test_lgamma_big)(void)
 {
     return makemathname(lgamma)(makemathname(big));
+}
+/* finite, but 1/x squared underflows */
+static FLOAT_T
+makemathname(test_lgamma_huge)(void)
+{
+    return makemathname(lgamma)(makemathname(max_val) * (FLOAT_T)0x1p-20);
 }
 static FLOAT_T
 makemathname(test_lgamma_negbig)(void)
@@ -4617,6 +4628,7 @@ TEST_CONST struct {
     TEST(lgamma_neg1, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
     TEST(lgamma_neg2, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
     TEST(lgamma_big, (FLOAT_T)INFINITY, FE_OVERFLOW, ERANGE),
+    TESTF(lgamma_huge, (FLOAT_T)0.0, 0, 0, FLAG_ANY_VALUE),
     TEST(lgamma_negbig, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
     TEST(lgamma_inf, (FLOAT_T)INFINITY, 0, 0),
     TEST(lgamma_neginf, (FLOAT_T)INFINITY, 0, 0),
@@ -4925,6 +4937,7 @@ TEST_CONST struct {
     TEST(sincos_snan, (FLOAT_T)NAN, FE_INVALID, 0),
 
     TEST(sinh_qnan, (FLOAT_T)NAN, 0, 0),
+    TEST(sinh_negqnan, (FLOAT_T)NAN, 0, 0),
     TEST(sinh_snan, (FLOAT_T)NAN, FE_INVALID, 0),
     TEST(sinh_0, (FLOAT_T)0.0, 0, 0),
     TEST(sinh_neg0, (FLOAT_T)-0.0, 0, 0),
@@ -5345,6 +5358,24 @@ makemathname(check_except)(void)
 #define record_exception_error() result++
 #endif
 
+/*
+ * Whether comparing a quiet NaN raises FE_INVALID, as QEMU's m68k
+ * FCMP does (it uses the signaling compare); the functions then raise
+ * it for quiet NaN arguments through their range checks
+ */
+static bool
+makemathname(qnan_compare_signals)(void)
+{
+    volatile bool r;
+    int           except;
+
+    feclearexcept(FE_ALL_EXCEPT);
+    r = makemathname(qnanval) == makemathname(except_zero);
+    except = fetestexcept(FE_INVALID);
+    (void)r;
+    return except != 0;
+}
+
 static int
 makemathname(run_tests)(void)
 {
@@ -5354,10 +5385,14 @@ makemathname(run_tests)(void)
     int                err, except;
     int                t;
     int                printed;
+    bool               qnan_signals;
 
     if (!makemathname(check_except)()) {
         record_exception_error();
     }
+    qnan_signals = makemathname(qnan_compare_signals)();
+    if (qnan_signals)
+        printf("Comparing a quiet NaN raises FE_INVALID, ignoring that for quiet NaN args\n");
 
     for (t = 0; makemathname(tests)[t].func; t++) {
         if ((makemathname(tests)[t].flags & FLAG_DENORM) && !HAS_DENORM())
@@ -5381,6 +5416,10 @@ makemathname(run_tests)(void)
         if (math_errhandling & EXCEPTION_TEST) {
             int expect_except = makemathname(tests)[t].except;
             int mask = MY_EXCEPT;
+
+            /* a quiet NaN may raise FE_INVALID where compares do */
+            if (qnan_signals && strstr(makemathname(tests)[t].name, "qnan"))
+                mask &= ~FE_INVALID;
 
             /* underflow can be set for inexact operations */
             if (expect_except & FE_INEXACT) {
