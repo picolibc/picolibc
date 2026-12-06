@@ -91,6 +91,18 @@
 #define _MATH_STRING(a)    #a
 #define MATH_STRING(a)     _MATH_STRING(a)
 
+/*
+ * Objects are limited to PTRDIFF_MAX bytes, 32767 where size_t is 16
+ * bits. The generator splits long vector lists every 500 rows with
+ * test-vec-split.h and sets TEST_VEC_PARTS; there, each part becomes
+ * its own table (see test-vec-parts.h). Elsewhere the splits vanish.
+ */
+#if __SIZEOF_SIZE_T__ < 4
+#define TEST_VEC_SPLIT_TABLES 1
+#else
+#define TEST_VEC_SPLIT_TABLES 0
+#endif
+
 #define MY_ABS(x)                         \
     ({                                    \
         __typeof(x) __tmp__ = (x);        \

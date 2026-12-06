@@ -2516,6 +2516,8 @@
       .x2 = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)),
       .y = REAL(FN32(0.0), FN64(0x1.fffffffffffffp-150), FN80(0x1.fffffffffffffffep-150),
                 FN80M(0x1.fffffffffffffffep-150), FN128(0x1.ffffffffffffffffffffffffffffp-150)) },
+#define TEST_VEC_PART 1
+#include "test-vec-split.h"
     { .x1 = REAL(FN32(0x1p-149), FN64(0x1p-149), FN80(0x1p-149), FN80M(0x1p-149), FN128(0x1p-149)),
       .x2 = REAL(-INFINITY, -INFINITY, -INFINITY, -INFINITY, -INFINITY),
       .y = REAL(FN32(0.0), FN64(0x1.fffffffffffffp-150), FN80(0x1.fffffffffffffffep-150),
@@ -5185,6 +5187,8 @@
       .y
       = REAL(FN32(-0x1.a2f4a6p-41), FN64(-0x1.a2f4a82ade9f3p-41), FN80(-0x1.a2f4a82ade9f47a8p-41),
              FN80M(-0x1.a2f4a82ade9f47a8p-41), FN128(-0x1.a2f4a82ade9f47aa5f82fcdf100fp-41)) },
+#define TEST_VEC_PART 2
+#include "test-vec-split.h"
     { .x1
       = REAL(FN32(-0x1.a2f4a8p-41), FN64(-0x1.a2f4a82ade9f4p-41), FN80(-0x1.a2f4a82ade9f47aap-41),
              FN80M(-0x1.a2f4a82ade9f47aap-41), FN128(-0x1.a2f4a82ade9f47aa5f82fcdf101p-41)),
@@ -5961,6 +5965,7 @@
       .x2 = REAL(-INFINITY, -INFINITY, -INFINITY, -INFINITY, -INFINITY),
       .y = REAL(FN32(-0x1.b68fb2p122), FN64(-0x1.b68fb0730fc09p122), FN80(-0x1.b68fb0730fc087ep122),
                 FN80M(-0x1.b68fb0730fc087ep122), FN128(-0x1.b68fb0730fc087dd94bd49348358p122)) },
+#define TEST_VEC_PARTS 3
 #define TEST_HAS_SPECIAL
 #else
 { .x1 = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)),

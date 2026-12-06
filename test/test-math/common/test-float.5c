@@ -1549,11 +1549,56 @@ neg_arg(poly x)
 	return -x;
 }
 
+/*
+ * Targets with a 16-bit size_t can't hold an object over 32767 bytes.
+ * Split long lists every vec_part_rows rows, outside any #if, with
+ * test-vec-split.h and count the parts in TEST_VEC_PARTS; drivers
+ * there declare each part as its own table
+ */
+const int vec_part_rows = 500;
+
+bool
+starts_with(string l, string p)
+{
+	int i = 0;
+	while (i < String::length(l) && l[i] == ' ')
+		i++;
+	return String::length(l) - i >= String::length(p) &&
+		String::substr(l, i, String::length(p)) == p;
+}
+
+string
+split_rows(string body)
+{
+	string[*] lines = String::split(body, "\n");
+	string out = "";
+	int rows = 0, part = 0, depth = 0;
+	for (int i = 0; i < dim(lines); i++) {
+		string l = lines[i];
+		bool is_row = starts_with(l, "{");
+		bool is_if = String::index(l, "#if") == 0;
+		if (depth == 0 && (is_row || is_if) && rows >= (part + 1) * vec_part_rows)
+			out += sprintf("#define TEST_VEC_PART %d\n#include \"test-vec-split.h\"\n", ++part);
+		if (is_row)
+			rows++;
+		if (is_if)
+			depth++;
+		if (String::index(l, "#endif") == 0)
+			depth--;
+		out += l;
+		if (i < dim(lines) - 1)
+			out += "\n";
+	}
+	if (part > 0)
+		out += sprintf("#define TEST_VEC_PARTS %d\n", part + 1);
+	return out;
+}
+
 void
 vectors_end()
 {
 	stdout = vectors_stdout;
-	string body = File::string_string(vectors_out);
+	string body = split_rows(File::string_string(vectors_out));
 	if (dim(special_rows) == 0) {
 		printf("%s", body);
 		return;

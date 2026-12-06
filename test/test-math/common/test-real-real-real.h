@@ -54,12 +54,14 @@ static TEST_CONST struct {
     binary32 y;
     MODE_FIELDS(binary32)
 } test_32_vec[] = {
+#define TEST_VEC                            test_32_vec
 #define REAL(r32, r64, r80, r80m, r128)     r32
 #define REAL_ULP(r32, r64, r80, r80m, r128) r32
 #include TEST_VECTORS
 #undef REAL
 #undef REAL_ULP
 };
+#include "test-vec-parts.h"
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
@@ -91,7 +93,8 @@ test_binary32(void)
 
     printf("test %s\n", MATH_STRING(TEST_FUNC_32));
     TEST_MODES_BEGIN(32)
-    for (i = 0; i < count(test_32_vec); i++) {
+    TEST_VEC_BEGIN(32)
+    for (i = 0; i < TEST_VEC_COUNT(32); i++) {
         if (SKIP_DENORM32(test_32_vec[i].x1) || SKIP_DENORM32(test_32_vec[i].x2)
             || SKIP_DENORM32(test_32_vec[i].x3) || SKIP_WANT(TEST_WANT(&test_32_vec[i], _m))) {
             printf("Skipping denorm value\n");
@@ -113,6 +116,7 @@ test_binary32(void)
                    P32(y), P32(TEST_WANT(&test_32_vec[i], _m)), ulp);
         }
     }
+    TEST_VEC_END()
     TEST_MODES_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS(32, 32, test_32_special, TEST_FUNC_32(_x1, _x2, _x3), math_ulp_binary32)
@@ -135,12 +139,14 @@ static TEST_CONST struct {
     binary64 y;
     MODE_FIELDS(binary64)
 } test_64_vec[] = {
+#define TEST_VEC                            test_64_vec
 #define REAL(r32, r64, r80, r80m, r128)     r64
 #define REAL_ULP(r32, r64, r80, r80m, r128) r64
 #include TEST_VECTORS
 #undef REAL
 #undef REAL_ULP
 };
+#include "test-vec-parts.h"
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
@@ -172,7 +178,8 @@ test_binary64(void)
 
     printf("test %s\n", MATH_STRING(TEST_FUNC_64));
     TEST_MODES_BEGIN(64)
-    for (i = 0; i < count(test_64_vec); i++) {
+    TEST_VEC_BEGIN(64)
+    for (i = 0; i < TEST_VEC_COUNT(64); i++) {
         if (SKIP_DENORM64(test_64_vec[i].x1) || SKIP_DENORM64(test_64_vec[i].x2)
             || SKIP_DENORM64(test_64_vec[i].x3) || SKIP_WANT(TEST_WANT(&test_64_vec[i], _m))) {
             printf("Skipping denorm value\n");
@@ -194,6 +201,7 @@ test_binary64(void)
                    P64(y), P64(TEST_WANT(&test_64_vec[i], _m)), ulp);
         }
     }
+    TEST_VEC_END()
     TEST_MODES_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS(64, 64, test_64_special, TEST_FUNC_64(_x1, _x2, _x3), math_ulp_binary64)
@@ -217,12 +225,14 @@ static TEST_CONST struct {
     binary80 y;
     MODE_FIELDS(binary80)
 } test_80_vec[] = {
+#define TEST_VEC                            test_80_vec
 #define REAL(r32, r64, r80, r80m, r128)     REAL80(r80, r80m)
 #define REAL_ULP(r32, r64, r80, r80m, r128) REAL80(r80, r80m)
 #include TEST_VECTORS
 #undef REAL
 #undef REAL_ULP
 };
+#include "test-vec-parts.h"
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
@@ -256,7 +266,8 @@ test_binary80(void)
         return ret;
     printf("test %s\n", MATH_STRING(TEST_FUNC_80));
     TEST_MODES_BEGIN(80)
-    for (i = 0; i < count(test_80_vec); i++) {
+    TEST_VEC_BEGIN(80)
+    for (i = 0; i < TEST_VEC_COUNT(80); i++) {
         if (SKIP_DENORM80(test_80_vec[i].x1) || SKIP_DENORM80(test_80_vec[i].x2)
             || SKIP_DENORM80(test_80_vec[i].x3) || SKIP_WANT(TEST_WANT(&test_80_vec[i], _m))) {
             printf("Skipping denorm value\n");
@@ -278,6 +289,7 @@ test_binary80(void)
                    P80(y), P80(TEST_WANT(&test_80_vec[i], _m)), ulp);
         }
     }
+    TEST_VEC_END()
     TEST_MODES_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS(80, 80, test_80_special, TEST_FUNC_80(_x1, _x2, _x3), math_ulp_binary80)
@@ -298,12 +310,14 @@ static TEST_CONST struct {
     binary128 y;
     MODE_FIELDS(binary128)
 } test_128_vec[] = {
+#define TEST_VEC                            test_128_vec
 #define REAL(r32, r64, r80, r80m, r128)     r128
 #define REAL_ULP(r32, r64, r80, r80m, r128) r128
 #include TEST_VECTORS
 #undef REAL
 #undef REAL_ULP
 };
+#include "test-vec-parts.h"
 
 #ifdef TEST_HAS_SPECIAL
 static TEST_CONST struct {
@@ -335,7 +349,8 @@ test_binary128(void)
 
     printf("test %s\n", MATH_STRING(TEST_FUNC_128));
     TEST_MODES_BEGIN(128)
-    for (i = 0; i < count(test_128_vec); i++) {
+    TEST_VEC_BEGIN(128)
+    for (i = 0; i < TEST_VEC_COUNT(128); i++) {
         if (SKIP_DENORM128(test_128_vec[i].x1) || SKIP_DENORM128(test_128_vec[i].x2)
             || SKIP_DENORM128(test_128_vec[i].x3) || SKIP_WANT(TEST_WANT(&test_128_vec[i], _m))) {
             printf("Skipping denorm value\n");
@@ -358,6 +373,7 @@ test_binary128(void)
                    P128(test_128_vec[i].x3), P128(y), P128(TEST_WANT(&test_128_vec[i], _m)), ulp);
         }
     }
+    TEST_VEC_END()
     TEST_MODES_END()
 #ifdef TEST_HAS_SPECIAL
     TEST_SPECIALS(128, 128, test_128_special, TEST_FUNC_128(_x1, _x2, _x3), math_ulp_binary128)
