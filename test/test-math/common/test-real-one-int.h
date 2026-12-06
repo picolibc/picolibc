@@ -96,6 +96,57 @@ want_int(bool nan, int inf, bool in_range, test_int_t value, test_int_t *want)
     return true;
 }
 
+/*
+ * Special vectors also check finite results out of range of the
+ * result type, where the driver gives what the function returns
+ * (TEST_INT_SAT_MAX and TEST_INT_SAT_MIN)
+ */
+static inline bool
+want_special_int(bool nan, int inf, bool in_range, int sign, test_int_t value, test_int_t *want)
+{
+    if (!nan && !inf && !in_range) {
+#if defined(TEST_INT_SAT_MAX) && defined(TEST_INT_SAT_MIN)
+        *want = sign > 0 ? TEST_INT_SAT_MAX : TEST_INT_SAT_MIN;
+        return true;
+#else
+        (void)sign;
+        return false;
+#endif
+    }
+    return want_int(nan, inf, in_range, value, want);
+}
+
+#define SPECIAL_PRINT_ARGS(N, v) printf(FMT##N, P##N((v)->x))
+
+/* Run the special vectors in vec, like TEST_SPECIALS */
+#define TEST_SPECIALS_INT(N, T, vec, func)                                                        \
+    for (size_t _s = 0; _s < count(vec); _s++) {                                                  \
+        const __typeof__(vec[0]) *v = &vec[_s];                                                   \
+        if ((v->flags & F_DENORM) && !has_denorm(v->y))                                           \
+            continue;                                                                             \
+        SPECIAL_ARG(N, _x, v->x);                                                                 \
+        binary##N  _w = v->y;                                                                     \
+        bool       _in_range = _w >= (binary##N)TEST_INT_MIN && _w < -(binary##N)TEST_INT_MIN;    \
+        test_int_t _want = 0;                                                                     \
+        bool       _check = !(v->flags & F_ANY)                                                   \
+            && want_special_int(isnan(_w), isinf(_w) ? (_w < 0 ? -1 : 1) : 0, _in_range,          \
+                                _w < 0 ? -1 : 1, _in_range ? (test_int_t)_w : 0, &_want);         \
+        errno = 0;                                                                                \
+        feclearexcept(FE_ALL_EXCEPT);                                                             \
+        test_int_t _got = INT_RESULT((func)(_x));                                                 \
+        int        _exc = fetestexcept(TEST_EXCEPT);                                              \
+        int        _err = errno;                                                                  \
+        int _bad = check_except(_exc, _err, v->exc, SPECIAL_ERRNO(v->err), v->flags, NOEXCEPT##T, \
+                                SKIPEXCEPT##T, EXCESS##T);                                        \
+        if ((_check && _got != _want) || _bad) {                                                  \
+            ret = 0;                                                                              \
+            printf("  special %zu %s(", _s + 1, MATH_STRING(func));                               \
+            SPECIAL_PRINT_ARGS(N, v);                                                             \
+            printf(") got %lld want %lld\n", (long long)_got, (long long)_want);                  \
+            print_except(_bad, _exc, _err, v->exc, SPECIAL_ERRNO(v->err));                        \
+        }                                                                                         \
+    }
+
 #if defined(HAS_BINARY32) && !defined(SKIP_BINARY32)
 
 static TEST_CONST struct {
@@ -107,6 +158,24 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary32      x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_32_special[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                      32
+#define REAL(r32, r64, r80, r80m, r128)     r32
+#define REAL_ULP(r32, r64, r80, r80m, r128) r32
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary32(void)
@@ -140,6 +209,12 @@ test_binary32(void)
                    (long long)want);
         }
     }
+#ifdef TEST_HAS_SPECIAL
+    TEST_SPECIALS_INT(32, 32, test_32_special, TEST_FUNC_32)
+#ifdef TEST_ALIAS32
+    TEST_SPECIALS_INT(32, 32D, test_32_special, TEST_FUNC_32D)
+#endif
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -159,6 +234,24 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary64      x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_64_special[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                      64
+#define REAL(r32, r64, r80, r80m, r128)     r64
+#define REAL_ULP(r32, r64, r80, r80m, r128) r64
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary64(void)
@@ -192,6 +285,12 @@ test_binary64(void)
                    (long long)want);
         }
     }
+#ifdef TEST_HAS_SPECIAL
+    TEST_SPECIALS_INT(64, 64, test_64_special, TEST_FUNC_64)
+#ifdef TEST_ALIAS64
+    TEST_SPECIALS_INT(64, 64L, test_64_special, TEST_FUNC_64L)
+#endif
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -211,6 +310,24 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary80      x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_80_special[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                      80
+#define REAL(r32, r64, r80, r80m, r128)     REAL80(r80, r80m)
+#define REAL_ULP(r32, r64, r80, r80m, r128) REAL80(r80, r80m)
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary80(void)
@@ -246,6 +363,9 @@ test_binary80(void)
                    (long long)want);
         }
     }
+#ifdef TEST_HAS_SPECIAL
+    TEST_SPECIALS_INT(80, 80, test_80_special, TEST_FUNC_80)
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }
@@ -265,6 +385,24 @@ static TEST_CONST struct {
 #undef REAL
 #undef REAL_ULP
 };
+
+#ifdef TEST_HAS_SPECIAL
+static TEST_CONST struct {
+    binary128     x, y;
+    int           exc;
+    unsigned char err, flags;
+} test_128_special[] = {
+#define TEST_SPECIAL
+#define SPECIAL_FORMAT                      128
+#define REAL(r32, r64, r80, r80m, r128)     r128
+#define REAL_ULP(r32, r64, r80, r80m, r128) r128
+#include TEST_VECTORS
+#undef REAL
+#undef REAL_ULP
+#undef SPECIAL_FORMAT
+#undef TEST_SPECIAL
+};
+#endif
 
 static int
 test_binary128(void)
@@ -298,6 +436,9 @@ test_binary128(void)
                    (long long)want);
         }
     }
+#ifdef TEST_HAS_SPECIAL
+    TEST_SPECIALS_INT(128, 128, test_128_special, TEST_FUNC_128)
+#endif
     printf("  max ulp %" PRIdULP "\n", max_ulp);
     return ret;
 }

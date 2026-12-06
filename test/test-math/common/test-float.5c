@@ -1089,6 +1089,7 @@ const int F_INEXACT = 2;		/* FE_INEXACT is checked too */
 const int F_UFLOW_ERRNO = 4;		/* errno may be ERANGE on underflow (C23 7.12.1p6) */
 const int F_DENORM = 8;			/* needs subnormals */
 const int F_QNAN = 16;			/* has a quiet NaN argument, set automatically */
+const int F_ANY = 32;			/* the result value isn't checked */
 
 /* Special arguments for each format's largest finite and smallest subnormal values */
 const real max_arg = 0x1p150000;
@@ -1114,61 +1115,216 @@ special_fields(int exc, int err, int flags)
 						     "FE_UNDERFLOW", "FE_INEXACT" }, "0"),
 		       bits_string(err, (string[*]) { "EDOM", "ERANGE" }, "0"),
 		       bits_string(flags, (string[*]) { "F_ZEROSIGN", "F_INEXACT", "F_UFLOW_ERRNO",
-						       "F_DENORM", "F_QNAN" }, "0"));
+						       "F_DENORM", "F_QNAN", "F_ANY" }, "0"));
 }
 
-real
-special_arg(real x, int i)
+/*
+ * Per format argument values, as functions of the format index:
+ * BIG, BIGODD and BIGEVEN of the old errhandling test, the largest
+ * finite and smallest subnormal values and the epsilon
+ */
+real[*] big_values = { 3e38, 1.7e308, 0x1.ep16383, 0x1.ep16383, 0x1.ep16383 };
+real[*] bigodd_values = { 0x1.123456p+23, 0x1.123456789abcdp+52, 0x1.123456789abcdef2p+63,
+			  0x1.123456789abcdef2p+63, 0x1.123456789abcdef2p+63 };
+real[*] bigeven_values = { 0x1.123454p+23, 0x1.123456789abccp+52, 0x1.123456789abcdef0p+63,
+			   0x1.123456789abcdef0p+63, 0x1.123456789abcdef0p+63 };
+
+real big_arg(int i) { return big_values[i]; }
+real bigodd_arg(int i) { return bigodd_values[i]; }
+real bigeven_arg(int i) { return bigeven_values[i]; }
+real max_value(int i) { return real_convs[i].max; }
+real min_value(int i) { return real_convs[i].min_denorm; }
+real eps_value(int i) { return 2 ** (1 - real_convs[i].precision); }
+
+/*
+ * Values of an integer type near its limits, as the largest of
+ * those the format holds (_mask) and just beyond them (_one), for
+ * the integer size set by special_int_bits
+ */
+int special_int_bits = 64;
+
+int
+int_mask_shift(int i)
 {
-	if (abs(x) == max_arg)
-		return copysign(real_convs[i].max, x);
-	if (abs(x) == min_arg)
-		return copysign(real_convs[i].min_denorm, x);
-	if (is_nan(x))
-		return x;
-	return arg_conv(x, i);
+	int p = real_convs[i].precision;
+	if (special_int_bits <= p)
+		return 0;
+	return special_int_bits - p - 1;
 }
 
-/* Capture what f prints as a special vector row */
+real int_max_mask(int i) { return 2 ** (special_int_bits - 1) - 2 ** int_mask_shift(i); }
+real int_min_mask(int i) { return -2 ** (special_int_bits - 1); }
+real int_max_one(int i) {
+	return real_convs[i].conv(real_convs[i].conv(2 ** (special_int_bits - 1) - 1) + 2 ** int_mask_shift(i));
+}
+real int_min_one(int i) { return -2 ** (special_int_bits - 1) - 2 ** (int_mask_shift(i) + 1); }
+
+/* Rows emitted while special_cond isn't "" sit inside #if special_cond */
+string special_cond = "";
+
 void
-special_row(void() f, int exc, int err, int flags)
+special_if(string cond, void() f)
+{
+	string save = special_cond;
+	special_cond = save == "" ? cond : "(" + save + ") && (" + cond + ")";
+	f();
+	special_cond = save;
+}
+
+/* Rows for integer arguments or results of 'bits' bits, inside #if cond */
+void
+special_int(int bits, string cond, void() f)
+{
+	int save = special_int_bits;
+	special_int_bits = bits;
+	special_if(cond, f);
+	special_int_bits = save;
+}
+
+/* Rows for both sizes of long */
+void
+special_long(void() f)
+{
+	special_int(32, "__SIZEOF_LONG__ == 4", f);
+	special_int(64, "__SIZEOF_LONG__ == 8", f);
+}
+
+/* Capture what f prints */
+string
+capture(void() f)
 {
 	file save = stdout;
 	file s = File::string_write();
 	stdout = s;
 	f();
 	stdout = save;
-	string row = File::string_string(s);
-	/* replace the closing " },\n" with the special fields */
-	special_rows[dim(special_rows)] = String::substr(row, 0, String::length(row) - 4) +
-		special_fields(exc, err, flags) + " },\n";
+	return File::string_string(s);
+}
+
+/* x, or x(i) for a value that depends on the format */
+real
+special_value(poly x, int i)
+{
+	if (is_func(x))
+		return x(i);
+	return x;
+}
+
+real
+special_arg(poly x, int i)
+{
+	real v = special_value(x, i);
+	if (abs(v) == max_arg)
+		return copysign(real_convs[i].max, v);
+	if (abs(v) == min_arg)
+		return copysign(real_convs[i].min_denorm, v);
+	if (is_nan(v))
+		return v;
+	return arg_conv(v, i);
 }
 
 result_t
-special_result(real y, int i)
+special_result(poly y, int i)
 {
-	if (is_nan(y))
+	real v = special_value(y, i);
+	if (is_nan(v))
 		return (result_t) { .n = ◊ };
-	if (abs(y) >= plus_inf)
-		return (result_t) { .i = y < 0 };
-	return (result_t) { .r = special_arg(y, i) };
+	if (abs(v) >= plus_inf)
+		return (result_t) { .i = v < 0 };
+	return (result_t) { .r = special_arg(v, i) };
+}
+
+/* REAL(...) for an argument, or a result when 'result' is set */
+string
+special_real(poly x, bool result)
+{
+	return capture(void func() {
+			printf("REAL(");
+			for (int i = 0; i < nformat; i++) {
+				if (i > 0)
+					printf(", ");
+				real v = special_value(x, i);
+				if (result && !is_snan(v))
+					print_one_result(special_result(x, i), i);
+				else
+					print_one_arg(special_arg(x, i), i);
+			}
+			printf(")");
+		});
+}
+
+/*
+ * A special vector for a function of the arguments args, named names,
+ * which are integers (an int or a C expression string) where is_int
+ * is set. f(args) = y, raising exc and setting errno to err
+ */
+void
+special_vector(string[*] names, bool[*] is_int, poly[*] args, poly y, int exc, int err, int flags)
+{
+	string row = "{ ";
+	for (int k = 0; k < dim(args); k++) {
+		row += "." + names[k] + " = ";
+		if (is_int[k]) {
+			if (is_string(args[k]))
+				row += args[k];
+			else
+				row += int_string(args[k]);
+		} else {
+			real v = special_value(args[k], 0);
+			if (is_nan(v) && !is_snan(v))
+				flags |= F_QNAN;
+			row += special_real(args[k], false);
+		}
+		row += ", ";
+	}
+	row += ".y = " + special_real(y, true) + special_fields(exc, err, flags) + " },\n";
+	if (special_cond != "")
+		row = "#if " + special_cond + "\n" + row + "#endif\n";
+	special_rows[dim(special_rows)] = row;
 }
 
 /* f(x) = y, raising exc and setting errno to err */
 void
-special_real_one(real x, real y, int exc, int err, int flags)
+special_real_one(poly x, poly y, int exc, int err, int flags)
 {
-	if (is_nan(x) && !is_snan(x))
-		flags |= F_QNAN;
-	special_row(void func() {
-			real[nformat] xp;
-			result_t[nformat] yp;
-			for (int i = 0; i < nformat; i++) {
-				xp[i] = special_arg(x, i);
-				yp[i] = special_result(y, i);
-			}
-			print_real(xp, yp);
-		}, exc, err, flags);
+	special_vector((string[*]) { "x" }, (bool[*]) { false }, (poly[*]) { x }, y, exc, err, flags);
+}
+
+void
+special_real_real(poly x1, poly x2, poly y, int exc, int err, int flags)
+{
+	special_vector((string[*]) { "x1", "x2" }, (bool[*]) { false, false }, (poly[*]) { x1, x2 },
+		       y, exc, err, flags);
+}
+
+void
+special_real_real_real(poly x1, poly x2, poly x3, poly y, int exc, int err, int flags)
+{
+	special_vector((string[*]) { "x1", "x2", "x3" }, (bool[*]) { false, false, false },
+		       (poly[*]) { x1, x2, x3 }, y, exc, err, flags);
+}
+
+void
+special_real_int(poly x1, poly x2, poly y, int exc, int err, int flags)
+{
+	special_vector((string[*]) { "x1", "x2" }, (bool[*]) { false, true }, (poly[*]) { x1, x2 },
+		       y, exc, err, flags);
+}
+
+void
+special_int_real(poly x1, poly x2, poly y, int exc, int err, int flags)
+{
+	special_vector((string[*]) { "x1", "x2" }, (bool[*]) { true, false }, (poly[*]) { x1, x2 },
+		       y, exc, err, flags);
+}
+
+/* -x for an argument or result, which may depend on the format */
+poly
+neg_arg(poly x)
+{
+	if (is_func(x))
+		return real func(int i) { return -x(i); };
+	return -x;
 }
 
 void
