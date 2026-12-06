@@ -261,7 +261,7 @@ float sqrtf(float x)
         {
             uint32_t mantissa = xu &~ ((uint32_t)exponent << 23);
             exponent = exponent - (127);
-            mantissa += 1 << 23; // adds implicit bit to mantissa.
+            mantissa += (uint32_t)1 << 23; // adds implicit bit to mantissa.
             mantissa <<= (exponent & 1);
             exponent =asr(exponent,1);
             // This is meant to be a floor division

@@ -75,7 +75,7 @@ __math_atanhf_fixed(uint32_t ix)
         return __math_u64_to_float(((uint64_t)m << 32) + (uint64_t)m * p, e - 55, sign);
     }
     /* (1 + x) / (1 - x) = a / b, both exact */
-    a = 1U << (23 - e);
+    a = (uint32_t)1 << (23 - e);
     b = sign ? a + m : a - m;
     a = sign ? a - m : a + m;
     la = (int)stdc_leading_zeros(a);

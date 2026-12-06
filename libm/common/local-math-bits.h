@@ -163,8 +163,8 @@ __math_rint_magf(uint32_t ux)
     int      fbits = 150 - e;
     uint32_t m = (ux & 0x007fffff) | 0x00800000;
     uint32_t q = m >> fbits;
-    uint32_t rem = m & ((1u << fbits) - 1);
-    uint32_t half = 1u << (fbits - 1);
+    uint32_t rem = m & (((uint32_t)1 << fbits) - 1);
+    uint32_t half = (uint32_t)1 << (fbits - 1);
     if (rem > half || (rem == half && (q & 1)))
         q++;
     return q;

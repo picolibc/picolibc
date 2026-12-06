@@ -100,7 +100,7 @@ __math_hypotf_fixed(uint32_t ax, uint32_t ay)
     if (sh > 32)
         return 0.0f;
     {
-        uint32_t half = 1U << (sh - 1);
+        uint32_t half = (uint32_t)1 << (sh - 1);
         uint32_t low = sh == 32 ? q : q & ((half << 1) - 1);
 
         r = sh == 32 ? 0 : q >> sh;

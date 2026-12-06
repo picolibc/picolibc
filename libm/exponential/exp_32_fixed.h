@@ -123,7 +123,7 @@ exp_fixed_round(uint32_t m, int k)
         return u32_to_f32(((uint32_t)(k + 126) << 23) + ((m + 0x40) >> 7));
     /* Subnormal result */
     s = 7 - 126 - k;
-    m = s > 31 ? 0 : (m + (1U << (s - 1))) >> s;
+    m = s > 31 ? 0 : (m + ((uint32_t)1 << (s - 1))) >> s;
     if (m == 0)
         return __math_uflowf(0);
     return u32_to_f32(m);

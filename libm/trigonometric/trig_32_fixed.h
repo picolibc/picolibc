@@ -144,7 +144,7 @@ trig_fixed_cos(uint32_t w, uint32_t sign)
 
     if (u == 0)
         return u32_to_f32(sign | 0x3f800000);
-    return u32_to_f32(sign | ((125u << 23) + (u >> 8) + ((u >> 7) & 1)));
+    return u32_to_f32(sign | (((uint32_t)125 << 23) + (u >> 8) + ((u >> 7) & 1)));
 }
 
 /*

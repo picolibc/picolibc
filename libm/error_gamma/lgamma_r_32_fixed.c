@@ -56,9 +56,9 @@ lg_kernel(uint32_t ax)
 {
     /* x as Q29, exact */
     int32_t x = (int32_t)(((ax & 0x7fffff) | 0x800000) << ((int)(ax >> 23) - 121));
-    int     i = (x - (3 << 27)) >> 27;
-    int32_t d = (x - (int32_t)((7 << 26) + (i << 27))) * 8; /* x - c as Q32 */
-    int64_t q = (int64_t)(x - (1 << 29)) * (x - (2 << 29)); /* Q58 */
+    int     i = (int)((x - ((int32_t)3 << 27)) >> 27);
+    int32_t d = (x - (((int32_t)7 << 26) + ((int32_t)i << 27))) * 8;          /* x - c as Q32 */
+    int64_t q = (int64_t)(x - ((int32_t)1 << 29)) * (x - ((int32_t)2 << 29)); /* Q58 */
     int32_t r = lgk_c[i][0];
     gfx_t   a;
     int     k;
