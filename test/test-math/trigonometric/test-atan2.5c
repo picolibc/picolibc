@@ -164,9 +164,23 @@ worst_pair_t[] worst_values = {
 	{ .x = -0x1.c2d382465ea38d3849fc4abd1adep7001, .y = 0x1.b34090e3176bc59453ca9ce06b85p7003 },
 };
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_real(1, nan_arg, nan_arg, 0, 0, 0);
+	special_real_real(nan_arg, 1, nan_arg, 0, 0, 0);
+	special_real_real(1, snan_arg, nan_arg, E_INVALID, 0, 0);
+	special_real_real(snan_arg, 1, nan_arg, E_INVALID, 0, 0);
+	special_real_real(min_arg, max_arg, plus_zero, E_UNDERFLOW | E_INEXACT, ERR_ERANGE, F_DENORM);
+	special_real_real(min_arg, -0x8p-20, π, 0, 0, F_DENORM);
+	special_real_real(real func(int i) { return 4 * min_value(i); }, 2, real func(int i) { return 2 * min_value(i); }, E_UNDERFLOW | E_INEXACT, 0, F_UFLOW_ERRNO | F_DENORM);
+}
+
 void
 main()
 {
+	specials();
 	worst_real_real(worst_values, atan2);
 	sweep_pairs(1e-38, 1e38, 1111, atan2);
 }

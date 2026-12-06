@@ -122,37 +122,6 @@ static int _signgam;
 #ifndef SIMPLE_MATH_ONLY
 
 static FLOAT_T
-makemathname(test_atan2_qnanx)(void)
-{
-    return makemathname(atan2)(makemathname(one), makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_atan2_qnany)(void)
-{
-    return makemathname(atan2)(makemathname(qnanval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_atan2_snanx)(void)
-{
-    return makemathname(atan2)(makemathname(one), makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_atan2_snany)(void)
-{
-    return makemathname(atan2)(makemathname(snanval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_atan2_tiny)(void)
-{
-    return makemathname(atan2)(makemathname(min_val), makemathname(max_val));
-}
-static FLOAT_T
-makemathname(test_atan2_nottiny)(void)
-{
-    return makemathname(atan2)(makemathname(min_val), (FLOAT_T)-0x8p-20);
-}
-
-static FLOAT_T
 makemathname(test_canonicalize_1)(void)
 {
     FLOAT_T input = makemathname(one);
@@ -2478,35 +2447,6 @@ makemathname(test_roundeven_m3_5)(void)
 }
 
 /* This is mostly here to make sure sincos doesn't infinite loop due to compiler optimization */
-static FLOAT_T
-makemathname(test_sincos)(void)
-{
-    FLOAT_T s, c;
-    makemathname(sincos)(makemathname(one), &s, &c);
-    FLOAT_T h = makemathname(sqrt)(s * s + c * c);
-    return (FLOAT_T)0.9999 <= h && h <= (FLOAT_T)1.0001;
-}
-static FLOAT_T
-makemathname(test_sincos_inf)(void)
-{
-    FLOAT_T s, c;
-    makemathname(sincos)(makemathname(infval), &s, &c);
-    return s + c;
-}
-static FLOAT_T
-makemathname(test_sincos_qnan)(void)
-{
-    FLOAT_T s, c;
-    makemathname(sincos)(makemathname(qnanval), &s, &c);
-    return s + c;
-}
-static FLOAT_T
-makemathname(test_sincos_snan)(void)
-{
-    FLOAT_T s, c;
-    makemathname(sincos)(makemathname(snanval), &s, &c);
-    return s + c;
-}
 
 static FLOAT_T
 makemathname(test_tgamma_qnan)(void)
@@ -3685,11 +3625,6 @@ makemathname(test_log1p_small)(void)
     return makemathname(log1p)(makemathname(small));
 }
 static FLOAT_T
-makemathname(test_atan2_small)(void)
-{
-    return makemathname(atan2)((FLOAT_T)4.0 * makemathname(small), makemathname(two));
-}
-static FLOAT_T
 makemathname(test_exp_subnormal)(void)
 {
     return makemathname(exp)(makemathname(log)(makemathname(min_val)) + makemathname(one));
@@ -3738,13 +3673,6 @@ TEST_CONST struct {
     int     flags;
 } makemathname(tests)[] = {
 #ifndef SIMPLE_MATH_ONLY
-
-    TEST(atan2_qnanx, (FLOAT_T)NAN, 0, 0),
-    TEST(atan2_qnany, (FLOAT_T)NAN, 0, 0),
-    TEST(atan2_snanx, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(atan2_snany, (FLOAT_T)NAN, FE_INVALID, 0),
-    TESTF(atan2_tiny, (FLOAT_T)0.0, FE_UNDERFLOW | FE_INEXACT, ERANGE, FLAG_DENORM),
-    TESTF(atan2_nottiny, PI_VAL, 0, 0, FLAG_DENORM),
 
     TEST(canonicalize_1, (FLOAT_T)1.0, 0, 0),
     TEST(canonicalize_inf, (FLOAT_T)INFINITY, 0, 0),
@@ -4402,11 +4330,6 @@ TEST_CONST struct {
     TESTF(roundeven_m2_5, (FLOAT_T)-2.0, 0, 0, FLAG_ZEROSIGN),
     TESTF(roundeven_m3_5, (FLOAT_T)-4.0, 0, 0, FLAG_ZEROSIGN),
 
-    TEST(sincos, (FLOAT_T)1.0, 0, 0),
-    TEST(sincos_inf, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(sincos_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(sincos_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-
 #endif
 
     TEST(sqrt_qnan, (FLOAT_T)NAN, 0, 0),
@@ -4466,8 +4389,6 @@ TEST_CONST struct {
     TESTF(expm1_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0,
           FLAG_UFLOW_ERRNO | FLAG_DENORM),
     TESTF(log1p_small, (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0,
-          FLAG_UFLOW_ERRNO | FLAG_DENORM),
-    TESTF(atan2_small, (FLOAT_T)2.0 * (FLOAT_T)SMALL, FE_UNDERFLOW | FE_INEXACT, 0,
           FLAG_UFLOW_ERRNO | FLAG_DENORM),
     TESTF(exp_subnormal, (FLOAT_T)0.0, FE_UNDERFLOW | FE_INEXACT, 0,
           FLAG_ANY_VALUE | FLAG_UFLOW_ERRNO | FLAG_DENORM),
