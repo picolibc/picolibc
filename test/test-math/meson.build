@@ -183,6 +183,7 @@ tests_dirs = {
     'test-ccosh',
     'test-cexp',
     'test-clog',
+    'test-clog10',
     'test-complex-special',
     'test-cpow',
     'test-csin',

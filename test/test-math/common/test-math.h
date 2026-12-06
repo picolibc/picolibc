@@ -182,6 +182,44 @@ math_find_ulp_binary128(void)
     return ulps->b128;
 }
 
+/*
+ * Complex results are measured componentwise: the error is the larger
+ * of the two components' errors, each counted in steps between
+ * representable values, with zero signs, NaNs and infinities matched
+ * per component. A component more than the format precision below the
+ * other is within the rounding noise of the larger one, so its error
+ * is counted in ulps of the larger component instead.
+ */
+#define CULP(N, P, EMIN)                                                      \
+    static inline ulp_t culp##N##_part(binary##N g, binary##N w, binary##N o) \
+    {                                                                         \
+        if (g == 0 && w == 0 && signbit(g) != signbit(w))                     \
+            return MAX_ULP;                                                   \
+        if (isfinite(g) && isfinite(w) && isfinite(o) && o != 0) {            \
+            int ew = w == 0 ? (EMIN) : FN##N(ilogb)(w);                       \
+            int eo = FN##N(ilogb)(o);                                         \
+            if (ew < (EMIN))                                                  \
+                ew = (EMIN);                                                  \
+            if (eo < (EMIN))                                                  \
+                eo = (EMIN);                                                  \
+            if (ew < eo - (P)) {                                              \
+                volatile binary##N d = FN##N(fabs)(g - w);                    \
+                d = FN##N(ldexp)(d, (P) - 1 - eo);                            \
+                if (d >= MAX_ULP)                                             \
+                    return MAX_ULP;                                           \
+                return (ulp_t)FN##N(ceil)(d);                                 \
+            }                                                                 \
+        }                                                                     \
+        return ulp##N(g, w);                                                  \
+    }                                                                         \
+                                                                              \
+    static inline ulp_t culp##N(cbinary##N a, cbinary##N b)                   \
+    {                                                                         \
+        ulp_t r = culp##N##_part(creal##N(a), creal##N(b), cimag##N(b));      \
+        ulp_t i = culp##N##_part(cimag##N(a), cimag##N(b), creal##N(b));      \
+        return r > i ? r : i;                                                 \
+    }
+
 #if __FLT_MANT_DIG__ == 24 && !defined(SKIP_BINARY32)
 #define HAS_BINARY32
 typedef float         binary32;
@@ -288,15 +326,7 @@ ulp32(binary32 ab, binary32 bb)
 #endif
 }
 
-static inline ulp_t
-culp32(cbinary32 a, cbinary32 b)
-{
-    if (a == b || CFLUSHED_RESULT(a, b, creal32, cimag32))
-        return 0;
-    volatile binary32 a_r = cabs32(a);
-    volatile binary32 d_r = cabs32(a - b);
-    return ulp32(a_r + d_r, a_r);
-}
+CULP(32, 24, (-126))
 
 #endif
 
@@ -429,15 +459,7 @@ ulp64(binary64 ab, binary64 bb)
 #endif
 }
 
-static inline ulp_t
-culp64(cbinary64 a, cbinary64 b)
-{
-    if (a == b || CFLUSHED_RESULT(a, b, creal64, cimag64))
-        return 0;
-    volatile binary64 a_r = cabs64(a);
-    volatile binary64 d_r = cabs64(a - b);
-    return ulp64(a_r + d_r, a_r);
-}
+CULP(64, 53, (-1022))
 
 #endif
 
@@ -596,15 +618,7 @@ ulp80(binary80 ab, binary80 bb)
 #endif
 }
 
-static inline ulp_t
-culp80(cbinary80 a, cbinary80 b)
-{
-    if (a == b || CFLUSHED_RESULT(a, b, creal80, cimag80))
-        return 0;
-    volatile binary80 a_r = cabs80(a);
-    volatile binary80 d_r = cabs80(a - b);
-    return ulp80(a_r + d_r, a_r);
-}
+CULP(80, 64, (-16382))
 
 #endif
 
@@ -682,15 +696,7 @@ ulp128(binary128 ab, binary128 bb)
 #endif
 }
 
-static inline ulp_t
-culp128(cbinary128 a, cbinary128 b)
-{
-    if (a == b || CFLUSHED_RESULT(a, b, creal128, cimag128))
-        return 0;
-    volatile binary128 a_r = cabs128(a);
-    volatile binary128 d_r = cabs128(a - b);
-    return ulp128(a_r + d_r, a_r);
-}
+CULP(128, 113, (-16382))
 
 #endif
 

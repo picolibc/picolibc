@@ -151,6 +151,27 @@ print_complex(complex[ncomplex] x, complex_result_t[ncomplex] y)
 	printf(") },\n");
 }
 
+/*
+ * An input that rounds onto a pole in some format gets the Annex G
+ * result there: catanh(±1 ± i0) = ±inf ± i0, and catan(±0 ± i) =
+ * ±0 ± i inf as catan(z) = -i catanh(iz)
+ */
+bool
+complex_pole(complex x, complex(complex) f, int i, *complex_result_t y)
+{
+	real	re = creal(x), im = cimag(x);
+	real	tiny = real_convs[i].min_denorm;
+	if (f == Complex::atanh && abs(im) < tiny && abs(re) == 1) {
+		*y = complex_result(cmplx(copysign(plus_inf, re), copysign(plus_zero, im)));
+		return true;
+	}
+	if (f == Complex::atan && abs(re) < tiny && abs(im) == 1) {
+		*y = complex_result(cmplx(copysign(plus_zero, re), copysign(plus_inf, im)));
+		return true;
+	}
+	return false;
+}
+
 void
 compute_complex_one(complex x, complex(complex) f)
 {
@@ -158,6 +179,8 @@ compute_complex_one(complex x, complex(complex) f)
 	complex_result_t[ncomplex]	yp;
 	for (int i = 0; i < ncomplex; i++) {
 		xp[i] = complex_arg(x, i);
+		if (complex_pole(xp[i], f, i, &yp[i]))
+			continue;
 		try {
 			try {
 				yp[i] = complex_result(complex_convs[i](f(imprecise(xp[i], prec))));

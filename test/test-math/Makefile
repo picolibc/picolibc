@@ -145,6 +145,7 @@ COMPLEX = \
 	complex/test-ccosh.h \
 	complex/test-cexp.h \
 	complex/test-clog.h \
+	complex/test-clog10.h \
 	complex/test-cpow.h \
 	complex/test-csin.h \
 	complex/test-csinh.h \
