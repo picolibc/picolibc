@@ -168,9 +168,23 @@ real[] worst_values = {
 	0x1.78a5a30a8822652a2288d08ed5b2p-12367,
 };
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_one(nan_arg, nan_arg, 0, 0, 0);
+	special_real_one(snan_arg, nan_arg, E_INVALID, 0, 0);
+	special_real_one(1, plus_zero, 0, 0, 0);
+	special_real_one(plus_inf, plus_inf, 0, 0, 0);
+	special_real_one(plus_zero, minus_inf, E_DIVBYZERO, ERR_ERANGE, 0);
+	special_real_one(-1, nan_arg, E_INVALID, ERR_EDOM, 0);
+	special_real_one(-1, nan_arg, E_INVALID, ERR_EDOM, 0);
+}
+
 void
 main()
 {
+	specials();
 	worst_real_one(worst_values, log2);
         for (int i = 0; i < dim(test_values); i++)
                 compute_real_one(test_values[i], log2);

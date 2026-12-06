@@ -75,9 +75,18 @@ offset(int x)
 	return 1;
 }
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_int(1, "INT_MAX", plus_inf, E_OVERFLOW, ERR_ERANGE, 0);
+	special_real_int(1, "-INT_MAX", plus_zero, E_UNDERFLOW, ERR_ERANGE, 0);
+}
+
 void
 main()
 {
+	specials();
 	for (int i = 0; i < dim(test_values); i++) {
 		real x1i = imprecise(test_values[i].x1, prec);
 		int x2 = test_values[i].x2;

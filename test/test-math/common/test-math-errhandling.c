@@ -188,13 +188,6 @@ e_to_str(int e)
 
 #define scat(a, b) a##b
 
-/* POSIX makes logb(0) a pole error; glibc doesn't set errno for it */
-#ifdef __GLIBC__
-#define LOGB_POLE_ERRNO 0
-#else
-#define LOGB_POLE_ERRNO ERANGE
-#endif
-
 /* POSIX makes remquo's domain errors set errno; glibc doesn't */
 #ifdef __GLIBC__
 #define REMQUO_DOMAIN_ERRNO 0

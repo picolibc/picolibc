@@ -51,6 +51,7 @@
 
 #include <errno.h>
 #include <fenv.h>
+#include <limits.h>
 #include <stdbool.h>
 
 #ifndef FE_DIVBYZERO

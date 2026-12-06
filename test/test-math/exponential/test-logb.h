@@ -1,3 +1,4 @@
+#ifndef TEST_SPECIAL
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(-INFINITY, -INFINITY, -INFINITY, -INFINITY, -INFINITY) },
 { .x = REAL(INFINITY, INFINITY, INFINITY, INFINITY, INFINITY), .y = REAL(INFINITY, INFINITY, INFINITY, INFINITY, INFINITY) },
 { .x = REAL(NAN, NAN, NAN, NAN, NAN), .y = REAL(NAN, NAN, NAN, NAN, NAN) },
@@ -404,6 +405,15 @@
 { .x = REAL(-INFINITY, -INFINITY, FN80(-0x1.8p16189), FN80M(-0x1.8p16189), FN128(-0x1.8p16189)), .y = REAL(INFINITY, INFINITY, FN80(0x1.f9e8p13), FN80M(0x1.f9e8p13), FN128(0x1.f9e8p13)) },
 { .x = REAL(INFINITY, INFINITY, FN80(0x1p16287), FN80M(0x1p16287), FN128(0x1.ffffffffffffffffffffffffffffp16286)), .y = REAL(INFINITY, INFINITY, FN80(0x1.fcf8p13), FN80M(0x1.fcf8p13), FN128(0x1.fcfp13)) },
 { .x = REAL(-INFINITY, -INFINITY, FN80(-0x1p16383), FN80M(-0x1p16383), FN128(-0x1p16383)), .y = REAL(INFINITY, INFINITY, FN80(0x1.fff8p13), FN80M(0x1.fff8p13), FN128(0x1.fff8p13)) },
+#define TEST_HAS_SPECIAL
+#else
+{ .x = REAL(NAN, NAN, NAN, NAN, NAN), .y = REAL(NAN, NAN, NAN, NAN, NAN), .exc = 0, .err = 0, .flags = F_QNAN },
+{ .x = REAL(FN32(__builtin_nans)(""), FN64(__builtin_nans)(""), FN80(__builtin_nans)(""), FN80M(__builtin_nans)(""), FN128(__builtin_nans)("")), .y = REAL(NAN, NAN, NAN, NAN, NAN), .exc = FE_INVALID, .err = 0, .flags = 0 },
+{ .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(-INFINITY, -INFINITY, -INFINITY, -INFINITY, -INFINITY), .exc = FE_DIVBYZERO, .err = ERANGE, .flags = 0 },
+{ .x = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .y = REAL(-INFINITY, -INFINITY, -INFINITY, -INFINITY, -INFINITY), .exc = FE_DIVBYZERO, .err = ERANGE, .flags = 0 },
+{ .x = REAL(INFINITY, INFINITY, INFINITY, INFINITY, INFINITY), .y = REAL(INFINITY, INFINITY, INFINITY, INFINITY, INFINITY), .exc = 0, .err = 0, .flags = 0 },
+{ .x = REAL(-INFINITY, -INFINITY, -INFINITY, -INFINITY, -INFINITY), .y = REAL(INFINITY, INFINITY, INFINITY, INFINITY, INFINITY), .exc = 0, .err = 0, .flags = 0 },
+#endif
 /*
  * SPDX-License-Identifier: BSD-3-Clause
  *

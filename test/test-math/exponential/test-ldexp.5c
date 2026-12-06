@@ -80,9 +80,23 @@ offset(int x)
 	return 1;
 }
 
+/* Special cases, with the exceptions and errno they raise */
+void
+specials()
+{
+	special_real_int(1, 0, 1, 0, 0, 0);
+	special_real_int(nan_arg, 0, nan_arg, 0, 0, 0);
+	special_real_int(snan_arg, 0, nan_arg, E_INVALID, 0, 0);
+	special_real_int(plus_inf, 0, plus_inf, 0, 0, 0);
+	special_real_int(minus_inf, 0, minus_inf, 0, 0, 0);
+	special_real_int(1, -20480, plus_zero, E_UNDERFLOW, ERR_ERANGE, 0);
+	special_real_int(1, 20480, plus_inf, E_OVERFLOW, ERR_ERANGE, 0);
+}
+
 void
 main()
 {
+	specials();
 	for (int i = 0; i < dim(x_values); i++)
 		for (int j = 0; j < dim(n_values); j++)
 			compute_signs(x_values[i], n_values[j]);

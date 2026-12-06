@@ -71,13 +71,16 @@ set(tests_exponential
   test-expm1
   test-ilogb
   test-ldexp
+  test-llogb
   test-log
   test-log10
   test-log10p1
+  test-log1p
   test-log2
   test-log2p1
   test-logb
   test-logp1
+  test-pow10
   test-scalb
   test-scalbn
 )
