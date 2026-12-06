@@ -1702,6 +1702,14 @@ Files: empty-libs/meson.build
  libm/hyperbolic/sinh_64_fixed.c
  libm/hyperbolic/sinh_80.c
  libm/hyperbolic/sinh_inc.c
+ libm/hyperbolic/sinhcosh_ff_128.c
+ libm/hyperbolic/sinhcosh_ff_32.c
+ libm/hyperbolic/sinhcosh_ff_32_64.c
+ libm/hyperbolic/sinhcosh_ff_32_fixed.c
+ libm/hyperbolic/sinhcosh_ff_64.c
+ libm/hyperbolic/sinhcosh_ff_64_fixed.c
+ libm/hyperbolic/sinhcosh_ff_80.c
+ libm/hyperbolic/sinhcosh_ff_inc.c
  libm/hyperbolic/tanh_128.c
  libm/hyperbolic/tanh_32.c
  libm/hyperbolic/tanh_32_64.c
@@ -1728,12 +1736,14 @@ Files: empty-libs/meson.build
  libm/exponential/log_64_fixed.h
  libm/hyperbolic/log_xsqrt_64_fixed.h
  libm/hyperbolic/sinh_64_fixed.h
+ libm/hyperbolic/sinhcosh_ff.h
  libm/power/cbrt_fixed.h
  libm/power/two_pown.h
  libm/power/pow_64_fixed.h
  libm/trigonometric/itrig_64_fixed.h
  libm/trigonometric/rem_half.h
  libm/trigonometric/tan_ff.h
+ libm/trigonometric/sincos_ff.h
  libm/trigonometric/trig_64_fixed.h
  libm/trigonometric/pi_32_fixed.h
  libm/trigonometric/pi_64_fixed.h
@@ -2087,6 +2097,13 @@ Files: empty-libs/meson.build
  libm/trigonometric/sincos_64.c
  libm/trigonometric/sincos_64_fixed.c
  libm/trigonometric/sincos_80.c
+ libm/trigonometric/sincos_ff_128.c
+ libm/trigonometric/sincos_ff_32.c
+ libm/trigonometric/sincos_ff_32_fixed.c
+ libm/trigonometric/sincos_ff_64.c
+ libm/trigonometric/sincos_ff_64_fixed.c
+ libm/trigonometric/sincos_ff_80.c
+ libm/trigonometric/sincos_ff_inc.c
  libm/trigonometric/sincos_inc.c
  libm/trigonometric/sinpi_128.c
  libm/trigonometric/sinpi_32.c

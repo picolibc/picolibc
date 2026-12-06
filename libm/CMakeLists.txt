@@ -590,8 +590,10 @@ picolibc_sources(
   exponential/exp10_64_fixed.c
   exponential/expm1_32_fixed.c
   exponential/expm1_ff_32_fixed.c
+  hyperbolic/sinhcosh_ff_32_fixed.c
   exponential/expm1_64_fixed.c
   exponential/expm1_ff_64_fixed.c
+  hyperbolic/sinhcosh_ff_64_fixed.c
   hyperbolic/sinh_32_fixed.c
   hyperbolic/sinh_64_fixed.c
   hyperbolic/asinh_32_fixed.c
@@ -621,14 +623,19 @@ picolibc_sources(
   exponential/exp10_128.c
   exponential/expm1_32.c
   exponential/expm1_ff_32.c
+  hyperbolic/sinhcosh_ff_32.c
   exponential/expm1_32_64.c
   exponential/expm1_ff_32_64.c
+  hyperbolic/sinhcosh_ff_32_64.c
   exponential/expm1_64.c
   exponential/expm1_ff_64.c
+  hyperbolic/sinhcosh_ff_64.c
   exponential/expm1_80.c
   exponential/expm1_ff_80.c
+  hyperbolic/sinhcosh_ff_80.c
   exponential/expm1_128.c
   exponential/expm1_ff_128.c
+  hyperbolic/sinhcosh_ff_128.c
   hyperbolic/sinh_32.c
   hyperbolic/sinh_32_64.c
   hyperbolic/sinh_64.c
@@ -676,9 +683,13 @@ picolibc_sources(
   trigonometric/tan_80.c
   trigonometric/tan_128.c
   trigonometric/tan_ff_32.c
+  trigonometric/sincos_ff_32.c
   trigonometric/tan_ff_64.c
+  trigonometric/sincos_ff_64.c
   trigonometric/tan_ff_80.c
+  trigonometric/sincos_ff_80.c
   trigonometric/tan_ff_128.c
+  trigonometric/sincos_ff_128.c
   trigonometric/sincos_32.c
   trigonometric/sincos_64.c
   trigonometric/sincos_80.c
@@ -690,8 +701,10 @@ picolibc_sources(
   trigonometric/cos_64_fixed.c
   trigonometric/tan_32_fixed.c
   trigonometric/tan_ff_32_fixed.c
+  trigonometric/sincos_ff_32_fixed.c
   trigonometric/tan_64_fixed.c
   trigonometric/tan_ff_64_fixed.c
+  trigonometric/sincos_ff_64_fixed.c
   trigonometric/sincos_32_fixed.c
   trigonometric/sincos_64_fixed.c
   trigonometric/atan_32.c
