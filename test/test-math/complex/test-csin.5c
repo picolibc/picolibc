@@ -35,6 +35,20 @@
 
 load "../common/test-complex.5c"
 
+/* Worst cases found by an accuracy search against MPFR */
+complex[] worst_values = {
+	/* where cosh overflowed with the product finite */
+	cmplx(-0x1.2d97c8p+2, 0x1.6564a0p+6),
+	cmplx(0x1.921fb54442d180p+1, -0x1.740000p+9),
+	/* worst cases of the previous code */
+	cmplx(-0x1.a4f932p+6, -0x1.01cdc4p-1),
+	cmplx(-0x1.66243d70cbb7c0p+6, -0x1.05d30176d35c70p-1),
+	/* worst cases with the pairs */
+	cmplx(-0x1.8f26cep+117, 0x1.82d008p-6),
+	cmplx(0x1.a34393cf45a4c0p+1002, 0x1.766b84d06ce1f0p-996),
+	cmplx(0x1.09cc5a80c0fc90p+108, 0x1.65f68dcf1947d0p-989),
+};
+
 void
 main()
 {
@@ -48,6 +62,8 @@ main()
 			compute_complex_one(z, Complex::sin);
 		}
 	}
+	for (int i = 0; i < dim(worst_values); i++)
+		compute_complex_one(worst_values[i], Complex::sin);
 }
 
 main();

@@ -97,6 +97,16 @@ static int errors;
         CHECK(type, ctan##s, 0.0, -0.0, 0.0, -0.0);     \
         CHECK(type, ctan##s, 1.0, 1e4, 0.0, 1.0);       \
         CHECK(type, ctan##s, 2.0, -1e4, -0.0, -1.0);    \
+        CHECK(type, csinh##s, 0.0, 0.0, 0.0, 0.0);      \
+        CHECK(type, csinh##s, -0.0, 0.0, -0.0, 0.0);    \
+        CHECK(type, csinh##s, 0.0, -0.0, 0.0, -0.0);    \
+        CHECK(type, ccosh##s, 0.0, 0.0, 1.0, 0.0);      \
+        CHECK(type, ccosh##s, -0.0, 0.0, 1.0, -0.0);    \
+        CHECK(type, ccosh##s, 0.0, -0.0, 1.0, -0.0);    \
+        CHECK(type, csin##s, 0.0, 0.0, 0.0, 0.0);       \
+        CHECK(type, csin##s, -0.0, 0.0, -0.0, 0.0);     \
+        CHECK(type, ccos##s, 0.0, 0.0, 1.0, -0.0);      \
+        CHECK(type, ccos##s, -0.0, 0.0, 1.0, 0.0);      \
     } while (0)
 
 /*
@@ -219,6 +229,45 @@ static int errors;
         CHECK(type, ctan##s, inf, 2.0, nan, nan);       \
         CHECK(type, ctan##s, nan, 0.0, nan, 0.0);       \
         CHECK(type, ctan##s, 0.0, nan, 0.0, nan);       \
+        /* G.6.2.4 */                                   \
+        CHECKU(type, ccosh##s, 0.0, inf, nan, 0.0);     \
+        CHECKU(type, ccosh##s, 0.0, nan, nan, 0.0);     \
+        CHECK(type, ccosh##s, 2.0, inf, nan, nan);      \
+        CHECK(type, ccosh##s, 2.0, nan, nan, nan);      \
+        CHECK(type, ccosh##s, inf, 0.0, inf, 0.0);      \
+        CHECK(type, ccosh##s, -inf, 0.0, inf, -0.0);    \
+        CHECK(type, ccosh##s, inf, 2.0, -inf, inf);     \
+        CHECK(type, ccosh##s, -inf, 2.0, -inf, -inf);   \
+        CHECKU(type, ccosh##s, inf, inf, inf, nan);     \
+        CHECK(type, ccosh##s, inf, nan, inf, nan);      \
+        CHECKU(type, ccosh##s, nan, 0.0, nan, 0.0);     \
+        CHECK(type, ccosh##s, nan, 2.0, nan, nan);      \
+        CHECK(type, ccosh##s, nan, nan, nan, nan);      \
+        CHECK(type, ccosh##s, 1e30, -0.0, inf, -0.0);   \
+        /* G.6.2.5 */                                   \
+        CHECKU(type, csinh##s, 0.0, inf, 0.0, nan);     \
+        CHECKU(type, csinh##s, 0.0, nan, 0.0, nan);     \
+        CHECK(type, csinh##s, 2.0, inf, nan, nan);      \
+        CHECK(type, csinh##s, 2.0, nan, nan, nan);      \
+        CHECK(type, csinh##s, inf, 0.0, inf, 0.0);      \
+        CHECK(type, csinh##s, inf, 2.0, -inf, inf);     \
+        CHECK(type, csinh##s, -inf, 2.0, inf, inf);     \
+        CHECKU(type, csinh##s, inf, inf, inf, nan);     \
+        CHECKU(type, csinh##s, inf, nan, inf, nan);     \
+        CHECK(type, csinh##s, nan, 0.0, nan, 0.0);      \
+        CHECK(type, csinh##s, nan, -0.0, nan, -0.0);    \
+        CHECK(type, csinh##s, nan, 2.0, nan, nan);      \
+        CHECK(type, csinh##s, nan, nan, nan, nan);      \
+        CHECK(type, csinh##s, -1e30, 0.0, -inf, 0.0);   \
+        /* csin(z) = -i csinh(iz) */                    \
+        CHECK(type, csin##s, 2.0, inf, inf, -inf);      \
+        CHECK(type, csin##s, inf, 2.0, nan, nan);       \
+        CHECK(type, csin##s, 0.0, nan, 0.0, nan);       \
+        /* ccos(z) = ccosh(iz) */                       \
+        CHECK(type, ccos##s, 0.0, inf, inf, -0.0);      \
+        CHECK(type, ccos##s, 2.0, inf, -inf, -inf);     \
+        CHECKU(type, ccos##s, nan, 0.0, nan, 0.0);      \
+        CHECK(type, ccos##s, inf, 2.0, nan, nan);       \
     } while (0)
 #endif
 
