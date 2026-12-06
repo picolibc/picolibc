@@ -170,11 +170,6 @@
 
 #ifdef _NEED_FLOAT64
 extern __int32_t __rem_pio2(__float64, __float64 *);
-
-/* fdlibm kernel function */
-extern __float64 __kernel_sin(__float64, __float64, int);
-extern __float64 __kernel_cos(__float64, __float64);
-extern __float64 __kernel_tan(__float64, __float64, int);
 #endif
 
 extern int __rem_pio2f_general(float, float *);
@@ -242,60 +237,7 @@ __rem_pio2f(float x, float *y)
     return __rem_pio2f_general(x, y);
 }
 
-/*
- * exp(hi - lo) * 2^k, for |hi - lo| at most about 0.5 ln 2 and a result
- * in range, with expf's polynomial. exp2f and exp10f reduce their
- * arguments to this.
- */
-static __always_inline float
-__expf_kernel(float hi, float lo, int k)
-{
-    float r = hi - lo;
-    float t = r * r;
-    float c = r
-        - t
-            * (0x1.555556p-3f
-               + t
-                   * (-0x1.6c16c2p-9f
-                      + t * (0x1.1566aap-14f + t * (-0x1.bbd41cp-20f + t * 0x1.637698p-25f))));
-    float y = 1.0f - ((lo - (r * c) / (2.0f - c)) - hi);
-
-    if (k >= -125)
-        return asfloat(asuint(y) + ((uint32_t)k << 23));
-    /* Tiny result: scale in two steps so it rounds once */
-    return __math_inexactf(asfloat(asuint(y) + ((uint32_t)(k + 100) << 23)) * 0x1p-100f);
-}
-
-#ifdef _NEED_FLOAT64
-/* As __expf_kernel, for __float64 with exp's polynomial */
-static __always_inline __float64
-__exp64_kernel(__float64 hi, __float64 lo, int k)
-{
-    __float64 r = hi - lo;
-    __float64 t = r * r;
-    __float64 c = r
-        - t
-            * (0x1.555555555553ep-3
-               + t
-                   * (-0x1.6c16c16bebd93p-9
-                      + t
-                          * (0x1.1566aaf25de2cp-14
-                             + t * (-0x1.bbd41c5d26bf1p-20 + t * 0x1.6376972bea4d0p-25))));
-    __float64 y = 1.0 - ((lo - (r * c) / (2.0 - c)) - hi);
-
-    if (k >= -1021)
-        return asfloat64(asuint64(y) + ((uint64_t)(int64_t)k << 52));
-    /* Tiny result: scale in two steps so it rounds once */
-    return __math_inexact(asfloat64(asuint64(y) + ((uint64_t)(int64_t)(k + 1000) << 52))
-                          * 0x1p-1000);
-}
-
-#endif
-
 /* float versions of fdlibm kernel functions */
-extern float __kernel_sinf(float, float, int);
-extern float __kernel_cosf(float, float);
-extern float __kernel_tanf(float, float, int);
 
 /* The original code used statements like
         n0 = ((*(int*)&one)>>29)^1;		* index of high word *

@@ -34,16 +34,16 @@
 #
 
 srcs_libm_machine = [
-  's_sqrt.c',
-  'sf_sqrt.c',
+  'sqrt_64.c',
+  'sqrt_32.c',
   'sf_fma.c',
   's_fma.c',
-  's_fmin.c',
-  'sf_fmin.c',
-  's_fmax.c',
-  'sf_fmax.c',
-  's_fabs.c',
-  'sf_fabs.c',
+  'fmin_64.c',
+  'fmin_32.c',
+  'fmax_64.c',
+  'fmax_32.c',
+  'fabs_64.c',
+  'fabs_32.c',
 ]
 
 src_libm_machine = files(srcs_libm_machine)

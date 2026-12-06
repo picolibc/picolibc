@@ -1,0 +1,69 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "math_two.h"
+
+#ifdef float_t
+
+#include "itrig_pi.h"
+
+#include "asin_kernel_double_inc.h"
+
+/*
+ * acos(x) in double: pi/2 - asin(x) below 1/2; above, 2 asin(s) with
+ * s = sqrt((1 - |x|) / 2), and pi minus that for negative x.
+ */
+float_t
+ITRIG_NAME(acos)(float_t x)
+{
+    float_t a = name(fabs)(x);
+    double  pi = (double)ITRIG_PI_HI + (double)ITRIG_PI_LO, xd = x, z, s, r;
+
+    if (asuint(a) > 0x3f800000) {
+        if (isnan(x))
+            return x + x;
+        return kernel(__math_invalid)(x);
+    }
+    if (asuint(a) < 0x3f000000) { /* |x| < 1/2 */
+        z = xd * xd;
+        return ITRIG_RET_D(0.5 * pi - (xd + xd * z * asin_poly_double(z)));
+    }
+    z = (1.0 - (double)a) * 0.5;
+    s = sqrt(z);
+    r = 2.0 * (s + s * z * asin_poly_double(z));
+    return ITRIG_RET_D(signbit(x) ? pi - r : r);
+}
+
+#endif

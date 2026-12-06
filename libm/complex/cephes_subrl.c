@@ -75,14 +75,14 @@ _redupil(long double x)
 #define rem_pio2l(x, y) __rem_pio2((__float64)(x), (y))
 typedef __float64 rem_t;
 #elif __LDBL_MANT_DIG__ == 64
-#include "../ld/common/e_rem_pio2l.h"
+#include "rem_pio2l.h"
 /* pi/2 split into two 80-bit values */
 #define PIO2_HI         0x1.921fb54442d1846ap+0L
 #define PIO2_LO         -0x1.d9cceba3f91f1976p-66L
 #define rem_pio2l(x, y) __ieee754_rem_pio2l((x), (y))
 typedef long double rem_t;
 #elif __LDBL_MANT_DIG__ == 113
-#include "../ld/common/e_rem_pio2l.h"
+#include "rem_pio2l.h"
 /* pi/2 split into two binary128 values */
 #define PIO2_HI         0x1.921fb54442d18469898cc51701b8p+0L
 #define PIO2_LO         0x1.cd129024e088a67cc74020bbea64p-115L

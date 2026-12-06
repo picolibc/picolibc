@@ -283,13 +283,11 @@ set(_WANT_REGISTER_FINI OFF)
 
 set(__WIDE_ORIENT OFF)
 
-# Use the math_two elementary functions instead of the fdlibm ones
-option(MATH_TWO "Use the math_two elementary functions instead of the fdlibm ones" OFF)
 
-# How the math_two float functions compute: auto (from the target
+# How the float math functions compute: auto (from the target
 # hardware), double, float (with double as software) or fixed (in fixed
 # point, without float exceptions or rounding modes)
-set(MATH_FLOAT_PATH auto CACHE STRING "How the math_two float functions compute (auto, double, float, fixed)")
+set(MATH_FLOAT_PATH auto CACHE STRING "How the float math functions compute (auto, double, float, fixed)")
 foreach(path double float fixed)
   string(TOUPPER ${path} upath)
   if(MATH_FLOAT_PATH STREQUAL path)
@@ -301,22 +299,6 @@ endforeach()
 if(NOT MATH_FLOAT_PATH MATCHES "^(auto|double|float|fixed)$")
   message(FATAL_ERROR "MATH_FLOAT_PATH must be auto, double, float or fixed")
 endif()
-
-# Use old math code (auto chooses based on platform, as with meson)
-set(__OBSOLETE_MATH auto CACHE STRING "Use old math code (auto, true, false)")
-set(__OBSOLETE_MATH_FLOAT auto CACHE STRING "Use old math code for float funcs (auto, true, false)")
-set(__OBSOLETE_MATH_DOUBLE auto CACHE STRING "Use old math code for double funcs (auto, true, false)")
-
-# Leave auto undefined so math_config.h chooses, otherwise define 0 or 1
-foreach(var __OBSOLETE_MATH __OBSOLETE_MATH_FLOAT __OBSOLETE_MATH_DOUBLE)
-  if("${${var}}" STREQUAL "auto")
-    set(${var}_DEFINE "/* #undef ${var} */")
-  elseif(${var})
-    set(${var}_DEFINE "#define ${var} 1")
-  else()
-    set(${var}_DEFINE "#define ${var} 0")
-  endif()
-endforeach()
 
 # Compute static memory area sizes at runtime instead of link time
 set(__PICOCRT_RUNTIME_SIZE OFF)

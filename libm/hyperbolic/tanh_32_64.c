@@ -1,0 +1,74 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#define WANT_FLOAT32
+#include "math_two.h"
+
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
+    && __SIZEOF_DOUBLE__ == 8
+
+#include "exp_core_32.h"
+
+#include "exp_dbl_inc.h"
+
+/* t / (t + 2) with t = expm1(2|x|), evaluated in double, until the result is 1, from 16 on */
+float_t
+name(tanh)(float_t x)
+{
+    uint32_t ix = asuint(x), sign = ix >> 31;
+    double   t;
+
+    ix &= 0x7fffffff;
+    if (ix >= 0x41800000) {
+        float_t r;
+
+        if (ix > 0x7f800000)
+            return x + x;
+        r = float_f(1.0) - FLOAT_MIN;
+        return sign ? -r : r;
+    }
+    if (ix < 0x39800000) { /* |x| < 2^-12: x - x^3/3, raising underflow in float */
+        if (ix == 0)
+            return x;
+        return x - x * (x * x) * float_f(0x1.555556p-2);
+    }
+    t = expm1d(2.0 * (double)name(fabs)(x));
+    t = t / (t + 2.0);
+    return sign ? -(float_t)t : (float_t)t;
+}
+
+_MATH_ALIAS_f_f(tanh)
+
+#endif

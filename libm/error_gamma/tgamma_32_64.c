@@ -1,0 +1,96 @@
+/*
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright © 2026 Keith Packard
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above
+ *    copyright notice, this list of conditions and the following
+ *    disclaimer in the documentation and/or other materials provided
+ *    with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#define _GNU_SOURCE
+#define WANT_FLOAT32
+#include "math_two.h"
+
+#if defined(float_t) && !defined(__FLOAT_MATH_FIXED) && defined(__DOUBLE_HW) \
+    && __SIZEOF_DOUBLE__ == 8
+
+#define TG_TINY float_f(0x1p-25)
+#define TG_INT  float_f(0x1p23)
+/*
+ * Gamma(x) by recurrence below TG_STIR; with the format in hardware,
+ * that is cheaper than Stirling's pow and exp over the whole range
+ */
+#ifdef __FLOAT_HW
+#define TG_STIR float_f(35.25)
+#else
+#define TG_STIR float_f(8.0)
+#endif
+/* Gamma(x) overflows above TG_MAX */
+#define TG_MAX    float_f(35.040098419940037)
+#define TG_STIR_N 8
+
+/*
+ * Gamma(x) = x^(x - 1/2) e^-x S(1/x), S(t) = sqrt(2 pi) e^W(t) with W as
+ * for lgamma, its constant term to twice the precision, split in two, from
+ * (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c s 32 8 1 8 0 0 d | sollya
+ *
+ * relative error 2^-38.4
+ */
+#define TG_STIR_COEF_LIST                                                         \
+    float_f(0x1.40d932p+1), float_f(-0x1.3344p-32), float_f(0x1.abcc42p-3),       \
+        float_f(0x1.1d3862p-7), float_f(-0x1.bad984p-8), float_f(0x1.d178eep-12), \
+        float_f(-0x1.cae9a4p-7), float_f(0x1.2166ccp-3), float_f(-0x1.518a36p-1), \
+        float_f(0x1.41e334p+0),
+
+/*
+ * Gamma(x) for x in [2, 3] = G(x - 5/2), its constant term to twice the
+ * precision, split in two, from (ggen.5c in gamma_ff_inc.c):
+ *
+ *   nickle ggen.5c g 32 10 1 2.5 0 0 d | sollya
+ *
+ * relative error 2^-32.9
+ */
+#define TG_N 10
+#define TG_COEF_LIST                                                              \
+    float_f(0x1.544fa6p+0), float_f(0x1.a7dee8p-25), float_f(0x1.de9586p-1),      \
+        float_f(0x1.4f224ep-1), float_f(0x1.03f6cep-2), float_f(0x1.c13812p-4),   \
+        float_f(0x1.d0ad6ep-6), float_f(0x1.54c1e8p-7), float_f(0x1.a47c82p-10),  \
+        float_f(0x1.7bae02p-11), float_f(0x1.222a5p-18), float_f(0x1.d5606ap-14),
+
+/* With double in hardware, evaluate in double */
+/* evaluated in double */
+static const double tg_stir_coef[TG_STIR_N + 2] = { TG_STIR_COEF_LIST };
+static const double tg_coef[TG_N + 2] = { TG_COEF_LIST };
+#include "tgamma_32_64_inc.c"
+
+_MATH_ALIAS_f_f(tgamma)
+
+#endif

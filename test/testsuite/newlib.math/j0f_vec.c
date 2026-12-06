@@ -280,7 +280,7 @@
 {29, 0,123,__LINE__, 0x3fc8e0d9, 0x1c74b183, 0xc01f9999, 0x999999a3},	/* 0.194362=f(-7.9)*/
 {29, 0,123,__LINE__, 0x3fc9d2da, 0x03034f4a, 0xc018cccc, 0xccccccd6},	/* 0.201747=f(-6.2)*/
 {33, 0,123,__LINE__, 0xbfd483c4, 0xc96e3f48, 0xc0120000, 0x00000009},	/* -0.320543=f(-4.5)*/
-#if defined(__OBSOLETE_MATH) && !__OBSOLETE_MATH && defined __m68k__
+#ifdef __m68k__
 /* arm math code generates poor accuracy for this test on 68k */
 #define WEAK_J0 30
 #else

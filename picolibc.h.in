@@ -165,15 +165,6 @@
 /* The newlib version in string format. */
 #define __NEWLIB_VERSION__ "@NEWLIB_VERSION@"
 
-/* Use old math code (undef auto, 0 no, 1 yes) */
-@__OBSOLETE_MATH_DEFINE@
-
-/* Use old math code for float funcs (undef auto, 0 no, 1 yes) */
-@__OBSOLETE_MATH_FLOAT_DEFINE@
-
-/* Use old math code for double funcs (undef auto, 0 no, 1 yes) */
-@__OBSOLETE_MATH_DOUBLE_DEFINE@
-
 /* Compute static memory area sizes at runtime instead of link time */
 #cmakedefine __PICOCRT_RUNTIME_SIZE
 

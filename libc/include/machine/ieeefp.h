@@ -59,24 +59,6 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
         This represents what type a float arg is passed as.  It is used when the type is
         not promoted to double.
-
-
-   __OBSOLETE_MATH_DEFAULT
-
-        Default value for __OBSOLETE_MATH if that's not set by the user.
-        It should be set here based on predefined feature macros.
-
-   __OBSOLETE_MATH
-
-        If set to 1 then some new math code will be disabled and older libm
-        code will be used instead.  This is necessary because the new math
-        code does not support all targets, it assumes that the toolchain has
-        ISO C99 support (hexfloat literals, standard fenv semantics), the
-        target has IEEE-754 conforming binary32 float and binary64 double
-        (not mixed endian) representation, standard SNaN representation,
-        double and single precision arithmetics has similar latency and it
-        has no legacy SVID matherr support, only POSIX errno and fenv
-        exception based error handling.
 */
 
 #if !defined(__IEEE_BIG_ENDIAN) && !defined(__IEEE_LITTLE_ENDIAN)
@@ -91,17 +73,6 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #endif
 
 #if (defined(__arm__) || defined(__thumb__)) && !defined(__MAVERICK__)
-/* arm with hard fp and soft dp cannot use new float code */
-#if defined(__ARM_FP) && (__ARM_FP & 4) && !(__ARM_FP & 8)
-#define __OBSOLETE_MATH_DEFAULT_FLOAT 1
-#endif
-/*
- * With double in hardware, the new float code, which computes in
- * double, is faster and more accurate
- */
-#if defined(__ARM_FP) && (__ARM_FP & 8)
-#define __OBSOLETE_MATH_DEFAULT_FLOAT 0
-#endif
 /* ARM traditionally used big-endian words; and within those words the
    byte ordering was big or little endian depending upon the target.
    Modern floating-point formats are naturally ordered; in this case
@@ -626,42 +597,8 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #define _DOUBLE_IS_32BITS
 #endif
 
-/* New math code requires 64-bit doubles */
-#ifdef _DOUBLE_IS_32BITS
-#undef __OBSOLETE_MATH
-#undef __OBSOLETE_MATH_DOUBLE
-#undef __OBSOLETE_MATH_FLOAT
-#undef __OBSOLETE_MATH_DEFAULT_FLOAT
-#undef __OBSOLETE_MATH_DEFAULT_DOUBLE
-#define __OBSOLETE_MATH 1
-#endif
-
 #ifdef __XTENSA_EB__
 #define __IEEE_BIG_ENDIAN
-#endif
-
-#ifndef __OBSOLETE_MATH_DEFAULT
-#define __OBSOLETE_MATH_DEFAULT 1
-#endif
-
-#ifndef __OBSOLETE_MATH
-#define __OBSOLETE_MATH __OBSOLETE_MATH_DEFAULT
-#endif
-
-#ifndef __OBSOLETE_MATH_FLOAT
-#ifdef __OBSOLETE_MATH_DEFAULT_FLOAT
-#define __OBSOLETE_MATH_FLOAT __OBSOLETE_MATH_DEFAULT_FLOAT
-#else
-#define __OBSOLETE_MATH_FLOAT __OBSOLETE_MATH
-#endif
-#endif
-
-#ifndef __OBSOLETE_MATH_DOUBLE
-#ifdef __OBSOLETE_MATH_DEFAULT_DOUBLE
-#define __OBSOLETE_MATH_DOUBLE __OBSOLETE_MATH_DEFAULT_DOUBLE
-#else
-#define __OBSOLETE_MATH_DOUBLE __OBSOLETE_MATH
-#endif
 #endif
 
 /* Use __FLOAT_WORD_ORDER__ if we don't have

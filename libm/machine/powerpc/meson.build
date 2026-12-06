@@ -34,7 +34,7 @@
 #
 
 srcs_libm_machine = [
-  'sf_fabs.c',
+  'fabs_32.c',
 ]
 
 srcs_libm_machine_complex128 = [

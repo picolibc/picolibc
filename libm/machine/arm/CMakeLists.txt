@@ -33,26 +33,26 @@
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 picolibc_sources(
-  s_ceil.c
-  sf_ceil.c
-  s_fabs.c
-  sf_fabs.c
-  sf_floor.c
-  s_floor.c
-  sf_nearbyint.c
-  sf_rint.c
-  sf_round.c
-  s_sqrt.c
-  sf_sqrt.c
-  sf_trunc.c
+  ceil_64.c
+  ceil_32.c
+  fabs_64.c
+  fabs_32.c
+  floor_32.c
+  floor_64.c
+  nearbyint_32.c
+  rint_32.c
+  round_32.c
+  sqrt_64.c
+  sqrt_32.c
+  trunc_32.c
   s_fma_arm.c
   sf_fma_arm.c
-  s_nearbyint.c
-  s_rint.c
-  s_round.c
-  s_trunc.c
-  s_lrint.c
-  sf_lrint.c
-  s_lround.c
-  sf_lround.c
+  nearbyint_64.c
+  rint_64.c
+  round_64.c
+  trunc_64.c
+  lrint_64.c
+  lrint_32.c
+  lround_64.c
+  lround_32.c
   )

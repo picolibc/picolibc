@@ -1712,8 +1712,14 @@ extern const struct powf_log2_data {
     double poly[POWF_LOG2_POLY_ORDER];
 } __powf_log2_data HIDDEN;
 
+/* ARM exp tables for pow: 16 entries and a longer polynomial when optimizing for size */
+#ifdef __OPTIMIZE_SIZE__
+#define EXP_TABLE_BITS 4
+#define EXP_POLY_ORDER 8
+#else
 #define EXP_TABLE_BITS 7
 #define EXP_POLY_ORDER 5
+#endif
 /* Use polynomial that is optimized for a wider input range.  This may be
    needed for good precision in non-nearest rounding and !TOINT_INTRINSICS.  */
 #define EXP_POLY_WIDE 0
@@ -1727,7 +1733,7 @@ extern const struct exp_data {
     double   shift;
     double   negln2hiN;
     double   negln2loN;
-    double   poly[4]; /* Last four coefficients.  */
+    double   poly[EXP_POLY_ORDER - 1]; /* After the constant and linear coefficients.  */
     double   exp2_shift;
     double   exp2_poly[EXP2_POLY_ORDER];
     uint64_t tab[2 * (1 << EXP_TABLE_BITS)];
@@ -1769,15 +1775,26 @@ extern const struct log2_data {
 #endif
 } __log2_data HIDDEN;
 
+/* ARM pow log table: 64 entries without padding and a longer polynomial when optimizing for size */
+#ifdef __OPTIMIZE_SIZE__
+#define POW_LOG_TABLE_BITS 6
+#define POW_LOG_POLY_ORDER 11
+#else
 #define POW_LOG_TABLE_BITS 7
 #define POW_LOG_POLY_ORDER 8
+#define POW_LOG_PAD
+#endif
 extern const struct pow_log_data {
     double ln2hi;
     double ln2lo;
     double poly[POW_LOG_POLY_ORDER - 1]; /* First coefficient is 1.  */
     /* Note: the pad field is unused, but allows slightly faster indexing.  */
     struct {
-        double invc, pad, logc, logctail;
+        double invc;
+#ifdef POW_LOG_PAD
+        double pad;
+#endif
+        double logc, logctail;
     } tab[1 << POW_LOG_TABLE_BITS];
 } __pow_log_data HIDDEN;
 

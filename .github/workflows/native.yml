@@ -94,8 +94,8 @@ jobs:
           "-Dsanitize=undefined",
 
           # math configurations, one with multithread disabled and with locale, original malloc and atexit/onexit code
-          "-Dsanitize=undefined -Dio-float-exact=false -Dio-long-long=true -Dio-percent-b=true -Dio-long-double=true -Dnewlib-obsolete-math=false -Dwant-math-errno=true -Dsingle-thread=true -Dmb-capable=true -Dmb-extended-charsets=true -Dprintf-small-ultoa=true -Dprintf-percent-n=true -Dstrcmp-pair=true",
-          "-Danalyzer=true -Dformat-default=integer -Dfreestanding=true -Dnewlib-obsolete-math=true -Dwant-math-errno=true -Dassert-verbose=true -Dfast-bufio=true -Dstdio-locking=true -Dstdio-exit-flush=true -Dfstat-bufsiz=true -Dmalloc-small-bucket=1024 -Dfast-memfuncs=true",
+          "-Dsanitize=undefined -Dio-float-exact=false -Dio-long-long=true -Dio-percent-b=true -Dio-long-double=true -Dwant-math-errno=true -Dsingle-thread=true -Dmb-capable=true -Dmb-extended-charsets=true -Dprintf-small-ultoa=true -Dprintf-percent-n=true -Dstrcmp-pair=true",
+          "-Danalyzer=true -Dformat-default=integer -Dfreestanding=true -Dwant-math-errno=true -Dassert-verbose=true -Dfast-bufio=true -Dstdio-locking=true -Dstdio-exit-flush=true -Dfstat-bufsiz=true -Dmalloc-small-bucket=1024 -Dfast-memfuncs=true",
         ]
         test: [
           "./.github/do-native-math",
@@ -121,6 +121,48 @@ jobs:
       - name: Minsize test
         run: |
           docker run -v $(readlink -f picolibc):/picolibc -e DOCKERFILE -e PACKAGES_FILE -e EXTRA_FILE -e TOOLCHAINS_FILE -e BEFORE_SHA -e AFTER_SHA -w /picolibc $IMAGE ${{ matrix.test }} ${{ matrix.meson_flags }} --buildtype minsize
+  math-paths-native:
+    needs: cache-maker
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # the float math paths: float in double and double in
+        # hardware, float alone with double in software, and fixed point
+        # for both, each with exhaustive float tests
+        meson_flags: [
+          "-Dmath-float-path=double",
+          "-Dmath-float-path=float",
+          "-Dmath-float-path=fixed",
+        ]
+        buildtype: [
+          "minsize",
+          "release",
+        ]
+        test: [
+          "./.github/do-native-math",
+        ]
+    steps:
+      - name: Clone picolibc
+        uses: actions/checkout@v7
+        with:
+          path: picolibc
+          fetch-depth: 128
+
+      - name: Restore the Docker Image
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.IMAGE_FILE }}
+          key: ${{ needs.cache-maker.outputs.image-key }}
+          fail-on-cache-miss: true
+
+      - name: Load and Check the Docker Image
+        run: |
+          docker load -i $IMAGE_FILE
+          docker images -a $IMAGE
+      - name: Math path test
+        run: |
+          docker run -v $(readlink -f picolibc):/picolibc -e DOCKERFILE -e PACKAGES_FILE -e EXTRA_FILE -e TOOLCHAINS_FILE -e BEFORE_SHA -e AFTER_SHA -w /picolibc $IMAGE ${{ matrix.test }} ${{ matrix.meson_flags }} --buildtype ${{ matrix.buildtype }}
   release-native:
     needs: cache-maker
     if: github.event_name != 'schedule'
@@ -131,8 +173,8 @@ jobs:
           "-Dsanitize=undefined",
 
           # math configurations, one with multithread disabled and with locale, original malloc and atexit/onexit code
-          "-Dsanitize=undefined -Dio-float-exact=false -Dio-long-long=true -Dio-percent-b=true -Dio-long-double=true -Dnewlib-obsolete-math=false -Dwant-math-errno=true -Dsingle-thread=true -Dmb-capable=true -Dmb-extended-charsets=true -Dprintf-small-ultoa=true -Dprintf-percent-n=true -Dstrcmp-pair=true",
-          "-Danalyzer=true -Dformat-default=integer -Dfreestanding=true -Dnewlib-obsolete-math=true -Dwant-math-errno=true -Dassert-verbose=true -Dfast-bufio=true -Dstdio-locking=true -Dstdio-exit-flush=true -Dfstat-bufsiz=true -Dmalloc-small-bucket=1024 -Dfast-memfuncs=true",
+          "-Dsanitize=undefined -Dio-float-exact=false -Dio-long-long=true -Dio-percent-b=true -Dio-long-double=true -Dwant-math-errno=true -Dsingle-thread=true -Dmb-capable=true -Dmb-extended-charsets=true -Dprintf-small-ultoa=true -Dprintf-percent-n=true -Dstrcmp-pair=true",
+          "-Danalyzer=true -Dformat-default=integer -Dfreestanding=true -Dwant-math-errno=true -Dassert-verbose=true -Dfast-bufio=true -Dstdio-locking=true -Dstdio-exit-flush=true -Dfstat-bufsiz=true -Dmalloc-small-bucket=1024 -Dfast-memfuncs=true",
         ]
         test: [
           "./.github/do-native-math",
