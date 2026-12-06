@@ -135,6 +135,16 @@ if [ $((flags & 0x7f)) -ne $arch ]; then
     exit 77
 fi
 
+# avr-gcc's binary64 (double with -mdouble=64, long double otherwise)
+# is libgcc's libf7, which isn't IEEE (no subnormals, a single NaN,
+# truncating conversion to float), so tests of it can't pass. Widening
+# float to double is exact and fine.
+f7=$(avr-nm "$elf" | awk '$2 ~ /^[TW]$/ && $3 ~ /^__[a-z]+df[0-9]?$/ && $3 != "__extendsfdf2" { print $3; exit }')
+if [ -n "$f7" ]; then
+    echo "Skipping $elf: uses libgcc's libf7 binary64 ($f7), which isn't IEEE"
+    exit 77
+fi
+
 # flash holds .text and the .data and .rodata load images
 eval $(avr-size -A "$elf" | awk '
     $1 == ".text" || $1 == ".data" || $1 == ".rodata" { flash += $2 }
