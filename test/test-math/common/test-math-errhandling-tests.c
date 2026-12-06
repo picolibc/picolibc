@@ -125,93 +125,6 @@ FLOAT_T makemathname(scalb)(FLOAT_T, FLOAT_T);
 
 /* fmin */
 
-#ifndef SIMPLE_MATH_ONLY
-
-#ifndef NO_BESSEL_TESTS
-
-static FLOAT_T
-makemathname(test_j0_inf)(void)
-{
-    return makemathname(j0)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_j0_qnan)(void)
-{
-    return makemathname(j0)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_j0_snan)(void)
-{
-    return makemathname(j0)(makemathname(snanval));
-}
-
-static FLOAT_T
-makemathname(test_j1_inf)(void)
-{
-    return makemathname(j1)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_j1_qnan)(void)
-{
-    return makemathname(j1)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_j1_snan)(void)
-{
-    return makemathname(j1)(makemathname(snanval));
-}
-
-static FLOAT_T
-makemathname(test_jn_inf)(void)
-{
-    return makemathname(jn)(3, makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_jn_qnan)(void)
-{
-    return makemathname(jn)(3, makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_jn_snan)(void)
-{
-    return makemathname(jn)(3, makemathname(snanval));
-}
-
-/* Huge arguments are finite: no overflow from the NaN case's x + x */
-static FLOAT_T
-makemathname(test_j0_big)(void)
-{
-    return makemathname(j0)(makemathname(big));
-}
-static FLOAT_T
-makemathname(test_j1_big)(void)
-{
-    return makemathname(j1)(makemathname(big));
-}
-static FLOAT_T
-makemathname(test_jn_big)(void)
-{
-    return makemathname(jn)(3, makemathname(big));
-}
-static FLOAT_T
-makemathname(test_y0_big)(void)
-{
-    return makemathname(y0)(makemathname(big));
-}
-static FLOAT_T
-makemathname(test_y1_big)(void)
-{
-    return makemathname(y1)(makemathname(big));
-}
-static FLOAT_T
-makemathname(test_yn_big)(void)
-{
-    return makemathname(yn)(3, makemathname(big));
-}
-#endif
-
-#endif
-
 static volatile long long makemathname(llignore);
 
 #ifndef SIMPLE_MATH_ONLY
@@ -232,106 +145,6 @@ static volatile long long makemathname(llignore);
 #endif
 
 #ifndef SIMPLE_MATH_ONLY
-
-#endif
-
-#ifndef SIMPLE_MATH_ONLY
-
-#ifndef NO_BESSEL_TESTS
-static FLOAT_T
-makemathname(test_y0_qnan)(void)
-{
-    return makemathname(y0)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_y0_snan)(void)
-{
-    return makemathname(y0)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_y0_inf)(void)
-{
-    return makemathname(y0)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_y0_neg)(void)
-{
-    return makemathname(y0)(-makemathname(one));
-}
-static FLOAT_T
-makemathname(test_y0_0)(void)
-{
-    return makemathname(y0)(makemathname(zero));
-}
-
-static FLOAT_T
-makemathname(test_y1_qnan)(void)
-{
-    return makemathname(y1)(makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_y1_snan)(void)
-{
-    return makemathname(y1)(makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_y1_inf)(void)
-{
-    return makemathname(y1)(makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_y1_neg)(void)
-{
-    return makemathname(y1)(-makemathname(one));
-}
-static FLOAT_T
-makemathname(test_y1_0)(void)
-{
-    return makemathname(y1)(makemathname(zero));
-}
-
-static FLOAT_T
-makemathname(test_yn_qnan)(void)
-{
-    return makemathname(yn)(2, makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_yn_snan)(void)
-{
-    return makemathname(yn)(2, makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_yn_inf)(void)
-{
-    return makemathname(yn)(2, makemathname(infval));
-}
-static FLOAT_T
-makemathname(test_yn_neg)(void)
-{
-    return makemathname(yn)(2, -makemathname(one));
-}
-static FLOAT_T
-makemathname(test_yn_0)(void)
-{
-    return makemathname(yn)(2, makemathname(zero));
-}
-/* yn(-n, x) is (-1)^n yn(n, x) */
-static FLOAT_T
-makemathname(test_yn_neg1_0)(void)
-{
-    return makemathname(yn)(-1, makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_yn_neg2_0)(void)
-{
-    return makemathname(yn)(-2, makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_yn_neg3_0)(void)
-{
-    return makemathname(yn)(-3, makemathname(zero));
-}
-#endif
 
 #endif
 
@@ -380,25 +193,9 @@ TEST_CONST struct {
 #ifndef SIMPLE_MATH_ONLY
 
 #ifndef NO_BESSEL_TESTS
-    TEST(j0_inf, 0, 0, 0),
-    TEST(j0_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(j0_snan, (FLOAT_T)NAN, FE_INVALID, 0),
 
-    TEST(j1_inf, 0, 0, 0),
-    TEST(j1_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(j1_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-
-    TEST(jn_inf, 0, 0, 0),
-    TEST(jn_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(jn_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    /* Huge arguments don't overflow. jnf and ynf raise underflow too, so jn and yn expect inexact,
-       which masks it */
-    TESTF(j0_big, 0, 0, 0, FLAG_ANY_VALUE),
-    TESTF(j1_big, 0, 0, 0, FLAG_ANY_VALUE),
-    TESTF(jn_big, 0, FE_INEXACT, 0, FLAG_ANY_VALUE),
-    TESTF(y0_big, 0, 0, 0, FLAG_ANY_VALUE),
-    TESTF(y1_big, 0, 0, 0, FLAG_ANY_VALUE),
-    TESTF(yn_big, 0, FE_INEXACT, 0, FLAG_ANY_VALUE),
+/* Huge arguments don't overflow. jnf and ynf raise underflow too, so jn and yn expect inexact,
+   which masks it */
 #endif
 
 #endif
@@ -411,34 +208,6 @@ TEST_CONST struct {
 #else
 #endif
 
-#endif
-
-#ifndef SIMPLE_MATH_ONLY
-
-/* ld128 tgamma sits atop lgamma which is not accurate for this value */
-
-#ifndef NO_BESSEL_TESTS
-    TEST(y0_inf, (FLOAT_T)0.0, 0, 0),
-    TEST(y0_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(y0_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(y0_0, -(FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(y0_neg, (FLOAT_T)NAN, FE_INVALID, EDOM),
-
-    TEST(y1_inf, (FLOAT_T)0.0, 0, 0),
-    TEST(y1_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(y1_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(y1_0, -(FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(y1_neg, (FLOAT_T)NAN, FE_INVALID, EDOM),
-
-    TEST(yn_inf, (FLOAT_T)0.0, 0, 0),
-    TEST(yn_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(yn_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(yn_0, -(FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(yn_neg1_0, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(yn_neg2_0, -(FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(yn_neg3_0, (FLOAT_T)INFINITY, FE_DIVBYZERO, ERANGE),
-    TEST(yn_neg, (FLOAT_T)NAN, FE_INVALID, EDOM),
-#endif
 #endif
 
     { 0 },
