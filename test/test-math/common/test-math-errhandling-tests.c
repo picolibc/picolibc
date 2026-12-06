@@ -156,57 +156,6 @@ makemathname(test_canonicalize_snan)(void)
     return output;
 }
 
-static FLOAT_T
-makemathname(test_drem_0)(void)
-{
-    return makemathname(drem)(makemathname(two), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_drem_qnan_1)(void)
-{
-    return makemathname(drem)(makemathname(qnanval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_drem_1_qnan)(void)
-{
-    return makemathname(drem)(makemathname(one), makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_drem_snan_1)(void)
-{
-    return makemathname(drem)(makemathname(snanval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_drem_1_snan)(void)
-{
-    return makemathname(drem)(makemathname(one), makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_drem_inf_2)(void)
-{
-    return makemathname(drem)(makemathname(infval), makemathname(two));
-}
-static FLOAT_T
-makemathname(test_drem_inf_0)(void)
-{
-    return makemathname(drem)(makemathname(infval), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_drem_2_0)(void)
-{
-    return makemathname(drem)(makemathname(two), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_drem_1_2)(void)
-{
-    return makemathname(drem)(makemathname(one), makemathname(two));
-}
-static FLOAT_T
-makemathname(test_drem_neg1_2)(void)
-{
-    return makemathname(drem)(-makemathname(one), makemathname(two));
-}
-
 #endif /* SIMPLE_MATH_ONLY */
 
 #ifndef SIMPLE_MATH_ONLY
@@ -839,51 +788,6 @@ makemathname(test_fminimum_num_1_snan)(void)
 #endif
 
 /* fmod */
-static FLOAT_T
-makemathname(test_fmod_qnan_1)(void)
-{
-    return makemathname(fmod)(makemathname(qnanval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_fmod_1_qnan)(void)
-{
-    return makemathname(fmod)(makemathname(one), makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_fmod_snan_1)(void)
-{
-    return makemathname(fmod)(makemathname(snanval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_fmod_1_snan)(void)
-{
-    return makemathname(fmod)(makemathname(one), makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_fmod_inf_1)(void)
-{
-    return makemathname(fmod)(makemathname(infval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_fmod_neginf_1)(void)
-{
-    return makemathname(fmod)(-makemathname(infval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_fmod_1_0)(void)
-{
-    return makemathname(fmod)(makemathname(one), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_fmod_0_1)(void)
-{
-    return makemathname(fmod)(makemathname(zero), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_fmod_neg0_1)(void)
-{
-    return makemathname(fmod)(-makemathname(zero), makemathname(one));
-}
 
 #endif
 
@@ -1473,94 +1377,6 @@ makemathname(test_nexttoward_neg1_neg2)(void)
 
 #ifndef SIMPLE_MATH_ONLY
 
-static FLOAT_T
-makemathname(test_remainder_0)(void)
-{
-    return makemathname(remainder)(makemathname(two), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_remainder_qnan_1)(void)
-{
-    return makemathname(remainder)(makemathname(qnanval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_remainder_1_qnan)(void)
-{
-    return makemathname(remainder)(makemathname(one), makemathname(qnanval));
-}
-static FLOAT_T
-makemathname(test_remainder_snan_1)(void)
-{
-    return makemathname(remainder)(makemathname(snanval), makemathname(one));
-}
-static FLOAT_T
-makemathname(test_remainder_1_snan)(void)
-{
-    return makemathname(remainder)(makemathname(one), makemathname(snanval));
-}
-static FLOAT_T
-makemathname(test_remainder_inf_2)(void)
-{
-    return makemathname(remainder)(makemathname(infval), makemathname(two));
-}
-static FLOAT_T
-makemathname(test_remainder_inf_0)(void)
-{
-    return makemathname(remainder)(makemathname(infval), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_remainder_2_0)(void)
-{
-    return makemathname(remainder)(makemathname(two), makemathname(zero));
-}
-static FLOAT_T
-makemathname(test_remainder_1_2)(void)
-{
-    return makemathname(remainder)(makemathname(one), makemathname(two));
-}
-static FLOAT_T
-makemathname(test_remainder_neg1_2)(void)
-{
-    return makemathname(remainder)(-makemathname(one), makemathname(two));
-}
-
-static FLOAT_T
-makemathname(test_remquo_inf_2)(void)
-{
-    int quo;
-    return makemathname(remquo)(makemathname(infval), makemathname(two), &quo);
-}
-static FLOAT_T
-makemathname(test_remquo_2_0)(void)
-{
-    int quo;
-    return makemathname(remquo)(makemathname(two), makemathname(zero), &quo);
-}
-static FLOAT_T
-makemathname(test_remquo_inf_0)(void)
-{
-    int quo;
-    return makemathname(remquo)(makemathname(infval), makemathname(zero), &quo);
-}
-static FLOAT_T
-makemathname(test_remquo_qnan_0)(void)
-{
-    int quo;
-    return makemathname(remquo)(makemathname(qnanval), makemathname(zero), &quo);
-}
-static FLOAT_T
-makemathname(test_remquo_inf_qnan)(void)
-{
-    int quo;
-    return makemathname(remquo)(makemathname(infval), makemathname(qnanval), &quo);
-}
-static FLOAT_T
-makemathname(test_remquo_1_2)(void)
-{
-    int quo;
-    return makemathname(remquo)(makemathname(one), makemathname(two), &quo);
-}
-
 #endif
 
 #ifndef SIMPLE_MATH_ONLY
@@ -1710,17 +1526,6 @@ TEST_CONST struct {
     TEST(canonicalize_inf, (FLOAT_T)INFINITY, 0, 0),
     TEST(canonicalize_qnan, (FLOAT_T)NAN, 0, 0),
     TEST(canonicalize_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-
-    TEST(drem_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(drem_qnan_1, (FLOAT_T)NAN, 0, 0),
-    TEST(drem_1_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(drem_snan_1, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(drem_1_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(drem_inf_2, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(drem_inf_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(drem_2_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(drem_1_2, (FLOAT_T)1.0, 0, 0),
-    TEST(drem_neg1_2, -(FLOAT_T)1.0, 0, 0),
 
 #endif
 
@@ -1880,16 +1685,6 @@ TEST_CONST struct {
     TESTF(fminimum_num_1_snan, (FLOAT_T)1.0, FE_INVALID, 0, FLAG_ZEROSIGN),
 #endif
 
-    TEST(fmod_qnan_1, (FLOAT_T)NAN, 0, 0),
-    TEST(fmod_1_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(fmod_snan_1, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(fmod_1_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(fmod_inf_1, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(fmod_neginf_1, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(fmod_1_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(fmod_0_1, (FLOAT_T)0.0, 0, 0),
-    TEST(fmod_neg0_1, -(FLOAT_T)0.0, 0, 0),
-
 #endif
 
 #ifndef SIMPLE_MATH_ONLY
@@ -1926,26 +1721,6 @@ TEST_CONST struct {
 #else
 #endif
 
-#endif
-
-#ifndef SIMPLE_MATH_ONLY
-
-    TEST(remainder_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(remainder_qnan_1, (FLOAT_T)NAN, 0, 0),
-    TEST(remainder_1_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(remainder_snan_1, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(remainder_1_snan, (FLOAT_T)NAN, FE_INVALID, 0),
-    TEST(remainder_inf_2, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(remainder_inf_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(remainder_2_0, (FLOAT_T)NAN, FE_INVALID, EDOM),
-    TEST(remainder_1_2, (FLOAT_T)1.0, 0, 0),
-    TEST(remainder_neg1_2, -(FLOAT_T)1.0, 0, 0),
-    TEST(remquo_inf_2, (FLOAT_T)NAN, FE_INVALID, REMQUO_DOMAIN_ERRNO),
-    TEST(remquo_2_0, (FLOAT_T)NAN, FE_INVALID, REMQUO_DOMAIN_ERRNO),
-    TEST(remquo_inf_0, (FLOAT_T)NAN, FE_INVALID, REMQUO_DOMAIN_ERRNO),
-    TEST(remquo_qnan_0, (FLOAT_T)NAN, 0, 0),
-    TEST(remquo_inf_qnan, (FLOAT_T)NAN, 0, 0),
-    TEST(remquo_1_2, (FLOAT_T)1.0, 0, 0),
 #endif
 
 #ifndef SIMPLE_MATH_ONLY

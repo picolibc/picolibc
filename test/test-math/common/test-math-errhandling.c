@@ -188,13 +188,6 @@ e_to_str(int e)
 
 #define scat(a, b) a##b
 
-/* POSIX makes remquo's domain errors set errno; glibc doesn't */
-#ifdef __GLIBC__
-#define REMQUO_DOMAIN_ERRNO 0
-#else
-#define REMQUO_DOMAIN_ERRNO EDOM
-#endif
-
 #ifdef __mcffpu__
 #define SKIP_SNAN_CHECKS
 #endif

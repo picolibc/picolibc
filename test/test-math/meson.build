@@ -126,6 +126,7 @@ tests_dirs = {
     'test-fmod',
     'test-remainder',
     'test-remquo-quo',
+    'test-remquo-rem',
   ],
   'manipulation': [
     'test-canonicalize',

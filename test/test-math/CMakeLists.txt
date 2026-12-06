@@ -131,6 +131,7 @@ set(tests_remainder
   test-fmod
   test-remainder
   test-remquo-quo
+  test-remquo-rem
 )
 
 set(tests_manipulation
