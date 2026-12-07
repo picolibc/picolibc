@@ -181,6 +181,7 @@ use Picolibc:
  * [Picolibc initialization](doc/init.md)
  * [Operating System Support](doc/os.md).
  * [Printf and Scanf in Picolibc](doc/printf.md)
+ * [The Math Library in Picolibc](doc/math.md)
  * [Thread Local Storage](doc/tls.md)
  * [Re-entrancy and Locking](doc/locking.md)
  * [Selecting ctype implementation](doc/ctype.md)
