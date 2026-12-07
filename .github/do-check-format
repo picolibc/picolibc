@@ -3,7 +3,7 @@
 if [ -d /picolibc ] && ! git config --global --get-all safe.directory | grep -qxF /picolibc; then
     git config --global --add safe.directory /picolibc
 fi
-git ls-files | xargs clang-format -i
+git ls-files | xargs clang-format-21 -i
 git diff > clang-format.patch
 if [ -s clang-format.patch ]; then
     echo "Formatting errors found. Patch to fix them:"

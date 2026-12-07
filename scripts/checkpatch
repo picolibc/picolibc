@@ -6,7 +6,7 @@ ret=0
 declare -a failed
 failed=()
 for patch in "$@"; do
-    clang-format-diff -p1 < "$patch"
+    clang-format-diff-21 -p1 < "$patch"
     case "$?" in
 	0)
 	    ;;
