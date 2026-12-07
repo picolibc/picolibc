@@ -36,5 +36,6 @@
 int
 __issignalingl(long double x)
 {
+    ld_in_memory(x);
     return issignalingl_inline(x);
 }

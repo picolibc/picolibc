@@ -47,16 +47,18 @@ __iscanonicall(long double value)
     int ret;
 
     FENV_SAVE;
-    ieee_extended_shape_type value_bits, canon_bits;
+    /* the bits of value in its own memory */
+    const ieee_extended_shape_type *value_bits = (const void *)&value;
+    ieee_extended_shape_type        canon_bits;
 
-    value_bits.value = value;
+    ld_in_memory(value);
     canon_bits.value = value + float_f(-0.0);
     if (isnan(canon_bits.value))
         canon_bits.parts.msw
-            = (canon_bits.parts.msw & ~SNAN_BIT) | (value_bits.parts.msw & SNAN_BIT);
+            = (canon_bits.parts.msw & ~SNAN_BIT) | (value_bits->parts.msw & SNAN_BIT);
 
-    ret = (value_bits.parts.exp == canon_bits.parts.exp)
-        && (value_bits.parts.sw == canon_bits.parts.sw);
+    ret = (value_bits->parts.exp == canon_bits.parts.exp)
+        && (value_bits->parts.sw == canon_bits.parts.sw);
     FENV_RESTORE;
     return ret;
 }
