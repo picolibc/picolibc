@@ -93,14 +93,14 @@ cbrtl(long double x)
 #if LDBL_MANT_DIG == 64
     /*
      * dt is cbrtl(x) to ~47 bits (after x has been reduced to 1 <= x < 8).
-     * Round it away from zero to 32 bits (32 so that t*t is exact, and
-     * away from zero for technical reasons).
+     * Round it away from zero to a multiple of 2^-30, so that t has at
+     * most 32 bits even when it rounds up past 2 and t*t is exact.
      */
-    volatile double vd2 = 0x1.0p32;
-    volatile double vd1 = 0x1.0p-31;
+    volatile double vd2 = 0x1.0p33;
+    volatile double vd1 = 0x1.0p-30;
 #define vd ((long double)vd2 + (long double)vd1)
 
-    t = (long double)dt + vd - 0x1.0p32l;
+    t = (long double)dt + vd - 0x1.0p33l;
 #elif LDBL_MANT_DIG == 113
     /*
      * Round dt away from zero to 47 bits.  Since we don't trust the 47,
