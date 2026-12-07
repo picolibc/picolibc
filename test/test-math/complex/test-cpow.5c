@@ -69,6 +69,17 @@ complex[*][2] worst_values = {
 	{ cmplx(-0x1.000000p+0, 0x1.4680a8p-27), cmplx(3.5, 0) },
 	{ cmplx(-0x1.fffedap-1, -0x1.62fec2p-28), cmplx(22, 0) },
 	{ cmplx(0x1.000000p+0, 0x1.0d9ffap-3), cmplx(-24, 0) },
+	/* near underflow, where the exact products lost bits without subnormals */
+	{ cmplx(0x1.f784p-126, 0x1.dcf922p+4), cmplx(0x1.c4ea9ep+27, 0) },
+	{ cmplx(0x1.f6a5a6p+119, -0x1.6aef06p-19), cmplx(3, 0) },
+	{ cmplx(0x1.60c6a4p+25, 0x1.a42862p-121), cmplx(0x1.100e66p+3, -0x1.0d92c4p-125) },
+	{ cmplx(-0x1.4b4d6aa8d9bafp-335, -0x1.8b926d6d73a92p+709), cmplx(2, 0) },
+	{ cmplx(0x1.658660a00ad7ep+959, -0x1.5e8136ab6a6d9p-69), cmplx(0x1.0c75ca07c375ap+1, -0x1.cf271aa710b78p-1006) },
+	/* angles below the subnormals beside a finite part */
+	{ cmplx(0x1.831ad6p+98, -0x1.36ed0ep-79), cmplx(2, 0) },
+	{ cmplx(-0x1.1521b8p+95, 0x1.89beb6p-66), cmplx(3, 0) },
+	{ cmplx(0x1.2c376e26dfa12p+648, 0x1.d9283ddc63123p-969), cmplx(2, 0) },
+	{ cmplx(-0x1.a83c06efa8e8fp+519, -0x1.361937bf9a577p-976), cmplx(3, 0) },
 };
 
 void

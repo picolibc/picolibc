@@ -47,6 +47,11 @@ complex[] worst_values = {
 	cmplx(0x1.85d3aep-43, -0x1.d290e6p+0),
 	cmplx(-0x1.bfafb2593f9a60p-1, -0x1.cf93d11314edc0p+945),
 	cmplx(-0x1.1b1ef0d2320f60p+2, 0x1.983a9c60491dc0p+992),
+	/* near underflow, where the exact products lost bits without subnormals */
+	cmplx(-0x1.a6b764p+6, -0x1.37d0bep-121),
+	cmplx(0x1.37fc82p+7, -0x1.ee2f6ep-114),
+	cmplx(-0x1.75fc1ffe17d7ap+9, 0x1.2a1e373cb4518p-1011),
+	cmplx(-0x1.bbbfef006c38fp+9, 0x1.e2c273862eb36p-1004),
 };
 
 void

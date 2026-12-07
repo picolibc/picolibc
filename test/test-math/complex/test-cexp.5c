@@ -60,6 +60,11 @@ complex[] worst_values = {
 	/* subnormal results and exp(x) beyond the format with a finite product */
 	cmplx(-0x1.740000p+9, 0x1.000000p+0),
 	cmplx(0x1.630000p+9, 0x1.921fb54442d180p+0),
+	/* near underflow, where the exact products lost bits without subnormals */
+	cmplx(0x1.49850ep+7, 0x1.01571ap-118),
+	cmplx(0x1.fa1d78p+6, -0x1.68eee8p-120),
+	cmplx(0x1.f75e2f1a3c71fp+9, 0x1.b4e95c47b7765p-1020),
+	cmplx(0x1.121cda20a2bacp+10, -0x1.45e20b89e26a6p-1003),
 };
 
 void
