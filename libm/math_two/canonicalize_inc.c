@@ -43,8 +43,9 @@ int
 name(canonicalize)(float_t *result_p, const float_t *input_p)
 {
 #if defined(WANT_FLOAT80) || (defined(WANT_FLOAT128) && defined(_DOUBLE_DOUBLE_FLOAT))
-    FENV_SAVE;
+    /* load before saving the environment so a signaling NaN raises invalid */
     float_t input = *input_p;
+    FENV_SAVE;
 
     if (isnan(input)) {
 #ifdef _DOUBLE_DOUBLE_FLOAT
