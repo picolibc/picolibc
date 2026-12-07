@@ -500,6 +500,18 @@ endif
 test_c_args += test_flags
 if have_cplusplus
   test_cpp_args += test_flags
+
+  # Host libc++ installs enable threads, which leaves libc++ without a
+  # thread API on bare-metal targets. When that breaks the build, use
+  # a test-only __config_site wrapper which disables threads.
+  _libcxx_test = '#include <version>\nint x;\n'
+  if not cpp.compiles(_libcxx_test, args: test_cpp_args, name: 'C++ library headers')
+    _libcxx_args = ['-isystem', meson.current_source_dir() / 'test' / 'libcxx']
+    if cpp.compiles(_libcxx_test, args: test_cpp_args + _libcxx_args,
+                    name: 'C++ library headers without threads')
+      test_cpp_args += _libcxx_args
+    endif
+  endif
 endif
 
 # All done computing C compiler arguments
