@@ -210,6 +210,8 @@ foreach params : targets
 		    include_directories: inc),
          depends: bios_bin,
          suite: 'newlib.math',
+         # a part takes 13 minutes in the msp430 simulator
+         timeout: 90,
          env: test_env)
   endforeach
 endforeach
