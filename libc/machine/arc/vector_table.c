@@ -78,12 +78,19 @@ extern uint8_t __stack[];
 
 #define i(addr, name) [(addr) / 4] = (void (*)(void))arc_##name##_vector
 
-__section(".data.init.enter") void (* const __weak_vector_table[])(void) __attribute((aligned(128)))
-= {
-      [0] = (void *)_start,   i(0x04, memory_error), i(0x08, instruction_error),
-      i(0x0c, machine_check), i(0x10, tlb_miss_i),   i(0x14, tlb_miss_d),
-      i(0x18, prot_v),        i(0x1c, privilege_v),  i(0x20, swi),
-      i(0x24, trap),          i(0x28, extension),    i(0x2c, div_zero),
-      i(0x30, dc_error),      i(0x34, maligned),
-  };
+#ifdef __ARC64_ARCH64__
+#define VECTOR_TABLE_ALIGNMENT 0x800
+#else
+#define VECTOR_TABLE_ALIGNMENT 0x400
+#endif
+
+__section(".data.init.enter") void (* const __weak_vector_table[])(void)
+    __attribute((aligned(VECTOR_TABLE_ALIGNMENT)))
+    = {
+          [0] = (void *)_start,   i(0x04, memory_error), i(0x08, instruction_error),
+          i(0x0c, machine_check), i(0x10, tlb_miss_i),   i(0x14, tlb_miss_d),
+          i(0x18, prot_v),        i(0x1c, privilege_v),  i(0x20, swi),
+          i(0x24, trap),          i(0x28, extension),    i(0x2c, div_zero),
+          i(0x30, dc_error),      i(0x34, maligned),
+      };
 __weak_reference(__weak_vector_table, __vector_table);
