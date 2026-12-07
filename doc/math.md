@@ -7,9 +7,9 @@ of an ulp of correct rounding, and every real function on every path
 and format measured is within 0.95 ulp, apart from double `jn` near
 underflow (1.25 ulp). The complex functions are within about 1.5 ulp
 in each part, and up to 2.13 ulp in parts which are subnormal or far
-below the other part. This document describes how the library is organized, which
-implementation a target gets, and how big, fast and accurate the
-result is.
+below the other part. This document describes how the library is
+organized, which implementation a target gets, and how big, fast and
+accurate the result is.
 
 ## Organization
 
@@ -131,9 +131,10 @@ On the RX FPU, which picocrt sets to flush subnormal operands and
 results to zero (it traps on them otherwise), `float.h` sets
 `FLT_HAS_SUBNORM` (and `DBL_HAS_SUBNORM` where double is float) to 0.
 Subnormal results of the real functions then flush to zero in the
-hardware, as the tests expect there; the complex functions scale the factors of their exact
-products into [1, 2) on such targets so that the intermediate products
-don't flush and lose accuracy for tiny arguments.
+hardware, as the tests expect there; the complex functions scale the
+factors of their exact products into [1, 2) on such targets so that
+the intermediate products don't flush and lose accuracy for tiny
+arguments.
 
 ### Complex functions
 
