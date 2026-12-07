@@ -1,5 +1,5 @@
 [binaries]
-c = ['xtensa-dc233c_zephyr-elf-gcc', '-nostdlib']
+c = ['xtensa-dc233c_zephyr-elf-gcc', '-nostdlib', '-mlongcalls']
 ar = 'xtensa-dc233c_zephyr-elf-ar'
 as = 'xtensa-dc233c_zephyr-elf-as'
 nm = 'xtensa-dc233c_zephyr-elf-nm'
