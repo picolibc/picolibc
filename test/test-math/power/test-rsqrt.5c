@@ -224,6 +224,19 @@ real[] worst_values = {
 	0x1.52beed5bb1cf295e3ca29a8c956cp7807,
 	0x1.20e28ee21fdfd4299edb28c3cc2p-8484,
 	0x1.7eed591723233f03ae776943a5a5p-14397,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.a6a9cc15abccep+0,	/* main 0.501 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.052eaf07f4edb686p-2,	/* main 0.501 */
 };
 
 void

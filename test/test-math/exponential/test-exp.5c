@@ -166,6 +166,46 @@ real[] worst_values = {
 	0x1.3e6fd2ded7fca09199de4a971553p12,
 	-0x1.b8822e2a3afe531fc1f3c5b1110bp10,
 	-0x1.edcd07951b12ab2bfad8b0f6b5a4p-6,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	-0x1.593114p-7,	/* new 0.501 */
+	-0x1.5d8ef6p+6,	/* flt 0.768 */
+	0x1.0fbc04p-1,	/* fix 0.510 */
+	/* binary32, accuracy.pdf method (exhaustive) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.2e35b6p+5,	/* main 0.911 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.e1db0cp-5,	/* double 0.5000 */
+	-0x1.4769bp-3,	/* double 0.5000 */
+	0x1.62810ep+6,	/* float 0.543 */
+	-0x1.5dbd4ep+6,	/* float 0.763 */
+	0x1.0e7a92p-1,	/* fixed 0.509 */
+	-0x1.4d4cfap-3,	/* fixed 0.507 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	-0x1.62554f433e3a6p+9,	/* new 0.757 */
+	-0x1.623955b59419cp+9,	/* new 0.760 */
+	0x1.88ef3c091f7aap-4,	/* fix 0.501 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.2e8f20cf3cbe7p+8,	/* main 0.949* */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	-0x1.625256a604e74p+9,	/* double 0.747, float 0.747, O2 0.747 */
+	0x1.345dbf25b43eap+3,	/* fixed 0.501 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	-0x1.62da3a097d70cc58p+13,	/* new 0.757 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.15444a781ac03bdap+3,	/* main 2.000* */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	-0x1.3c1cc5adee35f0a2p+9,	/* double 0.526, O2 0.526 */
 };
 
 /* Special cases, with the exceptions and errno they raise */

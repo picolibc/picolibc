@@ -55,6 +55,33 @@ real[] worst_values = {
 	0x1.99caa5236feeap+75,
 	0x1.ab8e1c4a1e74ap+3,
 	0x1.c982eb8d417eap-1,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	0x1.2c6c6ep+2,	/* new 0.501, fix 0.501 */
+	0x1.559186p+90,	/* flt 0.579 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.88d8b2p+74,	/* float 0.567 */
+	0x1.8fb65cp+3,	/* O2 0.5000 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.9275459184af8p+420,	/* new 0.565 */
+	0x1.47ff6477034e9p+853,	/* fix 0.527 */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	0x1.5471f52d784eep+34,	/* double 0.556, float 0.556, O2 0.556 */
+	0x1.6f5e8f83fa6aep+29,	/* fixed 0.525 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.491808p+6988,	/* new 0.563 */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	0x1.7aa8e79b8665cdcap+14,	/* double 0.565, O2 0.565 */
 };
 
 /* Special cases, with the exceptions and errno they raise */

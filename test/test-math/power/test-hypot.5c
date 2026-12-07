@@ -253,6 +253,22 @@ worst_pair_t[] worst_values = {
 	{ .x = 0x1.c7b9c52fa4def8c7ef4c11f90c17p-4713, .y = 0x1.9d9fe1851bcf4637d19e18090238p-4712 },
 	{ .x = -0x1.2a9d7bd11b2a93f952e6f13d339cp5647, .y = 0x1.6c1888162efbb0914745c19edc66p5648 },
 	{ .x = 0x1.26e2565522f899cafb2cce9436bdp10437, .y = -0x1.559d97f3119040974ef8154c93b3p10438 },
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 */
+	/* binary32, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = -0x1.6b05c4p-127, .y = 0x1.6b3146p-126 },	/* main 1.210* */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = 0x1.6a0a41410b1abp-1004, .y = -0x1.4495fce36a73ep-1023 },	/* main 1.210* */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = -0x1.1a357052d3b446p-16389, .y = 0x1.702face17f709df8p-16383 },	/* main 1.270* */
 };
 
 /* Special cases, with the exceptions and errno they raise */

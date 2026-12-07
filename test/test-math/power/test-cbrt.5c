@@ -170,6 +170,31 @@ real[] worst_values = {
 	0x1.d940d9cab16fb16a020c43629fcdp-11595,
 	-0x1.f7a507d739da83bae9aa1d7fa129p4981,
 	-0x1.9b5c4217398960b1cde0331855bap-15755,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.6ff20cp-125,	/* main 0.734 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.00ddafe7d9deep-885,	/* main 0.670* */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.fffffffd2b11b84p+4589,	/* main 0.890* */
+	/* binary80, cbrtl inputs near 8 misrounded before f84227ee11 */
+	-0x1.ffffffffffffe85p-898,	/* old 0.667 */
+	0x1.ffffffffffffe2cep-898,	/* old 0.667 */
+	-0x1.ffffffffffffe604p+5,	/* old 0.667 */
+	0x1.ffffffffffffed4ep+5,	/* old 0.667 */
+	0x1.fffffffffff79e96p-607,	/* old 0.667 */
+	-0x1.fffffffffff78bc4p-607,	/* old 0.667 */
+	0x1.fffffffffff79ca4p+296,	/* old 0.667 */
+	-0x1.fffffffffff72042p+296,	/* old 0.667 */
 };
 
 /* Special cases, with the exceptions and errno they raise */

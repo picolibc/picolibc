@@ -166,6 +166,44 @@ real[] worst_values = {
 	-0x1.51c2c2b540aa464c8693c32340abp1,
 	-0x1.47ebe64c226d753ba866c4178169p1,
 	-0x1.4564518a7173bda38fdd07395951p1,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	0x1.5283bcp+1,	/* flt 0.765 */
+	0x1.ffce5ap-1,	/* fix 0.532 */
+	/* binary32, accuracy.pdf method (exhaustive) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.626772p-1,	/* main 0.853 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.4a7abap+1,	/* float 0.764 */
+	-0x1.4a7abap+1,	/* float 0.764 */
+	0x1.000cdap+0,	/* fixed 0.528 */
+	-0x1.000cdap+0,	/* fixed 0.528 */
+	0x1.e2361p-4,	/* O2 0.515 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	-0x1.50c95f79f3914p+1,	/* new 0.767 */
+	-0x1.000004e8bd42cp-4,	/* fix 0.621 */
+	-0x1.523500b437ab4p+1,	/* new 0.770 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.62ff6a1682c25p-1,	/* main 0.861* */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	0x1.57754b53e5488p+1,	/* double 0.756, float 0.756, O2 0.756 */
+	0x1.001d59e9a942p-4,	/* fixed 0.603 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	-0x1.59d7f6628ba76adep+1,	/* new 0.782 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.bfff7885281bed7ep-2,	/* main 1.100* */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	-0x1.608a21d362e7b1aap+1,	/* double 0.765, O2 0.765 */
 };
 
 void

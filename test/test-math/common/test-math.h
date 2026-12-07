@@ -153,6 +153,15 @@ typedef const struct {
     ulp_t       b128;
 } math_ulps_t;
 
+/* select the picolibc or host libm bound for the libm under test */
+#ifdef __PICOLIBC__
+#define PH(pico, host) (pico)
+#define TESTED_LIBM    "picolibc"
+#else
+#define PH(pico, host) (host)
+#define TESTED_LIBM    "host"
+#endif
+
 static TEST_CONST math_ulps_t math_ulps[];
 
 static ulp_t                  max_ulp __attribute__((__unused__));

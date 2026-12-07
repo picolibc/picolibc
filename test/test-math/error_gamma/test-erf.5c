@@ -162,6 +162,43 @@ real[] worst_values = {
 	-0x1.540bfdd77da86c29cf6b02e0b953p-16380,
 	-0x1.250744937f34abe27e4828b714cap-7,
 	-0x1.a2fd55ad996ac1e76ac3c6fdd8d8p-38,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	0x1.780002p-1,	/* new 0.836, flt 0.836 */
+	0x1.ea3bf2p-1,	/* fix 0.509 */
+	/* binary32, accuracy.pdf method (exhaustive) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.ac6212p-1,	/* main 0.968 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.7f4d92p-1,	/* double 0.780, float 0.780 */
+	-0x1.7f4d92p-1,	/* double 0.780, float 0.780 */
+	0x1.ee7ddp-1,	/* fixed 0.508 */
+	-0x1.ee7ddp-1,	/* fixed 0.508 */
+	0x1.b2516p-127,	/* O2 0.694 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.c44e2e16da3b9p-21,	/* fix 0.772 */
+	-0x1.c520a8bd00e1cp-21,	/* new 0.773 */
+	0x1.be910ce54e043p-24,	/* new 0.769 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.c57541b55c8ebp-16,	/* main 1.020* */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	-0x1.7e30f3ca30986p-1,	/* double 0.774, float 0.774, fixed 0.774, O2 0.774 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	-0x1.c4dcba792761f72ep-8,	/* new 0.770 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.affcc9560b9eebdp-1,	/* main 1.170* */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	0x1.7e5230d9a81b87fep-1,	/* double 0.794, O2 0.794 */
 };
 
 /* Special cases, with the exceptions and errno they raise */

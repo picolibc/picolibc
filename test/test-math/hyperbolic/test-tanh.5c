@@ -165,6 +165,44 @@ real[] worst_values = {
 	-0x1.f86c5639f9815bb289f9abbfca32p-12,
 	-0x1.216a64a30cf5d011b84a566fd7acp-6,
 	0x1.7f768b490254afb86de89ef5855p-6,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	0x1.efd45ap-9,	/* new 0.501 */
+	0x1.00a804p-3,	/* flt 0.556 */
+	0x1.745b22p-2,	/* fix 0.526 */
+	/* binary32, accuracy.pdf method (exhaustive) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.ddca18p-3,	/* main 2.190 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.e725e2p-9,	/* double 0.5003 */
+	0x1.013938p-3,	/* float 0.555 */
+	-0x1.013938p-3,	/* float 0.555 */
+	0x1.7051cp-2,	/* fixed 0.523 */
+	-0x1.7051cp-2,	/* fixed 0.523 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	-0x1.915170431ffbbp-2,	/* fix 0.503 */
+	0x1.013987a17422cp-3,	/* new 0.579 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.e134557098e37p-3,	/* main 2.220* */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	-0x1.0129c8f7bf328p-3,	/* double 0.560, float 0.560, O2 0.560 */
+	0x1.98440a18b5c2p-2,	/* fixed 0.502 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.010e7f12f4bb451ep-3,	/* new 0.571 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.c593016a1defa614p-3,	/* main 2.560* */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	-0x1.b100dd0517b89edcp-3,	/* double 0.551, O2 0.551 */
 };
 
 void

@@ -163,6 +163,43 @@ real[] worst_values = {
 	0x1.0b8883fccfccd351da4ed8574553p-58,
 	0x1.0b7a0a486a49647cd4d3f0b548ddp-95,
 	0x1.0a174ff5bc8079547c26c422f7f9p-95,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	-0x1.820182p-26,	/* new 0.645 */
+	-0x1.e7b346p+3,	/* flt 0.835 */
+	-0x1.f7b8fcp-14,	/* fix 0.713 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.e05476p-26,	/* double 0.644 */
+	-0x1.182508p-26,	/* double 0.644 */
+	0x1.d905c6p-3,	/* float 0.543 */
+	-0x1.11b482p+5,	/* float 0.803 */
+	0x1.bf5bb6p+4,	/* fixed 0.526 */
+	-0x1.fd75b4p-14,	/* fixed 0.709 */
+	0x1.9287e8p-26,	/* O2 0.644 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	-0x1.558310620b578p+7,	/* fix 0.859 */
+	-0x1.5583720c0adb8p+7,	/* new 0.861 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.535175475cc8dp+7,	/* main 2.27e+03* */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	-0x1.19f45bca668b9p+5,	/* double 0.843, float 0.843, fixed 0.843, O2 0.843 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.0905fd08f7900e12p-22,	/* new 0.671 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.001ec0b25c85af2p+11,	/* main inf* */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	-0x1.70ed57087f6622eap+6,	/* double 0.777, O2 0.777 */
 };
 
 /* Special cases, with the exceptions and errno they raise */

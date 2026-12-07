@@ -252,6 +252,40 @@ worst_int_t[] worst_values = {
 	{ .x = 0x1.efb405f1116205d9a821e412ebcp821, .n = 3 },
 	{ .x = 0x1.13829eee981f5cf8ba32b6a8a2efp7627, .n = -1 },
 	{ .x = 0x1.1a7e5433d8595d1a4174cc3489a9p12909, .n = -1 },
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (search) at picolibc 746567702c */
+	{ .x = 0x1.70af5ep-54, .n = -1095018693842499676 },	/* flt 0.754 */
+	{ .x = -0x1.bfc25ap-19, .n = 14034439 },	/* new 0.501 */
+	{ .x = 0x1.2e08d2p-53, .n = 455043945 },	/* fix 0.501 */
+	/* binary32, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = -0x1.27a656p-51, .n = -159477544129445800 },	/* main 122 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	{ .x = 0x1.a35a76p-6, .n = 2680 },	/* double 0.503 */
+	{ .x = -0x1.6d5eb4p-56, .n = 4415863500063080960 },	/* float 0.749 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	{ .x = -0x1.84604ae9dd7c1p-53, .n = 4206167435302562881 },	/* new 0.756 */
+	{ .x = 0x1.5f02b88390e7fp-61, .n = 8144846518476580883 },	/* fix 0.507 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = -0x1.3fffe2009c4f4p-54, .n = -9220140437662222998 },	/* main 3.15e+03 */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	{ .x = -0x1.fbddbe45de8a4p-7, .n = -38290 },	/* double 0.545, float 0.545 */
+	{ .x = 0x1.097a71b680e3ep-53, .n = 3423698363755576320 },	/* fixed 0.502 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	{ .x = 0x1.fc432d5892c40d76p-67, .n = -5617133134168615620 },	/* new 0.526 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = -0x1.10716932c1d136f6p-61, .n = -9010622875877393468 },	/* main 2.090 */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	{ .x = 0x1.4bd207810171b5c4p-7, .n = -58967 },	/* double 0.547 */
 };
 
 void

@@ -166,6 +166,50 @@ real[] worst_values = {
 	0x1.8c6a3d374e66242adeffbfa6797ap-13973,
 	0x1.959ad2325f90ab42cda49eaddf2fp-14317,
 	0x1.78a5a30a8822652a2288d08ed5b2p-12367,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	0x1.f56d7ep-1,	/* new 0.501 */
+	0x1.fab40ep-1,	/* flt 0.545 */
+	0x1.0598f2p+0,	/* fix 0.510 */
+	/* binary32, accuracy.pdf method (exhaustive) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.6c17bep-1,	/* main 1.860 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.030fd4p+0,	/* double 0.5000 */
+	0x1.fad748p-1,	/* float 0.540 */
+	0x1.0568cep+0,	/* fixed 0.509 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.f62939cc391fap-1,	/* fix 0.606 */
+	0x1.fa7e80d3e69a3p-1,	/* new 0.554 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.68d778f076021p+0,	/* main 2.060* */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	0x1.fa921f6d3b318p-1,	/* double 0.544, float 0.544, O2 0.544 */
+	0x1.f66b3fd2015e2p-1,	/* fixed 0.602 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.02bf62cebda84f3cp+0,	/* new 0.532 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.6646b082fd1065cep+0,	/* main 1.640* */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	0x1.0283de342e63af08p+0,	/* double 0.517, O2 0.517 */
+	/* binary80, most misrounded log2l inputs of the survey at 5bdbc6733f */
+	0x1.02a8c82d95dd51c4p+0,	/* survey 0.513 */
+	0x1.02c35868036395f8p+0,	/* survey 0.513 */
+	0x1.02a467befee226bp+0,	/* survey 0.511 */
+	0x1.02a7a9cef72ef11ap+0,	/* survey 0.511 */
+	0x1.fbbe11eb679d4cfp-1,	/* survey 0.510 */
+	0x1.028cae0c46d72314p+0,	/* survey 0.510 */
+	0x1.02aad7681b9f8614p+0,	/* survey 0.510 */
 };
 
 /* Special cases, with the exceptions and errno they raise */

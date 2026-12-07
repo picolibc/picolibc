@@ -422,9 +422,9 @@ main(void)
     size_t      extra = len < want_len ? want_len - len : 0;
     const char *space = spaces + strlen(spaces) - extra;
     assert(strlen(space) == extra);
-    printf("    { .name = \"%s\",%s .b32 = %7" PRIdULP ", .b64 = %7" PRIdULP ", .b80 = %7" PRIdULP
-           ", .b128 = %7" PRIdULP " },\n",
-           MATH_STRING(TEST_FUNC), space, max_ulp_32, max_ulp_64, max_ulp_80, max_ulp_128);
+    printf("    { \"%s\",%s %" PRIdULP ", %" PRIdULP ", %" PRIdULP ", %" PRIdULP " }, /* %s */\n",
+           MATH_STRING(TEST_FUNC), space, max_ulp_32, max_ulp_64, max_ulp_80, max_ulp_128,
+           TESTED_LIBM);
     if (ret)
         printf("FAILED\n");
     else

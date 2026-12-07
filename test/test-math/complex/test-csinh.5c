@@ -47,6 +47,31 @@ complex[] worst_values = {
 	cmplx(0x1.7ec91ep+5, -0x1.f05ad0p+125),
 	cmplx(0x1.766b84d06ce1f0p-996, 0x1.a34393cf45a4c0p+1002),
 	cmplx(0x1.65f68dcf1947d0p-989, 0x1.09cc5a80c0fc90p+108),
+	/* near underflow, where the exact products lost bits without subnormals */
+	cmplx(-0x1.a138aep+6, -0x1.26d2aep-116),
+	cmplx(-0x1.20a9aap+7, 0x1.932fbcp-114),
+	cmplx(-0x1.01eb98174b5d7p+10, 0x1.5a7cb8bc442dfp-1008),
+	cmplx(-0x1.d4fd84db689e5p-1005, 0x1.6adaccc00aaadp-1017),
+	/*
+	 * Worst cases of the sampled MPC survey at 5bdbc6733f, with the
+	 * math-float-path (double, float, fixed), part and ulp error
+	 * of each, the largest of 4 x 250000 random inputs
+	 */
+	/* binary32 */
+	cmplx(0x1.ffff98p-1, -0x1.4f6be4p-2),	/* double im 0.503 */
+	cmplx(-0x1.9ffad6p-63, -0x1.e1548ap+0),	/* double re 0.503 */
+	cmplx(-0x1.369446p+1, -0x1.77802ap-1),	/* float im 0.726 */
+	cmplx(0x1.2dc7cep+1, 0x1.a2738ap-1),	/* float re 0.744 */
+	cmplx(0x1.37c3c6p+3, -0x1.a8acdap-123),	/* fixed im 0.526 */
+	cmplx(0x1.0b6536p+5, 0x1.1a86cp+4),	/* fixed re 0.522 */
+	/* binary64 */
+	cmplx(0x1.e54f9ac0abf81p+1, 0x1.ead995fd1e4b7p+8),	/* double im 0.771 */
+	cmplx(-0x1.c374cf75e7733p+5, -0x1.446c1514e2235p+8),	/* double re 0.740 */
+	cmplx(-0x1.8df1facd95d88p+2, -0x1.899d94af7315dp+4),	/* fixed im 0.504 */
+	cmplx(0x1.ffffffffffffdp-1, -0x1.f08007ec2da5fp+5),	/* fixed re 0.507 */
+	/* binary80 */
+	cmplx(-0x1.dad046bf2907c6cep-159, 0x1.439ca49049b977cap+6),	/* double im 0.786 */
+	cmplx(-0x1.c939412ccbfd644ap+5, -0x1.ec6dae3fffe110dap+8),	/* double re 0.774 */
 };
 
 void

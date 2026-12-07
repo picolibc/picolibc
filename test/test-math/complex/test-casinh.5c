@@ -51,6 +51,20 @@ complex[] worst_values = {
 	cmplx(0x1.f99c9f89705d90p+1, -0x1.f303f1d7a82210p-974),
 	cmplx(-0x1.cc7f318b8f5190p-25, 0x1.e851faa4265b30p-975),
 	cmplx(0x1.721f93526b1a30p-4, 0x1.b78402f06d6440p-1003),
+	/*
+	 * Worst cases of the sampled MPC survey at 5bdbc6733f, with the
+	 * math-float-path (double, float, fixed), part and ulp error
+	 * of each, the largest of 4 x 250000 random inputs
+	 */
+	/* binary32 */
+	cmplx(-0x1.4622a2p-10, -0x1.e9eccep-63),	/* double im 1.424, fixed im 1.424 */
+	cmplx(0x1.60ab86p-125, 0x1.307044p-2),	/* double re 1.216, float re 1.216, fixed re 1.216 */
+	/* binary64 */
+	cmplx(0x1.4f50b73a27e72p-4, 0x1.ed49f37c77c9bp-1014),	/* double im 1.428, fixed im 1.428 */
+	cmplx(-0x1.8f4530fe692p-1030, -0x1.ffffd2619a49bp-1),	/* double re 1.137, fixed re 1.137 */
+	/* binary80 */
+	cmplx(-0x1.5c73814250632378p-4, 0x1.eb7ed64abe698b0ep-16349),	/* double im 1.423 */
+	cmplx(-0x1.95054bc17663d68p-16388, -0x1.fffbb7b2dc5b0468p-1),	/* double re 1.192 */
 };
 
 void

@@ -176,6 +176,45 @@ real[] worst_values = {
 	-0x1.3701d8ad4b3f7d7a4a5e25fb3e69p-14949,
 	0x1.eecf613b4ff49f7eb7455002446bp10351,
 	0x1.2e838bc21ba727b140331387965p-6944,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	-0x1.f530b8p-7,	/* new 0.501 */
+	0x1.8fe3bp-126,	/* flt 0.750 */
+	-0x1.fff9f2p-25,	/* fix 0.939 */
+	/* binary32, accuracy.pdf method (exhaustive) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.ce84ep+0,	/* main 2.040 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.fdf4b6p-7,	/* double 0.5001 */
+	-0x1.a41776p-7,	/* double 0.5001 */
+	0x1.1c3cd8p-125,	/* float 0.750 */
+	-0x1.1c3cd8p-125,	/* float 0.750 */
+	0x1.ffd194p-25,	/* fixed 0.929 */
+	-0x1.ff9ba8p-25,	/* fixed 0.938 */
+	0x1.ef28aap-9,	/* O2 0.501 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.5519a9169e74fp-1022,	/* new 0.750 */
+	0x1.0934476b4b1e3p-5,	/* fix 0.590 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.4c206b9e0142bp-1,	/* main 1.940 */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	0x1.faedc95c2c783p-1022,	/* double 0.749, float 0.749, O2 0.749 */
+	0x1.2967b69580166p-5,	/* fixed 0.563 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.82a845674daebf7cp-16382,	/* new 0.750 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.bbc10f89d7155652p-2,	/* main 3.400 */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	0x1.227a4d6aea56dc74p-7,	/* double 0.510, O2 0.510 */
 };
 
 /* Special cases, with the exceptions and errno they raise */

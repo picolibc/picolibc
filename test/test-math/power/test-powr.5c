@@ -78,6 +78,47 @@ powr(real x, real y)
 	return exp(imprecise(y) * log(imprecise(x)));
 }
 
+/* Worst cases found by searching each format, see worst_real_one */
+worst_pair_t[] worst_values = {
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (search) at picolibc 746567702c */
+	{ .x = 0x1.025736p+0, .y = 0x1.309f94p+13 },	/* new 0.817* */
+	{ .x = 0x1.e3a3b8p-11, .y = -0x1.3d2aa8p-4 },	/* fix 0.510 */
+	{ .x = 0x1.9d701ep-110, .y = 0x1.e7b39cp-1 },	/* flt 0.503 */
+	/* binary32, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = 0x1.876c74p-84, .y = -0x1.8a0f26p-8 },	/* main 1.040 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	{ .x = 0x1.15e108p+0, .y = 0x1.d405cp+9 },	/* double 0.681, O2 0.681 */
+	{ .x = 0x1.c35f72p+2, .y = 0x1.bf16fp+1 },	/* float 0.503 */
+	{ .x = 0x1.c5805ap+1, .y = 0x1.cebc5ep+4 },	/* fixed 0.508 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	{ .x = 0x1.db38c676e232dp+810, .y = -0x1.e07ef0c18c1a4p-14 },	/* new 0.567 */
+	{ .x = 0x1.0ae8bee112d57p+456, .y = -0x1.c03d216b0d22ap-53 },	/* fix 0.501 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = 0x1.a26d96e7792dfp+163, .y = 0x1.90d5de9f964ebp-9 },	/* main 0.895 */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	{ .x = 0x1.29d5f19e8efaep+0, .y = 0x1.6959e03ccb664p+8 },	/* double 0.556, float 0.556 */
+	{ .x = 0x1.20e68a9a65eddp+0, .y = 0x1.3bf0c3ed634ap+5 },	/* fixed 0.5009 */
+	{ .x = 0x1.6228e3cf590edp+2, .y = -0x1.6b1f4211e9444p+5 },	/* O2 0.509 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	{ .x = 0x1.1118acb2d38ecbfap+16041, .y = -0x1.c8634e51c7d14824p-18 },	/* new 0.526 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = 0x1.4b6675ad40000f2ap+16246, .y = -0x1.854854p-48 },	/* main 531 */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	{ .x = 0x1.00d5f5551291745ap+0, .y = -0x1.652c8392397651f4p+9 },	/* double 0.524 */
+};
+
 void
 compute_sign(real xi, real yi)
 {
@@ -90,6 +131,7 @@ compute_sign(real xi, real yi)
 void
 main()
 {
+	worst_real_real(worst_values, powr);
 	for (int i = 0; i < dim(test_values); i++) {
 		real xi = imprecise(test_values[i].x, prec);
 		real yi = imprecise(test_values[i].y, prec);

@@ -166,6 +166,45 @@ real[] worst_values = {
 	0x1.f805f65b0785d7e70b0eea12f0cap-2,
 	0x1.ebe16355625910280e04253a7eddp-2,
 	0x1.f52e06d08e0639238de3220a6e9ap-2,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	0x1.f68598p-2,	/* flt 0.765 */
+	0x1.18ad42p-1,	/* fix 0.529 */
+	/* binary32, accuracy.pdf method (exhaustive) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.0a77f4p-1,	/* main 0.899 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	-0x1.0d2918p-1,	/* double 0.501 */
+	0x1.febf9p-2,	/* float 0.762 */
+	-0x1.a8d1b2p-2,	/* float 0.640 */
+	0x1.26ac26p-1,	/* fixed 0.522 */
+	-0x1.202d78p-1,	/* fixed 0.506 */
+	0x1.30e4bcp-1,	/* O2 0.502 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.fffd062e50f32p-2,	/* new 0.802 */
+	0x1.f0b7db8366687p-2,	/* new 0.801 */
+	0x1.155fad8213adep-1,	/* fix 0.549 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.0068b067c6feep-1,	/* main 0.930* */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	0x1.f1b9303c593dcp-2,	/* double 0.789, float 0.789, O2 0.789 */
+	0x1.fc3a8a5c88294p-1,	/* fixed 0.533 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.fd784e1961cdef58p-2,	/* new 0.784 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.0080a83a00a9b12p-1,	/* main 0.938* */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	0x1.fdf1d996b73c892p-2,	/* double 0.775, O2 0.775 */
 };
 
 void

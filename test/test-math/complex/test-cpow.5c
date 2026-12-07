@@ -69,6 +69,37 @@ complex[*][2] worst_values = {
 	{ cmplx(-0x1.000000p+0, 0x1.4680a8p-27), cmplx(3.5, 0) },
 	{ cmplx(-0x1.fffedap-1, -0x1.62fec2p-28), cmplx(22, 0) },
 	{ cmplx(0x1.000000p+0, 0x1.0d9ffap-3), cmplx(-24, 0) },
+	/* near underflow, where the exact products lost bits without subnormals */
+	{ cmplx(0x1.f784p-126, 0x1.dcf922p+4), cmplx(0x1.c4ea9ep+27, 0) },
+	{ cmplx(0x1.f6a5a6p+119, -0x1.6aef06p-19), cmplx(3, 0) },
+	{ cmplx(0x1.60c6a4p+25, 0x1.a42862p-121), cmplx(0x1.100e66p+3, -0x1.0d92c4p-125) },
+	{ cmplx(-0x1.4b4d6aa8d9bafp-335, -0x1.8b926d6d73a92p+709), cmplx(2, 0) },
+	{ cmplx(0x1.658660a00ad7ep+959, -0x1.5e8136ab6a6d9p-69), cmplx(0x1.0c75ca07c375ap+1, -0x1.cf271aa710b78p-1006) },
+	/* angles below the subnormals beside a finite part */
+	{ cmplx(0x1.831ad6p+98, -0x1.36ed0ep-79), cmplx(2, 0) },
+	{ cmplx(-0x1.1521b8p+95, 0x1.89beb6p-66), cmplx(3, 0) },
+	{ cmplx(0x1.2c376e26dfa12p+648, 0x1.d9283ddc63123p-969), cmplx(2, 0) },
+	{ cmplx(-0x1.a83c06efa8e8fp+519, -0x1.361937bf9a577p-976), cmplx(3, 0) },
+	/*
+	 * Worst cases of the sampled MPC survey at 5bdbc6733f, with the
+	 * math-float-path (double, float, fixed), part and ulp error
+	 * of each, the largest of 4 x 250000 random inputs
+	 */
+	/* binary32 */
+	{ cmplx(-0x1.3ba9bcp-1, 0x1.adbcccp+124), cmplx(0x1.de50b4p-3, -0x1.bd1728p+4) },	/* double im 0.522 */
+	{ cmplx(0x1.05174ep+118, -0x1.29bd08p+124), cmplx(-0x1.20baap-1, -0x1.32a16ap+4) },	/* double re 0.513 */
+	{ cmplx(-0x1.fdbf74p-1, 0x1.7fc27ap-4), cmplx(0x1.d59586p+3, -0x1.135ffap+1) },	/* float im 0.768 */
+	{ cmplx(-0x1.e4ba56p-5, 0x1.f67e4p-6), cmplx(-0x1.cp+4, 0) },	/* float re 0.746 */
+	{ cmplx(-0x1.9d2b84p+111, -0x1.ba67e8p+54), cmplx(0x1.bbe08p-2, -0x1.4074aep-4) },	/* fixed im 0.524 */
+	{ cmplx(-0x1.69ab4p+2, -0x1.03c3fcp+26), cmplx(-0x1.884412p-26, 0x1.3b67a2p-6) },	/* fixed re 0.523 */
+	/* binary64 */
+	{ cmplx(0x1.262cdeab8c22p+70, -0x1.000001994706dp+0), cmplx(-0x1.55b72a9ef19ecp+3, 0x1.d27028846dd04p+3) },	/* double im 0.739 */
+	{ cmplx(0x1.7c2bacf4889b9p+1, -0x1.14ffc3eb60fc2p-5), cmplx(-0x1.197f4d61c6746p+6, 0) },	/* double re 0.758 */
+	{ cmplx(0x1.76b33436aea18p-131, 0x1.0000000000011p+0), cmplx(0x1.2fa8c0f1c253cp+3, -0x1.1604cd10baf1fp+4) },	/* fixed im 0.504 */
+	{ cmplx(0x1.bf6cbe25add99p-3, -0x1.7037a00358b94p-3), cmplx(-0x1p+4, 0) },	/* fixed re 0.504 */
+	/* binary80 */
+	{ cmplx(0x1.68bc7971908d1ffp-2, 0x1.df2d82e4cd777cdep-1), cmplx(-0x1.38c53c8d8991ap+3, 0x1.ecca235d08458p+2) },	/* double im 0.764 */
+	{ cmplx(-0x1.07eca9e83ba6c0f2p+2, -0x1.ffff5e76a4606acep-1), cmplx(0x1.7b3c2d6413bd6p+7, 0) },	/* double re 0.740 */
 };
 
 void

@@ -46,6 +46,17 @@ complex[] worst_values = {
 	cmplx(0x1.00000000000000000000317ae6450p+0, 0x1.711f6a9743053fe2189100740cc30p-135),
 	cmplx(0x1.fffffffffffffffep-1, 0x1.97c20d680cf12650p-134),
 	/*
+	 * Worst cases of the sampled MPC survey at 5bdbc6733f, with the
+	 * math-float-path (double, float, fixed), part and ulp error
+	 * of each, the largest of 4 x 250000 random inputs
+	 */
+	/* binary32 */
+	cmplx(0x1.04e3eap+126, -0x1.36dc2ap-67),	/* float im 0.857 */
+	cmplx(-0x1.e52358p+126, -0x1.61069ap-73),	/* float re 0.885 */
+	/* binary64 */
+	cmplx(0x1.80d5ab21cbaf1p+1020, -0x1.20c0f8cd45b51p-512),	/* double im 0.524, fixed im 0.524 */
+	cmplx(-0x1.a793b7066366bp+1023, 0x1.7651266efb14ap-510),	/* double re 0.795, fixed re 0.795 */
+	/*
 	 * binary32 parts 0.7 to 0.95 ulp above a float, where truncating
 	 * the binary64 result instead of rounding it gives the float below
 	 */

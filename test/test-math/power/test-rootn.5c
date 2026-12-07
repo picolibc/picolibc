@@ -174,6 +174,40 @@ worst_int_t[] worst_values = {
 	{ .x = 0x1.7bc68101201bd8db8c21e17e449bp-12796, .n = -51 },
 	{ .x = -0x1.33c8cc31c67aaa8a78349ffb7b76p-9926, .n = -9 },
 	{ .x = 0x1.b6bc1960408df232ff5d37cb034cp-11644, .n = -559 },
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (search) at picolibc 746567702c */
+	{ .x = 0x1.a4370cp-111, .n = 2565026499 },	/* new 0.501 */
+	{ .x = 0x1.5c7106p-102, .n = -6826589 },	/* flt 0.501 */
+	{ .x = 0x1.c98e2ap+123, .n = -2880239366 },	/* fix 0.501 */
+	/* binary32, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = 0x1.0db4c8p-123, .n = 15 },	/* main 1.930 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	{ .x = 0x1.06ac46p+47, .n = -26 },	/* double 0.5000 */
+	{ .x = 0x1.163p-134, .n = -24 },	/* float 0.517 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	{ .x = 0x1.f193cf7dc0c17p+971, .n = 6068244587150049279 },	/* new 0.501 */
+	{ .x = 0x1.10a609cb9c32ep-640, .n = 887937371672473513 },	/* fix 0.501 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = 0x1.e23e2652652a9p-949, .n = 41 },	/* main 1.970 */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	{ .x = 0x1.3fd977376e424p-81, .n = -3 },	/* double 0.522, float 0.522 */
+	{ .x = -0x1.de72e083014a7p+962, .n = 1095 },	/* fixed 0.5006 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	{ .x = 0x1.a6c8b6aa6bcd8ff4p-5099, .n = -5805337371496915303 },	/* new 0.501 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	{ .x = 0x1.464369d2ac23525p+16328, .n = -1804680984858077 },	/* main 532 */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	{ .x = 0x1.425ed9e297e52a54p+49, .n = 62 },	/* double 0.522 */
 };
 
 void

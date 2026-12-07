@@ -173,6 +173,44 @@ real[] worst_values = {
 	-0x1.83bee3c8ffa737005cf0bcf46798p-2,
 	0x1.71e80645befd472dc230a5792acp-3,
 	-0x1.318511f47b38c57c09c052325dcep-3,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	0x1.312276p-1,	/* flt 0.615 */
+	0x1.76a872p-1,	/* fix 0.523 */
+	/* binary32, accuracy.pdf method (exhaustive) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.07e7dap-1,	/* main 1.620 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.f73158p-1,	/* double 0.504 */
+	-0x1.0c918ep-1,	/* double 0.501 */
+	0x1.30d5dp-1,	/* float 0.599 */
+	-0x1.068dfep-1,	/* float 0.564 */
+	0x1.18ed6ap-1,	/* fixed 0.518 */
+	-0x1.0ae8f4p-1,	/* fixed 0.509 */
+	0x1.741152p-1,	/* O2 0.502 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.704661094940fp-1,	/* new 0.716 */
+	0x1.0037ace52a2e5p-1,	/* fix 0.536 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.0eb2ff2c3e3cdp-1,	/* main 1.640 */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	0x1.0377c70c8ebdp-1,	/* double 0.679, float 0.679, O2 0.679 */
+	0x1.0c32270bca4ep-1,	/* fixed 0.525 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.7e802e3bf5e76698p-1,	/* new 0.678 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	-0x1.0b392f88cd0e3206p-1,	/* main 1.660 */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	0x1.1591ab41dc3006c8p-1,	/* double 0.628, O2 0.628 */
 };
 
 void

@@ -165,6 +165,44 @@ real[] worst_values = {
 	0x1.891d2c4ebe71867d9c22eced9f4dp2,
 	-0x1.82b94f9d1dbab79dbdf86bf00901p6,
 	-0x1.069538150cdf15c797af54b1f106p2,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	0x1.5d36bap+6,	/* flt 0.560 */
+	0x1.4e2a9ep+1,	/* fix 0.517 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.b71fcap+1,	/* double 0.5000 */
+	-0x1.b71fcap+1,	/* double 0.5000 */
+	0x1.2887a8p+6,	/* float 0.548 */
+	-0x1.2887a8p+6,	/* float 0.548 */
+	0x1.45a8c4p+1,	/* fixed 0.515 */
+	-0x1.45a8c4p+1,	/* fixed 0.515 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	-0x1.5953fd01b54c1p+4,	/* fix 0.502 */
+	0x1.5bffc6c4454edp+1,	/* new 0.545 */
+	0x1.5bfeb3a8d1ce9p+1,	/* new 0.546 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.633cc2ae1c934p+9,	/* main 2.670* */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	0x1.3d5ac25847904p+7,	/* double 0.529, O2 0.529 */
+	0x1.8a4e4d4944898p+2,	/* float 0.532 */
+	0x1.8add733603374p+2,	/* fixed 0.502 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	-0x1.818f435bf4e8fdf6p+4,	/* new 0.544 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.62e9ba7ca1b77e88p+13,	/* main 4.860* */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	-0x1.56080470371918b2p+9,	/* double 0.531, O2 0.531 */
 };
 
 void

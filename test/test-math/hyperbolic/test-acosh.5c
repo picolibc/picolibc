@@ -166,6 +166,43 @@ real[] worst_values = {
 	0x1.6cca8f97aac47cd475376318b491p14930,
 	0x1.a7b2366d78d27c96bc54cb03d6a3p12324,
 	0x1.c5fc4459a37f9d13e5ac01242ff9p12470,
+	/*
+	 * Worst cases from picolibc's accuracy measurements, with the ulp
+	 * error of each build at the input:
+	 * accuracy.pdf method: section 3.1 of Gladman, Innocente, Mather,
+	 *   Ozaki and Zimmermann (binary32 one-argument functions exhaustive),
+	 *   at 746567702c with
+	 *   new = default path, flt = float path, fix = fixed point, and at
+	 *   main = upstream-main b0aa7ea78a
+	 *   (* = one of the paper's published inputs)
+	 * sampled MPFR survey: math-float-path double, float or fixed, or
+	 *   the -O2 build (O2)
+	 */
+	/* binary32, accuracy.pdf method (exhaustive) at picolibc 746567702c */
+	0x1.000048p+0,	/* new 0.501 */
+	0x1.001f08p+0,	/* flt 0.512 */
+	0x1.00728ap+12,	/* fix 0.517 */
+	/* binary32, accuracy.pdf method (exhaustive) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.01cb98p+0,	/* main 2.010 */
+	/* binary32, sampled MPFR survey at 5bdbc6733f */
+	0x1.a91d7cp+44,	/* double 0.5000 */
+	0x1.0628ccp+14,	/* float 0.5009 */
+	0x1.9aa60ep+70,	/* O2 0.5000 */
+	/* binary64, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.0089d1a93d387p+27,	/* fix 0.504 */
+	0x1.80fca2de98d98p+1,	/* new 0.5005 */
+	0x1.001f1f438dbdfp+0,	/* new 0.518 */
+	/* binary64, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.0001ff6afc4bap+0,	/* main 2.250* */
+	/* binary64, sampled MPFR survey at 5bdbc6733f */
+	0x1.0058a40d09154p+0,	/* double 0.503, float 0.503, O2 0.503 */
+	0x1.1916b4ff79b73p+0,	/* fixed 0.507 */
+	/* binary80, accuracy.pdf method (search) at picolibc 746567702c */
+	0x1.a2ca8663946b8924p+4556,	/* new 0.501 */
+	/* binary80, accuracy.pdf method (search) at upstream-main b0aa7ea78a, before the math rework */
+	0x1.10384b24aec007fcp+0,	/* main 3.140* */
+	/* binary80, sampled MPFR survey at 5bdbc6733f */
+	0x1.12d756cbf3710996p+0,	/* double 0.5007, O2 0.5007 */
 };
 
 void
