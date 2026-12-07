@@ -208,13 +208,10 @@ As a separate option, you can make `errno` not use TLS if necessary.
 
 ### Math options
 
-There are two versions of many libm functions, old ones from SunPro
-and new ones from ARM. The new ones are generally faster for targets
-with hardware double support, except that the new float-valued
-functions use double-precision computations. On systems without
-hardware double support, that's going to pull in soft double
-code. Measurements show the old routines are generally more accurate,
-which is why they are enabled by default.
+There is one version of each libm function; [math.md](math.md)
+describes how they are computed on each kind of target and how big,
+fast and accurate they are. The `newlib-obsolete-math` options are
+deprecated and have no effect.
 
 POSIX requires many of the math functions to set errno when exceptions
 occur; disabling that makes them only support fenv() exception
