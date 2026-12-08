@@ -50,7 +50,8 @@ remquol(long double x, long double y, int *quo)
     int64_t  hx, hz, hy, _hx;
     uint64_t lx, ly, lz;
     uint64_t sx, sxy;
-    int      ix, iy, n, q;
+    int      ix, iy, n;
+    unsigned q;
 
     GET_LDOUBLE_WORDS64(hx, lx, x);
     GET_LDOUBLE_WORDS64(hy, ly, y);
@@ -137,7 +138,8 @@ remquol(long double x, long double y, int *quo)
 
     /* convert back to floating value and restore the sign */
     if ((_hx | lx) == 0) { /* return sign(x)*0 */
-        *quo = (sxy ? -q : q);
+        q &= 0x7fffffff;
+        *quo = (sxy ? -(int)q : (int)q);
         return Zero[sx != 0];
     }
     while (_hx < (1LL << HFRAC_BITS)) { /* normalize x */
@@ -173,6 +175,6 @@ fixup:
     SET_LDOUBLE_MSW64(x, hx);
 
     q &= 0x7fffffff;
-    *quo = (sxy ? -q : q);
+    *quo = (sxy ? -(int)q : (int)q);
     return x;
 }
