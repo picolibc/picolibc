@@ -71,6 +71,7 @@ tests_printf = [
   'test-long-long',
   'test-printf',
   'test-printf-scanf',
+  'test-printf-long-double-arg',
   ]
 
 test_extra_c_args = {

@@ -44,6 +44,7 @@ set(tests
   test-put
   test-printf
   test-printf-scanf
+  test-printf-long-double-arg
   test-sprintf-percent-n
   test-sprintf-s
   test-strfromf
