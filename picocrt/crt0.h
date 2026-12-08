@@ -72,6 +72,7 @@ void _start(void);
 #ifdef CRT0_LINUX
 int           main(int, char **, char **);
 extern char **environ;
+extern void  *__linux_auxv;
 #else
 int main(int, char **);
 #endif
@@ -111,6 +112,20 @@ __start(int argc, char **argv)
 __start(void)
 #endif
 {
+#ifdef CRT0_LINUX
+    /*
+     * The kernel places the auxiliary vector immediately after the
+     * environment block: argv, NULL, envp..., NULL, auxv pairs, AT_NULL.
+     * Skip past the NULL that ends envp to find the first auxv entry.
+     */
+    {
+        char **envp = environ;
+
+        while (*envp)
+            envp++;
+        __linux_auxv = envp + 1;
+    }
+#endif
 #ifndef NO_FLASH
     /* Initialize .data from FLASH when enabled */
     memcpy(__data_start, __data_source, (uintptr_t)__data_size);
