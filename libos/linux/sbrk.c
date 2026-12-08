@@ -54,9 +54,19 @@ sbrk(intptr_t increment)
         reported_brk = real_brk;
     }
 
-    void *new_brk = reported_brk + increment;
-    void *old_brk = reported_brk;
+    /*
+     * Use uintptr_t: pointer arithmetic that overflows is undefined in C, so the
+     * compiler may assume it doesn't. It can then reduce the check below to
+     * "increment < 0", which misses a positive increment that wraps past the top
+     * of the address space.
+     */
+    uintptr_t new_brk = (uintptr_t)reported_brk + (uintptr_t)increment;
+    uintptr_t old_brk = (uintptr_t)reported_brk;
 
+    if (increment < 0)
+        return (void *)(uintptr_t)-1;
+
+    /* Positive increment wrapped past the top of the address space */
     if ((uintptr_t)new_brk < (uintptr_t)old_brk)
         return (void *)(uintptr_t)-1;
 
@@ -79,12 +89,12 @@ sbrk(intptr_t increment)
             if (map == MAP_FAILED)
                 return (void *)(uintptr_t)-1;
             use_mmap = true;
-            old_brk = map;
-            new_brk = map + increment;
-            ret = map + size;
+            old_brk = (uintptr_t)map;
+            new_brk = (uintptr_t)map + (uintptr_t)increment;
+            ret = (void *)((uintptr_t)map + size);
         }
         real_brk = (void *)ret;
     }
-    reported_brk = new_brk;
-    return old_brk;
+    reported_brk = (void *)new_brk;
+    return (void *)old_brk;
 }
