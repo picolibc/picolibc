@@ -33,7 +33,11 @@ __fpclassifyl(long double x)
 #endif
     else if (esx < 0x7fff)
         return FP_NORMAL;
-    else if (hx == LDBL_NBIT_INF && lx == 0)
+#ifdef __m68k__
+    /* m68k inf can have either a 1 or 0 explicit integer bit */
+    hx &= 0x7fffffff;
+#endif
+    if (hx == LDBL_NBIT_INF && lx == 0)
         return FP_INFINITE;
     else
         return FP_NAN;

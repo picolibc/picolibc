@@ -374,7 +374,12 @@ isnanl_inline(long double x)
     if ((exp & 0x7fff) != 0x7fff)
         return 0;
     /* Check for non-zero significand */
+#if LDBL_NBIT_INF == 0
+    /* m68k inf can have either a 1 or 0 explicit integer bit */
+    if ((msw & 0x7fffffff) == 0 && lsw == 0)
+#else
     if (msw == LDBL_NBIT_INF && lsw == 0)
+#endif
         return 0;
     return 1;
 }

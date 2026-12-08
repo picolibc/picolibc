@@ -59,7 +59,11 @@ NAME(long double x)
         return (TYPE)(LDBL_MIN_EXP - b - 1);
     } else if (u.bits.exp < (LDBL_MAX_EXP << 1) - 1)
         return (TYPE)(u.bits.exp - LDBL_MAX_EXP + 1);
-    else if (u.bits.manl != 0 || u.bits.manh != LDBL_NBIT_INF) {
+#if LDBL_NBIT != 0 && LDBL_NBIT_INF == 0
+    /* m68k inf can have either a 1 or 0 explicit integer bit */
+    u.bits.manh &= ~LDBL_NBIT;
+#endif
+    if (u.bits.manl != 0 || u.bits.manh != LDBL_NBIT_INF) {
         (void)__math_invalidl(0.0L);
         return LOGBNAN;
     } else {
