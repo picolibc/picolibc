@@ -112,6 +112,7 @@ tests_real_other = [
   'test-y1',
   'test-yn',
   'test-lgamma',
+  'test-m68k-inf',
   'test-nextafter',
   'test-nextdown',
   'test-nextup',

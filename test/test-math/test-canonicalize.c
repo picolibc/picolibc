@@ -176,7 +176,10 @@ canonical80(uint16_t se, uint64_t m)
     unsigned e = se & 0x7fff;
     bool     ibit = (m >> 63) != 0;
 #ifdef __m68k__
-    return e == 0 || e == 0x7fff || ibit;
+    /* infinity has the integer bit clear */
+    if (e == 0x7fff)
+        return m != 0x8000000000000000ULL;
+    return e == 0 || ibit;
 #else
     return e == 0 ? !ibit : ibit;
 #endif
@@ -233,6 +236,11 @@ static const struct {
 #ifdef __m68k__
     { 0x0000, 0x8000000000000000ULL, CANONICAL,         0,      0,                     "normal with zero exponent" },
     { 0x7fff, 0x0000000000000000ULL, CANONICAL,         0,      0,                     "inf"                       },
+    /* Infinity with the integer bit set: the FPU generates it clear */
+    { 0x7fff, 0x8000000000000000ULL, MUST_CANONICALIZE, 0x7fff, 0x0000000000000000ULL,
+     "inf with integer bit"                                                                                        },
+    { 0xffff, 0x8000000000000000ULL, MUST_CANONICALIZE, 0xffff, 0x0000000000000000ULL,
+     "-inf with integer bit"                                                                                       },
     /* Unnormals: the same value with the significand normalized */
     { 0x3fff, 0x4000000000000000ULL, MUST_CANONICALIZE, 0x3ffe, 0x8000000000000000ULL,
      "unnormal 0.5"                                                                                                },
