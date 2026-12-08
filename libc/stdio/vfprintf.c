@@ -156,6 +156,18 @@
 
 #endif
 
+/* without long double printing, cast %L where hardware can, else print a placeholder */
+#if defined(_NEED_IO_DOUBLE) && !defined(_NEED_IO_LONG_DOUBLE) \
+    && __SIZEOF_LONG_DOUBLE__ > __SIZEOF_DOUBLE__
+#if __LDBL_MANT_DIG__ == 64                                                   \
+    && (((defined(__i386__) || defined(__x86_64__)) && !defined(_SOFT_FLOAT)) \
+        || defined(__HAVE_68881__))
+#define _NEED_IO_LONG_DOUBLE_CAST
+#else
+#define _NEED_IO_LONG_DOUBLE_PLACEHOLDER
+#endif
+#endif
+
 /* Figure out which multi-byte char support we need */
 #if defined(_NEED_IO_WCHAR) && defined(__MB_CAPABLE)
 #ifdef WIDE_CHARS
@@ -170,20 +182,23 @@
 #include "dtoa.h"
 #endif
 
-#if defined(_NEED_IO_FLOAT_LONG_DOUBLE) && __SIZEOF_LONG_DOUBLE__ > __SIZEOF_DOUBLE__
-#define SKIP_FLOAT_ARG(flags, ap)                                           \
-    do {                                                                    \
-        if ((flags & (FL_LONG | FL_REPD_TYPE)) == (FL_LONG | FL_REPD_TYPE)) \
-            (void)va_arg(ap, long double);                                  \
-        else                                                                \
-            (void)va_arg(ap, double);                                       \
-    } while (0)
-#define FLOAT double
-#elif defined(_NEED_IO_FLOAT)
+#ifdef _NEED_IO_FLOAT
 #define SKIP_FLOAT_ARG(flags, ap) (void)va_arg(ap, uint32_t)
 #define FLOAT_UINT                uint32_t
 #else
+#if __SIZEOF_LONG_DOUBLE__ > __SIZEOF_DOUBLE__
+/* L (alias for ll); hh is meaningless for floats */
+#define IS_LONG_DOUBLE_ARG(flags) ((flags) & FL_REPD_TYPE)
+#define SKIP_FLOAT_ARG(flags, ap)          \
+    do {                                   \
+        if (IS_LONG_DOUBLE_ARG(flags))     \
+            (void)va_arg(ap, long double); \
+        else                               \
+            (void)va_arg(ap, double);      \
+    } while (0)
+#else
 #define SKIP_FLOAT_ARG(flags, ap) (void)va_arg(ap, double)
+#endif
 #if __SIZEOF_DOUBLE__ == 8
 #define FLOAT_UINT uint64_t
 #elif __SIZEOF_DOUBLE__ == 4
@@ -661,6 +676,9 @@ vfprintf(FILE *stream, const CHAR *fmt, va_list ap_orig)
 #endif
     } u;
     const char *pnt;
+#ifdef _NEED_IO_WCHAR
+    wchar_t *wstr;
+#endif
 #ifndef _NEED_IO_SHRINK
     size_t size;
 #endif
@@ -871,6 +889,17 @@ vfprintf(FILE *stream, const CHAR *fmt, va_list ap_orig)
 #endif
         ) {
 #if IO_VARIANT_IS_FLOAT(PRINTF_VARIANT)
+#ifdef _NEED_IO_LONG_DOUBLE_PLACEHOLDER
+            if (IS_LONG_DOUBLE_ARG(flags)) {
+                (void)va_arg(ap, long double);
+#ifdef _NEED_IO_WCHAR
+                wstr = NULL;
+#endif
+                pnt = "*long double*";
+                size = sizeof("*long double*") - 1;
+                goto str_lpad;
+            }
+#endif
 #include "vfprintf_float.c"
 #else
             SKIP_FLOAT_ARG(flags, ap);
@@ -883,7 +912,7 @@ vfprintf(FILE *stream, const CHAR *fmt, va_list ap_orig)
         {
             int buf_len;
 #ifdef _NEED_IO_WCHAR
-            wchar_t *wstr = NULL;
+            wstr = NULL;
 #endif
 #ifdef _NEED_IO_WCHAR
             pnt = NULL;
