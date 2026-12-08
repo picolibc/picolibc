@@ -119,8 +119,11 @@ lround64(__float64 x)
         return (long int)x;
     }
 
-    if (sizeof(long) == 4 && sign == 1 && result == LONG_MIN)
+    /* 2^31 - 1/2 rounds to 2^31 */
+    if (sizeof(long) == 4 && sign == 1 && result == LONG_MIN) {
         __math_set_invalid();
+        return LONG_MAX;
+    }
 
     return sign * result;
 }
