@@ -27,26 +27,17 @@
 #include <limits.h>
 
 /*
- * If type has more precision than dtype, the endpoints dtype_(min|max) are
- * of the form xxx.5; they are "out of range" because lround() rounds away
- * from 0.  On the other hand, if type has less precision than dtype, then
- * all values that are out of range are integral, so we might as well assume
- * that everything is in range.  At compile time, INRANGE(x) should reduce to
- * two floating-point comparisons in the former case, or TRUE otherwise.
+ * round first, then compare with -2^(n-1) and 2^(n-1), which every
+ * long double format holds exactly. DTYPE_MIN - 0.5 rounds to
+ * DTYPE_MIN in 80-bit for 64-bit dtype, and DTYPE_MAX + 0.5 rounds out
+ * of range, so neither works as a bound on x before rounding
  */
-static const type dtype_min = DTYPE_MIN - (type)0.5;
-static const type dtype_max = DTYPE_MAX + (type)0.5;
-#define INRANGE(x) (dtype_max - DTYPE_MAX != (type)0.5 || ((x) >= dtype_min && (x) <= dtype_max))
-
 dtype
 fn(type x)
 {
-
-    if (INRANGE(x)) {
-        x = roundit(x);
-        return ((dtype)x);
-    } else {
-        __math_set_invalidl();
-        return x > 0 ? DTYPE_MAX : DTYPE_MIN;
-    }
+    x = roundit(x);
+    if (x >= (type)DTYPE_MIN && x < -(type)DTYPE_MIN)
+        return (dtype)x;
+    __math_set_invalidl();
+    return x > 0 ? DTYPE_MAX : DTYPE_MIN;
 }
