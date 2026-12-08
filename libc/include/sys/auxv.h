@@ -42,6 +42,8 @@ _BEGIN_STD_C
 
 unsigned long getauxval(unsigned long type);
 
+#define AT_NULL   0
+#define AT_PAGESZ 6
 #define AT_HWCAP  16
 #define AT_HWCAP2 26
 
