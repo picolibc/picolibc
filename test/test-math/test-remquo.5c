@@ -55,7 +55,10 @@ quo(real x, real y)
 	if (is_inf(x) || is_zero(y))
 		return quo_mask+1;
 	try {
+		/* the quotient rounded to nearest, ties to even */
 		int quo = floor(x / y + 0.5);
+		if (quo - x / y == 0.5 && quo % 2 != 0)
+			quo--;
 		if (quo < 0) {
 			n = -((-quo) & quo_mask);
 		} else {
@@ -89,6 +92,12 @@ main()
 		compute_signs(yi, xi);
 		compute_signs(yi, yi);
 	}
+	/* quotients past 31 bits, with zero remainders and a final round up */
+	compute_signs(2**31 + 1, 1);
+	compute_signs(2**32 + 2**31 + 3, 1);
+	compute_signs(2**62 + 2**31 + 5, 1);
+	compute_signs(2**31 - 0.5, 1);
+	compute_signs(2**32 - 0.5, 1);
 	for (real x = 1e-38; x <= 1e38; x *= 1111) {
 		for (real y = 1e-38; y <= 1e38; y *= 1111) {
 			real xi = imprecise(x, prec);
