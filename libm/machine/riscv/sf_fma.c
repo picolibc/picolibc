@@ -35,7 +35,7 @@
 
 #include "fdlibm.h"
 
-#ifdef __HAVE_FAST_FMAF
+#ifdef __FLOAT_FAST_FMA
 float
 fmaf(float x, float y, float z)
 {

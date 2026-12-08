@@ -37,11 +37,11 @@
 #define _MACHINE_MATH_H_
 
 #ifndef __loongarch_soft_float
-#define __HAVE_HW_FLOAT 1
+#define __FLOAT_HW 1
 #endif
 
 #ifdef __loongarch_double_float
-#define __HAVE_HW_DOUBLE 1
+#define __DOUBLE_HW 1
 #endif
 
 #ifndef __loongarch_soft_float
@@ -70,7 +70,7 @@
 #if __loongarch_frlen >= 64
 
 /* anything with a 64-bit FPU has FMA */
-#define __HAVE_FAST_FMA 1
+#define __DOUBLE_FAST_FMA 1
 
 #define _fclass_d(_x)                                          \
     (__extension__({                                           \
@@ -84,7 +84,7 @@
 #if __loongarch_frlen >= 32
 
 /* anything with a 32-bit FPU has FMAF */
-#define __HAVE_FAST_FMAF 1
+#define __FLOAT_FAST_FMA 1
 
 #define _fclass_f(_x)                                          \
     (__extension__({                                           \

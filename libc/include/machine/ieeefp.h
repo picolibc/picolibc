@@ -112,7 +112,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #endif
 #endif
 #if defined(__ARM_FP) && __ARM_FP != 0
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 /* As per ISO/IEC TS 18661 '__FLT_EVAL_METHOD__' will be defined to 16
    (if compiling with +fp16 support) so it can't be used by math.h to
@@ -130,7 +130,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #define __IEEE_BIG_ENDIAN
 #endif
 #if defined(__ARM_FP) && __ARM_FP != 0
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #else
 #ifdef __clang__
 #include <float.h>
@@ -199,7 +199,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #if defined(__m68k__) || defined(__mc68000__)
 #define __IEEE_BIG_ENDIAN
 #ifdef __HAVE_68881__
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 #endif
 
@@ -226,7 +226,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #define __IEEE_BIG_ENDIAN
 #endif
 #ifdef __SH_FPU_ANY__
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 #endif
 
@@ -241,7 +241,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #ifdef __i386__
 #define __IEEE_LITTLE_ENDIAN
 #ifndef _SOFT_FLOAT
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 #endif
 
@@ -252,7 +252,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #define __IEEE_LITTLE_ENDIAN
 #endif
 #ifndef __loongarch_soft_float
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 #endif
 
@@ -263,7 +263,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #define __IEEE_LITTLE_ENDIAN
 #endif
 #if defined(__riscv_flen) || defined(__riscv_zfinx)
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 #endif
 
@@ -276,7 +276,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #endif
 
 #ifndef _SOFT_FLOAT
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 
 #endif
@@ -318,7 +318,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #define _IEEE_754_2008_SNAN 0
 #endif
 #ifndef __mips_soft_float
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 #endif
 
@@ -366,7 +366,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #ifdef __v850
 #define __IEEE_LITTLE_ENDIAN
 #ifdef __FPU_OK__
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 #endif
 
@@ -489,13 +489,13 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 #ifdef __HEXAGON_ARCH__
 #define __IEEE_LITTLE_ENDIAN
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 
 #ifdef __x86_64__
 #define __IEEE_LITTLE_ENDIAN
 #ifndef _SOFT_FLOAT
-#define _SUPPORTS_ERREXCEPT
+#define __MATH_ERREXCEPT
 #endif
 #endif
 

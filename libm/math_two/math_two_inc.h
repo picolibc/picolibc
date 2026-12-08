@@ -158,7 +158,7 @@ f_to_ff(float_t x)
 
 /* From https://hal.archives-ouvertes.fr/hal-01351529v3/document */
 
-#ifndef __HAVE_FAST_FMA_F
+#ifndef __FAST_FMA_F
 #define SPLIT   (float_f(SPLIT_VAL) + float_f(1.0))
 #define split_f name(split)
 
@@ -236,7 +236,7 @@ f_mul_f(float_t x, float_t y)
     /* Preserve zero signs */
     if (x == 0 || y == 0)
         return (ff_t) { .hi = x * y, .lo = 0 };
-#ifdef __HAVE_FAST_FMA_F
+#ifdef __FAST_FMA_F
     /* 2mul with FMA */
     float_t hi = x * y;
     float_t lo;
@@ -286,7 +286,7 @@ ff_mul_f(ff_t x, float_t y)
     ff_t c = f_mul_f(x.hi, y);
     if (!isfinite(c.hi) || c.hi == 0)
         return c;
-#ifdef __HAVE_FAST_FMA_F
+#ifdef __FAST_FMA_F
     float_t cl3 = fma_f(x.lo, y, c.lo);
     return f_add_f_fast(c.hi, cl3);
 #else
@@ -306,7 +306,7 @@ ff_mul_ff(ff_t x, ff_t y)
     if (!isfinite(c.hi) || c.hi == 0)
         return c;
     float_t tl1 = x.hi * y.lo;
-#ifdef __HAVE_FAST_FMA_F
+#ifdef __FAST_FMA_F
     float_t cl2 = fma_f(x.lo, y.hi, tl1);
 #else
     float_t tl2 = x.lo * y.hi;
@@ -396,7 +396,7 @@ ff_div_ff(ff_t x, ff_t y)
     y.hi = name(frexp)(y.hi, &ye);
     y.lo = name(ldexp)(y.lo, -ye);
 
-#ifdef __HAVE_FAST_FMA_F
+#ifdef __FAST_FMA_F
     /* Algorithm 18 */
     float_t th = 1 / y.hi;
     if (!isfinite(th) || th == 0)

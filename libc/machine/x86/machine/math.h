@@ -38,13 +38,13 @@
 
 /* -msoft-float only affects the x87; SSE math is still hardware */
 #if !defined(_SOFT_FLOAT) || defined(__SSE_MATH__)
-#define __HAVE_HW_FLOAT 1
+#define __FLOAT_HW 1
 #endif
 #if !defined(_SOFT_FLOAT) || defined(__SSE2_MATH__)
-#define __HAVE_HW_DOUBLE 1
+#define __DOUBLE_HW 1
 #endif
 #ifndef _SOFT_FLOAT
-#define __HAVE_HW_LONG_DOUBLE 1
+#define __LONG_DOUBLE_HW 1
 #endif
 
 #endif /* _MACHINE_MATH_H_ */

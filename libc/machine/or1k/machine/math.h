@@ -37,7 +37,7 @@
 #define _MACHINE_MATH_H_
 
 #ifdef __or1k_hard_float__
-#define __HAVE_HW_FLOAT 1
+#define __FLOAT_HW 1
 #endif
 
 #endif /* _MACHINE_MATH_H_ */

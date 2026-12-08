@@ -37,15 +37,15 @@
 #define _MACHINE_MATH_H_
 
 #if defined(__riscv_flen) || defined(__riscv_zfinx)
-#define __HAVE_HW_FLOAT 1
+#define __FLOAT_HW 1
 #endif
 
 #if (defined(__riscv_flen) && __riscv_flen >= 64) || defined(__riscv_zdinx)
-#define __HAVE_HW_DOUBLE 1
+#define __DOUBLE_HW 1
 #endif
 
 #if defined(__riscv_flen) && __riscv_flen >= 128
-#define __HAVE_HW_LONG_DOUBLE 1
+#define __LONG_DOUBLE_HW 1
 #endif
 
 #if defined(__riscv_flen) || defined(__riscv_zfinx)
@@ -80,7 +80,7 @@
 #if __RISCV_HARD_FLOAT >= 64
 
 /* anything with a 64-bit FPU has FMA */
-#define __HAVE_FAST_FMA 1
+#define __DOUBLE_FAST_FMA 1
 
 #define _fclass_d(_x)                                          \
     (__extension__({                                           \
@@ -94,7 +94,7 @@
 #if __RISCV_HARD_FLOAT >= 32
 
 /* anything with a 32-bit FPU has FMAF */
-#define __HAVE_FAST_FMAF 1
+#define __FLOAT_FAST_FMA 1
 
 #define _fclass_f(_x)                                          \
     (__extension__({                                           \

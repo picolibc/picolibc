@@ -44,7 +44,7 @@ ANSI C, POSIX.
 
 #include "fdlibm.h"
 
-#ifndef __HAVE_FAST_FMA
+#ifndef __DOUBLE_FAST_FMA
 #ifdef _NEED_FLOAT64
 
 #if __FLT_EVAL_METHOD__ == 2 && defined(__HAVE_LONG_DOUBLE)
@@ -96,4 +96,4 @@ _MATH_ALIAS_d_ddd(fma)
 
 #endif /* _NEED_FLOAT64 */
 
-#endif /* !__HAVE_FAST_FMA */
+#endif /* !__DOUBLE_FAST_FMA */

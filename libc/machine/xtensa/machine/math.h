@@ -37,10 +37,10 @@
 #define _MACHINE_MATH_H_
 
 #ifndef __XTENSA_SOFT_FLOAT__
-#define __HAVE_HW_FLOAT 1
+#define __FLOAT_HW 1
 #endif
 #if __XCHAL_HAVE_DFP
-#define __HAVE_HW_DOUBLE 1
+#define __DOUBLE_HW 1
 #endif
 
 #endif /* _MACHINE_MATH_H_ */

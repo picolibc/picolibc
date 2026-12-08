@@ -37,10 +37,10 @@
 #define _MACHINE_MATH_H_
 
 #ifdef __RX_FPU_INSNS__
-#define __HAVE_HW_FLOAT 1
+#define __FLOAT_HW 1
 #endif
 #ifdef __RX_DFPU_INSNS__
-#define __HAVE_HW_DOUBLE 1
+#define __DOUBLE_HW 1
 #endif
 
 #endif /* _MACHINE_MATH_H_ */

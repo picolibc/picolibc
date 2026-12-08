@@ -38,10 +38,10 @@
 
 /* FPX is the older floating point extension, the assist is FPX double */
 #if defined(__ARC_FPU_SP__) || defined(__ARC_FPX_SP__)
-#define __HAVE_HW_FLOAT 1
+#define __FLOAT_HW 1
 #endif
 #if defined(__ARC_FPU_DP__) || defined(__ARC_FPX_DP__) || defined(__ARC_FPU_ASSIST__)
-#define __HAVE_HW_DOUBLE 1
+#define __DOUBLE_HW 1
 #endif
 
 #endif /* _MACHINE_MATH_H_ */

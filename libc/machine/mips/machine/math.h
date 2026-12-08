@@ -37,9 +37,9 @@
 #define _MACHINE_MATH_H_
 
 #ifndef __mips_soft_float
-#define __HAVE_HW_FLOAT 1
+#define __FLOAT_HW 1
 #ifndef __mips_single_float
-#define __HAVE_HW_DOUBLE 1
+#define __DOUBLE_HW 1
 #endif
 #endif
 

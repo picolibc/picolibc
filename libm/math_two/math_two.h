@@ -63,8 +63,8 @@ typedef float float32_t;
 #define FLOAT_32_MAX_EXP     FLT_MAX_EXP
 #define FLOAT_32_MANT_DIG    FLT_MANT_DIG
 #define FLOAT_32_DENORM_BIAS 1
-#ifdef __HAVE_FAST_FMAF
-#define __HAVE_FAST_FMA_32
+#ifdef __FLOAT_FAST_FMA
+#define __FLOAT_32_FAST_FMA
 #endif
 #ifdef __FLOAT_NOROUND
 #define __FLOAT_32_NOROUND
@@ -92,8 +92,8 @@ typedef double float64_t;
 #define FLOAT_64_MAX_EXP     DBL_MAX_EXP
 #define FLOAT_64_MANT_DIG    DBL_MANT_DIG
 #define FLOAT_64_DENORM_BIAS 1
-#ifdef __HAVE_FAST_FMA
-#define __HAVE_FAST_FMA_64
+#ifdef __DOUBLE_FAST_FMA
+#define __FLOAT_64_FAST_FMA
 #endif
 #ifdef __DOUBLE_NOROUND
 #define __FLOAT_64_NOROUND
@@ -117,8 +117,8 @@ typedef long double float64_t;
 #define FLOAT_64_MAX_EXP     LDBL_MAX_EXP
 #define FLOAT_64_MANT_DIG    LDBL_MANT_DIG
 #define FLOAT_64_DENORM_BIAS 1
-#ifdef __HAVE_FAST_FMAL
-#define __HAVE_FAST_FMA_64
+#ifdef __LONG_DOUBLE_FAST_FMA
+#define __FLOAT_64_FAST_FMA
 #endif
 #ifdef __LONG_DOUBLE_NOROUND
 #define __FLOAT_64_NOROUND
@@ -149,8 +149,8 @@ typedef long double float80_t;
 #else
 #define FLOAT_80_DENORM_BIAS 1
 #endif
-#ifdef __HAVE_FAST_FMAL
-#define __HAVE_FAST_FMA_80
+#ifdef __LONG_DOUBLE_FAST_FMA
+#define __FLOAT_80_FAST_FMA
 #endif
 #ifdef __LONG_DOUBLE_NOROUND
 #define __FLOAT_80_NOROUND
@@ -177,8 +177,8 @@ typedef long double float128_t;
 #define FLOAT_128_MAX_EXP     LDBL_MAX_EXP
 #define FLOAT_128_MANT_DIG    LDBL_MANT_DIG
 #define FLOAT_128_DENORM_BIAS 1
-#ifdef __HAVE_FAST_FMAL
-#define __HAVE_FAST_FMA_128
+#ifdef __LONG_DOUBLE_FAST_FMA
+#define __FLOAT_128_FAST_FMA
 #endif
 #ifdef __LONG_DOUBLE_NOROUND
 #define __FLOAT_128_NOROUND
@@ -206,8 +206,8 @@ typedef long double float128_t;
 #define FLOAT_128_MAX_EXP     LDBL_MAX_EXP
 #define FLOAT_128_MANT_DIG    LDBL_MANT_DIG
 #define FLOAT_128_DENORM_BIAS 1
-#ifdef __HAVE_FAST_FMAL
-#define __HAVE_FAST_FMA_128
+#ifdef __LONG_DOUBLE_FAST_FMA
+#define __FLOAT_128_FAST_FMA
 #endif
 #ifdef __LONG_DOUBLE_NOROUND
 #define __FLOAT_128_NOROUND
@@ -243,8 +243,8 @@ typedef long double float128_t;
 #define FLOAT_EXP_BIAS    0x7f
 #define FLOAT_EXP_INF     0xff
 #define FLOAT_PAYLOAD_DIG 23
-#ifdef __HAVE_FAST_FMA_32
-#define __HAVE_FAST_FMA_F
+#ifdef __FLOAT_32_FAST_FMA
+#define __FAST_FMA_F
 #endif
 #ifdef __FLOAT_32_NOEXCEPT
 #define __FLOAT_NOEXCEPT_F
@@ -303,8 +303,8 @@ typedef long double float128_t;
 #define FLOAT_EXP_BIAS    0x3ff
 #define FLOAT_EXP_INF     0x7ff
 #define FLOAT_PAYLOAD_DIG 52
-#ifdef __HAVE_FAST_FMA_64
-#define __HAVE_FAST_FMA_F
+#ifdef __FLOAT_64_FAST_FMA
+#define __FAST_FMA_F
 #endif
 #ifdef __FLOAT_64_NOEXCEPT
 #define __FLOAT_NOEXCEPT_F
@@ -367,8 +367,8 @@ typedef long double float128_t;
 #define FLOAT_MANT_DIG    FLOAT_80_MANT_DIG
 #define FLOAT_DENORM_BIAS FLOAT_80_DENORM_BIAS
 #define FLOAT_PAYLOAD_DIG 64
-#ifdef __HAVE_FAST_FMA_80
-#define __HAVE_FAST_FMA_F
+#ifdef __FLOAT_80_FAST_FMA
+#define __FAST_FMA_F
 #endif
 #ifdef __FLOAT_80_NOEXCEPT
 #define __FLOAT_NOEXCEPT_F
@@ -483,8 +483,8 @@ f_is_integer(fuint_t i, int shift)
 #define FLOAT_MANT_DIG    FLOAT_128_MANT_DIG
 #define FLOAT_DENORM_BIAS FLOAT_128_DENORM_BIAS
 #define FLOAT_PAYLOAD_DIG 112
-#ifdef __HAVE_FAST_FMA_128
-#define __HAVE_FAST_FMA_F
+#ifdef __FLOAT_128_FAST_FMA
+#define __FAST_FMA_F
 #endif
 #ifdef __FLOAT_128_NOEXCEPT
 #define __FLOAT_NOEXCEPT_F

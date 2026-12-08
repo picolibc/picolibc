@@ -36,7 +36,7 @@
 #include <math.h>
 #include "math_config.h"
 
-#ifdef __HAVE_FAST_FMA
+#ifdef __DOUBLE_FAST_FMA
 double
 fma(double x, double y, double z)
 {

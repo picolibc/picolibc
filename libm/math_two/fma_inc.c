@@ -35,7 +35,7 @@
 
 #include "math_two.h"
 
-#if defined(float_t) && !defined(__HAVE_FAST_FMA_F)
+#if defined(float_t) && !defined(__FAST_FMA_F)
 
 /*
  * Respect the __FLT_EVAL_METHOD__ setting and use the wider type

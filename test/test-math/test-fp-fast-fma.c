@@ -46,28 +46,28 @@ main(void)
 {
     int ret = 0;
 
-#if __HAVE_FAST_FMA && !defined(FP_FAST_FMA)
-    printf("__HAVE_FAST_FMA set but FP_FAST_FMA not defined\n");
+#if __DOUBLE_FAST_FMA && !defined(FP_FAST_FMA)
+    printf("__DOUBLE_FAST_FMA set but FP_FAST_FMA not defined\n");
     ret = 1;
 #endif
-#if __HAVE_FAST_FMAF && !defined(FP_FAST_FMAF)
-    printf("__HAVE_FAST_FMAF set but FP_FAST_FMAF not defined\n");
+#if __FLOAT_FAST_FMA && !defined(FP_FAST_FMAF)
+    printf("__FLOAT_FAST_FMA set but FP_FAST_FMAF not defined\n");
     ret = 1;
 #endif
-#if __HAVE_FAST_FMAL && !defined(FP_FAST_FMAL)
-    printf("__HAVE_FAST_FMAL set but FP_FAST_FMAL not defined\n");
+#if __LONG_DOUBLE_FAST_FMA && !defined(FP_FAST_FMAL)
+    printf("__LONG_DOUBLE_FAST_FMA set but FP_FAST_FMAL not defined\n");
     ret = 1;
 #endif
-#if defined(FP_FAST_FMAF) && defined(__PICOLIBC__) && !defined(__HAVE_HW_FLOAT)
-    printf("FP_FAST_FMAF defined but __HAVE_HW_FLOAT not defined\n");
+#if defined(FP_FAST_FMAF) && defined(__PICOLIBC__) && !defined(__FLOAT_HW)
+    printf("FP_FAST_FMAF defined but __FLOAT_HW not defined\n");
     ret = 1;
 #endif
-#if defined(FP_FAST_FMA) && defined(__PICOLIBC__) && !defined(__HAVE_HW_DOUBLE)
-    printf("FP_FAST_FMA defined but __HAVE_HW_DOUBLE not defined\n");
+#if defined(FP_FAST_FMA) && defined(__PICOLIBC__) && !defined(__DOUBLE_HW)
+    printf("FP_FAST_FMA defined but __DOUBLE_HW not defined\n");
     ret = 1;
 #endif
-#if defined(FP_FAST_FMAL) && defined(__PICOLIBC__) && !defined(__HAVE_HW_LONG_DOUBLE)
-    printf("FP_FAST_FMAL defined but __HAVE_HW_LONG_DOUBLE not defined\n");
+#if defined(FP_FAST_FMAL) && defined(__PICOLIBC__) && !defined(__LONG_DOUBLE_HW)
+    printf("FP_FAST_FMAL defined but __LONG_DOUBLE_HW not defined\n");
     ret = 1;
 #endif
     /* When defined, each expands to the integer constant 1 */

@@ -37,10 +37,10 @@
 #define _MACHINE_MATH_H_
 
 #ifdef __SH_FPU_ANY__
-#define __HAVE_HW_FLOAT 1
+#define __FLOAT_HW 1
 #endif
 #ifdef __SH_FPU_DOUBLE__
-#define __HAVE_HW_DOUBLE 1
+#define __DOUBLE_HW 1
 #endif
 
 #endif /* _MACHINE_MATH_H_ */

@@ -37,12 +37,12 @@
 #define _MACHINE_MATH_H_
 
 #if defined(__HAVE_68881__)
-#define __HAVE_HW_FLOAT       1
-#define __HAVE_HW_DOUBLE      1
-#define __HAVE_HW_LONG_DOUBLE 1
+#define __FLOAT_HW       1
+#define __DOUBLE_HW      1
+#define __LONG_DOUBLE_HW 1
 #elif defined(__mcffpu__)
-#define __HAVE_HW_FLOAT  1
-#define __HAVE_HW_DOUBLE 1
+#define __FLOAT_HW  1
+#define __DOUBLE_HW 1
 #endif
 
 #endif /* _MACHINE_MATH_H_ */

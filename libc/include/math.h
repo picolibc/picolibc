@@ -162,7 +162,7 @@ typedef double double_t;
 #else
 #define _MATH_ERRHANDLING_ERRNO MATH_ERRNO
 #endif
-#ifdef _SUPPORTS_ERREXCEPT
+#ifdef __MATH_ERREXCEPT
 #define _MATH_ERRHANDLING_ERREXCEPT MATH_ERREXCEPT
 #else
 #define _MATH_ERRHANDLING_ERREXCEPT 0
@@ -1154,30 +1154,29 @@ int(isnan)(double __x) __picolibc_export;
 
 #include <machine/math.h>
 
-/* machine/math.h sets __HAVE_FAST_FMA* for targets with fast fma */
-#if !defined(FP_FAST_FMA) && (defined(__HAVE_FAST_FMA) || defined(__FP_FAST_FMA))
+/* machine/math.h sets __*_FAST_FMA for targets with fast fma */
+#if !defined(FP_FAST_FMA) && (defined(__DOUBLE_FAST_FMA) || defined(__FP_FAST_FMA))
 #define FP_FAST_FMA 1
 #endif
-#if !defined(FP_FAST_FMAF) && (defined(__HAVE_FAST_FMAF) || defined(__FP_FAST_FMAF))
+#if !defined(FP_FAST_FMAF) && (defined(__FLOAT_FAST_FMA) || defined(__FP_FAST_FMAF))
 #define FP_FAST_FMAF 1
 #endif
-#if !defined(FP_FAST_FMAL) && (defined(__HAVE_FAST_FMAL) || defined(__FP_FAST_FMAL))
+#if !defined(FP_FAST_FMAL) && (defined(__LONG_DOUBLE_FAST_FMA) || defined(__FP_FAST_FMAL))
 #define FP_FAST_FMAL 1
 #endif
 
 /*
- * __HAVE_HW_FLOAT, __HAVE_HW_DOUBLE and __HAVE_HW_LONG_DOUBLE, set in
- * machine/math.h, mean that IEEE arithmetic on that type uses hardware
- * instructions. Formats built from software sequences, like IBM
- * double-double, don't count. A type with the same format as a smaller
- * one inherits its setting.
+ * __FLOAT_HW, __DOUBLE_HW and __LONG_DOUBLE_HW, set in machine/math.h,
+ * mean that IEEE arithmetic on that type uses hardware instructions.
+ * Formats built from software sequences, like IBM double-double, don't
+ * count. A type with the same format as a smaller one inherits its
+ * setting.
  */
-#if defined(__HAVE_HW_FLOAT) && !defined(__HAVE_HW_DOUBLE) && __DBL_MANT_DIG__ == __FLT_MANT_DIG__
-#define __HAVE_HW_DOUBLE 1
+#if defined(__FLOAT_HW) && !defined(__DOUBLE_HW) && __DBL_MANT_DIG__ == __FLT_MANT_DIG__
+#define __DOUBLE_HW 1
 #endif
-#if defined(__HAVE_HW_DOUBLE) && !defined(__HAVE_HW_LONG_DOUBLE) \
-    && __LDBL_MANT_DIG__ == __DBL_MANT_DIG__
-#define __HAVE_HW_LONG_DOUBLE 1
+#if defined(__DOUBLE_HW) && !defined(__LONG_DOUBLE_HW) && __LDBL_MANT_DIG__ == __DBL_MANT_DIG__
+#define __LONG_DOUBLE_HW 1
 #endif
 
 #ifdef __FAST_MATH__

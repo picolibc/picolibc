@@ -37,15 +37,15 @@
 #define _MACHINE_MATH_H_
 
 #ifndef _SOFT_FLOAT
-#define __HAVE_HW_FLOAT  1
-#define __HAVE_HW_DOUBLE 1
+#define __FLOAT_HW  1
+#define __DOUBLE_HW 1
 
 /*
  * POWER9 and later have binary128 instructions. IBM double-double
  * long double is done in software, and isn't IEEE arithmetic.
  */
 #if __LDBL_MANT_DIG__ == 113 && defined(__FLOAT128_HARDWARE__)
-#define __HAVE_HW_LONG_DOUBLE 1
+#define __LONG_DOUBLE_HW 1
 #endif
 #endif
 

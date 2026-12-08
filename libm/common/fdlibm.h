@@ -185,7 +185,7 @@ extern int __rem_pio2f_general(float, float *);
  * reduce moderate arguments with float operations instead of the
  * 64-bit integer code in __rem_pio2f_general.
  */
-#if defined(__HAVE_HW_FLOAT) && (__FLT_EVAL_METHOD__ == 0 || __FLT_EVAL_METHOD__ == 16)
+#if defined(__FLOAT_HW) && (__FLT_EVAL_METHOD__ == 0 || __FLT_EVAL_METHOD__ == 16)
 #define __HAVE_REM_PIO2F_MEDIUM
 
 /*

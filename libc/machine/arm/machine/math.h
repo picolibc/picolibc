@@ -39,19 +39,19 @@
 #define _MACHINE_MATH_H_
 
 #if defined(__ARM_FP) && (__ARM_FP & 4)
-#define __HAVE_HW_FLOAT 1
+#define __FLOAT_HW 1
 #endif
 
 #if defined(__ARM_FP) && (__ARM_FP & 8)
-#define __HAVE_HW_DOUBLE 1
+#define __DOUBLE_HW 1
 #endif
 
 #if defined(__ARM_FEATURE_FMA) && __ARM_FEATURE_FMA && defined(__ARM_FP) && (__ARM_FP & 8)
-#define __HAVE_FAST_FMA 1
+#define __DOUBLE_FAST_FMA 1
 #endif
 
 #if defined(__ARM_FEATURE_FMA) && __ARM_FEATURE_FMA && defined(__ARM_FP) && (__ARM_FP & 4)
-#define __HAVE_FAST_FMAF 1
+#define __FLOAT_FAST_FMA 1
 #endif
 
 #ifdef __declare_extern_inline
@@ -149,7 +149,7 @@ trunc(double x)
 }
 #endif /* __ARM_ARCH >= 8 */
 
-#ifdef __HAVE_FAST_FMA
+#ifdef __DOUBLE_FAST_FMA
 
 __declare_extern_inline(double)
 fma(double x, double y, double z)
@@ -251,7 +251,7 @@ truncf(float x)
 }
 #endif /* __ARM_ARCH >= 8 */
 
-#ifdef __HAVE_FAST_FMAF
+#ifdef __FLOAT_FAST_FMA
 
 __declare_extern_inline(float)
 fmaf(float x, float y, float z)
