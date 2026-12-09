@@ -37,6 +37,7 @@
 #define WANT_FLOAT80
 
 #include "math_two.h"
+#include <string.h>
 
 #ifdef float_t
 
@@ -60,14 +61,24 @@
 int
 name(NAME)(const float_t *x, const float_t *y)
 {
+    ieee_extended_shape_type ux, uy;
+
+    /* copy the bits: loading a signaling NaN into an FP register (m68k) quiets it */
+    memcpy(&ux, x, sizeof(*x));
+    memcpy(&uy, y, sizeof(*y));
+
     uint32_t hx, lx;
     int32_t  esx;
-    GET_LDOUBLE_WORDS(esx, hx, lx, *x);
+    esx = ux.parts.exp;
+    hx = ux.parts.msw;
+    lx = ux.parts.lsw;
     NORMALIZE(esx, hx, lx);
 
     uint32_t hy, ly;
     int32_t  esy;
-    GET_LDOUBLE_WORDS(esy, hy, ly, *y);
+    esy = uy.parts.exp;
+    hy = uy.parts.msw;
+    ly = uy.parts.lsw;
     NORMALIZE(esy, hy, ly);
 
     if (esy == esx) {
