@@ -198,7 +198,7 @@ src_string = files(srcs_string_use)
 # Need a sub-library to pass custom cflags to the fast sources
 
 if srcs_fast_use != []
-  foreach params : targets
+  foreach params : lib_variants
     target = params['name']
     target_dir = params['dir']
     target_c_args = params['c_args']
@@ -206,7 +206,7 @@ if srcs_fast_use != []
     set_variable('lib_string' + target,
 		 static_library('string_fast' + target,
 				srcs_fast_use,
-				pic: use_pic,
+				pic: params['pic'],
 				c_args: target_c_args + c_args + ['-O3'],
 				include_directories: inc))
   endforeach

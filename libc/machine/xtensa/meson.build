@@ -50,7 +50,7 @@ conf_data.set('_XTENSA_HAVE_CONFIG_CORE_ISA_H',
 
 subdir('machine')
 
-foreach params : targets
+foreach params : lib_variants
   target = params['name']
   target_c_args = params['c_args']
 
@@ -64,6 +64,7 @@ foreach params : targets
   set_variable('lib_machine' + target,
     static_library('machine' + target,
       srcs_machine,
+      pic: params['pic'],
       include_directories: inc,
       c_args: target_c_args + c_args + _esp32_psram_fix_arg))
 endforeach

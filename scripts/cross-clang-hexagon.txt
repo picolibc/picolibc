@@ -57,6 +57,7 @@ needs_exe_wrapper = true
 link_spec = '--build-id=none'
 # sdata needs to be 64byte aligned for Hexagon
 sdata_alignment = '64'
+c_args_shared = ['-G0']
 default_ram_addr   = '0x00500000'
 default_ram_size   = '0x00800000'
 default_flash_addr   = '0x00100000'

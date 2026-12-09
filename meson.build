@@ -138,7 +138,6 @@ enable_tests = get_option('tests')
 enable_libdl = get_option('libdl')
 build_shared = get_option('shared-library')
 shared_lib_version = get_option('shared-library-version')
-use_pic = build_shared
 if get_option('tests-cdefs') == 'auto'
   enable_cdefs_tests = enable_tests
 else
@@ -914,6 +913,33 @@ else
               'lib_prefix': '',
             }
 endif
+
+# Library variants: every entry in targets is built once as a static archive
+# from non-PIC objects with the default small data model.  When shared libraries
+# are enabled it is also built as a shared object from PIC objects, using the
+# flags from the cross file's c_args_shared property (-G0 for Hexagon), so the
+# shared object never uses small data.
+shared_c_args = meson.get_external_property('c_args_shared', [])
+
+lib_variants = []
+foreach params : targets
+  lib_variants += {
+                    'name': params['name'],
+                    'dir': params['dir'],
+                    'c_args': params['c_args'],
+                    'lib_prefix': params['lib_prefix'],
+                    'pic': false,
+                  }
+  if build_shared
+    lib_variants += {
+                      'name': params['name'] + '_shared',
+                      'dir': params['dir'],
+                      'c_args': params['c_args'] + shared_c_args,
+                      'lib_prefix': params['lib_prefix'],
+                      'pic': true,
+                    }
+  endif
+endforeach
 
 default_target = {
               'name': 'default-target',
@@ -2071,11 +2097,15 @@ foreach params : targets
   target_c_args = params['c_args']
 
   libobjs = []
+  libobjs_shared = []
   libsrcs_target = libsrcs
 
   foreach libname : libnames
     if is_variable('lib_' + libname + target)
       libobjs += get_variable('lib_' + libname + target).extract_all_objects(recursive:true)
+    endif
+    if build_shared and is_variable('lib_' + libname + target + '_shared')
+      libobjs_shared += get_variable('lib_' + libname + target + '_shared').extract_all_objects(recursive:true)
     endif
     libsrcs_target += get_variable('src_' + libname + target, [])
   endforeach
@@ -2084,83 +2114,75 @@ foreach params : targets
 
   libc_name = 'c'
 
-  build_shared = get_option('shared-library')
+  shared_ver_kwargs = {}
   if build_shared and shared_lib_version != ''
     shared_ver_kwargs = {'version': shared_lib_version}
-  else
-    shared_ver_kwargs = {}
   endif
 
+  # The static archive is always built from non-PIC objects with the default
+  # small data model.  With shared libraries enabled, the shared object is built
+  # separately from PIC objects compiled with the shared variant's flags.
   if meson.version().version_compare('>=1.10')
+    local_lib_c_link_target = static_library(libc_name,
+                                        libsrcs_target,
+                                        build_subdir : target_dir,
+                                        install : really_install,
+                                        install_dir : instdir,
+                                        pic: false,
+                                        objects : libobjs,
+                                        include_directories: inc,
+                                        c_args: target_c_args + c_args)
     if build_shared
-      local_lib_c_target = both_libraries(libc_name,
-				          libsrcs_target,
+      local_lib_c_target = shared_library(libc_name,
+                                          libsrcs_target,
                                           build_subdir : target_dir,
-				          install : really_install,
-				          install_dir : instdir,
-				          pic: true,
-				          objects : libobjs,
-				          include_directories: inc,
-				          c_args: target_c_args + c_args,
-				          override_options: ['b_lundef=false'],
-				          link_args: runtime_lib,
-                                          kwargs: shared_ver_kwargs
-                                          )
+                                          install : really_install,
+                                          install_dir : instdir,
+                                          objects : libobjs_shared,
+                                          include_directories: inc,
+                                          c_args: target_c_args + c_args + shared_c_args,
+                                          override_options: ['b_lundef=false'],
+                                          link_args: runtime_lib,
+                                          kwargs: shared_ver_kwargs)
     else
-      local_lib_c_target = static_library(libc_name,
-				          libsrcs_target,
-                                          build_subdir : target_dir,
-				          install : really_install,
-				          install_dir : instdir,
-				          pic: false,
-				          objects : libobjs,
-				          include_directories: inc,
-				          c_args: target_c_args + c_args)
+      local_lib_c_target = local_lib_c_link_target
     endif
-
   else
     target_lib_prefix = params['lib_prefix']
 
+    local_lib_c_link_target = static_library(join_paths(target_dir, target_lib_prefix + libc_name),
+                                        libsrcs_target,
+                                        install : really_install,
+                                        install_dir : instdir,
+                                        pic: false,
+                                        objects : libobjs,
+                                        include_directories: inc,
+                                        c_args: target_c_args + c_args)
     if build_shared
-      local_lib_c_target = both_libraries(join_paths(target_dir, target_lib_prefix + libc_name),
-				          libsrcs_target,
-				          install : really_install,
-				          install_dir : instdir,
-				          pic: true,
-				          objects : libobjs,
-				          include_directories: inc,
-				          c_args: target_c_args + c_args,
-				          override_options: ['b_lundef=false'],
-				          link_args: runtime_lib,
+      local_lib_c_target = shared_library(join_paths(target_dir, target_lib_prefix + libc_name),
+                                          libsrcs_target,
+                                          install : really_install,
+                                          install_dir : instdir,
+                                          objects : libobjs_shared,
+                                          include_directories: inc,
+                                          c_args: target_c_args + c_args + shared_c_args,
+                                          override_options: ['b_lundef=false'],
+                                          link_args: runtime_lib,
                                           kwargs: shared_ver_kwargs)
     else
-      local_lib_c_target = static_library(join_paths(target_dir, target_lib_prefix + libc_name),
-				          libsrcs_target,
-				          install : really_install,
-				          install_dir : instdir,
-				          pic: false,
-				          objects : libobjs,
-				          include_directories: inc,
-				          c_args: target_c_args + c_args)
+      local_lib_c_target = local_lib_c_link_target
     endif
   endif
 
+  # Test sub-builds link lib_c_link<target>, the static archive, which is never
+  # PIC.  lib_c<target> is the shared library when shared libraries are enabled.
   set_variable('lib_c' + target, local_lib_c_target)
-
-  # For test linking, always use the static archive.  When build_shared=true,
-  # lib_c is a BothLibraries object whose full_path() returns libc.so, which
-  # cannot be linked with -static.  Store the static variant explicitly so
-  # all test sub-builds can use lib_c_link<target> without special-casing.
-  if build_shared
-    set_variable('lib_c_link' + target, local_lib_c_target.get_static_lib())
-  else
-    set_variable('lib_c_link' + target, local_lib_c_target)
-  endif
+  set_variable('lib_c_link' + target, local_lib_c_link_target)
 
   if check_duplicate_names
     custom_target('libc_duplicates' + target,
 		  build_by_default: true,
-		  input: local_lib_c_target,
+		  input: local_lib_c_link_target,
 		  output: 'libc_duplicates' + target,
 		  command: [duplicate_names, nm, '@INPUT@', '@OUTPUT@'],
 		  install: false)
