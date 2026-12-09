@@ -180,6 +180,13 @@ main(void)
     }
 
     errno = 0;
+    r = malloc((size_t)PTRDIFF_MAX + 1);
+    if (r || CHECK_ERRNO()) {
+        printf("malloc(PTRDIFF_MAX + 1) should have failed. got %p error %s\n", r, strerror(errno));
+        result = 1;
+    }
+
+    errno = 0;
     r = calloc(1, SIZE_MAX);
     //        printf("calloc(1, SIZE_MAX): %p\n", r);
     if (r || CHECK_ERRNO()) {
