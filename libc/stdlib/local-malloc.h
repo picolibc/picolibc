@@ -34,6 +34,7 @@
 #define _DEFAULT_SOURCE
 #include <assert.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
@@ -169,8 +170,11 @@ typedef struct malloc_chunk {
 /* Maximum chunk size */
 #define MALLOC_CHUNK_MAX __align_down(SIZE_MAX - MALLOC_HEAD_SIZE, MALLOC_CHUNK_ALIGN)
 
-/* Maximum allocation size */
-#define MALLOC_ALLOC_MAX (MALLOC_CHUNK_MAX - MALLOC_HEAD_SIZE)
+/* Maximum allocation size, at most PTRDIFF_MAX so that indexing an object can't overflow */
+#define MALLOC_ALLOC_MAX                                       \
+    ((size_t)PTRDIFF_MAX < MALLOC_CHUNK_MAX - MALLOC_HEAD_SIZE \
+         ? (size_t)PTRDIFF_MAX                                 \
+         : MALLOC_CHUNK_MAX - MALLOC_HEAD_SIZE)
 
 static inline size_t *
 _size_ref(chunk_t *chunk)
