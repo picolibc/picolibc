@@ -106,6 +106,14 @@ case "$cpu" in
         ;;
     hs6x|fpud)
         qemu=qemu-system-arc64
+        # qemu 7.0 mpyd and mpydu truncate their 64-bit source
+        # registers, which breaks optimized fixed-point libm code
+        case "$(basename "$elf" .elf)" in
+            test-math-bessel|test-math-error_gamma|math_test)
+                echo "qemu arc64 mpyd/mpydu clobber their sources"
+                exit 77
+                ;;
+        esac
         ;;
     arc700|arc600|nps400)
         echo "unsupported cpu $cpu"
