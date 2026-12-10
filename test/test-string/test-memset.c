@@ -229,9 +229,10 @@ main(void)
     int    nstart;
     int    ret = 0;
 
+    init_crc();
+
     ret |= test_edges() != 0;
 
-    init_crc();
     for (nend = 0; nend < NEND; nend++) {
         end = randrange(MAX_BUF + 1);
         for (nstart = 0; nstart < NSTART; nstart++) {
