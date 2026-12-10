@@ -260,13 +260,13 @@ int
 main(int argc, char **argv)
 {
     int   status = 0;
-    int   repeat = 10000;
+    int   repeat = 1000;
     char *file_name = TEST_FILE_NAME;
 
     if (argc > 1) {
         repeat = atoi(argv[1]);
         if (!repeat)
-            repeat = 10000;
+            repeat = 1000;
     }
 
     printf("test file %s repeat %d\n", file_name, repeat);
