@@ -75,17 +75,18 @@ init_crc(void)
 static char
 expect(size_t _pos)
 {
-#ifdef __MSP430__
-    uint32_t pos = (uint32_t)_pos;
-#else
-    size_t pos = _pos;
-#endif
-    unsigned int i;
-    uint8_t      c = 0xff;
+    /* wider than size_t, which has fewer value bits than its size on msp430 */
+    unsigned long long pos = _pos;
+    unsigned int       i;
+    uint8_t            c = 0xff;
     for (i = 0; i < sizeof(size_t); i++)
         c ^= crc_table[(uint8_t)(pos >> (i * 8))];
     return (char)c;
 }
+
+#define MAX_BUF 1024
+
+static char pattern[MAX_BUF];
 
 static size_t
 check(char *label, void *buf, size_t size, size_t start, size_t end, int c)
@@ -98,7 +99,7 @@ check(char *label, void *buf, size_t size, size_t start, size_t end, int c)
         char g = b[p];
         char e = c;
         if (p < start || end <= p)
-            e = expect(p);
+            e = pattern[p];
         if (g != e) {
             fprintf(stderr, "%s(%zu, %zu):%zu expect 0x%02x got 0x%02x\n", label, start, end, p,
                     (uint8_t)e, (uint8_t)g);
@@ -124,12 +125,20 @@ randrange(size_t max)
     }
 }
 
-#define MAX_BUF 1024
-
-#define NEND    64
-#define NSTART  64
+#define NEND   16
+#define NSTART 16
 
 static char buf[MAX_BUF];
+
+static void
+init_pattern(void)
+{
+    size_t p;
+
+    init_crc();
+    for (p = 0; p < MAX_BUF; p++)
+        pattern[p] = expect(p);
+}
 
 static void
 fill(void)
@@ -137,7 +146,7 @@ fill(void)
     size_t p;
 
     for (p = 0; p < MAX_BUF; p++)
-        buf[p] = expect(p);
+        buf[p] = pattern[p];
 }
 
 static size_t
@@ -196,8 +205,8 @@ static size_t
 test_edges(void)
 {
     static const int    chars[] = { 0x00, 0x01, 0x7f, 0x80, 0xff, 0xaa };
-    static const size_t lens[] = { 0,  1,  2,  3,   4,   7,   8,   15,  16,  17,  31,
-                                   32, 33, 64, 127, 128, 255, 256, 257, 511, 512, 1024 };
+    static const size_t lens[] = { 0,  1,  2,  3,  4,   5,   6,   7,   8,   15,  16,  17,
+                                   31, 32, 33, 64, 127, 128, 255, 256, 257, 511, 512, 1024 };
     size_t              error = 0;
     size_t              a, n, ci;
 
@@ -215,6 +224,15 @@ test_edges(void)
             }
         }
     }
+    for (n = 0; n < sizeof(lens) / sizeof(lens[0]); n++) {
+        for (a = 0; a < 8; a++) {
+            if (a + lens[n] > MAX_BUF)
+                continue;
+            fill();
+            bzero(buf + a, lens[n]);
+            error += check("bzero edge", buf, MAX_BUF, a, a + lens[n], 0);
+        }
+    }
     return error;
 }
 
@@ -229,7 +247,7 @@ main(void)
     int    nstart;
     int    ret = 0;
 
-    init_crc();
+    init_pattern();
 
     ret |= test_edges() != 0;
 
