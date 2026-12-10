@@ -35,15 +35,6 @@
 
 int prec = 2048;
 
-/*
- * Output is collected here and printed by vectors_end, which the
- * Makefile runs after each generator, so that special vectors can
- * follow the regular ones
- */
-file vectors_stdout = stdout;
-file vectors_out = File::string_write();
-stdout = vectors_out;
-
 int arg_prec;
 
 exception nan();
@@ -567,15 +558,15 @@ conv_t[] real_convs = {
 
 const int nformat = dim(real_convs);
 
-void
-print_one_real(real x, int i)
+/* x in format i, as C */
+string
+real_text(real x, int i)
 {
 	if (abs(x) > real_convs[i].max)
-		printf("%sINFINITY", x>0 ? "" : "-");
-	else if (abs(x) < real_convs[i].min_denorm)
-		printf("%s%s(0.0)", x>=0 ? "" : "-", real_convs[i].macro);
-	else
-		printf("%s(%a)", real_convs[i].macro, x);
+		return sprintf("%sINFINITY", x>0 ? "" : "-");
+	if (abs(x) < real_convs[i].min_denorm)
+		return sprintf("%s%s(0.0)", x>=0 ? "" : "-", real_convs[i].macro);
+	return sprintf("%s(%a)", real_convs[i].macro, x);
 }
 
 /* NaN arguments, which reals can't hold, are huge values printed as NAN */
@@ -596,15 +587,14 @@ is_snan(real x)
 	return abs(x) >= snan_arg;
 }
 
-void
-print_one_arg(real x, int i)
+string
+arg_text(real x, int i)
 {
 	if (is_snan(x))
-		printf("%s%s(__builtin_nans)(\"\")", x > 0 ? "" : "-", real_convs[i].macro);
-	else if (is_nan(x))
-		printf("%sNAN", x > 0 ? "" : "-");
-	else
-		print_one_real(x, i);
+		return sprintf("%s%s(__builtin_nans)(\"\")", x > 0 ? "" : "-", real_convs[i].macro);
+	if (is_nan(x))
+		return sprintf("%sNAN", x > 0 ? "" : "-");
+	return real_text(x, i);
 }
 
 /* Zeros, infinities, NaNs and the limits of each format */
@@ -624,27 +614,24 @@ edge_values()
 			real_convs[i].max,
 		};
 		for (int j = 0; j < dim(lim); j++)
-			v[dim(v)] = lim[j];
+			append(&v, lim[j]);
 	}
 	int n = dim(v);
 	for (int j = 0; j < n; j++)
-		v[dim(v)] = -v[j];
+		append(&v, -v[j]);
 	return v;
 }
 
-void
-print_one_result(result_t y, int i)
+string
+result_text(result_t y, int i)
 {
 	union switch (y) {
 	case r r:
-		print_one_real(r, i);
-		break;
+		return real_text(r, i);
 	case i i:
-		printf("%sINFINITY", i?"-":"");
-		break;
+		return sprintf("%sINFINITY", i?"-":"");
 	case n:
-		printf("NAN");
-		break;
+		return "NAN";
 	}
 }
 
@@ -663,7 +650,7 @@ const int RZ = 3;
 bool vector_modes = false;
 int current_mode = RN;
 
-/* v rounded to format i in mode m; zeros and infinities as print_one_result shows them */
+/* v rounded to format i in mode m; zeros and infinities as result_text shows them */
 real
 round_mode(real v, int i, int m)
 {
@@ -694,65 +681,6 @@ round_mode(real v, int i, int m)
 
 result_t[nformat] mode_ru, mode_rd, mode_rz;
 
-/* The results in the other modes, after the round-to-nearest .y */
-void
-print_modes()
-{
-	if (!vector_modes)
-		return;
-	string[*] names = { "ru", "rd", "rz" };
-	(result_t[nformat])[*] results = { mode_ru, mode_rd, mode_rz };
-	for (int m = 0; m < 3; m++) {
-		printf(", .%s = REAL(", names[m]);
-		for (int i = 0; i < nformat; i++) {
-			if (i > 0)
-				printf(", ");
-			print_one_result(results[m][i], i);
-		}
-		printf(")");
-	}
-}
-
-void
-print_real(real[nformat] x, result_t[nformat] y)
-{
-	printf("{ .x = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x[i], i);
-	}
-	printf("), .y = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_result(y[i], i);
-	}
-	printf(")");
-	print_modes();
-	printf(" },\n");
-}
-
-void
-print_real(real[nformat] x, result_t[nformat] y)
-{
-	printf("{ .x = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x[i], i);
-	}
-	printf("), .y = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_result(y[i], i);
-	}
-	printf(")");
-	print_modes();
-	printf(" },\n");
-}
-
 /* C has no negative literals, so the most negative long long needs an expression */
 string
 int_string(int n)
@@ -762,25 +690,165 @@ int_string(int n)
 	return sprintf("%d", n);
 }
 
-void
-print_int_real(int x1, real[nformat] x2, result_t[nformat] y)
+/*
+ * Vectors are collected as rows and printed by vectors_end, which the
+ * Makefile runs after each generator, so that special vectors can
+ * follow the regular ones. A row is a list of fields, each an argument
+ * or an expected result, with its C text in each format inside
+ * macro(...), or a single text when macro is ""
+ */
+typedef struct {
+	string		name;
+	bool		result;
+	string		macro;
+	string[*]	text;
+} field_t;
+
+field_t
+field(string name, bool result, string macro, string[*] text)
 {
-	printf("{ .x1 = %s,", int_string(x1));
-	printf(" .x2 = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x2[i], i);
+	return (field_t) { .name = name, .result = result, .macro = macro, .text = text };
+}
+
+string
+field_string(field_t f)
+{
+	string label = "." + f.name + " = ";
+	if (f.macro == "")
+		return label + f.text[0];
+	return label + f.macro + "(" + String::join(f.text, ", ") + ")";
+}
+
+field_t
+text_field(string name, bool result, string text)
+{
+	return field(name, result, "", (string[*]) { text });
+}
+
+field_t
+int_field(string name, int n)
+{
+	return text_field(name, false, int_string(n));
+}
+
+field_t
+arg_field(string name, real[nformat] x)
+{
+	return field(name, false, "REAL", (string[nformat]) { [i] = arg_text(x[i], i) });
+}
+
+field_t
+result_field(string name, result_t[nformat] y)
+{
+	return field(name, true, "REAL", (string[nformat]) { [i] = result_text(y[i], i) });
+}
+
+/* the C constant v (a number, [-]INFINITY, [-]NAN or [-]sNAN) in each format */
+field_t
+const_field(string name, bool result, string v)
+{
+	string text(int i) {
+		switch (v) {
+		case "sNAN":
+			return sprintf("%s(__builtin_nans)(\"\")", real_convs[i].macro);
+		case "-sNAN":
+			return sprintf("-%s(__builtin_nans)(\"\")", real_convs[i].macro);
+		case "NAN":
+		case "-NAN":
+		case "INFINITY":
+		case "-INFINITY":
+			return sprintf("%s(%s)", real_convs[i].print, v);
+		default:
+			return sprintf("%s(%s)", real_convs[i].macro, v);
+		}
 	}
-	printf("), .y = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_result(y[i], i);
+	return field(name, result, "REAL", (string[nformat]) { [i] = text(i) });
+}
+
+/*
+ * Rows sit inside the #if blocks open when they were added. Each
+ * push_cond opens a new block, even with the same condition as the
+ * last one
+ */
+typedef struct {
+	int	id;
+	string	open, close;		/* the #if and #endif lines */
+	bool	other;			/* in the #else part */
+} cond_t;
+
+cond_t[...] cond_stack = {};
+int cond_ids = 0;
+
+cond_t
+new_cond(string open, string close)
+{
+	return (cond_t) { .id = cond_ids++, .open = open, .close = close, .other = false };
+}
+
+void
+push_directive(string open, string close)
+{
+	append(&cond_stack, new_cond(open, close));
+}
+
+void
+push_cond(string c)
+{
+	push_directive("#if " + c, "#endif");
+}
+
+void
+else_cond()
+{
+	cond_stack[dim(cond_stack) - 1].other = true;
+}
+
+void
+pop_cond()
+{
+	pop(&cond_stack);
+}
+
+typedef struct {
+	field_t[*]	fields;
+	cond_t[*]	conds;
+	string		sep, end;	/* between fields, and after the last */
+} row_t;
+
+row_t
+new_row(field_t[*] fields, string sep, string end)
+{
+	return (row_t) { .fields = fields, .conds = cond_stack, .sep = sep, .end = end };
+}
+
+row_t[...] vector_rows = {};
+
+/* add a row with unusual spacing */
+void
+add_row_as(field_t[*] fields, string sep, string end)
+{
+	append(&vector_rows, new_row(fields, sep, end));
+}
+
+void
+add_row(field_t[*] fields)
+{
+	add_row_as(fields, ", ", " },\n");
+}
+
+/* args, results y and, with vector_modes, the results in the other modes */
+void
+add_vector(field_t[*] args, result_t[nformat] y)
+{
+	field_t[...] f = {};
+	f += args;
+	append(&f, result_field("y", y));
+	if (vector_modes) {
+		append(&f, result_field("ru", mode_ru));
+		append(&f, result_field("rd", mode_rd));
+		append(&f, result_field("rz", mode_rz));
 	}
-	printf(")");
-	print_modes();
-	printf(" },\n");
+	add_row(f);
 }
 
 /*
@@ -846,17 +914,33 @@ compute_results(int i, real() g)
 	return compute_result(i, RN, g);
 }
 
+/*
+ * A vector for f at the arguments args, named names, which are ints
+ * where is_int is set and are converted to each format otherwise
+ */
 void
-compute_real_one(real x, real(real) f)
+compute_vector(string[*] names, bool[*] is_int, poly[*] args, poly f)
 {
-	real[nformat]	xp;
+	int n = dim(args);
+	(real[nformat])[n] xp;
 	result_t[nformat] yp;
 	for (int i = 0; i < nformat; i++) {
 		current_conversion = i;
-		xp[i] = arg_conv(x, i);
-		yp[i] = compute_results(i, real func() { return f(imprecise(xp[i], prec)); });
+		for (int k = 0; k < n; k++)
+			if (!is_int[k])
+				xp[k][i] = arg_conv(args[k], i);
+		yp[i] = compute_results(i, real func() {
+				return f((poly[n]) { [k] = is_int[k] ? args[k] : imprecise(xp[k][i], prec) } ...);
+			});
 	}
-	print_real(xp, yp);
+	add_vector((field_t[n]) { [k] = is_int[k] ? int_field(names[k], args[k])
+						  : arg_field(names[k], xp[k]) }, yp);
+}
+
+void
+compute_real_one(real x, real(real) f)
+{
+	compute_vector((string[*]) { "x" }, (bool[*]) { false }, (poly[*]) { x }, f);
 }
 
 bool
@@ -900,134 +984,26 @@ in_format(real x)
 void
 compute_int_real(int x1, real x2, real(int, real) f)
 {
-	real[nformat]	x1p, x2p;
-	result_t[nformat] yp;
-	for (int i = 0; i < nformat; i++) {
-		current_conversion = i;
-		x2p[i] = arg_conv(x2, i);
-		yp[i] = compute_results(i, real func() { return f(x1, imprecise(x2p[i], prec)); });
-	}
-	print_int_real(x1, x2p, yp);
-}
-
-void
-print_real_int(real[nformat] x1, int x2, result_t[nformat] y)
-{
-	printf("{ .x1 = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x1[i], i);
-	}
-	printf("), .x2 = %s, .y = REAL(", int_string(x2));
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_result(y[i], i);
-	}
-	printf(")");
-	print_modes();
-	printf(" },\n");
+	compute_vector((string[*]) { "x1", "x2" }, (bool[*]) { true, false }, (poly[*]) { x1, x2 }, f);
 }
 
 void
 compute_real_int(real x1, int x2, real(real, int) f)
 {
-	real[nformat]	x1p, x2p;
-	result_t[nformat] yp;
-	for (int i = 0; i < nformat; i++) {
-		current_conversion = i;
-		x1p[i] = arg_conv(x1, i);
-		yp[i] = compute_results(i, real func() { return f(imprecise(x1p[i], prec), x2); });
-	}
-	print_real_int(x1p, x2, yp);
-}
-
-void
-print_real_real(real[nformat] x1, real[nformat] x2, result_t[nformat] y)
-{
-	printf("{ .x1 = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x1[i], i);
-	}
-	printf("), .x2 = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x2[i], i);
-	}
-	printf("), .y = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_result(y[i], i);
-	}
-	printf(")");
-	print_modes();
-	printf(" },\n");
+	compute_vector((string[*]) { "x1", "x2" }, (bool[*]) { false, true }, (poly[*]) { x1, x2 }, f);
 }
 
 void
 compute_real_real(real x1, real x2, real(real, real) f)
 {
-	real[nformat]	x1p, x2p;
-	result_t[nformat] yp;
-	for (int i = 0; i < nformat; i++) {
-		current_conversion = i;
-		x1p[i] = arg_conv(x1, i);
-		x2p[i] = arg_conv(x2, i);
-		yp[i] = compute_results(i, real func() { return f(imprecise(x1p[i], prec), imprecise(x2p[i], prec)); });
-	}
-	print_real_real(x1p, x2p, yp);
-}
-
-void
-print_real_real_real(real[nformat] x1, real[nformat] x2, real[nformat] x3, result_t[nformat] y)
-{
-	printf("{ .x1 = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x1[i], i);
-	}
-	printf("), .x2 = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x2[i], i);
-	}
-	printf("), .x3 = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_arg(x3[i], i);
-	}
-	printf("), .y = REAL(");
-	for (int i = 0; i < nformat; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_result(y[i], i);
-	}
-	printf(")");
-	print_modes();
-	printf(" },\n");
+	compute_vector((string[*]) { "x1", "x2" }, (bool[*]) { false, false }, (poly[*]) { x1, x2 }, f);
 }
 
 void
 compute_real_real_real(real x1, real x2, real x3, real(real, real, real) f)
 {
-	real[nformat]	x1p, x2p, x3p;
-	result_t[nformat] yp;
-	for (int i = 0; i < nformat; i++) {
-		current_conversion = i;
-		x1p[i] = arg_conv(x1, i);
-		x2p[i] = arg_conv(x2, i);
-		x3p[i] = arg_conv(x3, i);
-		yp[i] = compute_results(i, real func() { return f(imprecise(x1p[i], prec), imprecise(x2p[i], prec), imprecise(x3p[i], prec)); });
-	}
-	print_real_real_real(x1p, x2p, x3p, yp);
+	compute_vector((string[*]) { "x1", "x2", "x3" }, (bool[*]) { false, false, false },
+		       (poly[*]) { x1, x2, x3 }, f);
 }
 
 /*
@@ -1100,7 +1076,7 @@ sweep_pairs(real lo, real hi, real ratio, real(real, real) f)
 {
 	real[...] v = {};
 	for (real x = lo; x <= hi; x *= ratio)
-		v[dim(v)] = imprecise(x, prec);
+		append(&v, imprecise(x, prec));
 	int n = dim(v);
 	for (int i = 0; i < n; i++) {
 		for (int j = 0; j < n; j++) {
@@ -1164,14 +1140,9 @@ split_values()
 		};
 		for (int j = 0; j < dim(b); j++) {
 			real[*] c = { b[j], real_convs[i].conv(b[j] * m) };
-			for (int k = 0; k < dim(c); k++) {
-				bool dup = false;
-				for (int l = 0; l < dim(v); l++)
-					if (v[l] == c[k])
-						dup = true;
-				if (!dup)
-					v[dim(v)] = c[k];
-			}
+			for (int k = 0; k < dim(c); k++)
+				if (!contains(v, c[k]))
+					append(&v, c[k]);
 		}
 	}
 	return v;
@@ -1283,7 +1254,7 @@ const int F_ANY = 32;			/* the result value isn't checked */
 const real max_arg = 0x1p150000;
 const real min_arg = 0x1p-150000;
 
-string[...] special_rows = {};
+row_t[...] special_rows = {};
 
 string
 bits_string(int v, string[*] names, string none)
@@ -1295,15 +1266,16 @@ bits_string(int v, string[*] names, string none)
 	return s == "" ? none : s;
 }
 
-string
+field_t[*]
 special_fields(int exc, int err, int flags)
 {
-	return sprintf(", .exc = %s, .err = %s, .flags = %s",
-		       bits_string(exc, (string[*]) { "FE_INVALID", "FE_DIVBYZERO", "FE_OVERFLOW",
-						     "FE_UNDERFLOW", "FE_INEXACT" }, "0"),
-		       bits_string(err, (string[*]) { "EDOM", "ERANGE" }, "0"),
-		       bits_string(flags, (string[*]) { "F_ZEROSIGN", "F_INEXACT", "F_UFLOW_ERRNO",
-						       "F_DENORM", "F_QNAN", "F_ANY" }, "0"));
+	return (field_t[*]) {
+		text_field("exc", true, bits_string(exc, (string[*]) { "FE_INVALID", "FE_DIVBYZERO", "FE_OVERFLOW",
+									"FE_UNDERFLOW", "FE_INEXACT" }, "0")),
+		text_field("err", true, bits_string(err, (string[*]) { "EDOM", "ERANGE" }, "0")),
+		text_field("flags", true, bits_string(flags, (string[*]) { "F_ZEROSIGN", "F_INEXACT", "F_UFLOW_ERRNO",
+									  "F_DENORM", "F_QNAN", "F_ANY" }, "0")),
+	};
 }
 
 /*
@@ -1401,18 +1373,6 @@ special_long(void() f)
 	special_int(64, "__SIZEOF_LONG__ == 8", f);
 }
 
-/* Capture what f prints */
-string
-capture(void() f)
-{
-	file save = stdout;
-	file s = File::string_write();
-	stdout = s;
-	f();
-	stdout = save;
-	return File::string_string(s);
-}
-
 /* x, or x(i) for a value that depends on the format */
 real
 special_value(poly x, int i)
@@ -1447,43 +1407,35 @@ special_result(poly y, int i)
 }
 
 /*
- * REAL(...) for an argument, or a result when 'result' is set. A
- * string is a C expression for every format
+ * An argument, or a result when 'result' is set. A string is a C
+ * expression for every format
  */
-string
-special_real(poly x, bool result)
+field_t
+special_field(string name, poly x, bool result)
 {
-	return capture(void func() {
-			printf("REAL(");
-			for (int i = 0; i < nformat; i++) {
-				if (i > 0)
-					printf(", ");
-				if (is_string(x)) {
-					printf("%s", x);
-					continue;
-				}
-				real v = special_value(x, i);
-				if (result && !is_snan(v))
-					print_one_result(special_result(x, i), i);
-				else
-					print_one_arg(special_arg(x, i), i);
-			}
-			printf(")");
-		});
+	string text(int i) {
+		if (is_string(x))
+			return x;
+		real v = special_value(x, i);
+		if (result && !is_snan(v))
+			return result_text(special_result(x, i), i);
+		return arg_text(special_arg(x, i), i);
+	}
+	return field(name, result, "REAL", (string[nformat]) { [i] = text(i) });
 }
 
 /*
  * The result in rounding mode m: y is the exact result, or an array
  * of the results in each mode
  */
-string
-special_mode_result(poly y, int m)
+field_t
+special_mode_field(string name, poly y, int m)
 {
 	if (is_array(y))
-		return special_real(y[m], true);
+		return special_field(name, y[m], true);
 	if (m == RN || is_string(y))
-		return special_real(y, true);
-	return special_real(real func(int i) {
+		return special_field(name, y, true);
+	return special_field(name, real func(int i) {
 			real v = special_value(y, i);
 			if (abs(v) == max_arg)
 				v = copysign(real_convs[i].max, v);
@@ -1501,32 +1453,32 @@ special_mode_result(poly y, int m)
 void
 special_vector(string[*] names, bool[*] is_int, poly[*] args, poly y, int exc, int err, int flags)
 {
-	string row = "{ ";
+	field_t[...] f = {};
 	for (int k = 0; k < dim(args); k++) {
-		row += "." + names[k] + " = ";
-		if (is_int[k]) {
-			if (is_string(args[k]))
-				row += args[k];
-			else
-				row += int_string(args[k]);
-		} else {
+		if (!is_int[k]) {
 			real v = special_value(args[k], 0);
 			if (is_nan(v) && !is_snan(v))
 				flags |= F_QNAN;
-			row += special_real(args[k], false);
+			append(&f, special_field(names[k], args[k], false));
+		} else if (is_string(args[k])) {
+			append(&f, text_field(names[k], false, args[k]));
+		} else {
+			append(&f, int_field(names[k], args[k]));
 		}
-		row += ", ";
 	}
-	row += ".y = " + special_mode_result(y, RN);
+	append(&f, special_mode_field("y", y, RN));
 	if (vector_modes) {
-		row += ", .ru = " + special_mode_result(y, RU);
-		row += ", .rd = " + special_mode_result(y, RD);
-		row += ", .rz = " + special_mode_result(y, RZ);
+		append(&f, special_mode_field("ru", y, RU));
+		append(&f, special_mode_field("rd", y, RD));
+		append(&f, special_mode_field("rz", y, RZ));
 	}
-	row += special_fields(exc, err, flags) + " },\n";
+	f += special_fields(exc, err, flags);
+	/* each row in its own #if */
 	if (special_cond != "")
-		row = "#if " + special_cond + "\n" + row + "#endif\n";
-	special_rows[dim(special_rows)] = row;
+		push_cond(special_cond);
+	append(&special_rows, new_row(f, ", ", " },\n"));
+	if (special_cond != "")
+		pop_cond();
 }
 
 /* f(x) = y, raising exc and setting errno to err */
@@ -1617,54 +1569,62 @@ neg_arg(poly x)
  */
 const int vec_part_rows = 500;
 
-bool
-starts_with(string l, string p)
+string
+row_string(row_t r)
 {
-	int i = 0;
-	while (i < String::length(l) && l[i] == ' ')
-		i++;
-	return String::length(l) - i >= String::length(p) &&
-		String::substr(l, i, String::length(p)) == p;
+	return "{ " + String::join(map(field_string, r.fields), r.sep) + r.end;
 }
 
-string
-split_rows(string body)
+/*
+ * Print rows inside the #if blocks they were added in. With split,
+ * long lists are split every vec_part_rows rows, outside any #if
+ */
+void
+print_rows(row_t[*] rows, bool split)
 {
-	string[*] lines = String::split(body, "\n");
-	string out = "";
-	int rows = 0, part = 0, depth = 0;
-	for (int i = 0; i < dim(lines); i++) {
-		string l = lines[i];
-		bool is_row = starts_with(l, "{");
-		bool is_if = String::index(l, "#if") == 0;
-		if (depth == 0 && (is_row || is_if) && rows >= (part + 1) * vec_part_rows)
-			out += sprintf("#define TEST_VEC_PART %d\n#include \"test-vec-split.h\"\n", ++part);
-		if (is_row)
-			rows++;
-		if (is_if)
-			depth++;
-		if (String::index(l, "#endif") == 0)
-			depth--;
-		out += l;
-		if (i < dim(lines) - 1)
-			out += "\n";
+	cond_t[*] open = {};
+	int part = 0;
+	for (int r = 0; r < dim(rows); r++) {
+		cond_t[*] want = rows[r].conds;
+		/* blocks both rows are in */
+		int same = 0;
+		while (same < dim(open) && same < dim(want) &&
+		       open[same].id == want[same].id && open[same].other == want[same].other)
+			same++;
+		/* the next block is the #else part of an open one */
+		bool other = same < dim(open) && same < dim(want) && open[same].id == want[same].id;
+		for (int c = dim(open) - 1; c >= same + (other ? 1 : 0); c--)
+			printf("%s\n", open[c].close);
+		if (other) {
+			printf("#else\n");
+			same++;
+		} else if (split && same == 0 && r >= (part + 1) * vec_part_rows) {
+			printf("#define TEST_VEC_PART %d\n#include \"test-vec-split.h\"\n", ++part);
+		}
+		for (int c = same; c < dim(want); c++) {
+			printf("%s\n", want[c].open);
+			if (want[c].other)
+				printf("#else\n");
+		}
+		open = want;
+		printf("%s", row_string(rows[r]));
 	}
+	for (int c = dim(open) - 1; c >= 0; c--)
+		printf("%s\n", open[c].close);
 	if (part > 0)
-		out += sprintf("#define TEST_VEC_PARTS %d\n", part + 1);
-	return out;
+		printf("#define TEST_VEC_PARTS %d\n", part + 1);
 }
 
 void
 vectors_end()
 {
-	stdout = vectors_stdout;
-	string body = split_rows(File::string_string(vectors_out));
 	if (dim(special_rows) == 0) {
-		printf("%s", body);
+		print_rows(vector_rows, true);
 		return;
 	}
-	printf("#ifndef TEST_SPECIAL\n%s#define TEST_HAS_SPECIAL\n#else\n", body);
-	for (int i = 0; i < dim(special_rows); i++)
-		printf("%s", special_rows[i]);
+	printf("#ifndef TEST_SPECIAL\n");
+	print_rows(vector_rows, true);
+	printf("#define TEST_HAS_SPECIAL\n#else\n");
+	print_rows(special_rows, false);
 	printf("#endif\n");
 }

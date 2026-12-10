@@ -112,45 +112,35 @@ complex [](complex) complex_convs = { complex32, complex64, complex80, complex80
 
 const int ncomplex = dim(complex_convs);
 
-void
-print_one_complex(complex z, int i)
+string
+complex_text(complex z, int i)
 {
-	print_one_real(creal(z), i);
-	printf(", ");
-	print_one_real(cimag(z), i);
+	return real_text(creal(z), i) + ", " + real_text(cimag(z), i);
 }
 
-void
-print_one_complex_result(complex_result_t z, int i)
+string
+complex_result_text(complex_result_t z, int i)
 {
 	union switch (z) {
 	case c c:
-		print_one_complex(c, i);
-		break;
+		return complex_text(c, i);
 	case i:
-		printf("INFINITY, INFINITY");
-		break;
+		return "INFINITY, INFINITY";
 	case n:
-		printf("NAN, NAN");
-		break;
+		return "NAN, NAN";
 	}
 }
-void
-print_complex(complex[ncomplex] x, complex_result_t[ncomplex] y)
+
+field_t
+complex_field(string name, complex[ncomplex] z)
 {
-	printf("{ .x = COMPLEX(");
-	for (int i = 0; i < ncomplex; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_complex(x[i], i);
-	}
-	printf("), .y = COMPLEX(");
-	for (int i = 0; i < ncomplex; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_complex_result(y[i], i);
-	}
-	printf(") },\n");
+	return field(name, false, "COMPLEX", (string[ncomplex]) { [i] = complex_text(z[i], i) });
+}
+
+field_t
+complex_result_field(string name, complex_result_t[ncomplex] y)
+{
+	return field(name, true, "COMPLEX", (string[ncomplex]) { [i] = complex_result_text(y[i], i) });
 }
 
 /*
@@ -199,31 +189,7 @@ compute_complex_one(complex x, complex(complex) f)
 			yp[i] = complex_nan;
 		}
 	}
-	print_complex(xp, yp);
-}
-
-void
-print_complex_complex(complex[ncomplex] x1, complex[ncomplex] x2, complex_result_t[ncomplex] y)
-{
-	printf("{ .x1 = COMPLEX(");
-	for (int i = 0; i < ncomplex; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_complex(x1[i], i);
-	}
-	printf("), .x2 = COMPLEX(");
-	for (int i = 0; i < ncomplex; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_complex(x2[i], i);
-	}
-	printf("), .y = COMPLEX(");
-	for (int i = 0; i < ncomplex; i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_complex_result(y[i], i);
-	}
-	printf(") },\n");
+	add_row((field_t[*]) { complex_field("x", xp), complex_result_field("y", yp) });
 }
 
 void
@@ -252,7 +218,8 @@ compute_complex_complex(complex x1, complex x2, complex(complex, complex) f)
 			yp[i] = complex_nan;
 		}
 	}
-	print_complex_complex(x1p, x2p, yp);
+	add_row((field_t[*]) { complex_field("x1", x1p), complex_field("x2", x2p),
+				  complex_result_field("y", yp) });
 }
 
 /* complex arguments with a split value in either part, see split_values */

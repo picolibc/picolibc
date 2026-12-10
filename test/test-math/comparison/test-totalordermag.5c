@@ -33,6 +33,8 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+load "../common/test-float.5c"
+
 string[] values = {
 	"0.0",
 	"0x1p-10",
@@ -43,45 +45,15 @@ string[] values = {
 	"NAN",
 };
 
-struct {
-	string	fn;
-	string	p;
-}[] convs = {
-	{ .fn = "FN32", .p = "P32" },
-	{ .fn = "FN64", .p = "P64" },
-	{ .fn = "FN80", .p = "P80" },
-	{ .fn = "FN80M", .p = "P80" },
-	{ .fn = "FN128", .p = "P128" },
-};
-
+/* totalorder(x1, x2) = y; these tables have two spaces after each comma */
 void
-print_value(string v)
+order_row(string x1, string x2, bool y)
 {
-	printf("REAL(");
-	for (int i = 0; i < dim(convs); i++) {
-		if (i > 0)
-			printf(", ");
-		switch (v) {
-		case "sNAN":
-			printf("%s(__builtin_nans)(\"\")", convs[i].fn);
-			break;
-		case "-sNAN":
-			printf("-%s(__builtin_nans)(\"\")", convs[i].fn);
-			break;
-		case "NAN":
-		case "INFINITY":
-			printf("%s(%s)", convs[i].p, v);
-			break;
-		case "-NAN":
-		case "-INFINITY":
-			printf("%s(%s)", convs[i].p, v);
-			break;
-		default:
-			printf("%s(%s)", convs[i].fn, v);
-			break;
-		}
-	}
-	printf("), ");
+	add_row_as((field_t[*]) {
+			const_field("x1", false, x1),
+			const_field("x2", false, x2),
+			text_field("y", true, y ? "1" : "0"),
+		}, ",  ", " },\n");
 }
 
 string[] signs = { "", "-" };
@@ -93,11 +65,7 @@ main()
 		for (int j = 0; j < dim(values); j++) {
 			for (int is = 0; is < dim(signs); is++) {
 				for (int js = 0; js < dim(signs); js++) {
-					printf("{ .x1 = ");
-					print_value(signs[is] + values[i]);
-					printf(" .x2 = ");
-					print_value(signs[js] + values[j]);
-					printf(" .y = %d },\n", i <= j ? 1 : 0);
+					order_row(signs[is] + values[i], signs[js] + values[j], i <= j);
 				}
 			}
 		}

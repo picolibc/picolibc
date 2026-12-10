@@ -53,10 +53,10 @@ fpclass(real x, int i)
 void
 classify(real x)
 {
-	printf("{ .x = %s, .y = REAL(", special_real(x, false));
-	for (int i = 0; i < nformat; i++)
-		printf("%s%s", i > 0 ? ", " : "", fpclass(arg_conv(x, i), i));
-	printf(") },\n");
+	add_row((field_t[*]) {
+			special_field("x", x, false),
+			field("y", true, "REAL", (string[nformat]) { [i] = fpclass(arg_conv(x, i), i) }),
+		});
 }
 
 /* Special cases, with the exceptions and errno they raise */

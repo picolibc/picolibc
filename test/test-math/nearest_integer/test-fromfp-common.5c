@@ -145,19 +145,6 @@ string[] rounding_modes = {
 };
 
 string
-result_string(result_t r)
-{
-	union switch (r) {
-	case r v:
-		return sprintf("%a", v);
-	case i i:
-		return sprintf("%sINFINITY", i?"-":"");
-	case n:
-		return  sprintf("NAN");
-	}
-}
-
-string
 exception_string(fromfp_ret_t r, bool imprecise)
 {
 	string ret = "0";
@@ -181,45 +168,22 @@ errno_string(fromfp_ret_t r, bool imprecise)
 		return "0";
 }
 
-void
-print_x(real x)
-{
-	printf(".x = REAL(");
-	for (int i = 0; i < dim(real_convs); i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_real(x, i);
-	}
-	printf(")");
-}
-
-void
-print_y(result_t y)
-{
-	printf(".y = REAL(");
-	for (int i = 0; i < dim(real_convs); i++) {
-		if (i > 0)
-			printf(", ");
-		print_one_result(y, i);
-	}
-	printf(")");
-}
-
 void do_one(real x, bool unsign, bool imprecise, string mode, int width)
 {
 	fromfp_ret_t r = fromfp(x, unsign, mode, width);
-	string y = result_string(r.v);
-	string e = exception_string(r, imprecise);
-	string er = errno_string(r, imprecise);
-	if (width != 0 && (width & 32767) == 0)
-		printf("#if UINT_MAX >= %d\n", width);
-	printf("{ ");
-	print_x(x);
-	printf(", ");
-	print_y(r.v);
-	printf(", .mode = %s, .width = %d, .except=%s, .err=%s },\n", mode, width, e, er);
-	if (width != 0 && (width & 32767) == 0)
-		printf("#endif\n");
+	bool wide = width != 0 && (width & 32767) == 0;
+	if (wide)
+		push_cond(sprintf("UINT_MAX >= %d", width));
+	add_row((field_t[*]) {
+			field("x", false, "REAL", (string[nformat]) { [i] = real_text(x, i) }),
+			result_field("y", (result_t[nformat]) { r.v ... }),
+			text_field("mode", false, mode),
+			int_field("width", width),
+			text_field("except", true, exception_string(r, imprecise)),
+			text_field("err", true, errno_string(r, imprecise)),
+		});
+	if (wide)
+		pop_cond();
 }
 
 int[] extra_widths = {
