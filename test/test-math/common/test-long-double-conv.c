@@ -37,76 +37,98 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdint.h>
+#include <string.h>
 #include "../../test-denorm.h"
 
 #ifdef _TEST_LONG_DOUBLE
 
-union double_long {
-    double d;
-    struct {
-        long          upper;
-        unsigned long lower;
-    } l;
-};
+/*
+ * Every exponent, both signs and these significands: zero, the lowest
+ * bit, bits around the low byte, the top bit (quiet NaN) and all ones
+ */
+static const uint32_t float_mants[] = { 0, 1, 0xff, 0x100, 0x101, 0x400000, 0x7fffff };
 
-union float_long {
-    float f;
-    long  l;
-};
-
-#ifdef __MSP430__
-#define STEP_I 8
-#define STEP_J 4
-#else
-#define STEP_I 1
-#define STEP_J 1
+#if __SIZEOF_DOUBLE__ == 8
+static const uint64_t double_mants[]
+    = { 0, 1, 0x7ff, 0x800, 0x801, 0x8000000000000ULL, 0xfffffffffffffULL };
 #endif
+
+static int
+check_double(double x)
+{
+    long double ld = (long double)x;
+    double      d;
+
+    if (fabsl(ld) > 1) {
+        ld /= 2;
+        ld *= 2;
+    } else {
+        ld *= 2;
+        ld /= 2;
+    }
+    d = (double)ld;
+    if (isnan(d) && isnan(x))
+        return 0;
+    if (d != x && !skip_denorm(x)) {
+        printf("convert double %a -> %La -> %a\n", x, ld, d);
+        return 1;
+    }
+    return 0;
+}
+
+static int
+check_float(float x)
+{
+    long double ld = (long double)x;
+    float       f = (float)ld;
+
+    if (isnan(f) && isnan(x))
+        return 0;
+    if (f != x && !skip_denorm(x)) {
+        printf("convert float %a -> %La -> %a\n", (double)x, ld, (double)f);
+        return 1;
+    }
+    return 0;
+}
 
 static int
 test_conv(void)
 {
-    union double_long dl;
-    long double       ld;
-    double            d;
-    union float_long  fl;
-    float             f;
-    long              i;
-    unsigned long     j, k;
-    int               ret = 0;
+    uint32_t e, s, m;
+    int      ret = 0;
 
-    for (i = 0; i <= 0xffff; i += STEP_I) {
-        for (j = 0; j < 0xf; j += STEP_J) {
-            for (k = 0; k < 0x2; k++) {
-                dl.l.upper = (unsigned long)i << 16;
-                dl.l.lower = (j << 28) | k;
-                ld = (long double)dl.d;
-                if (fabsl(ld) > 1) {
-                    ld /= 2;
-                    ld *= 2;
-                } else {
-                    ld *= 2;
-                    ld /= 2;
-                }
-                d = (double)ld;
-                if (isnan(d) && isnan(dl.d))
-                    ;
-                else if (d != dl.d && !skip_denorm(dl.d)) {
-                    printf("convert double %a -> %La -> %a\n", dl.d, ld, d);
-                    ret++;
-                }
+    for (e = 0; e <= 0xff; e++) {
+        for (s = 0; s < 2; s++) {
+            for (m = 0; m < sizeof(float_mants) / sizeof(float_mants[0]); m++) {
+                uint32_t bits = (s << 31) | (e << 23) | float_mants[m];
+                float    f;
 
-                fl.l = ((unsigned long)i << 16) | k;
-                ld = (long double)fl.f;
-                f = (float)ld;
-                if (isnan(f) && isnan(fl.f))
-                    ;
-                else if (f != fl.f) {
-                    printf("convert float %a -> %La -> %a\n", (double)fl.f, ld, (double)f);
-                    ret++;
-                }
+                memcpy(&f, &bits, sizeof(f));
+                ret += check_float(f);
+#if __SIZEOF_DOUBLE__ == 4
+                double d;
+
+                memcpy(&d, &bits, sizeof(d));
+                ret += check_double(d);
+#endif
             }
         }
     }
+
+#if __SIZEOF_DOUBLE__ == 8
+    for (e = 0; e <= 0x7ff; e++) {
+        for (s = 0; s < 2; s++) {
+            for (m = 0; m < sizeof(double_mants) / sizeof(double_mants[0]); m++) {
+                uint64_t bits = ((uint64_t)s << 63) | ((uint64_t)e << 52) | double_mants[m];
+                double   d;
+
+                memcpy(&d, &bits, sizeof(d));
+                ret += check_double(d);
+            }
+        }
+    }
+#endif
     return ret;
 }
 
