@@ -1319,6 +1319,10 @@ real int_max_one(int i) {
 }
 real int_min_one(int i) { return -2 ** (special_int_bits - 1) - 2 ** (int_mask_shift(i) + 1); }
 
+/* Results out of the integer type's range, as special_round_limits gives them */
+real int_out_max(int i) { return 2 ** special_int_bits; }
+real int_out_min(int i) { return -(2 ** special_int_bits); }
+
 /*
  * Values of each format on both sides of where rounding to nearest,
  * ties away from zero, leaves the range of the integer type. Steps
