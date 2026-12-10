@@ -149,7 +149,7 @@ main(void)
                 for (m = 1; m < n + MAX_DIFF; m++)
                     for (len = 0; len < MAX_LEN; len++)
                         for (zeros = 1; zeros < MAX_ZEROS; zeros++) {
-                            if (n - m > MAX_DIFF)
+                            if (n > m + MAX_DIFF)
                                 continue;
                             /* Make a copy of the source.  */
                             j = 'A';
