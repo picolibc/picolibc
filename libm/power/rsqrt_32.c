@@ -307,7 +307,7 @@ float sqrtf(float x)
             //sqrt(-0)=-0
             return u32_to_f32((uint32_t)1u<<31);
         } else {
-            if (isless(x < 0)) {
+            if (isless(x, 0)) {
                 __math_set_invalidf();
 #ifdef __MATH_ERRNO
                 errno = EDOM;
