@@ -114,6 +114,19 @@
 #define TEST_VEC_SPLIT_TABLES 0
 #endif
 
+/*
+ * Vector rows whose arguments in some formats repeat an earlier row
+ * of the table sit inside #if !TEST_DUP(...) naming those formats.
+ * Drivers set TEST_DUP_FORMAT to the format of each table they build
+ * from the vectors, so these rows stay out of it.
+ */
+#define DUP32       0x01
+#define DUP64       0x02
+#define DUP80       0x04
+#define DUP80M      0x08
+#define DUP128      0x10
+#define TEST_DUP(m) ((TEST_DUP_FORMAT & (m)) != 0)
+
 #define MY_ABS(x)                         \
     ({                                    \
         __typeof(x) __tmp__ = (x);        \

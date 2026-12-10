@@ -36,6 +36,8 @@
 load "test-narrow.5c"
 load "test-dmul-inc.5c"
 
+dup_untested = (string[*]) { "FN32", "FN64" };
+
 specials = (special_t[]) {
 	{ .x1 =  "0.0", .x2 =  "1.0", .y =  "0.0" },
 	{ .x1 = "-0.0", .x2 =  "1.0", .y = "-0.0" },

@@ -42,7 +42,9 @@ static TEST_CONST struct {
 } test_32_vec[] = {
 #define TEST_VEC                                                      test_32_vec
 #define COMPLEX(r32, i32, r64, i64, r80, i80, r80m, i80m, r128, i128) CMPLX32(r32, i32)
+#define TEST_DUP_FORMAT                                               DUP32
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef COMPLEX
 };
 #include "test-vec-parts.h"
@@ -90,7 +92,9 @@ static TEST_CONST struct {
 } test_64_vec[] = {
 #define TEST_VEC                                                      test_64_vec
 #define COMPLEX(r32, i32, r64, i64, r80, i80, r80m, i80m, r128, i128) CMPLX64(r64, i64)
+#define TEST_DUP_FORMAT                                               DUP64
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef COMPLEX
 };
 #include "test-vec-parts.h"
@@ -140,7 +144,9 @@ static TEST_CONST struct {
 #define TEST_VEC test_80_vec
 #define COMPLEX(r32, i32, r64, i64, r80, i80, r80m, i80m, r128, i128) \
     COMPLEX80(r80, i80, r80m, i80m)
+#define TEST_DUP_FORMAT REAL80(DUP80, DUP80M)
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef COMPLEX
 };
 #include "test-vec-parts.h"
@@ -191,7 +197,9 @@ static TEST_CONST struct {
 } test_128_vec[] = {
 #define TEST_VEC                                                      test_128_vec
 #define COMPLEX(r32, i32, r64, i64, r80, i80, r80m, i80m, r128, i128) CMPLX128(r128, i128)
+#define TEST_DUP_FORMAT                                               DUP128
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef COMPLEX
 };
 #include "test-vec-parts.h"

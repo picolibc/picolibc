@@ -36,6 +36,8 @@
 load "test-narrow.5c"
 load "test-fsqrt-inc.5c"
 
+dup_untested = (string[*]) { "FN32" };
+
 test_extra = (test_vector_t[]) {
     { .a = max_binary80, .b = 0, .c = 0 },
 };

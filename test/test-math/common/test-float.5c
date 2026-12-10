@@ -1579,15 +1579,117 @@ row_string(row_t r)
 	return "{ " + String::join(map(field_string, r.fields), r.sep) + r.end;
 }
 
+/* the rows starting each part, splitting every vec_part_rows rows outside any #if */
+int[*]
+part_starts(row_t[*] rows, bool split)
+{
+	int[...] starts = { 0 };
+	for (int r = 1; split && r < dim(rows); r++) {
+		cond_t[*] a = rows[r - 1].conds, b = rows[r].conds;
+		if (r >= dim(starts) * vec_part_rows && (dim(a) == 0 || dim(b) == 0 || a[0].id != b[0].id))
+			append(&starts, r);
+	}
+	return starts;
+}
+
 /*
- * Print rows inside the #if blocks they were added in. With split,
- * long lists are split every vec_part_rows rows, outside any #if
+ * A row whose arguments in some format equal those of an earlier row
+ * of the same table tests nothing new there. Such rows sit inside
+ * "#if !TEST_DUP(DUP32 | DUP64)" naming those formats, so the drivers
+ * leave them out of those tables. Arguments compare as printed, so
+ * zeros of either sign and NaNs of each sign and payload stay
+ * distinct. A row only repeats one under the same or fewer #if
+ * conditions. Equal arguments with different results are a generator
+ * bug
+ */
+string[*] dup_names = { "DUP32", "DUP64", "DUP80", "DUP80M", "DUP128" };
+
+/* the formats a generator's tests leave out, by real_convs macro */
+string[*] dup_untested = {};
+
+exception dup_conflict(string row, string earlier);
+
+/* the texts of r's arguments (result false) or results in format i */
+string[*]
+row_texts(row_t r, int i, bool result)
+{
+	string[...] t = {};
+	for (int k = 0; k < dim(r.fields); k++)
+		if (r.fields[k].result == result)
+			append(&t, dim(r.fields[k].text) == 1 ? r.fields[k].text[0] : r.fields[k].text[i]);
+	return t;
+}
+
+typedef struct {
+	int		format;
+	string[*]	args;
+	string[*]	conds;		/* the #if lines, "!" before those in #else parts */
+} dup_key_t;
+
+/* the formats each row repeats an earlier one in, by real_convs index bit */
+int[*]
+dup_masks(row_t[*] rows)
+{
+	int[dim(rows)] masks = { 0 ... };
+	row_t[dup_key_t] seen = {};
+	for (int r = 0; r < dim(rows); r++) {
+		cond_t[*] c = rows[r].conds;
+		string[*] conds = (string[dim(c)]) { [k] = (c[k].other ? "!" : "") + c[k].open };
+		for (int i = 0; i < nformat; i++) {
+			if (contains(dup_untested, real_convs[i].macro))
+				continue;
+			string[*] args = row_texts(rows[r], i, false);
+			for (int n = 0; n <= dim(conds); n++) {
+				dup_key_t k = { .format = i, .args = args, .conds = (string[n]) { [k] = conds[k] } };
+				if (!hash_test(seen, k))
+					continue;
+				if (row_texts(seen[k], i, true) != row_texts(rows[r], i, true))
+					raise dup_conflict(row_string(rows[r]), row_string(seen[k]));
+				masks[r] |= 1 << i;
+				break;
+			}
+			if ((masks[r] & (1 << i)) == 0)
+				seen[(dup_key_t) { .format = i, .args = args, .conds = conds }] = rows[r];
+		}
+	}
+	return masks;
+}
+
+/*
+ * rows with each repeated row inside its guard. Drivers can't declare
+ * an empty table, so the first row of a part stays in the formats
+ * where every row of the part is a repeat
+ */
+row_t[*]
+guard_dups(row_t[*] rows, int[*] starts)
+{
+	int[*] masks = dup_masks(rows);
+	for (int p = 0; p < dim(starts); p++) {
+		int end = p + 1 < dim(starts) ? starts[p + 1] : dim(rows);
+		int all = -1;
+		for (int r = starts[p]; r < end; r++)
+			all &= masks[r];
+		if (starts[p] < end)
+			masks[starts[p]] &= ~all;
+	}
+	row_t[dim(rows)] out = { [r] = rows[r] };
+	for (int r = 0; r < dim(rows); r++) {
+		if (masks[r] == 0)
+			continue;
+		string guard = "#if !TEST_DUP(" + bits_string(masks[r], dup_names, "0") + ")";
+		out[r].conds = rows[r].conds + (cond_t[*]) { new_cond(guard, "#endif") };
+	}
+	return out;
+}
+
+/*
+ * Print rows inside the #if blocks they were added in, with each of
+ * the starts after the first beginning a new part of the list
  */
 void
-print_rows(row_t[*] rows, bool split)
+print_rows(row_t[*] rows, int[*] starts)
 {
 	cond_t[*] open = {};
-	int part = 0;
 	for (int r = 0; r < dim(rows); r++) {
 		cond_t[*] want = rows[r].conds;
 		/* blocks both rows are in */
@@ -1602,9 +1704,10 @@ print_rows(row_t[*] rows, bool split)
 		if (other) {
 			printf("#else\n");
 			same++;
-		} else if (split && same == 0 && r >= (part + 1) * vec_part_rows) {
-			printf("#define TEST_VEC_PART %d\n#include \"test-vec-split.h\"\n", ++part);
 		}
+		int part = index_of(starts, r);
+		if (part > 0)
+			printf("#define TEST_VEC_PART %d\n#include \"test-vec-split.h\"\n", part);
 		for (int c = same; c < dim(want); c++) {
 			printf("%s\n", want[c].open);
 			if (want[c].other)
@@ -1615,20 +1718,28 @@ print_rows(row_t[*] rows, bool split)
 	}
 	for (int c = dim(open) - 1; c >= 0; c--)
 		printf("%s\n", open[c].close);
-	if (part > 0)
-		printf("#define TEST_VEC_PARTS %d\n", part + 1);
+	if (dim(starts) > 1)
+		printf("#define TEST_VEC_PARTS %d\n", dim(starts));
+}
+
+/* print rows, split into parts when split is set, leaving out repeats */
+void
+print_table(row_t[*] rows, bool split)
+{
+	int[*] starts = part_starts(rows, split);
+	print_rows(guard_dups(rows, starts), starts);
 }
 
 void
 vectors_end()
 {
 	if (dim(special_rows) == 0) {
-		print_rows(vector_rows, true);
+		print_table(vector_rows, true);
 		return;
 	}
 	printf("#ifndef TEST_SPECIAL\n");
-	print_rows(vector_rows, true);
+	print_table(vector_rows, true);
 	printf("#define TEST_HAS_SPECIAL\n#else\n");
-	print_rows(special_rows, false);
+	print_table(special_rows, false);
 	printf("#endif\n");
 }
