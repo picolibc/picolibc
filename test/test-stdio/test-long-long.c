@@ -122,10 +122,11 @@ naive_ltoa(char *buf, long long v)
 static int
 check(long long x)
 {
-    long long scanned, uscanned, u;
-    char      buf[64], naive_buf[64];
-    char     *naive;
-    int       ret = 0;
+    long long          scanned;
+    unsigned long long uscanned, u;
+    char               buf[64], naive_buf[64];
+    char              *naive;
+    int                ret = 0;
 
     sprintf(buf, "%lld", x);
     naive = naive_ltoa(naive_buf, x);
@@ -147,7 +148,7 @@ check(long long x)
         printf("unsigned sprintf '%s' naive '%s'\n", buf, naive);
         ret = 1;
     }
-    if (scanned != x) {
+    if (uscanned != u) {
         printf("unsigned sscanf '%llu' actual '%llu'\n", uscanned, u);
         ret = 1;
     }
