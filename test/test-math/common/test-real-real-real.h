@@ -57,7 +57,9 @@ static TEST_CONST struct {
 #define TEST_VEC                            test_32_vec
 #define REAL(r32, r64, r80, r80m, r128)     r32
 #define REAL_ULP(r32, r64, r80, r80m, r128) r32
+#define TEST_DUP_FORMAT                     DUP32
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef REAL
 #undef REAL_ULP
 };
@@ -75,7 +77,9 @@ static TEST_CONST struct {
 #define SPECIAL_FORMAT                      32
 #define REAL(r32, r64, r80, r80m, r128)     r32
 #define REAL_ULP(r32, r64, r80, r80m, r128) r32
+#define TEST_DUP_FORMAT                     DUP32
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef REAL
 #undef REAL_ULP
 #undef SPECIAL_FORMAT
@@ -142,7 +146,9 @@ static TEST_CONST struct {
 #define TEST_VEC                            test_64_vec
 #define REAL(r32, r64, r80, r80m, r128)     r64
 #define REAL_ULP(r32, r64, r80, r80m, r128) r64
+#define TEST_DUP_FORMAT                     DUP64
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef REAL
 #undef REAL_ULP
 };
@@ -160,7 +166,9 @@ static TEST_CONST struct {
 #define SPECIAL_FORMAT                      64
 #define REAL(r32, r64, r80, r80m, r128)     r64
 #define REAL_ULP(r32, r64, r80, r80m, r128) r64
+#define TEST_DUP_FORMAT                     DUP64
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef REAL
 #undef REAL_ULP
 #undef SPECIAL_FORMAT
@@ -228,7 +236,9 @@ static TEST_CONST struct {
 #define TEST_VEC                            test_80_vec
 #define REAL(r32, r64, r80, r80m, r128)     REAL80(r80, r80m)
 #define REAL_ULP(r32, r64, r80, r80m, r128) REAL80(r80, r80m)
+#define TEST_DUP_FORMAT                     REAL80(DUP80, DUP80M)
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef REAL
 #undef REAL_ULP
 };
@@ -246,7 +256,9 @@ static TEST_CONST struct {
 #define SPECIAL_FORMAT                      80
 #define REAL(r32, r64, r80, r80m, r128)     REAL80(r80, r80m)
 #define REAL_ULP(r32, r64, r80, r80m, r128) REAL80(r80, r80m)
+#define TEST_DUP_FORMAT                     REAL80(DUP80, DUP80M)
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef REAL
 #undef REAL_ULP
 #undef SPECIAL_FORMAT
@@ -313,7 +325,9 @@ static TEST_CONST struct {
 #define TEST_VEC                            test_128_vec
 #define REAL(r32, r64, r80, r80m, r128)     r128
 #define REAL_ULP(r32, r64, r80, r80m, r128) r128
+#define TEST_DUP_FORMAT                     DUP128
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef REAL
 #undef REAL_ULP
 };
@@ -331,7 +345,9 @@ static TEST_CONST struct {
 #define SPECIAL_FORMAT                      128
 #define REAL(r32, r64, r80, r80m, r128)     r128
 #define REAL_ULP(r32, r64, r80, r80m, r128) r128
+#define TEST_DUP_FORMAT                     DUP128
 #include TEST_VECTORS
+#undef TEST_DUP_FORMAT
 #undef REAL
 #undef REAL_ULP
 #undef SPECIAL_FORMAT

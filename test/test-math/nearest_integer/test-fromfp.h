@@ -905,66 +905,186 @@
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_UPWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TOWARDZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEARESTFROMZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
@@ -1010,66 +1130,186 @@
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_UPWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_TOWARDZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEARESTFROMZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.f8p+3), FN64(-0x1.f8p+3), FN80(-0x1.f8p+3), FN80M(-0x1.f8p+3), FN128(-0x1.f8p+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
@@ -1117,66 +1357,186 @@
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_UPWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_TOWARDZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEARESTFROMZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+3), FN64(-0x1.fp+3), FN80(-0x1.fp+3), FN80M(-0x1.fp+3), FN128(-0x1.fp+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
@@ -1222,66 +1582,186 @@
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_UPWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(FN32(-0x1p+4), FN64(-0x1p+4), FN80(-0x1p+4), FN80M(-0x1p+4), FN128(-0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_TOWARDZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.e8p+3), FN64(-0x1.e8p+3), FN80(-0x1.e8p+3), FN80M(-0x1.e8p+3), FN128(-0x1.e8p+3)), .y = REAL(FN32(-0x1.ep+3), FN64(-0x1.ep+3), FN80(-0x1.ep+3), FN80M(-0x1.ep+3), FN128(-0x1.ep+3)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
@@ -1322,61 +1802,171 @@
 { .x = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(-0x1.8p-1), FN64(-0x1.8p-1), FN80(-0x1.8p-1), FN80M(-0x1.8p-1), FN128(-0x1.8p-1)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1.8p-1), FN64(-0x1.8p-1), FN80(-0x1.8p-1), FN80M(-0x1.8p-1), FN128(-0x1.8p-1)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1.8p-1), FN64(-0x1.8p-1), FN80(-0x1.8p-1), FN80M(-0x1.8p-1), FN128(-0x1.8p-1)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
@@ -1417,61 +2007,171 @@
 { .x = REAL(FN32(-0x1.8p-1), FN64(-0x1.8p-1), FN80(-0x1.8p-1), FN80M(-0x1.8p-1), FN128(-0x1.8p-1)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(-0x1.8p-1), FN64(-0x1.8p-1), FN80(-0x1.8p-1), FN80M(-0x1.8p-1), FN128(-0x1.8p-1)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+0), FN64(-0x1.cp+0), FN80(-0x1.cp+0), FN80M(-0x1.cp+0), FN128(-0x1.cp+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+1), FN64(-0x1.ep+1), FN80(-0x1.ep+1), FN80M(-0x1.ep+1), FN128(-0x1.ep+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.fp+2), FN64(-0x1.fp+2), FN80(-0x1.fp+2), FN80M(-0x1.fp+2), FN128(-0x1.fp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(-0x1p-1), FN64(-0x1p-1), FN80(-0x1p-1), FN80M(-0x1p-1), FN128(-0x1p-1)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1p-1), FN64(-0x1p-1), FN80(-0x1p-1), FN80M(-0x1p-1), FN128(-0x1p-1)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1p-1), FN64(-0x1p-1), FN80(-0x1p-1), FN80M(-0x1p-1), FN128(-0x1p-1)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
@@ -1512,61 +2212,171 @@
 { .x = REAL(FN32(-0x1p-1), FN64(-0x1p-1), FN80(-0x1p-1), FN80M(-0x1p-1), FN128(-0x1p-1)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(-0x1p-1), FN64(-0x1p-1), FN80(-0x1p-1), FN80M(-0x1p-1), FN128(-0x1p-1)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.8p+0), FN64(-0x1.8p+0), FN80(-0x1.8p+0), FN80M(-0x1.8p+0), FN128(-0x1.8p+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.cp+1), FN64(-0x1.cp+1), FN80(-0x1.cp+1), FN80M(-0x1.cp+1), FN128(-0x1.cp+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ep+2), FN64(-0x1.ep+2), FN80(-0x1.ep+2), FN80M(-0x1.ep+2), FN128(-0x1.ep+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(-0x1p-2), FN64(-0x1p-2), FN80(-0x1p-2), FN80M(-0x1p-2), FN128(-0x1p-2)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1p-2), FN64(-0x1p-2), FN80(-0x1p-2), FN80M(-0x1p-2), FN128(-0x1p-2)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(-0x1p-2), FN64(-0x1p-2), FN80(-0x1p-2), FN80M(-0x1p-2), FN128(-0x1p-2)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
@@ -1607,61 +2417,171 @@
 { .x = REAL(FN32(-0x1p-2), FN64(-0x1p-2), FN80(-0x1p-2), FN80M(-0x1p-2), FN128(-0x1p-2)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(-0x1p-2), FN64(-0x1p-2), FN80(-0x1p-2), FN80M(-0x1p-2), FN128(-0x1p-2)), .y = REAL(-FN32(0.0), -FN64(0.0), -FN80(0.0), -FN80M(0.0), -FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+1), FN64(-0x1p+1), FN80(-0x1p+1), FN80M(-0x1p+1), FN128(-0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEAREST, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.4p+0), FN64(-0x1.4p+0), FN80(-0x1.4p+0), FN80M(-0x1.4p+0), FN128(-0x1.4p+0)), .y = REAL(FN32(-0x1p+0), FN64(-0x1p+0), FN80(-0x1p+0), FN80M(-0x1p+0), FN128(-0x1p+0)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1p+2), FN64(-0x1p+2), FN80(-0x1p+2), FN80M(-0x1p+2), FN128(-0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.ap+1), FN64(-0x1.ap+1), FN80(-0x1.ap+1), FN80M(-0x1.ap+1), FN128(-0x1.ap+1)), .y = REAL(FN32(-0x1.8p+1), FN64(-0x1.8p+1), FN80(-0x1.8p+1), FN80M(-0x1.8p+1), FN128(-0x1.8p+1)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1p+3), FN64(-0x1p+3), FN80(-0x1p+3), FN80M(-0x1p+3), FN128(-0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(-0x1.dp+2), FN64(-0x1.dp+2), FN80(-0x1.dp+2), FN80M(-0x1.dp+2), FN128(-0x1.dp+2)), .y = REAL(FN32(-0x1.cp+2), FN64(-0x1.cp+2), FN80(-0x1.cp+2), FN80M(-0x1.cp+2), FN128(-0x1.cp+2)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
 #define TEST_VEC_PART 3
 #include "test-vec-split.h"
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
@@ -1704,36 +2624,96 @@
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_UPWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
@@ -1774,36 +2754,96 @@
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-2), FN64(0x1p-2), FN80(0x1p-2), FN80M(0x1p-2), FN128(0x1p-2)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
@@ -1844,36 +2884,96 @@
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p-1), FN64(0x1p-1), FN80(0x1p-1), FN80M(0x1p-1), FN128(0x1p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
@@ -1914,36 +3014,96 @@
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_DOWNWARD, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 1, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0.0), FN64(0.0), FN80(0.0), FN80M(0.0), FN128(0.0)), .mode = FP_INT_TOWARDZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.8p-1), FN64(0x1.8p-1), FN80(0x1.8p-1), FN80M(0x1.8p-1), FN128(0x1.8p-1)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_TONEAREST, .width = 2, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 2, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .y = REAL(FN32(0x1p+0), FN64(0x1p+0), FN80(0x1p+0), FN80M(0x1p+0), FN128(0x1p+0)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
@@ -2341,91 +3501,201 @@
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_UPWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_UPWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_UPWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
@@ -2446,91 +3716,201 @@
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.2p+1), FN64(0x1.2p+1), FN80(0x1.2p+1), FN80M(0x1.2p+1), FN128(0x1.2p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
@@ -2551,91 +3931,201 @@
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.4p+1), FN64(0x1.4p+1), FN80(0x1.4p+1), FN80M(0x1.4p+1), FN128(0x1.4p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
@@ -2656,91 +4146,201 @@
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_UPWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_DOWNWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1p+1), FN64(0x1p+1), FN80(0x1p+1), FN80M(0x1p+1), FN128(0x1p+1)), .mode = FP_INT_TOWARDZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEAREST, .width = 3, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEAREST, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEAREST, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.6p+1), FN64(0x1.6p+1), FN80(0x1.6p+1), FN80M(0x1.6p+1), FN128(0x1.6p+1)), .y = REAL(FN32(0x1.8p+1), FN64(0x1.8p+1), FN80(0x1.8p+1), FN80M(0x1.8p+1), FN128(0x1.8p+1)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
@@ -3198,96 +4798,216 @@
 { .x = REAL(FN32(0x1.8cp+4), FN64(0x1.8cp+4), FN80(0x1.8cp+4), FN80M(0x1.8cp+4), FN128(0x1.8cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.8cp+4), FN64(0x1.8cp+4), FN80(0x1.8cp+4), FN80M(0x1.8cp+4), FN128(0x1.8cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.8cp+4), FN64(0x1.8cp+4), FN80(0x1.8cp+4), FN80M(0x1.8cp+4), FN128(0x1.8cp+4)), .y = REAL(FN32(0x1.9p+4), FN64(0x1.9p+4), FN80(0x1.9p+4), FN80M(0x1.9p+4), FN128(0x1.9p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_UPWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_UPWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_UPWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_UPWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TOWARDZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TONEARESTFROMZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1p+5), FN64(0x1p+5), FN80(0x1p+5), FN80M(0x1p+5), FN128(0x1p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p+5), FN64(0x1p+5), FN80(0x1p+5), FN80M(0x1p+5), FN128(0x1p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p+5), FN64(0x1p+5), FN80(0x1p+5), FN80M(0x1p+5), FN128(0x1p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 6, .except = FE_INVALID, .err = EDOM },
@@ -3308,40 +5028,72 @@
 { .x = REAL(FN32(0x1p+5), FN64(0x1p+5), FN80(0x1p+5), FN80M(0x1p+5), FN128(0x1p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p+5), FN64(0x1p+5), FN80(0x1p+5), FN80M(0x1p+5), FN128(0x1p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 6, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1p+5), FN64(0x1p+5), FN80(0x1p+5), FN80M(0x1p+5), FN128(0x1p+5)), .y = REAL(FN32(0x1p+5), FN64(0x1p+5), FN80(0x1p+5), FN80M(0x1p+5), FN128(0x1p+5)), .mode = FP_INT_TONEAREST, .width = 7, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483647, .except = 0, .err = 0 },
 #define TEST_VEC_PART 6
@@ -3350,56 +5102,144 @@
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.1p+2), FN64(0x1.1p+2), FN80(0x1.1p+2), FN80M(0x1.1p+2), FN128(0x1.1p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+3), FN64(0x1.08p+3), FN80(0x1.08p+3), FN80M(0x1.08p+3), FN128(0x1.08p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(FN32(0x1.1p+4), FN64(0x1.1p+4), FN80(0x1.1p+4), FN80M(0x1.1p+4), FN128(0x1.1p+4)), .mode = FP_INT_UPWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TOWARDZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TONEARESTFROMZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.04p+4), FN64(0x1.04p+4), FN80(0x1.04p+4), FN80M(0x1.04p+4), FN128(0x1.04p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.02p+5), FN64(0x1.02p+5), FN80(0x1.02p+5), FN80M(0x1.02p+5), FN128(0x1.02p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.02p+5), FN64(0x1.02p+5), FN80(0x1.02p+5), FN80M(0x1.02p+5), FN128(0x1.02p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.02p+5), FN64(0x1.02p+5), FN80(0x1.02p+5), FN80M(0x1.02p+5), FN128(0x1.02p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 6, .except = FE_INVALID, .err = EDOM },
@@ -3420,96 +5260,216 @@
 { .x = REAL(FN32(0x1.02p+5), FN64(0x1.02p+5), FN80(0x1.02p+5), FN80M(0x1.02p+5), FN128(0x1.02p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.02p+5), FN64(0x1.02p+5), FN80(0x1.02p+5), FN80M(0x1.02p+5), FN128(0x1.02p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 6, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.02p+5), FN64(0x1.02p+5), FN80(0x1.02p+5), FN80M(0x1.02p+5), FN128(0x1.02p+5)), .y = REAL(FN32(0x1p+5), FN64(0x1p+5), FN80(0x1p+5), FN80M(0x1p+5), FN128(0x1p+5)), .mode = FP_INT_TONEAREST, .width = 7, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.2p+2), FN64(0x1.2p+2), FN80(0x1.2p+2), FN80M(0x1.2p+2), FN128(0x1.2p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.1p+3), FN64(0x1.1p+3), FN80(0x1.1p+3), FN80M(0x1.1p+3), FN128(0x1.1p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(FN32(0x1.1p+4), FN64(0x1.1p+4), FN80(0x1.1p+4), FN80M(0x1.1p+4), FN128(0x1.1p+4)), .mode = FP_INT_UPWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TOWARDZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(FN32(0x1.1p+4), FN64(0x1.1p+4), FN80(0x1.1p+4), FN80M(0x1.1p+4), FN128(0x1.1p+4)), .mode = FP_INT_TONEARESTFROMZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.08p+4), FN64(0x1.08p+4), FN80(0x1.08p+4), FN80M(0x1.08p+4), FN128(0x1.08p+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.04p+5), FN64(0x1.04p+5), FN80(0x1.04p+5), FN80M(0x1.04p+5), FN128(0x1.04p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.04p+5), FN64(0x1.04p+5), FN80(0x1.04p+5), FN80M(0x1.04p+5), FN128(0x1.04p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.04p+5), FN64(0x1.04p+5), FN80(0x1.04p+5), FN80M(0x1.04p+5), FN128(0x1.04p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 6, .except = FE_INVALID, .err = EDOM },
@@ -3530,96 +5490,216 @@
 { .x = REAL(FN32(0x1.04p+5), FN64(0x1.04p+5), FN80(0x1.04p+5), FN80M(0x1.04p+5), FN128(0x1.04p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.04p+5), FN64(0x1.04p+5), FN80(0x1.04p+5), FN80M(0x1.04p+5), FN128(0x1.04p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 6, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.04p+5), FN64(0x1.04p+5), FN80(0x1.04p+5), FN80M(0x1.04p+5), FN128(0x1.04p+5)), .y = REAL(FN32(0x1p+5), FN64(0x1p+5), FN80(0x1p+5), FN80M(0x1p+5), FN128(0x1p+5)), .mode = FP_INT_TONEAREST, .width = 7, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_UPWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_DOWNWARD, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1p+2), FN64(0x1p+2), FN80(0x1p+2), FN80M(0x1p+2), FN128(0x1p+2)), .mode = FP_INT_TOWARDZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEARESTFROMZERO, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 2, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEAREST, .width = 4, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEAREST, .width = 32767, .except = 0, .err = 0 },
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEAREST, .width = 2147483647, .except = 0, .err = 0 },
 #if UINT_MAX >= 2147483648
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEAREST, .width = 2147483648, .except = 0, .err = 0 },
 #endif
 { .x = REAL(FN32(0x1.3p+2), FN64(0x1.3p+2), FN80(0x1.3p+2), FN80M(0x1.3p+2), FN128(0x1.3p+2)), .y = REAL(FN32(0x1.4p+2), FN64(0x1.4p+2), FN80(0x1.4p+2), FN80M(0x1.4p+2), FN128(0x1.4p+2)), .mode = FP_INT_TONEAREST, .width = 4294967295, .except = 0, .err = 0 },
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_UPWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_DOWNWARD, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1p+3), FN64(0x1p+3), FN80(0x1p+3), FN80M(0x1p+3), FN128(0x1p+3)), .mode = FP_INT_TOWARDZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 3, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.18p+3), FN64(0x1.18p+3), FN80(0x1.18p+3), FN80M(0x1.18p+3), FN128(0x1.18p+3)), .y = REAL(FN32(0x1.2p+3), FN64(0x1.2p+3), FN80(0x1.2p+3), FN80M(0x1.2p+3), FN128(0x1.2p+3)), .mode = FP_INT_TONEAREST, .width = 5, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(FN32(0x1.1p+4), FN64(0x1.1p+4), FN80(0x1.1p+4), FN80M(0x1.1p+4), FN128(0x1.1p+4)), .mode = FP_INT_UPWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_DOWNWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_DOWNWARD, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TOWARDZERO, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(FN32(0x1p+4), FN64(0x1p+4), FN80(0x1p+4), FN80M(0x1p+4), FN128(0x1p+4)), .mode = FP_INT_TOWARDZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEARESTFROMZERO, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(FN32(0x1.1p+4), FN64(0x1.1p+4), FN80(0x1.1p+4), FN80M(0x1.1p+4), FN128(0x1.1p+4)), .mode = FP_INT_TONEARESTFROMZERO, .width = 6, .except = 0, .err = 0 },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 1, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 4, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_TONEAREST, .width = 5, .except = FE_INVALID, .err = EDOM },
+#endif
+#if !TEST_DUP(DUP32 | DUP64 | DUP80 | DUP80M | DUP128)
 { .x = REAL(FN32(0x1.0cp+4), FN64(0x1.0cp+4), FN80(0x1.0cp+4), FN80M(0x1.0cp+4), FN128(0x1.0cp+4)), .y = REAL(FN32(0x1.1p+4), FN64(0x1.1p+4), FN80(0x1.1p+4), FN80M(0x1.1p+4), FN128(0x1.1p+4)), .mode = FP_INT_TONEAREST, .width = 6, .except = 0, .err = 0 },
+#endif
 { .x = REAL(FN32(0x1.06p+5), FN64(0x1.06p+5), FN80(0x1.06p+5), FN80M(0x1.06p+5), FN128(0x1.06p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 1, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.06p+5), FN64(0x1.06p+5), FN80(0x1.06p+5), FN80M(0x1.06p+5), FN128(0x1.06p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 5, .except = FE_INVALID, .err = EDOM },
 { .x = REAL(FN32(0x1.06p+5), FN64(0x1.06p+5), FN80(0x1.06p+5), FN80M(0x1.06p+5), FN128(0x1.06p+5)), .y = REAL(NAN, NAN, NAN, NAN, NAN), .mode = FP_INT_UPWARD, .width = 6, .except = FE_INVALID, .err = EDOM },

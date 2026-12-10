@@ -36,6 +36,8 @@
 load "test-narrow.5c"
 load "test-fdiv-inc.5c"
 
+dup_untested = (string[*]) { "FN32" };
+
 test_extra = (test_vector_t[]) {
     { .a = 1, .b = plus_zero, .c = 0 },
     { .a = 1, .b = minus_zero, .c = 0 },

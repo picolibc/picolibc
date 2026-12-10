@@ -36,6 +36,8 @@
 load "test-narrow.5c"
 load "test-dfma-inc.5c"
 
+dup_untested = (string[*]) { "FN32", "FN64" };
+
 test_extra = (test_vector_t[]) {
     { .a = max_binary32, .b = max_binary80, .c = 0x1p-1000 },
     { .a = 0x1p-1074, .b = -min_denorm_binary80, .c = -0x1p-1075 },
