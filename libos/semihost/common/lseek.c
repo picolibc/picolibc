@@ -61,8 +61,12 @@ lseek(int fd, off_t offset, int whence)
         return (off_t)-1;
     }
 
-    uintptr_t ret = sys_semihost2(SYS_SEEK, fd, offset);
-    if (ret == 0)
+    /*
+     * the spec returns zero on success and negative on error; accept
+     * any non-negative value as success as FVP returns the new position
+     */
+    intptr_t ret = (intptr_t)sys_semihost2(SYS_SEEK, fd, offset);
+    if (ret >= 0)
         return offset;
     errno = sys_semihost_errno();
     return -1;
