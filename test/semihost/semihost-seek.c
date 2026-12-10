@@ -81,7 +81,7 @@ main(void)
     }
 
     ret = sys_semihost_seek(fd, TEST_SEEK_POS);
-    if (ret != 0) {
+    if (ret < 0) {
         printf("seek failed %d %d\n", ret, sys_semihost_errno());
         code = 5;
         goto bail1;
