@@ -285,7 +285,7 @@ main(void)
         shuffle_order();
         for (i = 0; i < NUM_MALLOC; i++) {
             int j = order[i];
-            check_block("realloc block", j);
+            result += check_block("realloc block", j);
             free(blocks[j]);
             in_use -= block_size[j];
         }
@@ -322,7 +322,7 @@ main(void)
         shuffle_order();
         for (i = 0; i < NUM_MALLOC; i++) {
             int j = order[i];
-            check_block("free", j);
+            result += check_block("free", j);
             free(blocks[j]);
             in_use -= block_size[j];
         }
