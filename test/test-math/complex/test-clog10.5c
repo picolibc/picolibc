@@ -35,11 +35,16 @@
 
 load "../common/test-complex.5c"
 
+/* log(10) at each working precision, which every log10 call needs */
+real[int] ln10 = {};
+
 /* log10(z) = log(z) / log(10), each part rounded once at prec */
 complex
 log10(complex z)
 {
-	real l = Math::log(imprecise(10, prec));
+	if (!hash_test(ln10, prec))
+		ln10[prec] = Math::log(imprecise(10, prec));
+	real l = ln10[prec];
 	complex w = Complex::log(z);
 	return cmplx(creal(w) / l, cimag(w) / l);
 }
