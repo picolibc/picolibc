@@ -76,6 +76,8 @@ memmem(const void *haystack, size_t hs_len, const void *needle, size_t ne_len)
 
     if (ne_len == 0)
         return (void *)hs;
+    if (hs_len < ne_len)
+        return NULL;
     int         i;
     int         c = ne[0];
     const char *end = hs + hs_len - ne_len;
