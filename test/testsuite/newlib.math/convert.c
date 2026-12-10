@@ -590,12 +590,15 @@ test_cvt(void)
 #ifdef GENERATE_VECTORS
     diterate(gen_dvec, "gen");
 #else
-    diterate(test_fcvt_r, "fcvt_r");
-    diterate(test_fcvt, "fcvt/fcvtf");
+    /* ddoubles is not split, so run it in one part */
+    if (TEST_PART == 0 || TEST_PART == -1) {
+        diterate(test_fcvt_r, "fcvt_r");
+        diterate(test_fcvt, "fcvt/fcvtf");
 
-    diterate(test_gcvt, "gcvt/gcvtf");
-    diterate(test_ecvt_r, "ecvt_r");
-    diterate(test_ecvt, "ecvt/ecvtf");
+        diterate(test_gcvt, "gcvt/gcvtf");
+        diterate(test_ecvt_r, "ecvt_r");
+        diterate(test_ecvt, "ecvt/ecvtf");
+    }
 #endif
 
     iterate(test_strtod, "strtod");
