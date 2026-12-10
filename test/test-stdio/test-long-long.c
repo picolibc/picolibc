@@ -38,6 +38,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 #include <assert.h>
 
 #if !defined(__PICOLIBC__) || defined(_HAS_IO_LONG_LONG)
@@ -103,17 +104,18 @@ naive_utoa(char *buf, unsigned long long v)
 static char *
 naive_ltoa(char *buf, long long v)
 {
-    int sign = 0;
+    int                sign = 0;
+    unsigned long long u = (unsigned long long)v;
     buf += 21;
     *--buf = '\0';
     if (v < 0) {
         sign = 1;
-        v = -v;
+        u = 0 - u;
     }
     do {
-        *--buf = v % 10 + '0';
-        v /= 10;
-    } while (v);
+        *--buf = u % 10 + '0';
+        u /= 10;
+    } while (u);
     if (sign)
         *--buf = '-';
     return buf;
@@ -166,37 +168,45 @@ randval(void)
     return ((unsigned long long)a << 33) ^ ((unsigned long long)b << 15) ^ ((unsigned long long)c);
 }
 
-#ifdef __MSP430__
-#define RAND_LOOPS 1000ll
-#define SMALL_MIN  -1024ll
-#define SMALL_MAX  1024ll
-#define SMALL_STEP 1
-#elif defined(__arc__) || defined(__lm32__) || defined(__sh__)
-#define RAND_LOOPS 1000ll
-#define SMALL_MIN  -65536
-#define SMALL_MAX  65536
-#define SMALL_STEP 7
-#else
-#define RAND_LOOPS 100000ll
-#define SMALL_MIN  -65536
-#define SMALL_MAX  65536
-#define SMALL_STEP 1
-#endif
+/* check a value and its negation, computed without overflow */
+static int
+check_pm(unsigned long long u)
+{
+    return check((long long)u) | check((long long)(0 - u));
+}
+
+#define RAND_LOOPS 1000
 
 int
 main(void)
 {
-    long long x;
-    int       ret = 0;
-    long long t;
+    long long          x;
+    unsigned long long p;
+    int                k;
+    int                ret = 0;
 
-    for (x = SMALL_MIN; x <= SMALL_MAX; x += SMALL_STEP)
+    /* every small value */
+    for (x = -256; x <= 256; x++)
         ret |= check(x);
 
-    for (t = 0; t < RAND_LOOPS; t++) {
-        x = randval();
-        ret |= check(x);
+    /* digit count changes: 10^k - 1, 10^k and 10^k + 1, up to 10^19 */
+    for (p = 1, k = 0; k < 20; k++, p *= 10)
+        ret |= check_pm(p - 1) | check_pm(p) | check_pm(p + 1);
+
+    /* bit count changes: 2^k - 1, 2^k and 2^k + 1 */
+    for (k = 0; k < 64; k++) {
+        p = 1ULL << k;
+        ret |= check_pm(p - 1) | check_pm(p) | check_pm(p + 1);
     }
+
+    /* type limits */
+    ret |= check(INT_MIN) | check(INT_MAX) | check(UINT_MAX);
+    ret |= check(LONG_MIN) | check(LONG_MAX) | check((long long)ULONG_MAX);
+    ret |= check(LLONG_MIN) | check(LLONG_MAX) | check((long long)ULLONG_MAX);
+
+    for (k = 0; k < RAND_LOOPS; k++)
+        ret |= check(randval());
+
     return ret;
 }
 
