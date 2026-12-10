@@ -124,116 +124,91 @@ range128(real a)
 
 int[] bits = { 64, 80, 128 };
 
+/*
+ * f(i) for each test value, inside #ifdef for the input format,
+ * as make-narrowing lists equal numbers of values from each
+ */
 void
-check_ifdef(int i, int d)
+each_value(void(int) f)
 {
-	if (d % 3 == 0) {
-		int thirds = d / 3;
-
-		if (i % thirds == 0)
-			printf("#ifdef HAS_BINARY%d\n", bits[i / thirds]);
-	} else {
-		int halves = d / 2;
-
-		if (i % halves == 0)
-			printf("#ifdef HAS_BINARY%d\n", bits[i / halves + 1]);
+	int n = dim(test_values);
+	int groups = n % 3 == 0 ? 3 : 2;
+	for (int g = 0; g < groups; g++) {
+		int b = bits[g + 3 - groups];
+		push_directive(sprintf("#ifdef HAS_BINARY%d", b), sprintf("#endif /* HAS_BINARY%d */", b));
+		for (int i = g * n // groups; i < (g + 1) * n // groups; i++)
+			f(i);
+		pop_cond();
 	}
 }
 
-void
-check_endif(int i, int d)
+/* a C constant in each format, with infinities as they are */
+field_t
+value_field(string name, bool result, string v)
 {
-	if (d % 3 == 0) {
-		int thirds = d / 3;
-
-		if ((i + 1) % thirds == 0)
-			printf("#endif /* HAS_BINARY%d */\n", bits[(i + 1) / thirds - 1]);
-	} else {
-		int halves = d / 2;
-
-		if ((i + 1) % halves == 0)
-			printf("#endif /* HAS_BINARY%d */\n", bits[(i + 1) / halves]);
-	}
-}
-
-void
-do_value(string v)
-{
-	printf("REAL(");
-	for (int c = 0; c < dim(real_convs); c++) {
-		if (c > 0)
-			printf(", ");
+	string text(int i) {
 		if (String::index(v, "INF") >= 0)
-			printf("%s", v);
-		else
-			printf("%s(%s)", real_convs[c].macro, v);
+			return v;
+		return sprintf("%s(%s)", real_convs[i].macro, v);
 	}
-	printf(")");
+	return field(name, result, "REAL", (string[nformat]) { [i] = text(i) });
+}
+
+/* specials end without a space before the brace */
+void
+add_special(field_t[*] fields)
+{
+	add_row_as(fields, ", ", "},\n");
 }
 
 void
 test_one()
 {
-	for (int i = 0; i < dim(specials); i++) {
-		printf("{ .x = ");
-		do_value(specials[i].x1);
-		printf(", .y = ");
-		do_value(specials[i].y);
-		printf("},\n");
-	}
+	for (int i = 0; i < dim(specials); i++)
+		add_special((field_t[*]) {
+				value_field("x", false, specials[i].x1),
+				value_field("y", true, specials[i].y),
+			});
 	for (int i = 0; i < dim(test_extra); i++)
 		compute_real_one(test_extra[i].a, single_round_one);
-	for (int i = 0; i < dim(test_values); i++) {
-		check_ifdef(i, dim(test_values));
-		compute_real_one(test_values[i].a, single_round_one);
-		check_endif(i, dim(test_values));
-	}
+	each_value(void func(int i) {
+			compute_real_one(test_values[i].a, single_round_one);
+		});
 }
 
 void
 test_two()
 {
-	for (int i = 0; i < dim(specials); i++) {
-		printf("{ .x1 = ");
-		do_value(specials[i].x1);
-		printf(", .x2 = ");
-		do_value(specials[i].x2);
-		printf(", .y = ");
-		do_value(specials[i].y);
-		printf("},\n");
-	}
+	for (int i = 0; i < dim(specials); i++)
+		add_special((field_t[*]) {
+				value_field("x1", false, specials[i].x1),
+				value_field("x2", false, specials[i].x2),
+				value_field("y", true, specials[i].y),
+			});
 	for (int i = 0; i < dim(test_extra); i++)
 		compute_real_real(test_extra[i].a, test_extra[i].b,
 				  single_round_two);
-	for (int i = 0; i < dim(test_values); i++) {
-		check_ifdef(i, dim(test_values));
-		compute_real_real(test_values[i].a, test_values[i].b,
-				  single_round_two);
-		check_endif(i, dim(test_values));
-	}
+	each_value(void func(int i) {
+			compute_real_real(test_values[i].a, test_values[i].b,
+					  single_round_two);
+		});
 }
 
 void
 test_three()
 {
-	for (int i = 0; i < dim(specials); i++) {
-		printf("{ .x1 = ");
-		do_value(specials[i].x1);
-		printf(", .x2 = ");
-		do_value(specials[i].x2);
-		printf(", .x3 = ");
-		do_value(specials[i].x3);
-		printf(", .y = ");
-		do_value(specials[i].y);
-		printf("},\n");
-	}
+	for (int i = 0; i < dim(specials); i++)
+		add_special((field_t[*]) {
+				value_field("x1", false, specials[i].x1),
+				value_field("x2", false, specials[i].x2),
+				value_field("x3", false, specials[i].x3),
+				value_field("y", true, specials[i].y),
+			});
 	for (int i = 0; i < dim(test_extra); i++)
 		compute_real_real_real(test_extra[i].a, test_extra[i].b,
 				       test_extra[i].c, single_round_three);
-	for (int i = 0; i < dim(test_values); i++) {
-		check_ifdef(i, dim(test_values));
-		compute_real_real_real(test_values[i].a, test_values[i].b,
-				       test_values[i].c, single_round_three);
-		check_endif(i, dim(test_values));
-	}
+	each_value(void func(int i) {
+			compute_real_real_real(test_values[i].a, test_values[i].b,
+					       test_values[i].c, single_round_three);
+		});
 }
