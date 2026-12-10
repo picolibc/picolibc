@@ -169,13 +169,17 @@ compute_complex_one(complex x, complex(complex) f)
 {
 	complex[ncomplex]		xp;
 	complex_result_t[ncomplex]	yp;
+	/* f at each argument, as formats may round x to the same value */
+	complex[complex]		fx = {};
 	for (int i = 0; i < ncomplex; i++) {
 		xp[i] = complex_arg(x, i);
 		if (complex_pole(xp[i], f, i, &yp[i]))
 			continue;
 		try {
 			try {
-				yp[i] = complex_result(complex_convs[i](f(imprecise(xp[i], prec))));
+				if (!hash_test(fx, xp[i]))
+					fx[xp[i]] = f(imprecise(xp[i], prec));
+				yp[i] = complex_result(complex_convs[i](fx[xp[i]]));
 			} catch divide_by_zero(real x, real y) {
 				if (x == 0)
 					raise nan();
@@ -198,13 +202,17 @@ compute_complex_complex(complex x1, complex x2, complex(complex, complex) f)
 	complex[ncomplex]		x1p;
 	complex[ncomplex]		x2p;
 	complex_result_t[ncomplex]	yp;
+	/* f at each pair of arguments, as formats may round them to the same values */
+	complex[complex[2]]		fx = {};
 	for (int i = 0; i < ncomplex; i++) {
 		x1p[i] = complex_arg(x1, i);
 		x2p[i] = complex_arg(x2, i);
+		complex[2] k = { x1p[i], x2p[i] };
 		try {
 			try {
-				yp[i] = complex_result(complex_convs[i](f(imprecise(x1p[i], prec),
-									  imprecise(x2p[i], prec))));
+				if (!hash_test(fx, k))
+					fx[k] = f(imprecise(x1p[i], prec), imprecise(x2p[i], prec));
+				yp[i] = complex_result(complex_convs[i](fx[k]));
 			} catch divide_by_zero(real x, real y) {
 				if (x == 0)
 					raise nan();
