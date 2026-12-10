@@ -39,211 +39,137 @@
 #include <stdlib.h>
 #include <inttypes.h>
 
-#define SEED    42
-#define HAY_MAX 2048
+/*
+ * Sizes reach the byte-wise head and tail around every word and
+ * vector size, at every hay alignment. Needles sit at both ends,
+ * next to them and at a random spot, with a guard byte equal to the
+ * needle on each side of the hay to catch reads past the ends.
+ */
+#define HAY_MAX 2047
 
-static uint8_t hay[HAY_MAX];
+static const size_t hay_sizes[] = { 1,  2,  3,  4,  5,  6,   7,   8,   9,   15,  16,  17,     31,
+                                    32, 33, 63, 64, 65, 127, 128, 129, 255, 256, 257, HAY_MAX };
 
-/* Generate random uint8_t */
+static uint8_t      hay[HAY_MAX + 2 * sizeof(long) + 1];
+
+static uint32_t     seed = 42;
+
 static uint8_t
 rand_byte(void)
 {
-    return rand() & 0xff;
+    seed = seed * 1103515245u + 12345u;
+    return (uint8_t)(seed >> 16);
 }
 
-static int
-rand_int(void)
-{
-    int      i;
-    unsigned r = 0;
-
-    for (i = 0; i < __INT_WIDTH__; i += 8) {
-        r |= (unsigned)rand_byte() << i;
-    }
-    return (int)r;
-}
-
-/* Generate random size_t */
-static size_t
-rand_size_t(void)
-{
-    size_t r = 0;
-    size_t i;
-
-    for (i = 0; i < SIZE_WIDTH; i += 8) {
-        r |= (size_t)rand_byte() << i;
-    }
-    return r;
-}
-
-/* Generate random number between 0 and max inclusive */
+/* random number between 0 and max inclusive */
 static size_t
 rand_range(size_t max)
 {
-    size_t mask = ~(size_t)0;
-    size_t ret;
+    size_t r = ((size_t)rand_byte() << 8) | rand_byte();
+    return r % (max + 1);
+}
 
-    if (max == 0)
+static int
+check(const char *name, uint8_t *result, uint8_t *hay_cur, uint8_t *expect, size_t hay_start,
+      size_t hay_size, int needle)
+{
+    if (result == expect)
         return 0;
-    while (mask >> 1 > max)
-        mask >>= 1;
-    for (;;) {
-        ret = rand_size_t() & mask;
-        if (ret <= max)
-            return ret;
-    }
+    printf("%s expected ", name);
+    if (expect)
+        printf("needle at %zu", (size_t)(expect - hay_cur));
+    else
+        printf("no needle");
+    if (result)
+        printf(" got %zu\n", (size_t)(result - hay_cur));
+    else
+        printf(" got NULL\n");
+    printf("    hay_start %zu hay_size %zu needle %d\n", hay_start, hay_size, needle);
+    return 1;
 }
 
-static size_t
-rand_size(size_t max)
+static int
+test(size_t hay_start, size_t hay_size, int needle)
 {
-    for (;;) {
-        size_t ret = rand_range(max);
-        if (ret)
-            return ret;
+    uint8_t *hay_cur = &hay[hay_start + 1];
+    uint8_t  n = (uint8_t)needle;
+    size_t   pos[6];
+    size_t   i, p;
+    int      ret = 0;
+
+    /* fill the hay with anything but the needle */
+    for (i = 0; i < hay_size; i++) {
+        uint8_t c = rand_byte();
+        if (c == n)
+            c ^= 0x55;
+        hay_cur[i] = c;
     }
-}
+    hay_cur[-1] = n;
+    hay_cur[hay_size] = n;
 
-static size_t
-rand_pos(size_t max)
-{
-    return rand_range(max);
-}
+    pos[0] = 0;
+    pos[1] = hay_size - 1;
+    pos[2] = hay_size > 1 ? 1 : 0;
+    pos[3] = hay_size > 1 ? hay_size - 2 : 0;
+    pos[4] = rand_range(hay_size - 1);
+    pos[5] = rand_range(hay_size - 1);
 
-#ifdef __MSP430__
-/* MSP430 emulator is rather slow */
-#define LOOPS 4
-#else
-#define LOOPS 32
-#endif
+    /* one needle at each position, then two needles at the random ones */
+    for (p = 0; p < 6; p++) {
+        size_t  first = pos[p], last = pos[p];
+        uint8_t save_first, save_last;
+        if (p == 5) {
+            first = pos[4] < pos[5] ? pos[4] : pos[5];
+            last = pos[4] < pos[5] ? pos[5] : pos[4];
+        }
+        save_first = hay_cur[first];
+        save_last = hay_cur[last];
+        hay_cur[first] = n;
+        hay_cur[last] = n;
 
-static void
-generate_hay(uint8_t *dst, size_t size)
-{
-    while (size) {
-        *dst++ = rand_byte();
-        size--;
+        ret |= check("memchr", memchr(hay_cur, needle, hay_size), hay_cur, hay_cur + first,
+                     hay_start, hay_size, needle);
+        ret |= check("memrchr", memrchr(hay_cur, needle, hay_size), hay_cur, hay_cur + last,
+                     hay_start, hay_size, needle);
+
+        hay_cur[last] = save_last;
+        hay_cur[first] = save_first;
     }
-}
 
-static void
-fixup_hay(uint8_t *hay, size_t hay_size, uint8_t needle)
-{
-    while (hay_size) {
-        if (*hay == needle)
-            *hay ^= 0x55;
-        hay++;
-        hay_size--;
-    }
+    /* no needle anywhere in the hay */
+    ret |= check("memchr", memchr(hay_cur, needle, hay_size), hay_cur, NULL, hay_start, hay_size,
+                 needle);
+    ret |= check("memrchr", memrchr(hay_cur, needle, hay_size), hay_cur, NULL, hay_start, hay_size,
+                 needle);
+
+    /* an empty hay holds nothing */
+    ret |= check("memchr", memchr(hay_cur, needle, 0), hay_cur, NULL, hay_start, 0, needle);
+    ret |= check("memrchr", memrchr(hay_cur, needle, 0), hay_cur, NULL, hay_start, 0, needle);
+
+    return ret;
 }
 
 int
 main(void)
 {
-    static size_t hay_start, hay_size;
-    int           ret = 0;
-    int           hay_size_loop;
-    int           needle_pos_loop;
-    size_t        needle_pos_1, needle_pos_2;
+    size_t hay_start;
+    size_t s;
+    int    ret = 0;
 
-    srand(SEED);
-
-    /* Check long alignments for hay */
+    /* every hay alignment */
     for (hay_start = 0; hay_start < sizeof(long); hay_start++) {
-        printf("loop %zd of %zd\n", hay_start, sizeof(long));
+        for (s = 0; s < sizeof(hay_sizes) / sizeof(hay_sizes[0]); s++) {
+            /*
+             * Needle bytes: zero, the sign bit, all ones, a random
+             * byte, and ints outside the unsigned char range which
+             * convert to a random byte and to 0xff
+             */
+            uint8_t r = rand_byte();
+            int     needles[] = { 0x00, 0x80, 0xff, r, 0x5a00 | rand_byte(), -1 };
+            size_t  n;
 
-        /* Generate LOOPS random hay sizes */
-        for (hay_size_loop = 0; hay_size_loop < LOOPS; hay_size_loop++) {
-            hay_size = rand_size(HAY_MAX - hay_start - 1);
-
-            /* Generate LOOPS random needle locations */
-            for (needle_pos_loop = 0; needle_pos_loop < LOOPS; needle_pos_loop++) {
-                needle_pos_1 = rand_pos(hay_size - 1);
-                needle_pos_2 = rand_pos(hay_size - 1);
-                uint8_t *hay_cur = &hay[hay_start];
-                int      needle = rand_int();
-
-                if (needle_pos_2 < needle_pos_1) {
-                    size_t t = needle_pos_1;
-                    needle_pos_1 = needle_pos_2;
-                    needle_pos_2 = t;
-                }
-#if 0
-                printf("hay_start %zu hay_size %zu needle %d\n",
-                       hay_start, hay_size, needle);
-#endif
-
-                /* Set up the data */
-                memset(hay, 0, HAY_MAX);
-                generate_hay(hay_cur, hay_size);
-
-                /*
-                 * Make sure the needle doesn't already exist in hay by
-                 * adjusting both
-                 */
-                fixup_hay(hay_cur, hay_size, (uint8_t)needle);
-
-                /* Place the needle in the haystack */
-                hay_cur[needle_pos_1] = (uint8_t)needle;
-                hay_cur[needle_pos_2] = (uint8_t)needle;
-
-                uint8_t *result;
-
-                result = memchr(hay_cur, needle, hay_size);
-
-                if (result != hay_cur + needle_pos_1) {
-                    if (!result)
-                        printf("memchr expected needle at %zu got NULL\n", needle_pos_1);
-                    else
-                        printf("memchr expected needle at %zu got %zu\n", needle_pos_1,
-                               result - hay_cur);
-                    printf("    hay_start %zu hay_size %zu needle_pos_1 %zu needle_pos_2 %zu "
-                           "needle %d\n",
-                           hay_start, hay_size, needle_pos_1, needle_pos_2, needle);
-                    ret = 1;
-                }
-
-                result = memrchr(hay_cur, needle, hay_size);
-
-                if (result != hay_cur + needle_pos_2) {
-                    if (!result)
-                        printf("memrchr expected needle at %zu got NULL\n", needle_pos_2);
-                    else
-                        printf("memrchr expected needle at %zu got %zu\n", needle_pos_2,
-                               result - hay_cur);
-                    printf("    hay_start %zu hay_size %zu needle_pos_1 %zu needle_pos_2 %zu "
-                           "needle %d\n",
-                           hay_start, hay_size, needle_pos_1, needle_pos_2, needle);
-                    ret = 1;
-                }
-
-                /*
-                 * Introduce a single bit error in the hay
-                 * so that it no longer matches anywhere
-                 */
-                hay_cur[needle_pos_1] ^= 1;
-                hay_cur[needle_pos_2] ^= 2;
-
-                result = memchr(hay_cur, needle, hay_size);
-
-                if (result != NULL) {
-                    printf("memchr expected no needle, got %zu\n", result - hay_cur);
-                    printf("    hay_start %zu hay_size %zu needle_pos_1 %zu needle_pos_2 %zu "
-                           "needle %d\n",
-                           hay_start, hay_size, needle_pos_1, needle_pos_2, needle);
-                    ret = 1;
-                }
-
-                result = memrchr(hay_cur, needle, hay_size);
-
-                if (result != NULL) {
-                    printf("memrchr expected no needle, got %zu\n", result - hay_cur);
-                    printf("    hay_start %zu hay_size %zu needle_pos_1 %zu needle_pos_2 %zu "
-                           "needle %d\n",
-                           hay_start, hay_size, needle_pos_1, needle_pos_2, needle);
-                    ret = 1;
-                }
-            }
+            for (n = 0; n < sizeof(needles) / sizeof(needles[0]); n++)
+                ret |= test(hay_start, hay_sizes[s], needles[n]);
         }
     }
     return ret;
