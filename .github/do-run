@@ -104,7 +104,15 @@ fi
  date
  echo '##########' "$TARGET" ninja
  ninja > ninja.log 2>&1 || exit 6
- TEST_ARGS="-t 20"
+ # msp430's slowest math tests (test-jn, test-yn) need more headroom
+ case "$TARGET" in
+     *msp430*)
+	 TEST_ARGS="-t 50"
+	 ;;
+     *)
+	 TEST_ARGS="-t 20"
+	 ;;
+ esac
  if [ -n "$INC_TESTS" ]; then
      TEST_ARGS="--hash-changed $TEST_ARGS"
  fi
