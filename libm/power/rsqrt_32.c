@@ -208,7 +208,7 @@ rsqrtf(float x)
         } else if (xu == ((uint32_t)1u << 31)) {
             return __math_divzerof(xu);
         } else {
-            if (x < 0) {
+            if (isless(x, 0)) {
                 __math_set_invalidf();
 #ifdef __MATH_ERRNO
                 errno = EDOM;
@@ -307,16 +307,15 @@ float sqrtf(float x)
             //sqrt(-0)=-0
             return u32_to_f32((uint32_t)1u<<31);
         } else {
-            if (x < 0) {
+            if (isless(x < 0)) {
                 __math_set_invalidf();
 #ifdef __MATH_ERRNO
                 errno = EDOM;
 #endif
             }
-#if defined(_WANT_SNAN) && defined(__SUPPORT_SNAN__)
             else if (issignaling(x))
                 __math_set_invalidf();
-#endif
+
             //sqrt(negative)=qNaN
             return nanf("");
         }
