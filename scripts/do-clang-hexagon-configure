@@ -37,4 +37,7 @@ case "$*" in
 	EXTRA="-Doptimization=2"
 	;;
 esac
-exec "$(dirname "$0")"/do-configure clang-hexagon -Dtests=true -Dmultilib=false -Dposix-console=true -Dtests-enable-posix-io=true -Dtest-stdin=true -Dlibdl=true -Dshared-library=true "$@" $EXTRA
+# TODO: re-enable -Dsanitize=undefined once ELD can link sanitizer-instrumented
+# PIC code correctly (ELD getPacketOffset; see the packet-offset patch).
+# -Dsanitize=none comes last so it overrides the sanitizer set by the CI matrix.
+exec "$(dirname "$0")"/do-configure clang-hexagon -Dtests=true -Dmultilib=false -Dposix-console=true -Dtests-enable-posix-io=true -Dtest-stdin=true -Dlibdl=true -Dshared-library=true "$@" -Dsanitize=none $EXTRA
