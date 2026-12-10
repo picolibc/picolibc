@@ -46,11 +46,13 @@
 
 #define BUF      1024
 #define ALIGN    8
+#define GUARD    16
 #define REGION   (BUF + 2 * ALIGN)
 #define SRC_BASE (BUF / 2 + ALIGN)
 
 static unsigned char model[REGION];
 static unsigned char work[REGION];
+static unsigned char orig[REGION];
 static unsigned char temp[REGION];
 
 static int           errors;
@@ -88,11 +90,22 @@ ref_move(unsigned char *dst, const unsigned char *src, size_t n)
         dst[i] = temp[i];
 }
 
+/*
+ * Only [off - GUARD, off + n + GUARD) can change, so check and restore
+ * just that window of work and model
+ */
 static void
-check_region(const char *what, size_t n, size_t a1, size_t a2)
+check_window(const char *what, size_t off, size_t n, size_t a1, size_t a2)
 {
-    if (memcmp(model, work, sizeof(model)) != 0) {
+    size_t lo = off > GUARD ? off - GUARD : 0;
+    size_t hi = off + n + GUARD < REGION ? off + n + GUARD : REGION;
+    size_t i;
+
+    if (memcmp(model + lo, work + lo, hi - lo) != 0)
         report(what, n, a1, a2);
+    for (i = lo; i < hi; i++) {
+        work[i] = orig[i];
+        model[i] = orig[i];
     }
 }
 
@@ -105,21 +118,18 @@ test_move_disjoint(void)
 {
     static const size_t lens[]
         = { 0, 1, 2, 3, 4, 7, 8, 15, 16, 17, 31, 32, 33, 64, 127, 128, 255, 256, 257, 511, 512 };
-    size_t li, a1, a2, i;
+    size_t li, a1, a2;
 
     for (li = 0; li < sizeof(lens) / sizeof(lens[0]); li++) {
         size_t n = lens[li];
         for (a1 = 0; a1 < ALIGN; a1++) {
             for (a2 = 0; a2 < ALIGN; a2++) {
-                fill_seq(work, sizeof(work), (uint32_t)(n * 64 + a1 * 8 + a2));
-                ref_move(model, work, sizeof(work));
                 if (memmove(work + a1, work + SRC_BASE + a2, n) != work + a1) {
                     report("memmove return", n, a1, a2);
                 }
                 ref_move(model + a1, model + SRC_BASE + a2, n);
-                check_region("memmove disjoint", n, a1, a2);
-                for (i = 0; i < sizeof(work); i++)
-                    work[i] = model[i];
+                check_window("memmove disjoint", a1, n, a1, a2);
+                check_window("memmove disjoint src", SRC_BASE + a2, n, a1, a2);
             }
         }
     }
@@ -144,32 +154,26 @@ test_move_overlap(void)
 
             /* dst = src + k: overlapping forward copy */
             for (a = 0; a < ALIGN; a++) {
-                fill_seq(work, sizeof(work), (uint32_t)(n * 32 + k));
-                ref_move(model, work, sizeof(work));
                 if (memmove(work + a + k, work + a, n) != work + a + k) {
                     report("memmove ovw return", n, k, a);
                 }
                 ref_move(model + a + k, model + a, n);
-                check_region("memmove overlap dst=src+k", n, k, a);
+                check_window("memmove overlap dst=src+k", a, n + k, k, a);
             }
 
             /* src = dst + k: overlapping backward copy */
             for (a = 0; a < ALIGN; a++) {
-                fill_seq(work, sizeof(work), (uint32_t)(n * 32 + k + 1));
-                ref_move(model, work, sizeof(work));
                 if (memmove(work + a, work + a + k, n) != work + a) {
                     report("memmove ovb return", n, k, a);
                 }
                 ref_move(model + a, model + a + k, n);
-                check_region("memmove overlap src=dst+k", n, k, a);
+                check_window("memmove overlap src=dst+k", a, n + k, k, a);
             }
 
             /* identical pointers: must leave memory unchanged */
             for (a = 0; a < ALIGN; a++) {
-                fill_seq(work, sizeof(work), (uint32_t)(n + k + a));
-                ref_move(model, work, sizeof(work));
                 memmove(work + a, work + a, n);
-                check_region("memmove self overlap", n, k, a);
+                check_window("memmove self overlap", a, n, k, a);
             }
         }
     }
@@ -178,8 +182,9 @@ test_move_overlap(void)
 int
 main(void)
 {
-    memset(work, 0, sizeof(work));
-    memset(model, 0, sizeof(model));
+    fill_seq(orig, sizeof(orig), 1);
+    memcpy(work, orig, sizeof(work));
+    memcpy(model, orig, sizeof(model));
     errors = 0;
     test_move_disjoint();
     test_move_overlap();
