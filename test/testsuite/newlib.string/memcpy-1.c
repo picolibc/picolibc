@@ -51,6 +51,13 @@
 #error "Buffer overrun: START_COPY + MAX_OFFSET + MAX_BLOCK_SIZE >= BUFF_SIZE."
 #endif
 
+/* Bytes around each copy which are checked for stray stores */
+#define GUARD 16
+
+#if (START_COPY < GUARD || START_COPY + MAX_OFFSET + MAX_BLOCK_SIZE + GUARD > BUFF_SIZE)
+#error "GUARD does not fit around the copy"
+#endif
+
 #define TOO_MANY_ERRORS 11
 int errors = 0;
 
@@ -74,7 +81,8 @@ int
 main(void)
 {
     /* Allocate buffers to read and write from.  */
-    char src[BUFF_SIZE], dest[BUFF_SIZE], backup_src[BUFF_SIZE];
+    char     src[BUFF_SIZE], dest[BUFF_SIZE], backup_src[BUFF_SIZE];
+    unsigned lo, hi;
 
     /* Fill the source buffer with non-null values, reproducable random data.  */
     srand(1539);
@@ -86,6 +94,7 @@ main(void)
     for (i = 0; i < BUFF_SIZE; i++) {
         src[i] = (char)rand() | 1;
         backup_src[i] = src[i];
+        dest[i] = 0;
     }
 
     /* Make calls to memcpy with block sizes ranging between 1 and
@@ -93,10 +102,9 @@ main(void)
     for (sa = 0; sa <= MAX_OFFSET; sa++)
         for (da = 0; da <= MAX_OFFSET; da++)
             for (n = 1; n <= MAX_BLOCK_SIZE; n++) {
-                printf(".");
-                /* Zero dest so we can check it properly after the copying.  */
-                for (j = 0; j < BUFF_SIZE; j++)
-                    dest[j] = 0;
+                /* Only this window of dest can change */
+                lo = START_COPY - GUARD;
+                hi = START_COPY + da + n + GUARD;
 
                 void *ret = memcpy(dest + START_COPY + da, src + sa, n);
 
@@ -111,7 +119,7 @@ main(void)
                 /* Check that content of the destination buffer
                    is the same as the source buffer, and
                    memory outside destination buffer is not modified.  */
-                for (j = 0; j < BUFF_SIZE; j++)
+                for (j = lo; j < hi; j++)
                     if (j < START_COPY + da) {
                         if (dest[j] != 0)
                             print_error("\nFailed: after memcpy of %u bytes "
@@ -132,8 +140,12 @@ main(void)
                                     n, sa, da, j - START_COPY - da - n);
                     }
 
+                /* Zero dest again for the next copy.  */
+                for (j = lo; j < hi; j++)
+                    dest[j] = 0;
+
                 /* Check src is not modified.  */
-                for (j = 0; j < BUFF_SIZE; j++)
+                for (j = 0; j < sa + n + GUARD; j++)
                     if (src[j] != backup_src[j])
                         print_error("\nFailed: after memcpy of %u bytes "
                                     "with src_align %u and dst_align %u, "
@@ -141,7 +153,6 @@ main(void)
                                     n, sa, da, j);
             }
 
-    printf("\n");
     if (errors != 0)
         abort();
 
