@@ -71,6 +71,10 @@ typedef float test_t;
 
 volatile test_t one = 1.0;
 volatile test_t zero = 0.0;
+volatile test_t huge2 = huge_val;
+volatile test_t tiny2 = tiny_val;
+volatile test_t inf2 = (test_t)INFINITY;
+volatile test_t zero2 = 0.0;
 volatile test_t two = 2.0;
 volatile test_t huge = huge_val;
 volatile test_t tiny = tiny_val;
@@ -233,20 +237,20 @@ main(void)
         TEST_LIBM_CASE(test_log(zero), FE_DIVBYZERO);
 #endif
 #if FE_OVERFLOW
-        TEST_CASE(huge * huge, FE_OVERFLOW);
+        TEST_CASE(huge * huge2, FE_OVERFLOW);
         TEST_LIBM_CASE(test_pow(two, huge), FE_OVERFLOW);
 #endif
 #if FE_UNDERFLOW
-        TEST_CASE(tiny * tiny, FE_UNDERFLOW);
+        TEST_CASE(tiny * tiny2, FE_UNDERFLOW);
         TEST_LIBM_CASE(test_pow(two, -huge), FE_UNDERFLOW);
 #endif
 #if FE_INVALID
         TEST_CASE(zero * inf, FE_INVALID);
         TEST_CASE(inf * zero, FE_INVALID);
-        TEST_CASE(inf + -inf, FE_INVALID);
-        TEST_CASE(inf - inf, FE_INVALID);
-        TEST_CASE(zero / zero, FE_INVALID);
-        TEST_CASE(inf / inf, FE_INVALID);
+        TEST_CASE(inf + -inf2, FE_INVALID);
+        TEST_CASE(inf - inf2, FE_INVALID);
+        TEST_CASE(zero / zero2, FE_INVALID);
+        TEST_CASE(inf / inf2, FE_INVALID);
         TEST_LIBM_CASE(test_remainder(one, zero), FE_INVALID);
         TEST_LIBM_CASE(test_remainder(inf, two), FE_INVALID);
         TEST_LIBM_CASE(test_sqrt(-two), FE_INVALID);

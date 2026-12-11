@@ -42,6 +42,10 @@ the implementation (an underscore prefix, for external names). An
 internal helper with a plain name like two_mul_f collides with an
 application function of the same name.
 
+Compiler constant pool symbols, named .CONST_ followed by the bit
+pattern of the constant in hex, are also accepted: a dot cannot start
+a C identifier, so they cannot collide with an application function.
+
 libm objects are the archive members built from libm sources in the
 tree holding this script: meson names them after the source path
 (libm_...), cmake after the source file alone. Names are compared without the target's user-label
@@ -54,6 +58,7 @@ import subprocess
 import sys
 
 IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
+CONST_POOL = re.compile(r'\.CONST_[0-9A-Fa-f]+')
 
 
 def run(cmd):
@@ -121,7 +126,7 @@ for line in r.stdout.splitlines():
     members.add(member)
     if sym.startswith(PREFIX):
         sym = sym[len(PREFIX):]
-    if sym.startswith('_') or sym in names:
+    if sym.startswith('_') or sym in names or CONST_POOL.fullmatch(sym):
         continue
     bad.setdefault(sym, member)
 

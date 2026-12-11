@@ -79,18 +79,22 @@ same(long double a, long double b)
 
 #define CHECK_VAL(expr, ref)                                                \
     do {                                                                    \
-        if (!SAME(expr, ref)) {                                             \
+        __typeof__(expr) _got = (expr);                                     \
+        __typeof__(ref)  _want = (ref);                                     \
+        if (!SAME(_got, _want)) {                                           \
             printf("line %d: %s differs from %s\n", __LINE__, #expr, #ref); \
             errors++;                                                       \
         }                                                                   \
     } while (0)
 
-#define CHECK_CVAL(expr, ref)                                                   \
-    do {                                                                        \
-        if (!SAME(creal(expr), creal(ref)) || !SAME(cimag(expr), cimag(ref))) { \
-            printf("line %d: %s differs from %s\n", __LINE__, #expr, #ref);     \
-            errors++;                                                           \
-        }                                                                       \
+#define CHECK_CVAL(expr, ref)                                                       \
+    do {                                                                            \
+        __typeof__(expr) _got = (expr);                                             \
+        __typeof__(ref)  _want = (ref);                                             \
+        if (!SAME(creal(_got), creal(_want)) || !SAME(cimag(_got), cimag(_want))) { \
+            printf("line %d: %s differs from %s\n", __LINE__, #expr, #ref);         \
+            errors++;                                                               \
+        }                                                                           \
     } while (0)
 
 /* Other C libraries always provide the long double functions */
@@ -181,20 +185,21 @@ static volatile long double _Complex cl = 0.5L + 0.25L * I;
         CHECK_LVAL(fn(xl), (fn##l)(xl)); \
     } while (0)
 
-#define TEST_REAL2(fn)                           \
-    do {                                         \
-        CHECK_TYPE(fn(xf, xf), float);           \
-        CHECK_TYPE(fn(xf, xd), double);          \
-        CHECK_TYPE(fn(xd, xf), double);          \
-        CHECK_TYPE(fn(xf, xl), long double);     \
-        CHECK_TYPE(fn(xl, xd), long double);     \
-        CHECK_TYPE(fn(xf, xi), double);          \
-        CHECK_TYPE(fn(xi, xi), double);          \
-        CHECK_TYPE(fn(xi, xl), long double);     \
-        CHECK_VAL(fn(xf, xf), (fn##f)(xf, xf));  \
-        CHECK_VAL(fn(xf, xd), (fn)(xf, xd));     \
-        CHECK_LVAL(fn(xf, xl), (fn##l)(xf, xl)); \
-        CHECK_VAL(fn(xi, xf), (fn)(xi, xf));     \
+#define TEST_REAL2(fn)                              \
+    do {                                            \
+        CHECK_TYPE(fn(xf, xf), float);              \
+        CHECK_TYPE(fn(xf, xd), double);             \
+        CHECK_TYPE(fn(xd, xf), double);             \
+        CHECK_TYPE(fn(xf, xl), long double);        \
+        CHECK_TYPE(fn(xl, xd), long double);        \
+        CHECK_TYPE(fn(xf, xi), double);             \
+        CHECK_TYPE(fn(xi, xi), double);             \
+        CHECK_TYPE(fn(xi, xl), long double);        \
+        const float xf_c = xf;                      \
+        CHECK_VAL(fn(xf, xf_c), (fn##f)(xf, xf_c)); \
+        CHECK_VAL(fn(xf, xd), (fn)(xf, xd));        \
+        CHECK_LVAL(fn(xf, xl), (fn##l)(xf, xl));    \
+        CHECK_VAL(fn(xi, xf), (fn)(xi, xf));        \
     } while (0)
 
 #define TEST_COMPLEX_REAL(fn)            \
@@ -339,8 +344,14 @@ test_tables(void)
 static void
 test_special(void)
 {
-    int e;
-    int iq;
+    int          e;
+    int          iq;
+    const float  xf_c = xf;
+    const double xd_c = xd;
+    const int    xi_c = xi;
+#ifdef HAVE_LONG_DOUBLE_MATH
+    const long double xl_c = xl;
+#endif
 
     /* pow has real and complex versions and two generic arguments */
     CHECK_TYPE(pow(xf, xf), float);
@@ -351,7 +362,7 @@ test_special(void)
     CHECK_TYPE(pow(cf, xd), double _Complex);
     CHECK_TYPE(pow(xl, cf), long double _Complex);
     CHECK_TYPE(pow(cd, cl), long double _Complex);
-    CHECK_VAL(pow(xf, xf), (powf)(xf, xf));
+    CHECK_VAL(pow(xf, xf_c), (powf)(xf, xf_c));
     CHECK_LVAL(pow(xl, xi), (powl)(xl, xi));
     CHECK_CVAL(pow(xf, cf), (cpowf)(xf, cf));
     CHECK_CVAL(pow(cf, xd), (cpow)(cf, xd));
@@ -368,8 +379,8 @@ test_special(void)
     CHECK_TYPE(fma(xf, xf, xd), double);
     CHECK_TYPE(fma(xf, xi, xf), double);
     CHECK_TYPE(fma(xl, xf, xf), long double);
-    CHECK_VAL(fma(xf, xf, xf), (fmaf)(xf, xf, xf));
-    CHECK_LVAL(fma(xl, xf, xf), (fmal)(xl, xf, xf));
+    CHECK_VAL(fma(xf, xf_c, xf_c), (fmaf)(xf, xf_c, xf_c));
+    CHECK_LVAL(fma(xl, xf_c, xf_c), (fmal)(xl, xf_c, xf_c));
 
     /* Only some arguments are generic */
     CHECK_TYPE(frexp(xf, &e), float);
@@ -413,8 +424,8 @@ test_special(void)
     CHECK_TYPE(ddiv(xl, xd), double);
     CHECK_TYPE(dfma(xl, xl, xl), double);
     CHECK_TYPE(dsqrt(xl), double);
-    CHECK_LVAL(dadd(xl, xl), (daddl)(xl, xl));
-    CHECK_VAL(fadd(xd, xd), (fadd)(xd, xd));
+    CHECK_LVAL(dadd(xl, xl_c), (daddl)(xl, xl_c));
+    CHECK_VAL(fadd(xd, xd_c), (fadd)(xd, xd_c));
 /*
  * m68k without an FPU emulates long double arithmetic by converting
  * to double, so these values can't show the difference there.
@@ -441,7 +452,7 @@ test_special(void)
 
     /* Integer arguments are treated as double */
     CHECK_VAL(sqrt(4), 2.0);
-    CHECK_VAL(atan2(xi, xi), (atan2)(2.0, 2.0));
+    CHECK_VAL(atan2(xi, xi_c), (atan2)(2.0, 2.0));
 }
 
 /*

@@ -50,7 +50,8 @@ makemathname(has_invalid)(void)
 {
     int except;
     feclearexcept(FE_ALL_EXCEPT);
-    makemathname(except_result) = force_eval(makemathname(except_zero) / makemathname(except_zero));
+    FLOAT_T except_zero_c = makemathname(except_zero);
+    makemathname(except_result) = force_eval(except_zero_c / except_zero_c);
     except = fetestexcept(FE_INVALID);
     return except != 0;
 }
@@ -70,8 +71,8 @@ makemathname(has_uflow)(void)
 {
     int except;
     feclearexcept(FE_ALL_EXCEPT);
-    makemathname(except_result)
-        = force_eval(makemathname(except_small) * makemathname(except_small));
+    FLOAT_T except_small_c = makemathname(except_small);
+    makemathname(except_result) = force_eval(except_small_c * except_small_c);
     except = fetestexcept(FE_UNDERFLOW);
     return except != 0;
 }
@@ -81,7 +82,8 @@ makemathname(has_oflow)(void)
 {
     int except;
     feclearexcept(FE_ALL_EXCEPT);
-    makemathname(except_result) = force_eval(makemathname(except_big) * makemathname(except_big));
+    FLOAT_T except_big_c = makemathname(except_big);
+    makemathname(except_result) = force_eval(except_big_c * except_big_c);
     except = fetestexcept(FE_OVERFLOW);
     return except != 0;
 }
@@ -123,34 +125,36 @@ makemathname(check_except)(void)
             }
         }
     }
+    FLOAT_T except_small_c = makemathname(except_small);
     if (FE_UNDERFLOW != 0 && HAS_DENORM()) {
         if (EXCEPTION_TEST) {
             if (!makemathname(has_uflow)()) {
                 printf("Exceptions claim to be supported, but %g*%g doesn't raise FE_UNDERFLOW\n",
-                       (double)makemathname(except_small), (double)makemathname(except_small));
+                       (double)except_small_c, (double)except_small_c);
                 result = false;
             }
         } else {
             if (makemathname(has_uflow)()) {
                 printf(
                     "Exceptions are not supposed to be supported, but %g*%g raises FE_UNDERFLOW\n",
-                    (double)makemathname(except_small), (double)makemathname(except_small));
+                    (double)except_small_c, (double)except_small_c);
                 result = false;
             }
         }
     }
+    FLOAT_T except_big_c = makemathname(except_big);
     if (FE_OVERFLOW != 0) {
         if (EXCEPTION_TEST) {
             if (!makemathname(has_oflow)()) {
                 printf("Exceptions claim to be supported, but %g*%g doesn't raise FE_OVERFLOW\n",
-                       (double)makemathname(except_big), (double)makemathname(except_big));
+                       (double)except_big_c, (double)except_big_c);
                 result = false;
             }
         } else {
             if (makemathname(has_oflow)()) {
                 printf(
                     "Exceptions are not supposed to be supported, but %g*%g raises FE_OVERFLOW\n",
-                    (double)makemathname(except_big), (double)makemathname(except_big));
+                    (double)except_big_c, (double)except_big_c);
                 result = false;
             }
         }
