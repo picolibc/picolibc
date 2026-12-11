@@ -36,11 +36,11 @@
 #ifndef _MACHINE_MATH_H_
 #define _MACHINE_MATH_H_
 
-#define __FLOAT_HW        1
-#define __DOUBLE_HW       1
+#define __FLOAT_HW 1
 
-#define __DOUBLE_FAST_FMA 1
-#define __FLOAT_FAST_FMA  1
+/* Double divide and fma are runtime calls here: no __DOUBLE_HW or fast fma */
+
+#define __FLOAT_FAST_FMA 1
 
 #ifdef __declare_extern_inline
 
