@@ -313,8 +313,9 @@ powf(float x, float y)
         if (rem) {
             /* Raise underflow and inexact */
             volatile float tiny = FLT_MIN;
+            float          v = tiny;
 
-            tiny = tiny * tiny;
+            tiny = v * v;
         }
         return u32_to_f32(sign | qq);
     }
