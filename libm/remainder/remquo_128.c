@@ -102,10 +102,10 @@ remquol(long double x, long double y, int *quo)
     }
 
     /* determine iy = ilogb(y) */
-    if ((hy >> 48) == 0) { /* subnormal y */
-        y = clang_barrier_float(y) * 0x1.0p512L;
-        hy = f128_to_u128(y).hi;
-        ly = f128_to_u128(y).lo;
+    if ((hy >> 48) == 0) { /* subnormal y, scaled copy; y itself is used at fixup */
+        long double ys = clang_barrier_float(y) * 0x1.0p512L;
+        hy = f128_to_u128(ys).hi;
+        ly = f128_to_u128(ys).lo;
         iy = (hy >> 48) - (BIAS + 512);
     } else {
         iy = (hy >> 48) - BIAS;

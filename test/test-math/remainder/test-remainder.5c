@@ -70,6 +70,25 @@ compute_signs(real xi, real yi)
 	compute_real_real(-xi, -yi, remainder);
 }
 
+/*
+ * Subnormal y in each format, as 2**(p - 3) times its smallest
+ * subnormal u, with x = 4 y - u (the quotient 4 comes from rounding up)
+ * and x = 3.5 y (a tie, which goes to the even quotient 4)
+ */
+real[*] subnormal_y_values = { 0x1p-128, 0x1p-1024, 0x1p-16384, 0x1p-16384, 0x1p-16384 };
+real[*] subnormal_x_values = { 0x1.fffffcp-127, 0x1.ffffffffffffep-1023,
+			       0x1.fffffffffffffffcp-16383, 0x1.fffffffffffffffcp-16383,
+			       0x1.fffffffffffffffffffffffffffep-16383 };
+real[*] subnormal_r_values = { -0x1p-149, -0x1p-1074, -0x1p-16445, -0x1p-16445, -0x1p-16494 };
+real[*] subnormal_tie_x_values = { 0x1.cp-127, 0x1.cp-1023, 0x1.cp-16383, 0x1.cp-16383, 0x1.cp-16383 };
+real[*] subnormal_tie_r_values = { -0x1p-129, -0x1p-1025, -0x1p-16385, -0x1p-16385, -0x1p-16385 };
+
+real subnormal_y(int i) { return subnormal_y_values[i]; }
+real subnormal_x(int i) { return subnormal_x_values[i]; }
+real subnormal_r(int i) { return subnormal_r_values[i]; }
+real subnormal_tie_x(int i) { return subnormal_tie_x_values[i]; }
+real subnormal_tie_r(int i) { return subnormal_tie_r_values[i]; }
+
 /* Special cases, with the exceptions and errno they raise */
 void
 specials()
@@ -86,6 +105,14 @@ specials()
 	special_real_real(-1, 2, -1, 0, 0, 0);
 	special_real_real(nan_arg, plus_zero, nan_arg, 0, 0, 0);
 	special_real_real(plus_inf, nan_arg, nan_arg, 0, 0, 0);
+	special_real_real(subnormal_x, subnormal_y, subnormal_r, 0, 0, F_DENORM);
+	special_real_real(neg_arg(subnormal_x), subnormal_y, neg_arg(subnormal_r), 0, 0, F_DENORM);
+	special_real_real(subnormal_x, neg_arg(subnormal_y), subnormal_r, 0, 0, F_DENORM);
+	special_real_real(neg_arg(subnormal_x), neg_arg(subnormal_y), neg_arg(subnormal_r), 0, 0, F_DENORM);
+	special_real_real(subnormal_tie_x, subnormal_y, subnormal_tie_r, 0, 0, F_DENORM);
+	special_real_real(neg_arg(subnormal_tie_x), subnormal_y, neg_arg(subnormal_tie_r), 0, 0, F_DENORM);
+	special_real_real(subnormal_tie_x, neg_arg(subnormal_y), subnormal_tie_r, 0, 0, F_DENORM);
+	special_real_real(neg_arg(subnormal_tie_x), neg_arg(subnormal_y), neg_arg(subnormal_tie_r), 0, 0, F_DENORM);
 }
 
 void
