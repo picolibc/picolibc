@@ -68,8 +68,12 @@ name(_fma_scaled)(float_t x, float_t y, float_t z, int *e)
 
     int spread = xe + ye - ze;
 
-    /* When x * y is far below z, it only acts as a sticky bit */
-    if (spread < -FLOAT_MANT_DIG) {
+    /*
+     * When x * y is far below z, it only acts as a sticky bit. It
+     * must stay under half the spacing below z, which is only half
+     * the spacing above z when z is a power of two.
+     */
+    if (spread < -FLOAT_MANT_DIG - 1) {
         *e = ze;
         return (two_t) { .hi = zs, .lo = name(copysign)(FLOAT_MIN, xs * ys) };
     }
