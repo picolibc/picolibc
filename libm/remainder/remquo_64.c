@@ -217,10 +217,10 @@ remquo64(__float64 x, __float64 y, int *quo)
             hx >>= n;
         } else if (n <= 31) {
             lx = (hx << (32 - n)) | (lx >> n);
-            hx = sx;
+            hx = 0;
         } else {
             lx = hx >> (n - 32);
-            hx = sx;
+            hx = 0;
         }
     }
 fixup:
