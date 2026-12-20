@@ -72,9 +72,9 @@ SECTIONS
 		*(.literal .text .literal.* .text.* .opd .opd.* .branch_lt .branch_lt.* @EXTRA_TEXT_SECTIONS@)
 		*(.gnu.linkonce.t.*)
 		KEEP (*(.fini .fini.*))
-@CPP@	PROVIDE (__start___lcxx_override = .);
+@CPP@	PROVIDE (@PREFIX@__start___lcxx_override = .);
 @CPP@	*(__lcxx_override)
-@CPP@	PROVIDE (__stop___lcxx_override = .);
+@CPP@	PROVIDE (@PREFIX@__stop___lcxx_override = .);
 		@PREFIX@__text_end = .;
 
 		PROVIDE (@PREFIX@__etext = @PREFIX@__text_end);
@@ -241,7 +241,7 @@ SECTIONS
 @INITTLS@       PROVIDE( @PREFIX@__tls_align = MAX(ALIGNOF(.tdata), ALIGNOF(.tbss)) );
 @INITTLS@	/* Pre-allocate space for an initial TLS area */
 @INITTLS@	.tls_space (NOLOAD) :
-@INITTLS@ @LLD@		ALIGN(__tls_align)
+@INITTLS@ @LLD@		ALIGN(@PREFIX@__tls_align)
 @INITTLS@        {
 @INITTLS@		PROVIDE( @PREFIX@__tls_head_start = .);
 @INITTLS@		KEEP (*(.stack_chk .stack_chk.*))
