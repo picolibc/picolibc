@@ -38,11 +38,7 @@
 float
 fabsf(float x)
 {
-    __uint32_t ix;
-    ix = f32_to_u32(x);
-    __asm__("%0 = clrbit(%0, #31)" : "+r"(ix));
-    x = u32_to_f32(ix);
-    return x;
+    return __builtin_fabsf(x);
 }
 
 _MATH_ALIAS_f_f(fabs)
