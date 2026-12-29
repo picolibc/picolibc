@@ -40,11 +40,7 @@
 __float64
 fabs64(__float64 x)
 {
-    __uint32_t high;
-    high = f64_hi_u32(x);
-    __asm__("%0 = clrbit(%0, #31)" : "+r"(high));
-    x = f64_with_hi_u32(x, high);
-    return x;
+    return __builtin_fabs(x);
 }
 
 _MATH_ALIAS_d_d(fabs)
