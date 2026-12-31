@@ -50,7 +50,7 @@ memset:
 	b	2f
 1:
 	subs	r2, r4, #1
-	cbz	r4, 9f
+	blo	9f
 	mov	r4, r2
 2:
 	strb	r5, [r3], #1
@@ -64,23 +64,42 @@ memset:
 	cmp	r4, #15
 	orr	r5, r5, r5, lsl #16
 	bls	5f
-	mov	r6, r4
-	add	r2, r3, #16
-4:
-	subs	r6, r6, #16
-	cmp	r6, #15
-	str	r5, [r2, #-16]
-	str	r5, [r2, #-12]
-	str	r5, [r2, #-8]
-	str	r5, [r2, #-4]
-	add	r2, r2, #16
-	bhi	4b
-	sub	r2, r4, #16
-	bic	r2, r2, #15
+	/* r3 is word aligned and r4 >= 16.  Fill 64-byte blocks with
+	   strd, then a 32- and a 16-byte block as bits 5 and 4 of r4
+	   ask, leaving r4 & 15 bytes for the word and byte loops.
+	   The loop counts down first and advances r3 with the last
+	   (post-indexed) strd, so it needs no separate add.  */
+	subs	r6, r4, #64
+	blo	12f
+11:
+	subs	r6, r6, #64
+	strd	r5, r5, [r3, #8]
+	strd	r5, r5, [r3, #16]
+	strd	r5, r5, [r3, #24]
+	strd	r5, r5, [r3, #32]
+	strd	r5, r5, [r3, #40]
+	strd	r5, r5, [r3, #48]
+	strd	r5, r5, [r3, #56]
+	strd	r5, r5, [r3], #64
+	bhs	11b
+12:
+	/* C = bit 5 of r4, N = bit 4.  The adds of r3 below must not
+	   set flags, so they are add, not adds.  */
+	lsls	r6, r4, #27
+	bcc	13f
+	strd	r5, r5, [r3]
+	strd	r5, r5, [r3, #8]
+	strd	r5, r5, [r3, #16]
+	strd	r5, r5, [r3, #24]
+	add	r3, r3, #32
+13:
+	bpl	14f
+	strd	r5, r5, [r3]
+	strd	r5, r5, [r3, #8]
+	add	r3, r3, #16
+14:
 	and	r4, r4, #15
-	adds	r2, r2, #16
 	cmp	r4, #3
-	add	r3, r3, r2
 	bls	7f
 5:
 	mov	r6, r3
