@@ -44,6 +44,8 @@ set(tests
   test-stdin-stream
   test-put
   test-printf
+  test-printf-fp-edge
+  test-printf-int-edge
   test-printf-scanf
   test-printf-long-double-arg
   test-sprintf-percent-n
