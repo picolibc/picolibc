@@ -54,7 +54,6 @@ inc_sys_headers_all = [
   '_leastint.h',
   '_locale.h',
   'lock.h',
-  'mman.h',
   'param.h',
   'queue.h',
   'resource.h',
@@ -82,6 +81,12 @@ inc_sys_headers_all = [
   'wait.h',
   '_wait.h'
 ]
+
+# mmap is implemented only by the Linux OS layer. A baremetal declaration
+# makes GCC's libgcov call mmap and fail to link.
+if has_os_linux
+  inc_sys_headers_all += ['mman.h']
+endif
 
 inc_sys_headers = []
 foreach file : inc_sys_headers_all
